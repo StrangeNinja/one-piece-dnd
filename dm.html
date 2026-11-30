@@ -108,6 +108,7 @@ h1{font-family:var(--f-display);font-size:26px;margin:0;line-height:1.05}
 .track .tp{background:var(--temp)}
 .ctrl{display:grid;grid-template-columns:minmax(56px,1fr) auto auto auto;gap:6px}
 .ctrl select{grid-column:1 / -1;font-size:14px}
+.ctrl .mg{grid-column:1 / -1;min-height:36px} .ctrl .mg input{width:22px}
 /* Resultado de daño o curación (solo lo ve el DM): aviso arriba unos segundos, se cierra al tocarlo */
 .dmt{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;
   background:var(--surface);color:var(--ink);border:2px solid var(--rc,var(--line));box-shadow:0 6px 18px var(--shadow);font-size:14px;cursor:pointer;text-align:center}
@@ -194,7 +195,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-22 23:24";
+const APP_VERSION="2026-11-30 19:12";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -358,13 +359,15 @@ if(S.v<7){for(const c of S.list)if(c.type==="pc"&&c.name==="Ryuga"&&c.max==null)
 if(S.v<8){for(const c of S.list)if((c.name||"").toLowerCase()==="fluffy")c.mod=3;S.v=8;save()}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Tiene turno: vivo o jugador, y no es un objeto (antena) */
+const turnable=c=>!(sheetOf(c)||{}).obj&&(c.hp>0||c.type==="pc");
 function sorted(){return S.list.map((c,i)=>[c,i]).sort((a,b)=>(b[0].init??-99)-(a[0].init??-99)||a[1]-b[1]).map(x=>x[0])}
 /* Enlace con la app: jugador → su personaje; aliado con dueño (Fluffy) → el personaje del dueño */
 function linkOf(c){const n=(c.char||c.name||"").trim().toLowerCase(),o=(c.owner||"").trim().toLowerCase();
   if(c.type==="pc"&&CHAR_KEYS.includes(n))return{char:n,kind:"pc"};if(c.type==="ally"&&CHAR_KEYS.includes(o))return{char:o,kind:"pet"};return null}
 /* Lo que ven los jugadores: sin nombres, PV ni CA de enemigos */
 function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx=null;
-  for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(c.hp>0||c.type==="pc"){nx=c;break}}
+  for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(turnable(c)){nx=c;break}}
   const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
   /* Caídos y avisos: solo jugadores y mascotas (nombre, tipo y estado; nada privado) */
   const fallen=Object.entries(S.fall||{}).map(([k,st])=>{const c=S.list.find(x=>{const l=linkOf(x);return l&&fallKey(l)===k});return c&&{...linkOf(c),name:c.name,st}}).filter(Boolean);
@@ -456,8 +459,18 @@ function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
 function navDepth(){return(open?1:0)+(PANEL?1:0)}
 function navPop(){if(PANEL){panClose();return}open=null;armed=null;render()}
+/* Antena → robot (c.pw = id del robot que alimenta): a 0 PV el robot queda incapacitado (c.pwOff); si la reparan (más de 0 PV), vuelve */
+function pwWatch(){let ch=false;
+  for(const c of S.list){if(!c.pw)continue;const t=S.list.find(x=>x.id===c.pw);if(!t)continue;const off=!(c.hp>0);if(off===!!c.pwOff)continue;c.pwOff=off;ch=true;
+    if(off){if(!t.conds.includes("Incapacitado"))t.conds.push("Incapacitado");clog({k:"pw",target:t.name,a:c.name,on:false});
+      dmToast("d",tx(`${esc(c.name)} cae: <b>${esc(t.name)}</b> se apaga (incapacitado)`,`${esc(c.name)} falls: <b>${esc(t.name)}</b> shuts down (incapacitated)`))}
+    else{t.conds=t.conds.filter(x=>x!=="Incapacitado");clog({k:"pw",target:t.name,a:c.name,on:true});
+      dmToast("h",tx(`${esc(c.name)} vuelve: <b>${esc(t.name)}</b> se reactiva`,`${esc(c.name)} is back: <b>${esc(t.name)}</b> reactivates`))}}
+  if(ch)save()}
+const pwBadge=c=>{const t=c.pw&&S.list.find(x=>x.id===c.pw),src=S.list.filter(x=>x.pw===c.id);
+  return t||src.length?`<div class="conds">${t?`<span class="tag ${c.pwOff?"foe":"live"}">${tx(`Alimenta a ${esc(t.name)}`,`Powers ${esc(t.name)}`)}${c.pwOff?tx(" · caída"," · down"):""}</span>`:""}${src.map(a=>`<span class="tag ${a.pwOff?"foe":"live"}">${tx(`Enlazado a ${esc(a.name)}`,`Linked to ${esc(a.name)}`)}${a.pwOff?tx(" · apagado"," · shut down"):""}</span>`).join("")}</div>`:""};
 function render(){navLater();
-  watchFall();
+  watchFall();pwWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
   $("top").innerHTML=`<div class="toprow"><h1>${tx("Panel del DM","DM Panel")}</h1><span style="display:flex;align-items:center;gap:10px"><span class="round">${tx(`Ronda ${S.round} · ${L.filter(c=>c.hp>0).length} en pie`,`Round ${S.round} · ${L.filter(c=>c.hp>0).length} standing`)}</span><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></span></div>
     <div class="turnbar"><div class="now"><small>${tx("Turno de","Turn of")}</small><b>${cur?esc(cur.name):"—"}</b>${S.clockOn&&S.active&&S.turnAt?` <span class="dclk" id="dclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(S.turnAt)}</span>`:""}</div>
@@ -511,12 +524,12 @@ function card(c0){
    </div>
    ${pend?`<p class="note">${tx("Su hoja llega más adelante. Puedes ponerle CA y PV máx. tocando su nombre.","Their sheet comes later. You can set AC and max HP by tapping their name.")}</p>`:`<div class="track" aria-hidden="true"><i class="hp ${b==="mid"?"mid":b==="low"?"low":""}" style="width:${hpW}%"></i><i class="tp" style="width:${tW}%"></i></div>`}
    ${c.conds.length?`<div class="conds">${c.conds.map(x=>`<b>${condT(x)}</b>`).join("")}</div>`:""}
-   ${liveBadges(c0)}${sentTag(c0,lv)}${ackBadge(c0)}${moraleWarn(c0)}${concRow(c0)}
+   ${liveBadges(c0)}${pwBadge(c0)}${sentTag(c0,lv)}${ackBadge(c0)}${moraleWarn(c0)}${concRow(c0)}
    ${fxHtml(c0,lv)}
    ${canDie(c0)?`<div class="row"><button class="btn ${armed==="dead"+c.id?"arm":""}" data-dead="${c.id}">${armed==="dead"+c.id?tx("Toca para confirmar: avisa a todos","Tap to confirm: tells everyone"):tx("Confirmar muerte","Confirm death")}</button></div>`:""}
    ${pend?"":lv?`<p class="note">${own?tx("PV y estados en vivo desde la app del jugador: los cambia el jugador.","Live HP and conditions from the player's app: the player changes them."):tx("PV en vivo desde la app de su dueño.","Live HP from the owner's app.")}</p>`:`<div class="ctrl"><input type="number" inputmode="numeric" min="0" id="n-${c.id}" placeholder="0" aria-label="${tx(`Cantidad para ${esc(c.name)}`,`Amount for ${esc(c.name)}`)}">
      <select id="ty-${c.id}" aria-label="${tx(`Tipo de daño para ${esc(c.name)}`,`Damage type for ${esc(c.name)}`)}"><option value="">${tx("Daño sin tipo","Untyped damage")}</option>${DMG.map(t=>`<option value="${t}">${tx(t[0].toUpperCase()+t.slice(1),DMG_EN[t][0].toUpperCase()+DMG_EN[t].slice(1))}</option>`).join("")}</select>
-     <button class="btn d" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="btn h" data-heal="${c.id}">${tx("Curar","Heal")}</button><button class="btn tb" data-temp="${c.id}">Temp.</button></div>`}
+     ${(sheetOf(c0)||{}).resNm?`<label class="ck mg"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<button class="btn d" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="btn h" data-heal="${c.id}">${tx("Curar","Heal")}</button><button class="btn tb" data-temp="${c.id}">Temp.</button></div>`}
    ${isOpen?`<div class="more">
      ${own?"":`<div class="chips">${CONDS.map(x=>`<button data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}">${condT(x)}</button>`).join("")}</div>`}
      ${c.type==="foe"?`<label class="ck"><input type="checkbox" data-show="${c.id}" ${c0.show?"checked":""}>${tx("Mostrar nombre en la mesa","Show name on the table")}</label>`:""}
@@ -623,6 +636,91 @@ function preSheets(){const C=(k,n,o={})=>({k,n,uses:0,per:"dia",...o});
     C("atk",L2("Ballesta ligera","Light Crossbow"),{hit:5,dmg:"1d8+3",ty:"perforante",note:L2("80/320 pies.","80/320 ft.")})]};
   const L=[zahir,lys,raider("b-grisk","Grisk","Grask"),raider("b-grask","Grask","Grisk"),capa];
   L.forEach(b=>b.cards.forEach((x,i)=>x.id=b.id+"-"+i));return L}
+/* Segunda tanda (BEST.pre2, en bestMig): Hammer y sus máquinas, Zephrael en dos fases y la arena de escombros.
+   Campos nuevos de la hoja: size, vul (vulnerable: ×2), cimm (estados a los que es inmune), resNm (resistencias solo a daño no mágico), obj (objeto: sin turno ni PX),
+   type env (entorno: sin PV ni CA, iniciativa fija), next (id de la hoja de la fase siguiente), alerts [{pct, text, rech (carta que se recarga)}].
+   Carta: area también en ataques (alcance), ranged (a distancia), energy (haz, rayo, láser o fuego), special (reacción especial de jefe: 1 por ronda) */
+function preSheets2(){const C=(k,n,o={})=>({k,n,uses:0,per:"dia",...o}),T=(es,en)=>L2(es,en);
+  const linked=T("Si su antena es destruida, queda incapacitado hasta que Hammer la repare.","If its antenna is destroyed, it's incapacitated until Hammer repairs it.");
+  const robImm={imm:["veneno","psíquico"],cimm:["Hechizado","Asustado","Envenenado"]};
+  const hammer={...blank(),id:"b-hammer",name:T("Hammer","Hammer"),cr:"7",ac:15,hp:104,init:3,speed:T("25 pies, volar 30 pies (silla flotante)","25 ft., fly 30 ft. (hover chair)"),
+    ab:{FUE:6,DES:16,CON:14,INT:20,SAB:14,CAR:10},sv:{DES:6,INT:8,SAB:5},res:["rayo"],moraleHp:25,morale:T("Con 25 PV o menos usa la Cápsula de escape","At 25 HP or fewer, it uses the Escape Pod"),
+    flavor:T("Un hombrecillo pálido y escuálido, con traje azul, que flota en una silla llena de cables. El ingeniero de Zephrael, que nunca pelea en persona… hasta hoy","A pale, scrawny little man in a blue suit, floating on a chair full of cables. Zephrael's engineer, who never fights in person… until today"),cards:[
+    C("feat",T("Mente de enjambre","Hive Mind"),{note:T("Sus robots actúan en su propio turno. Mientras Hammer esté consciente, los robots a 120 pies tienen ventaja en salvaciones contra hechizado y asustado.","Its robots act on their own turn. While Hammer is conscious, robots within 120 ft. have advantage on saves against charmed and frightened.")}),
+    C("feat",T("Multiataque","Multiattack"),{note:T("Dos Rayos descompositores.","Two Disintegrator Rays.")}),
+    C("atk",T("Rayo descompositor","Disintegrator Ray"),{hit:8,dmg:"3d8",ty:"fuerza",area:T("120 pies","120 ft."),ranged:true}),
+    C("react",T("Campo de fuerza","Force Field"),{uses:3,note:T("+5 CA contra un ataque que vea venir, hasta el inicio de su siguiente turno.","+5 AC against an attack it sees coming, until the start of its next turn.")}),
+    C("feat",T("Reparar","Repair"),{uses:3,note:T("Acción adicional: un robot a 60 pies recupera 2d10 + 5 PV, o una antena destruida vuelve con 15 PV (su robot se reactiva).","Bonus action: a robot within 60 ft. regains 2d10 + 5 HP, or a destroyed antenna comes back with 15 HP (its robot reactivates).")}),
+    C("save",T("Secuestro de sistemas","System Hijack"),{uses:1,ab:"SAB",dc:16,note:T("Toma el control de la Hoja del Coloso a distancia. Ryuga hace SAB CD 16 (ventaja si su euforia es 4 o más). Si falla, la hoja se apaga hasta el final de su siguiente turno. ¡Esa hoja era de uno de mis robots!","Takes remote control of the Colossus Blade. Ryuga makes a DC 16 WIS save (advantage if their euphoria is 4 or more). On a failure, the blade shuts off until the end of their next turn. That blade belonged to one of my robots!")}),
+    C("react",T("Cápsula de escape","Escape Pod"),{uses:1,note:T("Al quedar con 25 PV o menos: sale disparado por los ductos y escapa. Vuelve en el acto 3.","On dropping to 25 HP or fewer: it shoots off through the ducts and escapes. It returns in act 3.")})]};
+  const asalto={...blank(),id:"b-robot-asalto",name:T("Robot de asalto","Assault Robot"),cr:"4",ac:17,hp:60,init:3,speed:T("40 pies","40 ft."),ab:{FUE:16,DES:16,CON:16,INT:3,SAB:10,CAR:1},...robImm,
+    flavor:T("Un robot delgado de cuchillas, controlado a distancia","A slender bladed robot, remote-controlled"),cards:[
+    C("feat",T("Enlazado","Linked"),{note:linked}),C("feat",T("Multiataque","Multiattack"),{note:T("Dos Cuchillas.","Two Blade attacks.")}),
+    C("atk",T("Cuchilla","Blade"),{hit:6,dmg:"1d8+3",ty:"cortante"}),
+    C("atk",T("Láser","Laser"),{hit:6,dmg:"2d8",ty:"fuego",area:T("60 pies","60 ft."),ranged:true})]};
+  const yunque={...blank(),id:"b-robot-yunque",name:T("Yunque, robot pesado","Anvil, heavy robot"),cr:"8",ac:18,hp:136,init:0,speed:T("30 pies","30 ft."),ab:{FUE:22,DES:10,CON:20,INT:3,SAB:10,CAR:1},sv:{FUE:9,CON:8},...robImm,
+    flavor:T("Un robot de 4 metros con dos martillos por brazos","A 13-foot robot with two hammers for arms"),cards:[
+    C("feat",T("Enlazado","Linked"),{note:linked}),C("feat",T("Multiataque","Multiattack"),{note:T("Dos Martillos.","Two Hammer attacks.")}),
+    C("atk",T("Martillo","Hammer"),{hit:9,dmg:"2d10+6",ty:"contundente"}),
+    C("save",T("Onda de choque","Shockwave"),{rech:5,ab:"FUE",dc:17,dmg:"4d10",ty:"trueno",half:true,area:T("radio de 15 pies","15-ft. radius"),note:T("Si falla: derribado.","On a failure: knocked prone.")}),
+    C("react",T("Guardián","Guardian"),{note:T("Cuando atacan a Hammer a 10 pies de Yunque, Yunque se vuelve el objetivo.","When Hammer is attacked within 10 ft. of Anvil, Anvil becomes the target.")})]};
+  const antena={...blank(),id:"b-antena",name:T("Antena repetidora","Relay Antenna"),cr:"0",ac:15,hp:25,init:0,obj:true,speed:T("—","—"),ab:{FUE:1,DES:1,CON:10,INT:1,SAB:1,CAR:1},imm:["veneno","psíquico"],vul:["rayo"],
+    flavor:T("Una antena en la pared, a 20 pies de altura, que transmite las órdenes de Hammer","An antenna on the wall, 20 ft. up, that relays Hammer's orders"),cards:[
+    C("feat",T("Enlace","Link"),{note:T("Alimenta a un robot. Si llega a 0 PV, su robot queda incapacitado.","Powers one robot. If it drops to 0 HP, its robot is incapacitated.")})]};
+  const armHaki=C("feat",T("Haki de Armadura","Armament Haki"),{note:T("Sus ataques son mágicos e ignoran la inmunidad de mochi de Codel.","Its attacks are magical and ignore Codel's mochi immunity.")});
+  const fallTxt=T("Se cae un islote: avísalo una ronda antes (tiembla y se agrieta). Quien siga encima cae a los Escombros de abajo (30 pies, 3d6).","An islet falls: warn about it a round earlier (it shakes and cracks). Anyone still on it falls to the Rubble below (30 ft., 3d6).");
+  const dragon={...blank(),id:"b-zephrael-dragon",name:T("Zephrael, el Dragón Seiryu","Zephrael, the Seiryu Dragon"),cr:"15",size:T("Gargantuesco","Gargantuan"),ac:21,hp:379,init:2,speed:T("40 pies, volar 120 pies (flota)","40 ft., fly 120 ft. (hover)"),
+    ab:{FUE:24,DES:14,CON:22,INT:16,SAB:16,CAR:20},sv:{DES:6,CON:10,SAB:7,CAR:9},res:["fuego"],resNm:["contundente","perforante","cortante"],imm:["rayo"],cimm:["Asustado","Hechizado"],lr:3,la:3,next:"b-zephrael-goldberg",
+    flavor:T("Un dragón oriental blanco de crestas turquesa, cuernos y bigotes dorados, que nada en el aire entre los escombros","A white eastern dragon with turquoise crests and golden horns and whiskers, swimming through the air among the rubble"),cards:[
+    armHaki,
+    C("feat",T("Cuerpo serpentino","Serpentine Body"),{note:T("Ocupa 20 × 20 pies o se estira en una línea de 60 × 10 pies. Trepar: Atletismo o Acrobacias CD 15 (Kalgo y Sungsopp con ventaja). Encima: ventaja en los ataques contra él; al inicio del turno del dragón, FUE o DES CD 15 o cae.","Occupies 20 × 20 ft. or stretches into a 60 × 10 ft. line. Climbing: DC 15 Athletics or Acrobatics (Kalgo and Sungsopp with advantage). On top: advantage on attacks against it; at the start of the dragon's turn, DC 15 STR or DEX or fall.")}),
+    C("feat",T("Furia del Seiryu","Seiryu's Fury"),{note:T("Con la mitad de sus PV o menos: quien empiece su turno a 10 pies o encima recibe 2d6 de fuego. Al entrar, recarga el Aliento del Cielo.","At half its HP or fewer: anyone who starts their turn within 10 ft. or on top takes 2d6 fire. On entering it, it recharges Breath of the Sky.")}),
+    C("feat",T("Rey que no cae","The King Who Never Falls"),{note:T("Al llegar a 0 PV empieza la fase 2: Goldberg.","On reaching 0 HP, phase 2 begins: Goldberg.")}),
+    C("feat",T("Multiataque","Multiattack"),{note:T("Una Mordida y dos Garras; puede cambiar una Garra por un Coletazo.","One Bite and two Claws; it can swap one Claw for a Tail Lash.")}),
+    C("atk",T("Mordida","Bite"),{hit:11,dmg:"2d10+7",ty:"perforante",xd:"2d6",xty:"rayo",area:T("alcance 15 pies","reach 15 ft.")}),
+    C("atk",T("Garra","Claw"),{hit:11,dmg:"2d6+7",ty:"cortante",area:T("alcance 10 pies","reach 10 ft.")}),
+    C("atk",T("Coletazo","Tail Lash"),{hit:11,dmg:"2d8+7",ty:"contundente",area:T("alcance 20 pies","reach 20 ft."),note:T("Grande o menor: apresado en sus anillos (escapar CD 17) y 2d8 contundente al inicio de cada turno suyo. Una criatura a la vez.","Large or smaller: restrained in its coils (escape DC 17) and 2d8 bludgeoning at the start of each of its turns. One creature at a time.")}),
+    C("save",T("Aliento del Cielo","Breath of the Sky"),{rech:5,ab:"DES",dc:17,dmg:"9d10",ty:"fuego",half:true,energy:true,area:T("línea de 90 × 10 pies","90 × 10 ft. line"),note:T("Los escombros de la línea arden hasta su siguiente turno: 2d6 de fuego a quien entre o empiece ahí.","The rubble in the line burns until its next turn: 2d6 fire to anyone who enters or starts there.")}),
+    C("save",T("Torbellino del Seiryu","Seiryu Whirlwind"),{uses:1,ab:"FUE",dc:17,dmg:"5d10",ty:"contundente",half:true,area:T("radio de 20 pies a su alrededor","20-ft. radius around it"),note:T("Si falla: sale lanzado 20 pies hacia arriba y cae (2d6).","On a failure: flung 20 ft. up and falls (2d6).")}),
+    C("save",T("Cuchillas de viento","Wind Blades"),{uses:3,ab:"DES",dc:17,dmg:"6d8",ty:"cortante",half:true,area:T("cono de 60 pies","60-ft. cone"),note:T("Daño mágico.","Magical damage.")}),
+    C("react",T("Contragolpe de Armadura avanzado","Advanced Armament Counter"),{special:true,note:T("Cuando lo golpean cuerpo a cuerpo: el atacante hace CON CD 17 o recibe la mitad del daño que hizo como fuerza.","When hit in melee: the attacker makes a DC 17 CON save or takes half the damage it dealt as force.")}),
+    C("react",T("Embestida imparable","Unstoppable Charge"),{special:true,note:T("Cuando un enemigo se mueve a 10 pies: avanza hasta su velocidad; DES CD 17 o derribado y 2d6 contundente.","When an enemy moves within 10 ft.: it charges up to its speed; DC 17 DEX or knocked prone and 2d6 bludgeoning.")}),
+    C("leg",T("Garra","Claw"),{cost:1,hit:11,dmg:"2d6+7",ty:"cortante"}),
+    C("leg",T("Vuelo","Flight"),{cost:1,note:T("Vuela la mitad de su velocidad sin provocar ataques","Flies half its speed without provoking attacks")}),
+    C("leg",T("Coletazo","Tail Lash"),{cost:2,hit:11,dmg:"2d8+7",ty:"contundente"}),
+    C("leg",T("Rayo del cielo","Sky Lightning"),{cost:2,ab:"DES",dc:17,dmg:"3d10",ty:"rayo",half:true,energy:true,area:T("una criatura a 120 pies","one creature within 120 ft.")}),
+    C("leg",T("Descenso del dragón","Dragon's Descent"),{cost:3,ab:"DES",dc:17,dmg:"5d10",ty:"contundente",half:true,area:T("línea recta hasta su velocidad","straight line up to its speed"),note:T("Si falla: derribado","On a failure: knocked prone")})]};
+  const stomp=C("save",T("Pisotón","Stomp"),{ab:"DES",dc:17,dmg:"3d8",ty:"contundente",half:true,area:T("radio de 10 pies a 10 pies de él","10-ft. radius within 10 ft. of it"),note:T("Si falla: derribado.","On a failure: knocked prone.")});
+  const gold={...blank(),id:"b-zephrael-goldberg",name:T("Goldberg, el gigante","Goldberg, the Giant"),cr:"13",size:T("Gargantuesco","Gargantuan"),ac:21,hp:297,init:0,speed:T("50 pies","50 ft."),
+    ab:{FUE:26,DES:10,CON:22,INT:14,SAB:16,CAR:20},sv:{FUE:12,CON:10,SAB:7,CAR:9},resNm:["contundente","perforante","cortante"],cimm:["Asustado"],lr:2,la:2,
+    flavor:T("El gigante amable que los recibió al entrar al continente. Zephrael siempre fue él","The kind giant who welcomed them into the continent. Zephrael was him all along"),cards:[
+    armHaki,C("feat",T("Haki de Observación","Observation Haki"),{note:T("No puede ser sorprendido.","It can't be surprised.")}),
+    C("feat",T("Gigante sobre escombros","Giant on the Rubble"),{note:T("Si se mueve 20 pies o más sobre una plataforma, cada criatura en ella hace DES CD 13 o queda derribada.","If it moves 20 ft. or more on a platform, each creature on it makes a DC 13 DEX save or is knocked prone.")}),
+    C("feat",T("Escalar al gigante","Climbing the Giant"),{note:T("Atletismo o Acrobacias CD 15; encima, ventaja en los ataques contra él y FUE o DES CD 15 al inicio de su turno para no caer.","DC 15 Athletics or Acrobatics; on top, advantage on attacks against it and DC 15 STR or DEX at the start of its turn to avoid falling.")}),
+    C("feat",T("Primer turno","First Turn"),{note:T("En su primer turno habla en vez de atacar.","On its first turn it talks instead of attacking.")}),
+    C("feat",T("Multiataque","Multiattack"),{note:T("Dos Golpes de gigante, o un Golpe y un Pisotón.","Two Giant Strikes, or one Strike and one Stomp.")}),
+    C("atk",T("Golpe de gigante","Giant Strike"),{hit:12,dmg:"3d10+8",ty:"contundente",area:T("alcance 20 pies","reach 20 ft.")}),
+    stomp,
+    C("save",T("Romper la arena","Break the Arena"),{rech:5,ab:"DES",dc:17,dmg:"4d10",ty:"contundente",half:true,area:T("radio de 20 pies a 20 pies","20-ft. radius within 20 ft."),note:T("Si falla: cae a la plataforma de abajo (30 pies, 3d6). Si supera: se agarra a una plataforma vecina. Esa parte de la arena desaparece.","On a failure: falls to the platform below (30 ft., 3d6). On a success: grabs a nearby platform. That part of the arena disappears.")}),
+    C("save",T("Haki del Rey","Conqueror's Haki"),{uses:1,ab:"SAB",dc:17,area:T("criaturas que elija a 60 pies","creatures of its choice within 60 ft."),note:T("Si falla: asustada 1 minuto (repite al final de sus turnos). Si falla por 5 o más: también incapacitada hasta el final de su siguiente turno.","On a failure: frightened for 1 minute (repeats at the end of its turns). On a failure by 5 or more: also incapacitated until the end of its next turn.")}),
+    C("save",T("Último aliento del Seiryu","Seiryu's Last Breath"),{uses:1,ab:"DES",dc:17,dmg:"7d10",ty:"fuego",half:true,energy:true,area:T("línea de 60 × 10 pies","60 × 10 ft. line"),note:T("Solo con la mitad de sus PV o menos.","Only at half its HP or fewer.")}),
+    C("feat",T("Brazo de dragón","Dragon Arm"),{uses:3,note:T("Acción adicional: hasta el final de su turno, sus Golpes hacen 2d8 de rayo extra y tienen +10 pies de alcance.","Bonus action: until the end of its turn, its Strikes deal an extra 2d8 lightning and have +10 ft. of reach.")}),
+    C("react",T("Presencia del Conquistador","Conqueror's Presence"),{special:true,note:T("Cuando una criatura a 30 pies ataca o hace una prueba: SAB CD 17 o asustada 1 minuto.","When a creature within 30 ft. attacks or makes a check: DC 17 WIS or frightened for 1 minute.")}),
+    C("react",T("Voluntad inquebrantable","Unbreakable Will"),{special:true,note:T("Termina un estado que lo afecte, salvo aturdido.","Ends one condition affecting it, except stunned.")}),
+    C("leg",T("Golpe","Strike"),{cost:1,hit:12,dmg:"3d10+8",ty:"contundente"}),
+    C("leg",T("Pisotón","Stomp"),{...stomp,k:"leg",cost:1}),
+    C("leg",T("Rugido del rey","King's Roar"),{cost:2,ab:"FUE",dc:17,area:T("criaturas a 20 pies","creatures within 20 ft."),note:T("Si falla: empujada 20 pies y derribada; si sale de una plataforma, cae","On a failure: pushed 20 ft. and knocked prone; if it leaves a platform, it falls")})]};
+  const cielo={...blank(),id:"b-entorno-cielo",name:T("La arena de escombros","The Rubble Arena"),type:"env",cr:"",ac:null,hp:0,init:20,speed:T("—","—"),cards:[
+    C("feat",T("Los escombros orbitan","The Rubble Orbits"),{note:T("Cada islote avanza una posición en el sentido del reloj (norte → este → sur → oeste).","Each islet moves one position clockwise (north → east → south → west).")}),
+    C("feat",T("Elige un efecto distinto al de la ronda anterior:","Pick an effect different from last round's:")),
+    C("save",T("Lluvia de escombros","Rubble Rain"),{ab:"DES",dc:14,dmg:"3d8",ty:"contundente",half:true,area:T("tres puntos a 120 pies, radio de 10 pies","three points within 120 ft., 10-ft. radius")}),
+    C("save",T("Tormenta","Storm"),{ab:"DES",dc:14,dmg:"3d8",ty:"rayo",half:true,area:T("tres puntos a 120 pies, radio de 10 pies","three points within 120 ft., 10-ft. radius"),note:T("Solo en la fase 1.","Only in phase 1.")}),
+    C("save",T("Inclinación","Tilt"),{ab:"DES",dc:13,area:T("un islote","one islet"),note:T("Si falla: se desliza 10 pies hacia el borde (puede caer).","On a failure: slides 10 ft. toward the edge (it may fall).")})]};
+  const L=[hammer,asalto,yunque,antena,dragon,gold,cielo];L.forEach(b=>b.cards=b.cards.map((x,i)=>({...x,id:b.id+"-"+i})));
+  const ali=dragon.cards.find(x=>x.n.es==="Aliento del Cielo").id;
+  dragon.alerts=[{pct:75,text:fallTxt},{pct:50,text:fallTxt},{pct:50,text:T("Furia del Seiryu: quien empiece su turno a 10 pies o encima recibe 2d6 de fuego. Recarga el Aliento del Cielo","Seiryu's Fury: anyone who starts their turn within 10 ft. or on top takes 2d6 fire. Breath of the Sky recharges"),rech:ali},{pct:25,text:fallTxt}];
+  gold.alerts=[{pct:50,text:T("Ya puede usar el Último aliento del Seiryu.","It can now use Seiryu's Last Breath.")}];
+  return L}
 let BEST=store.get("dm:best")||{list:[],at:0};
 /* pre: hojas iniciales ya cargadas. Sin subir la fecha (at): si la nube ya tiene el bestiario, gana la nube */
 if(!BEST.pre){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSheets().filter(b=>!have.has(b.id)));BEST.pre=1;store.set("dm:best",BEST)}
@@ -632,18 +730,20 @@ function bestOut(){if(!fb||!isDM||firstBest)return;clearTimeout(bestT);bestT=set
 const sheetOf=c=>c&&c.bid?BEST.list.find(b=>b.id===c.bid)||null:null;
 const short=n=>tl2(n).split(",")[0].trim();
 const svB=(b,a)=>b&&b.sv&&Number.isFinite(b.sv[a])?b.sv[a]:b&&b.ab?Math.floor(((b.ab[a]??10)-10)/2):0;
-const resOf=(b,ty)=>!b||!ty?"":(b.imm||[]).includes(ty)?"imm":(b.res||[]).includes(ty)?"res":"";
-/* Daño a una criatura con su hoja: inmunidad = 0, resistencia = la mitad (hacia abajo). Daño en área: primero la mitad por superar la salvación, después la resistencia */
-function aoeDmg(n,o){let v=o.saved===true?(o.half?Math.floor(n/2):0):n;if(o.r==="imm")v=0;else if(o.r==="res")v=Math.floor(v/2);return v}
+/* mag: daño mágico o con Haki (las resistencias resNm solo valen contra daño no mágico) */
+const resOf=(b,ty,mag)=>!b||!ty?"":(b.imm||[]).includes(ty)?"imm":(b.res||[]).includes(ty)||!mag&&(b.resNm||[]).includes(ty)?"res":(b.vul||[]).includes(ty)?"vul":"";
+/* Daño a una criatura con su hoja: inmunidad = 0, resistencia = la mitad (hacia abajo), vulnerable = el doble. Daño en área: primero la mitad por superar la salvación, después la resistencia */
+function aoeDmg(n,o){let v=o.saved===true?(o.half?Math.floor(n/2):0):n;if(o.r==="imm")v=0;else if(o.r==="res")v=Math.floor(v/2);else if(o.r==="vul")v*=2;return v}
+const rTag=r=>r==="imm"?tx(" (inmune)"," (immune)"):r==="res"?tx(" (resistente: la mitad)"," (resistant: half)"):r==="vul"?tx(" (vulnerable: el doble)"," (vulnerable: double)"):"";
 const concDc=n=>Math.max(10,Math.floor(n/2));
 const recOf=x=>[x.k==="leg"?tx(`cuesta ${x.cost||1}`,`costs ${x.cost||1}`):"",Number.isFinite(x.hit)?sgn(x.hit):"",x.ab?`${abT(x.ab)} ${tx("CD","DC")} ${x.dc||"?"}`:"",
-  x.dmg?`${x.dmg} ${tyT(x.ty)}`:"",x.xd?`+ ${x.xd} ${tyT(x.xty)}`:"",x.ab&&x.dmg?(x.half?tx("mitad si supera","half on a success"):tx("nada si supera","nothing on a success")):"",x.area?tl2(x.area):"",x.sea?tx("kairoseki si falla","seastone on a failure"):""].filter(Boolean).join(" · ");
+  x.dmg?`${x.dmg} ${tyT(x.ty)}`:"",x.xd?`+ ${x.xd} ${tyT(x.xty)}`:"",x.ab&&x.dmg?(x.half?tx("mitad si supera","half on a success"):tx("nada si supera","nothing on a success")):"",x.area?tl2(x.area):"",x.ranged?tx("a distancia","ranged"):"",x.energy?tx("energía","energy"):"",x.special?tx("reacción especial de jefe","boss special reaction"):"",x.sea?tx("kairoseki si falla","seastone on a failure"):""].filter(Boolean).join(" · ");
 const KIND={atk:L2("Ataque","Attack"),save:L2("Salvación","Saving throw"),feat:L2("Rasgo","Feature"),react:L2("Reacción","Reaction"),leg:L2("Legendaria","Legendary")};
 const usesT=(c,x)=>x.rech?((c.rch||{})[x.id]===false?tx(`recarga ${x.rech}–6`,`recharge ${x.rech}–6`):tx(`lista · recarga ${x.rech}–6`,`ready · recharge ${x.rech}–6`))
   :x.uses>0?`${(c.u||{})[x.id]??x.uses}/${x.uses} ${x.per==="desc"?tx("por descanso","per rest"):tx("al día","per day")}`:"";
 /* Copias en combate (numeradas como hoy). Iniciativa: d20 + modificador de la hoja en cada copia, salvo que el DM escriba una */
 function addFromSheet(b,qty,init){qty=Math.min(20,Math.max(1,qty||1));const nm=short(b.name);
-  for(let k=1;k<=qty;k++)S.list.push({id:nid(),name:qty>1?`${nm} ${k}`:nm,type:b.type||"foe",init:init!=null?init:d20()+(b.init||0),mod:b.init||0,ac:b.ac,max:b.hp,hp:b.hp,temp:0,conds:[],fx:[],
+  for(let k=1;k<=qty;k++)S.list.push({id:nid(),name:qty>1?`${nm} ${k}`:nm,type:b.type||"foe",init:b.obj?null:init!=null?init:d20()+(b.init||0),mod:b.init||0,ac:b.ac,max:b.hp,hp:b.hp,temp:0,conds:[],fx:[],
     bid:b.id,u:Object.fromEntries(b.cards.filter(x=>x.uses>0).map(x=>[x.id,x.uses])),rch:Object.fromEntries(b.cards.filter(x=>x.rech).map(x=>[x.id,true])),lr:b.lr||0,la:b.la||0});
   if(!S.cur)S.cur=sorted()[0].id;dmToast("h",tx(`Se agregó ${esc(nm)}${qty>1?" ×"+qty:""} al combate`,`${esc(nm)}${qty>1?" ×"+qty:""} added to combat`))}
 /* Inicio del turno de una criatura del bestiario: vuelven sus acciones legendarias y tira d6 para cada recarga gastada */
@@ -668,11 +768,14 @@ function bUse(c,id,roll){const b=sheetOf(c),x=b&&b.cards.find(y=>y.id===id);if(!
   if(x.ab&&(x.dmg||x.sea))aoeOpen({src:nm,cx:x.id,n:e.dmg??"",ty:x.ty||"",ab:x.ab,dc:x.dc||"",half:!!x.half,sea:!!x.sea,rec:x.dmg?`${x.dmg} ${tyT(x.ty)}`:"",by:c.id})}
 /* Lo que se ve de la hoja en la tarjeta abierta */
 function bestCard(c){const b=sheetOf(c);if(!b)return"";
-  const sv=ABS.filter(a=>Number.isFinite((b.sv||{})[a])).map(a=>`${abT(a)} ${sgn(b.sv[a])}`).join(", "),rs=[...(b.res||[]).map(t=>tyT(t)),...(b.imm||[]).map(t=>tx("inmune a ","immune to ")+tyT(t))].join(", ");
+  const sv=ABS.filter(a=>Number.isFinite((b.sv||{})[a])).map(a=>`${abT(a)} ${sgn(b.sv[a])}`).join(", "),rs=[...(b.res||[]).map(t=>tyT(t)),...(b.resNm||[]).map(t=>tyT(t)+tx(" no mágico"," (nonmagical)")),...(b.imm||[]).map(t=>tx("inmune a ","immune to ")+tyT(t)),
+    ...(b.vul||[]).map(t=>tx("vulnerable a ","vulnerable to ")+tyT(t)),...(b.cimm||[]).map(t=>tx("inmune a ","immune to ")+condT(t).toLowerCase())].join(", "),sp=b.cards.some(x=>x.special),spOff=c.srR===S.round;
   const cnt=(k,lbl,v,max)=>max?`<div class="cnt"><b>${lbl} ${v}/${max}</b><button class="btn" data-bc="${c.id}" data-k="${k}" data-v="-1" aria-label="${lbl} −1">−</button><button class="btn" data-bc="${c.id}" data-k="${k}" data-v="1" aria-label="${lbl} +1">+</button></div>`:"";
-  return`<div class="bsh"><p class="note">${esc(tl2(b.speed))}${sv?` · ${tx("Salvaciones","Saves")} ${sv}`:""}${rs?` · ${tx("Resistencias","Resistances")}: ${esc(rs)}`:""}</p>
+  return`<div class="bsh"><p class="note">${b.size?esc(tl2(b.size))+" · ":""}${b.obj?tx("Objeto: sin turno · ","Object: no turn · "):""}${esc(tl2(b.speed))}${sv?` · ${tx("Salvaciones","Saves")} ${sv}`:""}${rs?` · ${tx("Resistencias","Resistances")}: ${esc(rs)}`:""}</p>
     ${cnt("la",tx("Acciones legendarias","Legendary actions"),c.la??0,b.la)}${cnt("lr",tx("Resistencia legendaria","Legendary resistance"),c.lr??0,b.lr)}
-    ${b.cards.map(x=>{const left=x.uses>0?((c.u||{})[x.id]??x.uses):1,off=left<=0||x.rech&&(c.rch||{})[x.id]===false||x.k==="leg"&&(c.la??0)<(x.cost||1),can=Number.isFinite(x.hit)||!!x.dmg,r=recOf(x),u=usesT(c,x);
+    ${sp?`<p class="note"><b>${tx(`Reacción especial de jefe: ${spOff?0:1}/1 esta ronda`,`Boss special reaction: ${spOff?0:1}/1 this round`)}</b> · ${tx("aparte de su reacción normal","apart from its normal reaction")}</p>`:""}
+    ${b.obj?`<label class="f">${tx("Alimenta a","Powers")}<select data-pw="${c.id}"><option value="">${tx("Nadie","Nobody")}</option>${sorted().filter(t=>t.id!==c.id&&t.type==="foe"&&!(sheetOf(t)||{}).obj).map(t=>`<option value="${t.id}" ${t.id===c.pw?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`:""}
+    ${b.cards.map(x=>{const left=x.uses>0?((c.u||{})[x.id]??x.uses):1,off=left<=0||x.rech&&(c.rch||{})[x.id]===false||x.k==="leg"&&(c.la??0)<(x.cost||1)||x.special&&spOff,can=Number.isFinite(x.hit)||!!x.dmg,r=recOf(x),u=usesT(c,x);
       return`<div class="bcd"><div><b>${esc(tl2(x.n))}</b> <span class="tag">${tl(KIND[x.k])}</span>${u?` <span class="tag">${esc(u)}</span>`:""}${r?`<span class="note" style="display:block">${esc(r)}</span>`:""}${x.note?`<span class="note" style="display:block">${esc(tl2(x.note))}</span>`:""}</div>
         <div class="row"><button class="btn primary" data-bu="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Usar","Use")}</button>${can?`<button class="btn" data-bu="${c.id}" data-x="${x.id}" data-roll="1" ${off?"disabled":""}>${tx("Tirar","Roll")}</button>`:""}${Number.isFinite(x.hit)?`<button class="btn" data-ba="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Atacar a…","Attack…")}</button>`:""}</div></div>`}).join("")}
     ${b.morale?`<p class="note"><b>${tx("Moral","Morale")}:</b> ${esc(tl2(b.morale))}</p>`:""}
@@ -701,9 +804,9 @@ const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${D
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
 
 /* ----- Editor de hojas: ED es una copia; cada casilla escribe su ruta (data-ef) sin redibujar; agregar o quitar cartas sí redibuja ----- */
-const EF={atk:["hit","dmg","ty","xd","xty","uses","per","note"],save:["ab","dc","dmg","ty","half","area","uses","per","rech","sea","note"],feat:["dmg","ty","uses","per","rech","note"],react:["uses","per","note"],leg:["cost","hit","ab","dc","dmg","ty","half","area","note"]};
+const EF={atk:["hit","dmg","ty","xd","xty","area","ranged","uses","per","note"],save:["ab","dc","dmg","ty","half","area","uses","per","rech","sea","energy","note"],feat:["dmg","ty","uses","per","rech","note"],react:["uses","per","special","note"],leg:["cost","hit","ab","dc","dmg","ty","half","area","energy","note"]};
 const EFL={hit:L2("Bono de ataque","Attack bonus"),dmg:L2("Daño (dados + mod.)","Damage (dice + mod.)"),ty:L2("Tipo","Type"),xd:L2("Daño extra","Extra damage"),xty:L2("Tipo extra","Extra type"),ab:L2("Salvación","Save"),dc:L2("CD","DC"),
-  half:L2("Mitad si supera","Half on a success"),area:L2("Área","Area"),uses:L2("Usos (0: sin límite)","Uses (0: unlimited)"),per:L2("Por","Per"),rech:L2("Recarga (5 = 5–6)","Recharge (5 = 5–6)"),cost:L2("Coste (1–3)","Cost (1–3)"),sea:L2("Kairoseki si falla","Seastone on a failure"),note:L2("Nota","Note")};
+  half:L2("Mitad si supera","Half on a success"),area:L2("Alcance o área","Reach or area"),ranged:L2("A distancia, rayo o proyectil","Ranged, ray or projectile"),energy:L2("Es energía: haz, rayo, láser o fuego","It's energy: beam, lightning, laser or fire"),special:L2("Reacción especial de jefe (1 por ronda)","Boss special reaction (1 per round)"),uses:L2("Usos (0: sin límite)","Uses (0: unlimited)"),per:L2("Por","Per"),rech:L2("Recarga (5 = 5–6)","Recharge (5 = 5–6)"),cost:L2("Coste (1–3)","Cost (1–3)"),sea:L2("Kairoseki si falla","Seastone on a failure"),note:L2("Nota","Note")};
 const NUMF=["hit","dc","uses","rech","cost","ac","hp","init","lr","la","moraleHp"];
 let ED=null,EDO=new Set();
 function edOpen(b){ED=JSON.parse(JSON.stringify(b||blank()));EDO=new Set();panOpen({k:"edit",title:tx("Hoja de criatura","Creature sheet")})}
@@ -711,19 +814,23 @@ function edField(path,f,x){const v=x[f],a=`data-ef="${path}.${f}"`,lb=tl(EFL[f])
   if(f==="ty"||f==="xty")return`<label>${lb}${tySel(a,v,tx("Sin tipo","No type"))}</label>`;
   if(f==="ab")return`<label>${lb}${abSel(a,v,tx("Ninguna","None"))}</label>`;
   if(f==="per")return`<label>${lb}<select ${a}><option value="dia" ${v!=="desc"?"selected":""}>${tx("día","day")}</option><option value="desc" ${v==="desc"?"selected":""}>${tx("descanso","rest")}</option></select></label>`;
-  if(f==="half"||f==="sea")return`<label class="ck w2"><input type="checkbox" ${a} ${v?"checked":""}>${lb}</label>`;
+  if(["half","sea","energy","special","ranged"].includes(f))return`<label class="ck w2"><input type="checkbox" ${a} ${v?"checked":""}>${lb}</label>`;
   if(f==="note"||f==="area")return`<label class="w2">${lb}<input ${a} value="${esc(tl2(v))}" maxlength="${f==="note"?300:60}"></label>`;
   return`<label>${lb}<input ${a} ${NUMF.includes(f)?`type="number" inputmode="numeric"`:`placeholder="1d8+3"`} value="${v??""}"></label>`}
 function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button data-edt="${k}" data-t="${t}" aria-pressed="${(b[k]||[]).includes(t)}">${tyT(t)}</button>`).join("")}</div>`;
   const inp=(f,lb,num,w)=>`<label class="${w||""}">${lb}<input data-ef="${f}" ${num?`type="number" inputmode="numeric"`:""} value="${esc(num?b[f]??"":tl2(b[f]))}"></label>`;
   return panTop(b.id?tx("Editar hoja","Edit sheet"):tx("Nueva hoja","New sheet"))+`
   <div class="fgrid">${inp("name",tx("Nombre","Name"),0,"w2")}<label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option></select></label>
-    ${inp("cr",tx("VD (0, 1/8, 1/4, 1/2, 1–30)","CR (0, 1/8, 1/4, 1/2, 1–30)"),0)}${inp("ac",tx("CA","AC"),1)}${inp("hp",tx("PV máx.","Max HP"),1)}${inp("init",tx("Mod. de iniciativa","Initiative mod."),1)}${inp("speed",tx("Velocidad","Speed"),0,"w2")}</div>
+    ${inp("cr",tx("VD (0, 1/8, 1/4, 1/2, 1–30)","CR (0, 1/8, 1/4, 1/2, 1–30)"),0)}${inp("ac",tx("CA","AC"),1)}${inp("hp",tx("PV máx.","Max HP"),1)}${inp("init",tx("Mod. de iniciativa","Initiative mod."),1)}${inp("speed",tx("Velocidad","Speed"),0,"w2")}${inp("size",tx("Tamaño (opcional)","Size (optional)"),0)}
+    <label>${tx("Fase siguiente","Next phase")}<select data-ef="next"><option value="">${tx("Ninguna","None")}</option>${BEST.list.filter(x=>x.id!==b.id&&x.type!=="env").map(x=>`<option value="${x.id}" ${x.id===b.next?"selected":""}>${esc(short(x.name))}</option>`).join("")}</select></label>
+    <label class="ck w2"><input type="checkbox" data-ef="obj" ${b.obj?"checked":""}>${tx("Objeto: sin turno ni PX (una antena, una puerta…)","Object: no turn or XP (an antenna, a door…)")}</label></div>
   <h3>${tx("Características y salvaciones","Ability scores and saves")}</h3>
   <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="ab.${a}" type="number" inputmode="numeric" value="${b.ab[a]??10}"></label>`).join("")}</div>
   <p class="note">${tx("Salvaciones competentes (vacío: el modificador)","Proficient saves (empty: the modifier)")}</p>
   <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="sv.${a}" type="number" inputmode="numeric" value="${b.sv[a]??""}" placeholder="${sgn(Math.floor(((b.ab[a]??10)-10)/2))}"></label>`).join("")}</div>
-  <h3>${tx("Resistencias","Resistances")}</h3>${chips("res")}<h3>${tx("Inmunidades","Immunities")}</h3>${chips("imm")}
+  <h3>${tx("Resistencias","Resistances")}</h3>${chips("res")}<h3>${tx("Resistencias solo a daño no mágico","Resistances to nonmagical damage only")}</h3>${chips("resNm")}
+  <h3>${tx("Inmunidades","Immunities")}</h3>${chips("imm")}<h3>${tx("Vulnerabilidades (el doble)","Vulnerabilities (double)")}</h3>${chips("vul")}
+  <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${CONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>
   <div class="fgrid">${inp("lr",tx("Resist. legendarias al día","Legendary resist. per day"),1)}${inp("la",tx("Acciones legendarias por ronda","Legendary actions per round"),1)}
     ${inp("morale",tx("Moral (nota)","Morale (note)"),0,"w2")}${inp("moraleHp",tx("Avisar bajo estos PV","Warn below this HP"),1)}${inp("flavor",tx("Línea épica (crónica)","Epic line (chronicle)"),0,"w2")}</div>
   <h3>${tx("Cartas","Cards")} (${b.cards.length})</h3>
@@ -734,15 +841,15 @@ function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button 
   <div class="row"><button class="btn primary big" data-pan="edsave">${tx("Guardar hoja","Save sheet")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`}
 function edSet(path,el){const ks=path.split("."),last=ks.pop();let o=ED;for(const k of ks)o=o[k];const f=last,raw=el.type==="checkbox"?el.checked:el.value;
   if(el.type==="checkbox")o[f]=raw;else if(NUMF.includes(f)||ks[0]==="ab"||ks[0]==="sv"){const n=parseInt(raw,10);if(isNaN(n))delete o[f];else o[f]=n}
-  else o[f]=["name","speed","flavor","morale","n","note","area"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
+  else o[f]=["name","speed","flavor","morale","n","note","area","size"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
 
 /* ----- Daño en área: varias criaturas, salvación opcional, mitad si supera, kairoseki y fuente. Las enlazadas (jugadores y Fluffy) reciben el golpe en su teléfono ----- */
 function aoeOpen(o={}){panOpen({k:"aoe",title:tx("Daño en área","Area damage"),src:o.src||"",n:o.n??"",ty:o.ty||"",ab:o.ab||"",dc:o.dc??"",half:o.half!==false,sea:!!o.sea,rec:o.rec||"",by:o.by||"",cx:o.cx||"",sel:{},sv:{},roll:{}})}
-function aoeRow(c){const P=PANEL,on=!!P.sel[c.id],l=linkOf(c),b=sheetOf(c),n=parseInt(P.n,10),r=resOf(b,P.ty),s=P.sv[c.id];
+function aoeRow(c){const P=PANEL,on=!!P.sel[c.id],l=linkOf(c),b=sheetOf(c),n=parseInt(P.n,10),r=resOf(b,P.ty,P.mag),s=P.sv[c.id];
   let body="";if(on){if(l)body=`<span class="note">${tx("Se envía a su teléfono: tira su propia salvación","Sent to their phone: they roll their own save")}</span>`;
     else{const v=n>=0?aoeDmg(n,{saved:P.ab?s==="ok":false,half:P.half,r}):null;
       body=(P.ab?`<div class="row"><button class="btn" data-aor="${c.id}" data-r="roll">${tx("Tirar","Roll")} (${sgn(svB(b,P.ab))})</button><button class="btn" data-aor="${c.id}" data-r="ok" aria-pressed="${s==="ok"}">${tx("Superó","Saved")}</button><button class="btn" data-aor="${c.id}" data-r="ko" aria-pressed="${s==="ko"}">${tx("Falló","Failed")}</button></div>`:"")
-        +`<span class="note">${P.roll[c.id]?P.roll[c.id]+" · ":""}${v==null||P.ab&&!s?tx("Falta el resultado","Result missing"):`→ <b>${v}</b>${r==="imm"?tx(" (inmune)"," (immune)"):r==="res"?tx(" (resistente: la mitad)"," (resistant: half)"):""}${P.ab&&s==="ok"?(P.half?tx(" · superó: la mitad"," · saved: half"):tx(" · superó: nada"," · saved: nothing")):""}`}</span>`}}
+        +`<span class="note">${P.roll[c.id]?P.roll[c.id]+" · ":""}${v==null||P.ab&&!s?tx("Falta el resultado","Result missing"):`→ <b>${v}</b>${rTag(r)}${P.ab&&s==="ok"?(P.half?tx(" · superó: la mitad"," · saved: half"):tx(" · superó: nada"," · saved: nothing")):""}`}</span>`}}
   return`<div class="aor"><label class="ck"><input type="checkbox" data-aosel="${c.id}" ${on?"checked":""}><b>${esc(c.name)}</b> <span class="tag ${c.type==="foe"?"foe":""}">${tl(TYPE[c.type])}</span></label>${body}</div>`}
 function aoeMissing(){const P=PANEL;return!P.ab?[]:sorted().filter(c=>P.sel[c.id]&&!linkOf(c)&&!P.sv[c.id]).map(c=>c.name)}
 function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=sorted().some(c=>P.sel[c.id]);
@@ -753,7 +860,8 @@ function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=sorted
     <label>${tx("Salvación","Save")}${abSel('id="ao-ab" data-ao="ab"',P.ab,tx("Sin salvación","No save"))}</label>
     <label>${tx("CD","DC")}<input id="ao-dc" data-ao="dc" type="number" inputmode="numeric" value="${P.dc}"></label>
     <label class="ck w2"><input type="checkbox" data-ao="half" ${P.half?"checked":""}>${tx("Mitad si supera","Half on a success")}</label>
-    <label class="ck w2"><input type="checkbox" data-ao="sea" ${P.sea?"checked":""}>${tx("Aplica kairoseki a quienes fallen","Seastone on those who fail")}</label></div>
+    <label class="ck w2"><input type="checkbox" data-ao="sea" ${P.sea?"checked":""}>${tx("Aplica kairoseki a quienes fallen","Seastone on those who fail")}</label>
+    <label class="ck w2"><input type="checkbox" data-ao="mag" ${P.mag?"checked":""}>${tx("Mágico o con Haki","Magical or with Haki")}</label></div>
     ${P.rec?`<p class="note">${tx("Tira","Roll")} ${esc(P.rec)}</p>`:""}
     <div class="row"><button class="btn" data-aoall="foe">${tx("Todos los enemigos","All enemies")}</button><button class="btn" data-aoall="pc">${tx("Todos los jugadores","All players")}</button><button class="btn" data-aoall="">${tx("Nadie","Nobody")}</button></div>
     ${sorted().map(aoeRow).join("")}
@@ -762,7 +870,7 @@ function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=sorted
 function aoeGo(){const P=PANEL,n=parseInt(P.n,10),dc=parseInt(P.dc,10)||0,out=[];let need=false;
   for(const c of sorted()){if(!P.sel[c.id])continue;const l=linkOf(c);
     if(l){if(sendHit(c,l,{n,type:P.ty,save:P.ab,dc,half:P.half,src:P.src,sea:P.sea}))out.push(`${esc(c.name)}: ${tx("enviado","sent")}`);else need=true;continue}
-    const b=sheetOf(c),saved=P.ab?P.sv[c.id]==="ok":null,v=aoeDmg(n,{saved,half:P.half,r:resOf(b,P.ty)});
+    const b=sheetOf(c),saved=P.ab?P.sv[c.id]==="ok":null,v=aoeDmg(n,{saved,half:P.half,r:resOf(b,P.ty,P.mag)});
     const extra=hurt(c,v,P.ty,{aoe:true,...(P.ab?{saved}:{}),...(P.src?{src:P.src}:{}),...(P.cx?{cx:P.cx}:{})});out.push(`${esc(c.name)}: <b>${v}</b>${P.ab?` (${saved?tx("superó","saved"):tx("falló","failed")})`:""}${extra.length?" · "+extra.join(" · "):""}`)}
   panClose();save();render();dmToast("d",(P.src?`<b>${esc(P.src)}</b><br>`:"")+out.join("<br>")+(need?"<br>"+tx("Sin sesión de DM no se puede avisar a los jugadores","Without a DM session the players can't be notified"):""))}
 
@@ -802,7 +910,7 @@ const hitCards=c=>{const b=sheetOf(c);return b?b.cards.filter(x=>Number.isFinite
 const parOf=c=>{const b=sheetOf(c);if(!b)return[];return b.cards.filter(x=>x.k==="react").map(x=>{const m=/\+\s*(\d+)\s*(CA|AC)\b/.exec(tl2(x.note)||"")||/\+\s*(\d+)\s*(CA|AC)\b/.exec(x.note&&x.note.es||"");return m?{x,n:+m[1]}:null}).filter(Boolean)};
 const akItem=(cx,tid,rng=false)=>({cx,tid:tid||"",tot:"",nat:null,crit:false,n:"",xn:"",mag:false,par:0,roll:"",rng});
 /* A distancia, rayo o proyectil (lo propone la carta: alcance "80/320 pies", ballesta, arco, rayo, láser): el teléfono ofrece entonces reacciones como Bloqueo de energía */
-const rngOf=(c,cx)=>{const x=hitCards(c).find(y=>y.id===cx);if(!x)return false;const t=[x.n,x.note].map(v=>!v?"":typeof v==="string"?v:`${v.es||""} ${v.en||""}`).join(" ");return/\d+\s*\/\s*\d+\s*(pies|ft)|rayo|láser|laser|\bray\b|ballesta|crossbow|\barco\b|\bbow\b|proyectil|projectile/i.test(t)};
+const rngOf=(c,cx)=>{const x=hitCards(c).find(y=>y.id===cx);if(!x)return false;if(x.ranged)return true;const t=[x.n,x.note].map(v=>!v?"":typeof v==="string"?v:`${v.es||""} ${v.en||""}`).join(" ");return/\d+\s*\/\s*\d+\s*(pies|ft)|rayo|láser|laser|\bray\b|ballesta|crossbow|\barco\b|\bbow\b|proyectil|projectile/i.test(t)};
 function akOpen(c,cx){const L=sorted().filter(t=>t.id!==c.id),t=L.find(t=>c.type==="foe"?t.type!=="foe":t.type==="foe")||L[0];panOpen({k:"atk",title:tx("Atacar a…","Attack…"),by:c.id,q:[akItem(cx,t?t.id:"",rngOf(c,cx))]})}
 function akView(it,c){const x=hitCards(c).find(y=>y.id===it.cx),t=S.list.find(y=>y.id===it.tid),tot=parseInt(it.tot,10),n=parseInt(it.n,10),xn=parseInt(it.xn,10);
   const l=t&&linkOf(t),ac=t&&t.ac!=null?t.ac+(it.par||0):null,res=t&&!l&&ac!=null&&Number.isFinite(tot)?atkRes(tot,it.nat,ac):"";return{x,t,l,tot,n:n>=0?n:0,xn:xn>=0?xn:0,ac,res}}
@@ -822,7 +930,7 @@ function akHtml(){const P=PANEL,c=S.list.find(y=>y.id===P.by);if(!c)return panTo
       ${pars.map(p=>`<button class="btn" data-akp="${i}" data-n="${p.n}" aria-pressed="${it.par===p.n}">${esc(tl2(p.x.n))}: +${p.n} ${tx("CA","AC")}</button>`).join("")}
       <span class="note">${!v.t?tx("Elige el objetivo","Pick the target"):v.l?tx("Su teléfono compara con su CA y le ofrece sus reacciones","Their phone compares with their AC and offers their reactions")
         :v.ac==null?tx("Sin CA anotada","No AC set"):!Number.isFinite(v.tot)?tx(`CA ${v.ac}: falta el total`,`AC ${v.ac}: total missing`)
-        :v.res==="hit"?tx(`Acierta contra CA ${v.ac}`,`Hits AC ${v.ac}`)+(it.nat===20?tx(" (20 natural)"," (natural 20)"):"")+` · <b>${aoeDmg(v.n,{r:resOf(sheetOf(v.t),v.x&&v.x.ty)})+aoeDmg(v.xn,{r:resOf(sheetOf(v.t),v.x&&v.x.xty)})}</b> ${tx("de daño","damage")}`
+        :v.res==="hit"?tx(`Acierta contra CA ${v.ac}`,`Hits AC ${v.ac}`)+(it.nat===20?tx(" (20 natural)"," (natural 20)"):"")+` · <b>${aoeDmg(v.n,{r:resOf(sheetOf(v.t),v.x&&v.x.ty,it.mag)})+aoeDmg(v.xn,{r:resOf(sheetOf(v.t),v.x&&v.x.xty,it.mag)})}</b> ${tx("de daño","damage")}`
         :tx(`Falla contra CA ${v.ac}`,`Misses AC ${v.ac}`)+(it.nat===1?tx(" (1 natural)"," (natural 1)"):"")}</span></div>`}).join("")
   +`<div class="row"><button class="btn" data-pan="akadd">${tx("Agregar otro ataque","Add another attack")}</button></div>
     <button class="btn primary big" data-pan="akgo" ${ok?"":"disabled"}>${P.q.length>1?tx(`Enviar los ${P.q.length} en orden`,`Send all ${P.q.length} in order`):tx("Enviar","Send")}</button>`}
@@ -831,6 +939,7 @@ function atkOf(c,v,it,nm){const hid=hiddenFoe(c);return{id:nid(),kind:"attack",t
   src:hideTxt(nm,false).slice(0,40),by:hid?"":c.name,byN:hid?foeNums()[c.id].n:0,ranged:!!it.rng,magic:!!it.mag,pet:v.l.kind==="pet",at:Date.now()}}
 /* Gasta usos, recarga o acciones legendarias de una carta (lo mismo que Usar) */
 function bSpend(c,x,nm){c.u=c.u||{};c.rch=c.rch||{};
+  if(x.special){if(c.srR===S.round){dmToast("d",tx(`${esc(c.name)} ya usó su reacción especial de jefe esta ronda`,`${esc(c.name)} already used its boss special reaction this round`));return false}c.srR=S.round}
   if(x.k==="leg"){const k=x.cost||1;if((c.la??0)<k){dmToast("d",tx(`A ${esc(c.name)} no le quedan acciones legendarias para ${esc(nm)}`,`${esc(c.name)} doesn't have legendary actions left for ${esc(nm)}`));return false}c.la-=k}
   if(x.uses>0){if((c.u[x.id]??x.uses)<=0)return false;c.u[x.id]=(c.u[x.id]??x.uses)-1}
   if(x.rech){if(c.rch[x.id]===false)return false;c.rch[x.id]=false}return true}
@@ -840,7 +949,7 @@ function akGo(){const P=PANEL,c=S.list.find(y=>y.id===P.by);if(!c)return;const o
     if(v.l){const h=atkOf(c,v,it,nm);
       (send[v.l.char]=send[v.l.char]||{l:v.l,L:[]}).L.push({h,t:v.t});continue}
     if(it.par){const p=parOf(v.t).find(p=>p.n===it.par);if(p)clog({k:"react",m:tl2(p.x.n),a:v.t.name})}
-    if(v.res==="hit"){const b=sheetOf(v.t),d=aoeDmg(v.n,{r:resOf(b,v.x.ty)})+aoeDmg(v.xn,{r:resOf(b,v.x.xty)}),ex=hurt(v.t,d,v.x.ty||"",{src:nm,cx:v.x.id,...(it.crit?{crit:true}:{})});
+    if(v.res==="hit"){const b=sheetOf(v.t),d=aoeDmg(v.n,{r:resOf(b,v.x.ty,it.mag)})+aoeDmg(v.xn,{r:resOf(b,v.x.xty,it.mag)}),ex=hurt(v.t,d,v.x.ty||"",{src:nm,cx:v.x.id,...(it.crit?{crit:true}:{})});
       out.push(tx(`${esc(nm)} acierta a ${esc(v.t.name)} (${v.tot} contra CA ${v.ac}): <b>${d}</b> de daño`,`${esc(nm)} hits ${esc(v.t.name)} (${v.tot} vs AC ${v.ac}): <b>${d}</b> damage`)+(ex.length?" · "+ex.join(" · "):""))}
     else{clog({k:"atk",target:v.t.name,res:"miss",tot:v.tot,ac:v.ac,cx:v.x.id});out.push(tx(`${esc(nm)} falla contra ${esc(v.t.name)} (${v.tot} contra CA ${v.ac})`,`${esc(nm)} misses ${esc(v.t.name)} (${v.tot} vs AC ${v.ac})`))}}
   /* Un solo envío por teléfono (jugador y su mascota juntos): el primero en hit y los demás en more, en orden */
@@ -884,6 +993,8 @@ function bestMig(){let ch=false;const CR={"b-zahir":"11","b-lysander":"6","b-gri
     items:[{bid:"b-zahir",q:1},{bid:"b-lysander",q:1},{bid:"b-grisk",q:1},{bid:"b-grask",q:1},{bid:"b-capa",q:4}],
     note:L2("Tejados y muelle del puerto: alturas de 10 a 20 pies, toldos, cajas para cobertura media, el agua a un lado (peligrosa para Codel, Kalgo y Sungsopp).","Harbor rooftops and dock: heights of 10 to 20 feet, awnings, crates for half cover, the water on one side (dangerous for Codel, Kalgo and Sungsopp)."),
     loot:L2("Botín del PDF original convertido a berries","Loot from the original PDF converted to berries")});BEST.encPre=1;ch=true}
+  /* pre2: Hammer y sus máquinas y Zephrael en dos fases (solo las que falten: nunca pisa una hoja que el DM editó) */
+  if(!BEST.pre2){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSheets2().filter(b=>b.type!=="env"&&!have.has(b.id)));BEST.pre2=1;ch=true}
   BEST.enc=BEST.enc||[];return ch}
 let eOpen=null,encPet=false;
 function encHtml(){const E=BEST.enc||[];return`<div class="list">${E.map(e=>{const o=eOpen===e.id,xp=encXp(e),{k}=diffOf(xp,party(encPet)),n=e.items.reduce((a,it)=>a+(it.q||0),0);
@@ -970,6 +1081,8 @@ const NARR={es:{
   rech:["{a} recupera fuerzas para {m}.","{m} vuelve a estar lista para {a}.","{a} prepara de nuevo {m}.","El brillo en los ojos de {a} anuncia {m}.","{a} se prepara para repetir {m}.","{m} se recarga en manos de {a}.","{a} vuelve a tener {m} a mano.","Cuidado: {a} tiene otra vez {m}."],
   rechKo:["{m} todavía no está lista para {a}.","{a} no logra recuperar {m}.","{m} sigue agotada para {a}.","{a} jadea: {m} tendrá que esperar.","{m} no se recarga para {a}.","{a} busca {m}, pero aún no.","Por ahora, {a} no puede repetir {m}.","{m} queda fuera del alcance de {a}."],
   flee:["{t} huye del combate.","{t} da media vuelta y escapa.","{t} desaparece entre la confusión.","Con miedo, {t} se retira a toda prisa.","{t} abandona la pelea.","{t} escapa como puede.","{t} se escabulle lejos de la batalla.","{t} no quiere más y huye."],
+  pwOff:["La antena cae y {t} se apaga.","{a} se rompe y {t} queda inmóvil, sin señal.","Sin la señal de {a}, {t} se desploma como un muñeco.","Chispas en la pared: {a} cae y {t} se apaga.","El enlace se corta: {t} se queda congelado."],
+  pwOn:["{a} vuelve a transmitir y {t} se reactiva.","Hammer repara {a}: los ojos de {t} se encienden otra vez.","La señal regresa y {t} vuelve a moverse.","{t} recupera la señal de {a} y vuelve a la pelea."],
   surr:["{t} arroja sus armas y se rinde.","{t} levanta las manos: se rinde.","{t} se arrodilla y pide clemencia.","{t} acepta la derrota.","{t} se entrega.","Sin fuerzas, {t} se rinde.","{t} suelta el arma: se acabó la pelea.","{t} reconoce que ha perdido."],
   euUp:["La hoja de {a} se enciende en {x}.","El filo de energía de {a} crece hasta {x}.","{a} ruge y su hoja responde: {x}.","La euforia de {a} se vuelve luz: la hoja llega a {x}.","Chispas por todas partes: la hoja de {a} ya es {x}.","El combate alimenta a {a}, y su hoja sube a {x}.","La Hoja del Coloso de {a} late más fuerte: {x}.","{a} se entrega a la pelea y la hoja estalla en {x}."],
   euDragon:["¡La hoja de {a} toma forma de dragón!","¡Un dragón de luz se enrosca en la hoja de {a}!","La euforia de {a} llega al máximo: ¡la hoja es un dragón!","¡{a} alza un dragón de energía que ilumina todo el campo!","El rugido de {a} despierta al dragón de su hoja.","¡Dragón! La hoja de {a} arde como nunca."],
@@ -1021,6 +1134,8 @@ en:{
   rech:["{a} regains strength for {m}.","{m} is ready again for {a}.","{a} readies {m} once more.","The gleam in {a}'s eyes announces {m}.","{a} is ready to repeat {m}.","{m} recharges in {a}'s hands.","{a} has {m} at hand again.","Careful: {a} has {m} again."],
   rechKo:["{m} isn't ready yet for {a}.","{a} fails to recover {m}.","{m} is still spent for {a}.","{a} pants: {m} will have to wait.","{m} doesn't recharge for {a}.","{a} reaches for {m}, but not yet.","For now, {a} can't repeat {m}.","{m} stays out of {a}'s reach."],
   flee:["{t} flees the fight.","{t} turns tail and escapes.","{t} vanishes in the confusion.","Frightened, {t} retreats in a hurry.","{t} abandons the fight.","{t} escapes however they can.","{t} slips away from the battle.","{t} has had enough and runs."],
+  pwOff:["The antenna falls and {t} shuts down.","{a} breaks and {t} freezes, with no signal.","Without {a}'s signal, {t} collapses like a puppet.","Sparks on the wall: {a} falls and {t} goes dark.","The link is cut: {t} freezes in place."],
+  pwOn:["{a} transmits again and {t} reactivates.","Hammer repairs {a}: {t}'s eyes light up again.","The signal returns and {t} moves again.","{t} gets {a}'s signal back and rejoins the fight."],
   surr:["{t} throws down their weapons and surrenders.","{t} raises their hands: they surrender.","{t} kneels and begs for mercy.","{t} accepts defeat.","{t} gives up.","Out of strength, {t} surrenders.","{t} drops their weapon: it's over for them.","{t} admits they've lost."],
   euUp:["{a}'s blade ignites into {x}.","{a}'s energy edge grows to {x}.","{a} roars and the blade answers: {x}.","{a}'s euphoria turns to light: the blade reaches {x}.","Sparks everywhere: {a}'s blade is now {x}.","The fight feeds {a}, and the blade rises to {x}.","{a}'s Colossus Blade beats stronger: {x}.","{a} gives in to the fight and the blade bursts into {x}."],
   euDragon:["{a}'s blade takes the shape of a dragon!","A dragon of light coils around {a}'s blade!","{a}'s euphoria peaks: the blade is a dragon!","{a} raises an energy dragon that lights up the whole field!","{a}'s roar wakes the dragon in the blade.","Dragon! {a}'s blade burns like never before."],
@@ -1106,6 +1221,7 @@ function buildCron(cid){const E=cronEvents(cid),P=NARR[look.lang]||NARR.es,F=FLV
       case"dp":return fill(pk("dp"),{t:e.a});
       case"sea":{const t=e.o==="dm"?e.target:e.a;if(e.o!=="dm"&&E.some(x=>x.o==="dm"&&x.k==="sea"&&x.tid===e.tid&&x.target===t))return"";return fill(pk(e.on?"seaOn":"seaOff"),{t})}
       case"flee":return fill(pk(e.f==="surr"?"surr":"flee"),{t:e.target});
+      case"pw":return fill(pk(e.on?"pwOn":"pwOff"),{t:e.target,a:e.a});
       default:return""}};
   /* Prólogo */
   const main=foes.map(w=>({w,b:w.bid&&BEST.list.find(x=>x.id===w.bid)})).sort((x,y)=>((y.b&&y.b.hp)||0)-((x.b&&x.b.hp)||0))[0];
@@ -1218,7 +1334,8 @@ function panInput(e){const el=e.target;if(!PANEL||!el.closest||!el.closest("#pan
   if(PANEL.k==="atk"&&el.dataset.ak){const it=PANEL.q[+el.dataset.i],f=el.dataset.ak;if(!it)return;it[f]=el.type==="checkbox"?el.checked:el.value;if(f==="tot"){it.nat=null;it.roll=""}if(f==="cx"||f==="tid")it.par=0;if(f==="cx")it.rng=rngOf(S.list.find(y=>y.id===PANEL.by),it.cx);drawPan();return}
   if(PANEL.k==="aoe"){const f=el.dataset.ao;if(f)PANEL[f]=el.type==="checkbox"?el.checked:el.value;else if(el.dataset.aosel)PANEL.sel[el.dataset.aosel]=el.checked;else return;drawPan()}}
 document.addEventListener("input",e=>{if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")panInput(e)});
-document.addEventListener("change",e=>{const sh=e.target.dataset&&e.target.dataset.show;if(sh){const c=S.list.find(x=>x.id===sh);if(c){c.show=e.target.checked;foeNums();save();render()}return}if(e.target.dataset&&e.target.dataset.encpet!=null){encPet=e.target.checked;render();return}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")panInput(e)});
+document.addEventListener("change",e=>{const pw=e.target.dataset&&e.target.dataset.pw;if(pw){const c=S.list.find(x=>x.id===pw);if(c){c.pw=e.target.value||null;c.pwOff=false;save();render()}return}
+  const sh=e.target.dataset&&e.target.dataset.show;if(sh){const c=S.list.find(x=>x.id===sh);if(c){c.show=e.target.checked;foeNums();save();render()}return}if(e.target.dataset&&e.target.dataset.encpet!=null){encPet=e.target.checked;render();return}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")panInput(e)});
 document.addEventListener("toggle",e=>{const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){if(e.target.open)EDO.add(+o);else EDO.delete(+o)}},true);
 /* Partes de la tarjeta: "enviado" hasta que cambian los PV en vivo, aviso de moral y salvación de concentración pendiente */
 function sentTag(c,lv){const s=SENT[c.id];if(!s)return"";const l=linkOf(c),a=l&&(LIVE.state[l.char]||{}).hitAck;if(a&&s.at&&(+a.at||0)>s.at){delete SENT[c.id];return""}if(lv&&s.hp!=null&&lv.hp!==s.hp){delete SENT[c.id];return""}return`<div class="conds"><span class="tag live">${tx("Golpe enviado","Hit sent")}</span></div>`}
@@ -1233,8 +1350,8 @@ document.addEventListener("click",e=>{
   if(d.open){open=open===d.open?null:d.open;armed=null;render();return}
   if(d.dmg||d.heal||d.temp){const id=d.dmg||d.heal||d.temp,c=find(id),n=num("n-"+id);$("n-"+id).value="";if(n==null||n<0)return;
     const nm=esc(c.name),left=()=>tx(`Le quedan ${c.hp} / ${c.max} PV`,`${c.hp} / ${c.max} HP left`);
-    if(d.dmg){const ty=$("ty-"+id).value,r=resOf(sheetOf(c),ty),v=r==="imm"?0:r==="res"?Math.floor(n/2):n,ex=hurt(c,v,ty);
-      dmToast("d",tx(`${nm} recibió <b>${v}</b> de ${dmgName(ty)}`,`${nm} took <b>${v}</b> ${dmgName(ty)}`)+(r?` (${r==="imm"?tx("inmune","immune"):tx(`resistente: ${n} → ${v}`,`resistant: ${n} → ${v}`)})`:"")+" · "+left()+(ex.length?"<br>"+ex.join("<br>"):""))}
+    if(d.dmg){const ty=$("ty-"+id).value,mg=$("mg-"+id),r=resOf(sheetOf(c),ty,mg&&mg.checked),v=aoeDmg(n,{r}),ex=hurt(c,v,ty);
+      dmToast("d",tx(`${nm} recibió <b>${v}</b> de ${dmgName(ty)}`,`${nm} took <b>${v}</b> ${dmgName(ty)}`)+(r?` (${r==="imm"?tx("inmune","immune"):r==="vul"?tx(`vulnerable: ${n} → ${v}`,`vulnerable: ${n} → ${v}`):tx(`resistente: ${n} → ${v}`,`resistant: ${n} → ${v}`)})`:"")+" · "+left()+(ex.length?"<br>"+ex.join("<br>"):""))}
     else if(d.heal){const h0=c.hp;applyHeal(c,n);clog({k:"heal",target:c.name,n:c.hp-h0});dmToast("h",tx(`${nm} recuperó <b>${c.hp-h0}</b> PV · Ahora tiene ${c.hp} / ${c.max} PV`,`${nm} regained <b>${c.hp-h0}</b> HP · Now at ${c.hp} / ${c.max} HP`))}
     else{c.temp=n;clog({k:"temp",target:c.name,n});dmToast("t",tx(`${nm} tiene <b>${n}</b> PV temporales`,`${nm} has <b>${n}</b> temporary HP`))}save();render();return}
   if(d.fxadd){const c=find(d.fxadd),n=$("fxn-"+c.id).value.trim().slice(0,40),v=$("fxd-"+c.id).value,own=$("fxo-"+c.id).value;if(!n)return;
@@ -1265,7 +1382,7 @@ document.addEventListener("click",e=>{
   if(act==="next"||act==="prev"){const L=sorted();if(!L.length)return;let i=L.findIndex(c=>c.id===S.cur);
     for(let k=0;k<L.length;k++){i+=act==="next"?1:-1;
       if(i>=L.length){i=0;S.round++}if(i<0){i=L.length-1;S.round=Math.max(1,S.round-1)}
-      if(L[i].hp>0||L[i].type==="pc")break}
+      if(turnable(L[i]))break}
     turnTo(L[i].id,act==="next");armed=null;save();render();return}
   /* Avanzar tiempo: descuenta los efectos del DM y avisa a los teléfonos de los jugadores (combat/live.adv) */
   if(act==="adv"){const m=+d.m,L=[];for(const c of S.list)for(const x of c.fx||[]){if(x.t==="r"){x.left-=10*m;if(x.left<=0)L.push([c,x])}else if(x.t==="start"||x.t==="end")L.push([c,x])}
