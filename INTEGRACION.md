@@ -27,10 +27,11 @@ No hay servidor propio, build ni dependencias: son páginas estáticas en GitHub
 | `progresion.js` | `PCLASS`, `PSUB`, `FEATS`, `PROG_NOTES`: progresión de clases y subclases hasta nivel 20, dotes y lo que no se pudo determinar. Lo usa la subida de nivel. | Sí |
 | `explicaciones.js` | Objeto global `EXPL`: explicaciones largas de estadísticas, estados y rasgos, en los dos idiomas. | Sí |
 | `mesa.html` | Pantalla de mesa (solo lectura, para una tele o tableta en horizontal): orden de iniciativa, PV de los jugadores, franjas de estado de los enemigos, lo último del combate, reloj de turno y la crónica al terminar. Lee `combat/live` y `combat/chronicle`. | Sí |
-| `entregas.js` | `grantPatch` y `prestPatch`: arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usan `index.html` (Mesa) y `dm.html` (Recompensas). | Sí |
+| `entregas.js` | `grantPatch`, `prestPatch`, `petPatch` y `petBest` (Fluffy se va o vuelve): arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usan `index.html` (Mesa) y `dm.html` (Recompensas). | Sí |
 | `sw.js` | Service worker: guarda las páginas para abrirlas sin conexión (ver 7, Despliegue). | Sí |
 | `manifest.json`, `imagenes/icono/` | Ícono e información de la app instalable ("Mesa de Combate", nombre corto "Mesa"). | Sí |
 | `imagenes/` | Por personaje: `<id>-retrato.jpg` (384 px), `<id>-mini.jpg` (96 px) y `<id>-cartel.jpg` (756×1008). `<id>` es la clave del personaje (`udon`, `codel`, `kalgo`, `sungsopp`, `ryuga`). | Sí |
+| `imagenes/armas/` | Fotos de armas `<personaje>-<arma>.jpg` (por ejemplo `udon-sc.jpg`, `ryuga-coloso.jpg`; claves en su `README.md`). La app muestra Ver arma solo si la imagen existe. | Sí (las `.jpg`; el README no) |
 | `personajes/*.md` | Una ficha por personaje (`<nombre>.md`, `<nombre>-fruta.md`, `<nombre>-rol.md`) con los datos y las decisiones del DM. Es la fuente de verdad desde la que se arma `CHARS`. | **No** (solo en la PC del DM) |
 | `firestore.rules` | Copia de las reglas publicadas en la consola de Firebase (ver sección 6). | **No** (copiadas abajo) |
 | `INTEGRACION.md` | Este documento. | Sí |
@@ -172,6 +173,7 @@ Campos principales (la app ignora o corrige cualquier campo desconocido o de tip
 | `ccid` | string | `cid` del combate al que pertenece `clog`. |
 | `concN` | string | Nombre de lo que concentra (solo para mostrarlo en `dm.html`; la app no lo lee). |
 | `hitAck` | objeto o `null` | Respuesta al último ataque del DM (ver 4.12): `{id, res, dmg, ac, pet, at}`. `res`: `"hit"`, `"miss"`, `"deflected"`, `"halved"` o `"void"` (el jugador tocó "El DM se equivocó"). |
+| `rx` | `{leave, cast, allyRoll, energy}` | Nombres de las reacciones que el personaje tiene listas ahora para cada disparador (ver 4.14). Lo escribe el teléfono en cada guardado. |
 | `eu` | número 0–6 | Euforia de la Hoja del Coloso (solo Ryuga): 0–1 Chispa, 2–3 Llama, 4–5 Tormenta, 6 Dragón. |
 | `wield` | `"kanabo"` o `"coloso"` | Arma a dos manos que empuña Ryuga. |
 | `lit` | boolean | La hoja está encendida (el kairoseki o el agua la apagan). |
@@ -245,6 +247,10 @@ Nivel, prestigio, Haki comprado, entregas del DM y el flujo de subida de nivel. 
 | `furyOpen` | número (fecha) | DM | El DM permitió cambiar las técnicas de furia. |
 | `hit` | objeto | DM (`dm.html`) | Golpe para el jugador (ver 4.10): `{id, n, type, save, dc, half, src, sea, pet, crit, at}`. Con `kind: "attack"`, un ataque contra su CA (ver 4.12): `{id, kind, total, nat, crit, n, type, extra, src, by, byN, ranged, magic, pet, at, more}` (`ranged`: a distancia, rayo o proyectil). |
 | `sea` | objeto | DM (`dm.html`) | Kairoseki desde el panel (ver 4.10): `{on, id, temp, at}`. |
+| `hit` con `kind: "react"` | objeto | DM (`dm.html`) | Aviso de reacción (ver 4.14): `{id, kind: "react", trigger, by, byN, pet, at}`. `trigger`: `"leave"` (un enemigo sale de su alcance) o `"cast"` (lanza un conjuro o técnica a 5 pies). `by` / `byN`: como en los ataques (oculto = `by: ""` y `byN` = número de enemigo). Un golpe de área puede llevar en `more` un aviso `"cast"` para el mismo jugador. |
+| `hit.energy` | boolean | DM (`dm.html`) | El golpe es de energía (haz, rayo, láser o fuego): el teléfono ofrece Bloqueo de energía antes del daño (ver 4.14). |
+| `pet` | `"gone"` o `""` | DM | Solo `progress/sungsopp`: Fluffy se fue con su dueño (ver 4.15). La app oculta la mascota (sus datos en `state.comp` se conservan). |
+| `grants[].w` | string | DM | Entrega de un arma: la clave del arma del personaje (Fama: `"fama"`). El objeto queda enlazado y equipado; `q` negativo la quita. |
 
 Ejemplo:
 
@@ -308,6 +314,7 @@ Ejemplo:
 ```
 
 - **Escribe**: solo el DM (`dm.html`).
+- Campos nuevos (30-11-2026): `kind` también puede ser `"env"` (el entorno, como La arena de escombros: en `cur`, `next` y `order`, siempre con `name: ""` y sin `band`; los teléfonos y la pantalla de mesa lo muestran como "El cielo" / "The sky"; **nunca es un enemigo**). `intro`: `{id, es, en}` o `null`, el aviso de apertura del encuentro para los teléfonos (solo en la ronda 1; cada teléfono lo muestra una vez, `mc:introseen`).
 - **Lee**: cualquier usuario con sesión **y** con documento en `players` (todos los jugadores), y el DM.
 
 ### 3.6 `combat/dm`
@@ -349,6 +356,10 @@ Criatura de `list`:
 | `hp`, `temp` | número | PV y PV temporales. Para jugadores con datos en vivo, `dm.html` muestra los de `state` en lugar de estos. |
 | `conds` | string[] | Estados (los mismos nombres en español, más `"Concentrado"`). |
 | `fx` | objeto[] | Efectos del DM sobre esa criatura (ver 4.4). |
+| `pw`, `pwOff` | string, boolean | Antena: id del robot que alimenta y si está caída (el robot queda Incapacitado). |
+| `srR` | número | Ronda en que usó su reacción especial de jefe. |
+| `alf` | número[] | Avisos de PV por porcentaje ya mostrados. |
+| `lastFx` | `{cx, r}` | Entorno: último efecto usado y su ronda. |
 
 - **Escribe** y **lee**: solo el DM. **Nunca** debe llegar a los jugadores (tiene PV, CA y nombres de enemigos).
 - Campos nuevos de `S` (2.0): `show` en cada enemigo (mostrar su nombre en la mesa), `showBand` (franjas de estado de los enemigos; predeterminado `true`), `scene` (`{name, note, loot, eid}` del encuentro lanzado), `clockOn`, `clockLim` y `turnAt` (reloj de turno). Eventos nuevos de `clog`: `atk` (ataque que falla contra una CA: `res`, `tot`, `ac`), `atks` (ataque enviado a un teléfono) y `tdur` (duración en segundos del turno que termina).
@@ -356,7 +367,8 @@ Criatura de `list`:
 
 ### 3.7 `combat/bestiary`
 
-Hojas de criaturas del DM: `{B: {list: hoja[], enc: encuentro[], at, pre, crv, encPre}, at}`. Hoja: también `cr` (VD: `"0"`, `"1/8"`, `"1/4"`, `"1/2"` o `"1"`…`"30"`). Encuentro: `{id, name, items: [{bid, q}], note, loot}` (textos como texto o `{es, en}`). Solo el DM (lo cubre la regla de `combat`). `dm.html` guarda una copia en `dm:best` y gana la más nueva (`at`). Hoja: `{id, name, type, ac, hp, init, speed, ab, sv, res, imm, flavor, morale, moraleHp, lr, la, cards}`; carta: `{id, k (atk | save | feat | react | leg), n, hit, dmg, ty, xd, xty, ab, dc, half, area, uses, per, rech, cost, sea, note}`. Los textos pueden ser texto o `{es, en}`.
+Hojas de criaturas del DM: `{B: {list: hoja[], enc: encuentro[], at, pre, crv, encPre}, at}`. Hoja: también `cr` (VD: `"0"`, `"1/8"`, `"1/4"`, `"1/2"` o `"1"`…`"30"`). Encuentro: `{id, name, items: [{bid, q}], note, loot}` (textos como texto o `{es, en}`).
+- Campos nuevos (30-11-2026). Hoja: `size`, `vul` (vulnerable: el doble, también en el daño en área), `cimm` (estados a los que es inmune), `resNm` (resistencias solo a daño no mágico), `obj` (objeto: sin turno ni PX, como la antena), `type: "env"` (entorno: sin PV ni CA, iniciativa fija, va después de las criaturas con la misma), `next` (id de la hoja de la fase siguiente), `alerts` (`[{pct, text, rech}]`: avisos al bajar de ese % de PV, una vez cada uno; `rech` = carta que se recarga) y `hpWith` (PV de antes de "Ajustar a Zephrael sin Fluffy"). Carta: `ranged`, `energy` (efecto de energía) y `special` (reacción especial de jefe: 1 por ronda, aparte de la normal). Encuentro: `arena` (contador de islotes), `intro` (`{dm, pc}`: recordatorio del DM y aviso de los teléfonos) e `items[].pow` (`["hoja#copia", …]`: a quién alimenta cada copia; la antena 1 → `"b-robot-asalto#1"`). Marcas de precarga: `pre2`, `pre3` y `encPre2` (una sola vez; nunca pisan una hoja editada). Solo el DM (lo cubre la regla de `combat`). `dm.html` guarda una copia en `dm:best` y gana la más nueva (`at`). Hoja: `{id, name, type, ac, hp, init, speed, ab, sv, res, imm, flavor, morale, moraleHp, lr, la, cards}`; carta: `{id, k (atk | save | feat | react | leg), n, hit, dmg, ty, xd, xty, ab, dc, half, area, uses, per, rech, cost, sea, note}`. Los textos pueden ser texto o `{es, en}`.
 
 ### 3.8 `combat/chronicle`
 
@@ -438,13 +450,25 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 - **Enemigos ocultos**: si el DM no tocó "Mostrar nombre en la mesa", `by` va vacío y `byN` lleva su número de la mesa (el teléfono escribe "Enemigo N" en su idioma); `src` (también en los golpes y el daño en área) nunca lleva su nombre ni su apodo. Cada enemigo tiene un número fijo en el combate (`combat/dm.S.fnm`).
 - **Todo el golpe es uno**: el daño principal y los extras de otro tipo se reciben juntos. Resistencias e inmunidades por tipo; las reducciones fijas (Músculos de Haki en defensa) una vez por golpe. Esquiva asombrosa: la mitad de cada parte, hacia abajo, antes de las resistencias; Desvío o Paso relámpago que salen bien: 0 en todas las partes; Bloquear golpe resta del total.
 - El teléfono (cada `id` una vez, `mc:hitseen`, menos de 10 minutos) compara `total` con su CA de ahora (forma, kairoseki, Escenario de batalla, escudo) más un bono temporal que anota el jugador. Falla: "¡Falla! Tu CA 18 lo detiene" y Contraataque si le quedan usos y reacciones especiales. Acierta: "Recibir el daño" pasa por las defensas de siempre (`magic: false` importa para el mochi de Codel y Fluffy) y después ofrece las reacciones al golpe. "El DM se equivocó" lo descarta.
-- El resultado vuelve en `state.hitAck` y en `state.clog` (`atk`); `dm.html` lo muestra en la tarjeta ("Falló contra CA 18", "Acertó · 9 de daño", "Desvió").
+- El resultado vuelve en `state.hitAck` y en `state.clog` (`atk`; también `help` cuando un aliado le dio Predecir el resultado); `dm.html` lo muestra en la tarjeta ("Falló contra CA 18", "Acertó · 9 de daño", "Desvió").
 
 ### 4.13 Encuentros, recompensas y reloj de turno
 
 - **Encuentros** (`dm.html`): PX por VD y dificultad 2024 (suma del presupuesto Baja / Moderada / Alta de cada personaje; el nivel sale de `progress/{p}.level`, 7 si no hay). Se guardan en `combat/bestiary.B.enc`. **Lanzar** agrega las copias (numeradas, con iniciativa tirada) y muestra el escenario arriba del combate (`S.scene`).
 - **Recompensas** (crónica, al terminar): PX informativo de los enemigos derrotados, huidos o rendidos; berries (en partes iguales o por jugador), objetos y prestigio. Berries y objetos son entregas (`progress.grants`) y el prestigio va a `prestige` y `plog`, armados con `entregas.js` igual que en Mesa y escritos con `merge`. El resumen queda como último párrafo de la crónica.
 - **Reloj de turno** (opcional): con el reloj activo, `combat/live.turnAt` y `clock`. La barra del jugador y `mesa.html` muestran el tiempo; al pasar el límite se pone en rojo y el teléfono de quien tiene el turno vibra una vez. Nunca pasa el turno solo. La duración de cada turno queda en `clog` (`tdur`) y el epílogo dice el turno más rápido y el promedio.
+
+### 4.14 Avisos de reacciones (30-11-2026)
+
+- Cada teléfono publica en `state/{personaje}.rx` `{leave, cast, allyRoll, energy}`: los nombres de las reacciones que tiene listas ahora para cada disparador. `dm.html` lo usa para saber a quién avisar.
+- **Sale del alcance de…** y **Lanza un conjuro / técnica** (tarjeta de un enemigo en `dm.html`, y la casilla "¿Es un conjuro o técnica?" del daño en área): `progress/{p}.hit` con `kind: "react"` (ver 3.4). `cast` solo se envía a quien tiene algo (como Disruptor de lanzadores); si nadie, no se envía nada. El teléfono muestra el aviso (una vez por `id`, menos de 10 minutos) con las reacciones que puede usar; elegir gasta la reacción y abre el ataque.
+- **Energía**: un golpe con `energy: true` ofrece Bloqueo de energía (Ryuga) después de la salvación y antes del daño: resta 1d10 + 5 después de la mitad y antes de las resistencias.
+- **Predecir el resultado de un aliado**: si en `combat/live.order` hay otro jugador con Predecir el resultado, al fallar una salvación o recibir un ataque que acierta aparece "Un aliado me da Predecir el resultado: repetir". Queda en `state.clog` como `{k: "help", m}`; el aliado lo gasta desde su propia tira de reacciones.
+
+### 4.15 Fluffy se va con su dueño y la daga Fama (30-11-2026)
+
+- `dm.html` (herramientas) o Mesa (`index.html`, tarjeta de Sungsopp): **Fluffy se va con su dueño** escribe en `progress/sungsopp` `pet: "gone"` y una entrega `{n: "Fama", q: 1, w: "fama"}` (`entregas.js`: `petPatch`). Con la casilla "Ajustar a Zephrael sin Fluffy", el bestiario pasa a dragón 300 PV y Goldberg 240 (`petBest`, guarda los de antes en `hpWith`). **Fluffy vuelve** hace lo contrario (`pet: ""`, entrega con `q: -1`).
+- `dm.html` quita a Fluffy del combate y de "Agregar tripulación" mientras `pet` sea `"gone"`.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -690,6 +714,10 @@ service cloud.firestore {
 | `mc:hitseen`, `mc:seaseen` | `index.html` | Ids de golpes y kairoseki del DM ya aplicados (los últimos 20). |
 | `mc:cronseen` | `index.html` | Fecha de la última crónica avisada. |
 | `dm:best` | `dm.html` | Bestiario (igual que `combat/bestiary.B`). |
+| `mc:rx` | `index.html` | Avisos de reacciones en este teléfono: `"all"`, `"hit"` (solo cuando me atacan) u `"off"`. |
+| `mc:introseen` | `index.html` | Último aviso de apertura de encuentro mostrado. |
+| `mc:srch` | `index.html` | Búsquedas recientes (pestaña Buscar, las 6 últimas). |
+| `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
 
 Además, IndexedDB guarda la caché de Firestore (la crea el SDK, `persistentLocalCache` con varias pestañas) y Cache Storage guarda las páginas (`mesa-<versión>`, la crea `sw.js`).
 
