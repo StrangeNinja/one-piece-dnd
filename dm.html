@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:24";
+const APP_VERSION="2026-11-30 19:33";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -473,8 +473,19 @@ function pwWatch(){let ch=false;
   if(ch)save()}
 const pwBadge=c=>{const t=c.pw&&S.list.find(x=>x.id===c.pw),src=S.list.filter(x=>x.pw===c.id);
   return t||src.length?`<div class="conds">${t?`<span class="tag ${c.pwOff?"foe":"live"}">${tx(`Alimenta a ${esc(t.name)}`,`Powers ${esc(t.name)}`)}${c.pwOff?tx(" · caída"," · down"):""}</span>`:""}${src.map(a=>`<span class="tag ${a.pwOff?"foe":"live"}">${tx(`Enlazado a ${esc(a.name)}`,`Linked to ${esc(a.name)}`)}${a.pwOff?tx(" · apagado"," · shut down"):""}</span>`).join("")}</div>`:""};
+/* Fluffy se fue con su dueño (progress/sungsopp.pet = "gone"; sin sesión, lo último que hizo este panel): no está en el combate ni en la tripulación */
+const petGone=()=>LIVE.prog.sungsopp?LIVE.prog.sungsopp.pet==="gone":!!S.petGone;
+function petOut(){if(!petGone())return;const f=S.list.filter(c=>{const l=linkOf(c);return l&&l.kind==="pet"});if(!f.length)return;for(const c of f)delC(c.id);save()}
+const petHtml=()=>{const gone=petGone();return panTop(gone?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner"))+`<ul class="note">${petSteps(!gone).map(x=>`<li>${tl(x)}</li>`).join("")}</ul>
+  <label class="ck"><input type="checkbox" id="pet-z" ${PANEL.z?"checked":""}>${gone?tx("Devolver a Zephrael sus PV de antes","Give Zephrael back its previous HP"):tx("Ajustar a Zephrael sin Fluffy (dragón 300 PV, Goldberg 240)","Adjust Zephrael without Fluffy (dragon 300 HP, Goldberg 240)")}</label>
+  <div class="row"><button class="btn primary big" data-pan="petgo">${tx("Confirmar","Confirm")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`};
+function petGo(){const gone=!petGone(),z=$("pet-z")&&$("pet-z").checked,{patch}=petPatch(LIVE.prog.sungsopp,gone);
+  if(!progMerge("sungsopp",patch)){noDm();return}
+  LIVE.prog.sungsopp={...(LIVE.prog.sungsopp||{}),pet:patch.pet,grants:patch.grants};S.petGone=gone;
+  if(z){petBest(BEST,gone);saveBest()}petOut();panClose();save();render();
+  dmToast("h",gone?tx("Fluffy se fue con su dueño · Sungsopp recibe Fama","Fluffy left with its owner · Sungsopp receives Fame"):tx("Fluffy vuelve a la tripulación","Fluffy rejoins the crew"))}
 function render(){navLater();
-  watchFall();pwWatch();
+  watchFall();pwWatch();petOut();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
   $("top").innerHTML=`<div class="toprow"><h1>${tx("Panel del DM","DM Panel")}</h1><span style="display:flex;align-items:center;gap:10px"><span class="round">${tx(`Ronda ${S.round} · ${L.filter(c=>c.hp>0).length} en pie`,`Round ${S.round} · ${L.filter(c=>c.hp>0).length} standing`)}</span><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></span></div>
     <div class="turnbar"><div class="now"><small>${tx("Turno de","Turn of")}</small><b>${cur?esc(cur.name):"—"}</b>${S.clockOn&&S.active&&S.turnAt?` <span class="dclk" id="dclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(S.turnAt)}</span>`:""}</div>
@@ -487,7 +498,7 @@ function render(){navLater();
   put($("list"),sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
-   +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
+   +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
    +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
    +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`;
 }
@@ -826,7 +837,7 @@ function panOpen(p){PANEL=p;let d=$("pan");
   if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
-function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml}[PANEL.k]()}</div>`)}
+function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml}[PANEL.k]()}</div>`)}
 const panTop=t=>`<div class="lk-top"><b>${t}</b><button class="btn" data-pan="close">${tx("Cerrar","Close")}</button></div>`;
 const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${DMG.map(t=>`<option value="${t}" ${t===v?"selected":""}>${tyT(t)[0].toUpperCase()+tyT(t).slice(1)}</option>`).join("")}</select>`;
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
@@ -1009,7 +1020,7 @@ const xpOf=b=>b&&crOk(b.cr)?CR_XP[String(b.cr).trim()]:0;
 const lvlOf=ch=>{const l=(LIVE.prog[ch]||{}).level;return Number.isInteger(l)&&l>=1&&l<=20?l:7};
 /* El grupo: los jugadores enlazados del combate o, si no hay, la tripulación. Fluffy cuenta con el nivel de su dueño (opcional) */
 function party(pet){const inL=S.list.map(linkOf).filter(l=>l&&l.kind==="pc").map(l=>l.char),P=[...new Set(inL.length?inL:CHAR_KEYS)].map(ch=>({ch,lvl:lvlOf(ch)}));
-  if(pet)P.push({ch:"fluffy",lvl:lvlOf("sungsopp")});return P}
+  if(pet&&!petGone())P.push({ch:"fluffy",lvl:lvlOf("sungsopp")});return P}
 function diffOf(xp,P){const b=P.reduce((a,p)=>BUDGET[p.lvl].map((v,i)=>a[i]+v),[0,0,0]),k=xp<=b[0]?0:xp<=b[1]?1:xp<=b[2]?2:3;return{b,k}}
 const DIFF=[L2("Baja","Low"),L2("Moderada","Moderate"),L2("Alta","High"),L2("Por encima de Alta","Above High")],DIFFC=["var(--good)","var(--warn)","var(--bad)","var(--foe)"];
 console.assert(CR_XP["1/4"]===50&&CR_XP[11]===7200&&diffOf(7000,[1,2,3,4,5].map(()=>({lvl:7}))).k===2&&diffOf(13900,[1,2,3,4,5].map(()=>({lvl:7}))).k===3&&diffOf(100,[{lvl:1}]).k===2&&crOk("1/8")&&!crOk("1/3")&&!crOk("31"),"encuentros: PX y dificultad");
@@ -1061,7 +1072,7 @@ function encHtml(){const E=BEST.enc||[];return`<div class="list">${E.map(e=>{con
       <div class="row"><button class="btn" data-ex="edit" data-e="${e.id}">${tx("Editar","Edit")}</button><button class="btn" data-ex="dup" data-e="${e.id}">${tx("Duplicar","Duplicate")}</button>
       <button class="btn ${armed==="edel"+e.id?"arm":""}" data-ex="del" data-e="${e.id}">${armed==="edel"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`:""}</div>`}).join("")}
   ${E.length?"":`<div class="empty">${tx("No hay encuentros guardados.","No saved encounters.")}</div>`}</div>
-  <label class="ck"><input type="checkbox" data-encpet ${encPet?"checked":""}>${tx("Contar a Fluffy como personaje","Count Fluffy as a character")}</label>
+  ${petGone()?"":`<label class="ck"><input type="checkbox" data-encpet ${encPet?"checked":""}>${tx("Contar a Fluffy como personaje","Count Fluffy as a character")}</label>`}
   <button class="btn" data-ex="new" style="margin-top:8px">${tx("Nuevo encuentro","New encounter")}</button>`}
 /* Editor (diálogo): nombre, cantidad por hoja, notas y la dificultad en vivo */
 let EE=null;
@@ -1145,6 +1156,7 @@ const NARR={es:{
   rechKo:["{m} todavía no está lista para {a}.","{a} no logra recuperar {m}.","{m} sigue agotada para {a}.","{a} jadea: {m} tendrá que esperar.","{m} no se recarga para {a}.","{a} busca {m}, pero aún no.","Por ahora, {a} no puede repetir {m}.","{m} queda fuera del alcance de {a}."],
   flee:["{t} huye del combate.","{t} da media vuelta y escapa.","{t} desaparece entre la confusión.","Con miedo, {t} se retira a toda prisa.","{t} abandona la pelea.","{t} escapa como puede.","{t} se escabulle lejos de la batalla.","{t} no quiere más y huye."],
   phase:["El polvo baja… y en el centro de la arena está {t}.","Cuando {a} cae, el aire se queda quieto. Entre el humo aparece {t}.","{a} no era el final: el polvo se abre y ahí está {t}.","Un silencio enorme… y {t} se pone de pie donde estaba {a}.","Los escombros dejan de girar. Del polvo sale {t}.","{a} se deshace en luz, y la verdad queda a la vista: {t}."],
+  fang:["{a} cruza Riqueza y Fama en una sola X de oscuridad: ¡Colmillo Cruzado!","Dos dagas, un solo destello: {a} desata el Colmillo Cruzado.","{a} gira entre los golpes y las dos dagas muerden a la vez.","Riqueza y Fama se encuentran en el aire: el Colmillo Cruzado de {a} no perdona.","Con una sonrisa de capitán, {a} clava el Colmillo Cruzado justo donde más duele.","Las dagas gemelas de {a} dibujan una cruz negra: Colmillo Cruzado."],
   pwOff:["La antena cae y {t} se apaga.","{a} se rompe y {t} queda inmóvil, sin señal.","Sin la señal de {a}, {t} se desploma como un muñeco.","Chispas en la pared: {a} cae y {t} se apaga.","El enlace se corta: {t} se queda congelado."],
   pwOn:["{a} vuelve a transmitir y {t} se reactiva.","Hammer repara {a}: los ojos de {t} se encienden otra vez.","La señal regresa y {t} vuelve a moverse.","{t} recupera la señal de {a} y vuelve a la pelea."],
   surr:["{t} arroja sus armas y se rinde.","{t} levanta las manos: se rinde.","{t} se arrodilla y pide clemencia.","{t} acepta la derrota.","{t} se entrega.","Sin fuerzas, {t} se rinde.","{t} suelta el arma: se acabó la pelea.","{t} reconoce que ha perdido."],
@@ -1199,6 +1211,7 @@ en:{
   rechKo:["{m} isn't ready yet for {a}.","{a} fails to recover {m}.","{m} is still spent for {a}.","{a} pants: {m} will have to wait.","{m} doesn't recharge for {a}.","{a} reaches for {m}, but not yet.","For now, {a} can't repeat {m}.","{m} stays out of {a}'s reach."],
   flee:["{t} flees the fight.","{t} turns tail and escapes.","{t} vanishes in the confusion.","Frightened, {t} retreats in a hurry.","{t} abandons the fight.","{t} escapes however they can.","{t} slips away from the battle.","{t} has had enough and runs."],
   phase:["The dust settles… and in the middle of the arena stands {t}.","When {a} falls, the air goes still. Through the smoke appears {t}.","{a} wasn't the end: the dust parts and there is {t}.","A huge silence… and {t} rises where {a} was.","The rubble stops spinning. Out of the dust steps {t}.","{a} dissolves into light, and the truth is laid bare: {t}."],
+  fang:["{a} crosses Wealth and Fame in a single X of darkness: Crossed Fang!","Two daggers, a single flash: {a} unleashes the Crossed Fang.","{a} spins between the blows and both daggers bite at once.","Wealth and Fame meet in midair: {a}'s Crossed Fang shows no mercy.","With a captain's grin, {a} drives the Crossed Fang right where it hurts most.","{a}'s twin daggers carve a black cross: Crossed Fang."],
   pwOff:["The antenna falls and {t} shuts down.","{a} breaks and {t} freezes, with no signal.","Without {a}'s signal, {t} collapses like a puppet.","Sparks on the wall: {a} falls and {t} goes dark.","The link is cut: {t} freezes in place."],
   pwOn:["{a} transmits again and {t} reactivates.","Hammer repairs {a}: {t}'s eyes light up again.","The signal returns and {t} moves again.","{t} gets {a}'s signal back and rejoins the fight."],
   surr:["{t} throws down their weapons and surrenders.","{t} raises their hands: they surrender.","{t} kneels and begs for mercy.","{t} accepts defeat.","{t} gives up.","Out of strength, {t} surrenders.","{t} drops their weapon: it's over for them.","{t} admits they've lost."],
@@ -1260,7 +1273,7 @@ function buildCron(cid){const E=cronEvents(cid),P=NARR[look.lang]||NARR.es,F=FLV
   const add=(o,k,n)=>{if(k&&n>0)o[k]=(o[k]||0)+n};
   const line=e=>{const ta=TA[e.tid]||{},A=e.o==="dm"?e.a:e.a;
     switch(e.k){
-      case"use":{if(e.o==="dm"&&!e.m)return"";const mm=mvOf(e),hk=/^(Tajo en arco|Arc Slash)/.test(mm)?"tajo":/^(Bloqueo de energía|Energy Block)/.test(mm)?(e.src==="redir"?"redir":"bloq"):/^(Hoja colosal|Colossal Blade)/.test(mm)?"colosal":"";
+      case"use":{if(e.o==="dm"&&!e.m)return"";const mm=mvOf(e),hk=/^(Tajo en arco|Arc Slash)/.test(mm)?"tajo":/^(Bloqueo de energía|Energy Block)/.test(mm)?(e.src==="redir"?"redir":"bloq"):/^(Hoja colosal|Colossal Blade)/.test(mm)?"colosal":/^(Colmillo Cruzado|Crossed Fang)/.test(mm)?"fang":"";
         if(hk)return fill(pk(hk),{a:A,n:e.dmg});const s=fill(Number.isFinite(e.tot)?pk("usehit"):pk("use"),{a:A,m:mvOf(e),n:e.tot});return s+(e.crit?" "+pk("crit"):"")}
       case"leg":return e.m?fill(pk("leg"),{a:A,m:mvOf(e)})+(e.crit?" "+pk("crit"):""):"";
       case"react":return fill(pk("react"),{a:A,m:mvOf(e)});
@@ -1341,6 +1354,7 @@ function bestClick(d,find){
       if(!ED.id)ED.id="b"+nid();ED.cards.forEach(x=>{if(!x.id)x.id=nid()});const i=BEST.list.findIndex(b=>b.id===ED.id);if(i>=0)BEST.list[i]=ED;else BEST.list.push(ED);
       bOpen=ED.id;saveBest();panClose();render();return true}
     if(a==="aoego"){aoeGo();return true}
+    if(a==="petgo"){petGo();return true}
     if(a==="akgo"){akGo();return true}
     if(a==="akadd"){const q=PANEL.q,l=q[q.length-1];q.push(akItem(l.cx,l.tid,l.rng));drawPan();return true}
     if(a==="rwgo"){rwGo();return true}
@@ -1458,7 +1472,8 @@ document.addEventListener("click",e=>{
   /* Avanzar tiempo: descuenta los efectos del DM y avisa a los teléfonos de los jugadores (combat/live.adv) */
   if(act==="adv"){const m=+d.m,L=[];for(const c of S.list)for(const x of c.fx||[]){if(x.t==="r"){x.left-=10*m;if(x.left<=0)L.push([c,x])}else if(x.t==="start"||x.t==="end")L.push([c,x])}
     fxDrop(L);S.adv={id:Date.now(),min:m};if(!L.length)dmToast("h",tx(`Pasaron ${m===60?"1 hora":m+(m===1?" minuto":" minutos")}: los jugadores descuentan sus efectos`,`${m===60?"1 hour":m+(m===1?" minute":" minutes")} passed: players count down their effects`));save();render();return}
-  if(act==="crew"){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase()));
+  if(act==="pet"){panOpen({k:"pet",title:tx("Fluffy","Fluffy"),z:true});return}
+  if(act==="crew"){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase())&&!(s.owner&&petGone()));
     for(const s of add)S.list.push({...s,id:nid(),hp:s.max,temp:0,conds:[],init:null});
     dmToast("h",add.length?tx("Se agregaron: ","Added: ")+esc(add.map(s=>s.name).join(", ")):tx("La tripulación ya está en el combate","The crew is already in combat"));
     if(!S.cur&&S.list.length)S.cur=sorted()[0].id;save();render();return}
@@ -1478,7 +1493,7 @@ $("addf").addEventListener("submit",e=>{e.preventDefault();
   const name=$("f-name").value.trim(),max=num("f-max");if(!name||!(max>0))return;
   const init=num("f-init"),mod=num("f-mod"),ac=num("f-ac"),type=$("f-type").value,ln=name.toLowerCase();
   // jugador o mascota enlazados: char/owner para el aviso de turno y los PV en vivo; no se duplican
-  const link=type==="pc"&&CHAR_KEYS.includes(ln)?{char:ln}:type==="ally"&&ln==="fluffy"?{owner:"Sungsopp"}:null;
+  const link=type==="pc"&&CHAR_KEYS.includes(ln)?{char:ln}:type==="ally"&&ln==="fluffy"&&!petGone()?{owner:"Sungsopp"}:null;
   const qty=link?1:Math.min(20,Math.max(1,num("f-qty")||1));
   for(let k=1;k<=qty;k++){
     const ini=init!=null?init:(mod!=null?1+Math.floor(Math.random()*20)+mod:null);

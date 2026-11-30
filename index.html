@@ -347,7 +347,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:24";
+const APP_VERSION="2026-11-30 19:33";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -713,7 +713,9 @@ const CHARS = {
       bpuno:{name:{es:"Puñetazo",en:"Punch"},hit:6,dice:"2d8",mod:3,type:"contundente",melee:true,fixed:1},
       broca:{name:{es:"Roca",en:"Rock"},hit:6,dice:"2d8",mod:3,type:"contundente",ranged:true,fixed:1},
       hpuno:{name:{es:"Puño de simio",en:"Ape Fist"},hit:3,dice:"2d8",mod:0,type:"contundente",melee:true,abil:"FUE"},
-      hroca:{name:{es:"Roca",en:"Rock"},hit:3,dice:"2d8",mod:0,type:"contundente",ranged:true,abil:"FUE"}
+      hroca:{name:{es:"Roca",en:"Rock"},hit:3,dice:"2d8",mod:0,type:"contundente",ranged:true,abil:"FUE"},
+      /* Fama: gemela de Riqueza (mismos números, ver personajes/sungsopp.md). Solo cuenta si está en el inventario (needW) */
+      fama:{name:{es:"Fama",en:"Fame"},hit:9,dice:"2d6",mod:6,type:"perforante",extra:"1d6",extraType:"oscuridad",finesse:true,melee:true,sneak:true,abil:"DES",light:true}
     },
     resources:[
       {id:"paso",name:{es:"Paso del trueno",en:"Thunder Step"},max:1,rest:"short"},
@@ -721,7 +723,8 @@ const CHARS = {
       {id:"predecir",name:{es:"Predecir el resultado",en:"Predict Outcome"},max:"=prof",rest:"short"},
       {id:"bestia",name:{es:"Forma bestia",en:"Beast Form"},max:2,rest:"long"},
       {id:"hibrida",name:{es:"Forma híbrida",en:"Hybrid Form"},max:"=prof",rest:"long"},
-      {id:"aliento",name:{es:"Aliento de fuego (Fluffy)",en:"Fire Breath (Fluffy)"},max:3,rest:"short"}
+      {id:"aliento",name:{es:"Aliento de fuego (Fluffy)",en:"Fire Breath (Fluffy)"},max:3,rest:"short",pet:true},
+      {id:"colmillo",name:{es:"Colmillo Cruzado",en:"Crossed Fang"},max:1,rest:"short"}
     ],
     actions:[
       {cost:"accion",kind:"attack",w:"main",name:{es:"Riqueza",en:"Wealth"},note:{es:"Daga sutil, ligera, +2 mágica · +1d6 de oscuridad",en:"Finesse, light dagger, +2 magic · +1d6 darkness"}},
@@ -751,7 +754,11 @@ const CHARS = {
       {cost:"accion",role:true,kind:"group",dur:10,name:{es:"Orden del capitán",en:"Captain's Order"},once:"orden",temp:"=lvl+prof",
         msg:{es:"Aliados a 60 pies que te vean u oigan: pueden moverse la mitad de su velocidad como reacción sin provocar ataques de oportunidad, y eligen entre un ataque de oportunidad si un enemigo entra en su alcance o +2 al daño de su siguiente ataque exitoso en el próximo minuto. Todos ganan {lvl+prof} PV temporales.",
           en:"Allies within 60 feet who can see or hear you: they can move half their speed as a reaction without provoking opportunity attacks, and they choose between an opportunity attack if an enemy enters their reach or +2 damage on their next successful attack within the next minute. Everyone gains {lvl+prof} temporary hit points."},
-        note:{es:"aliados a 60 pies se mueven, eligen un beneficio y ganan {lvl+prof} PV temporales. Una vez por descanso corto o largo",en:"Allies within 60 feet move, choose a benefit and gain {lvl+prof} temporary hit points. Once per short or long rest"}}
+        note:{es:"aliados a 60 pies se mueven, eligen un beneficio y ganan {lvl+prof} PV temporales. Una vez por descanso corto o largo",en:"Allies within 60 feet move, choose a benefit and gain {lvl+prof} temporary hit points. Once per short or long rest"}},
+      {cost:"adicional",kind:"attack",w:"fama",offhand:true,twf:true,needW:"fama",name:{es:"Fama",en:"Fame"},note:{es:"Segunda arma (acción adicional) · requiere haber usado la acción de Atacar · sin tu DES al daño",en:"Off hand (bonus action) · requires having taken the Attack action · no DEX to the damage"}},
+      {cost:"adicional",kind:"fang",needW:"fama",both:["main","fama"],res:"colmillo",name:{es:"Colmillo Cruzado",en:"Crossed Fang"},
+        note:{es:"En lugar del ataque con la segunda arma, tras la acción de Atacar: un ataque con las dos dagas · 4d4 + 4 perforante + 2d4 de oscuridad + 2 × DES · Ataque furtivo sin requisitos y con el doble de dados · crítico con 19–20",
+          en:"Instead of the off-hand attack, after the Attack action: one attack with both daggers · 4d4 + 4 piercing + 2d4 darkness + 2 × DEX · Sneak Attack with no requirements and double the dice · critical on 19–20"}}
     ]
   },
   /* Solo para probar la subida de nivel: Guerrero sin subclase, características en 10, sin acciones y un garrote (Contraataque necesita arma principal) */
@@ -918,6 +925,7 @@ function levelSrc(k,P){
   if(c.fruit){const f=c.fruit;f.will=Math.min(20,L)+2*(f.strengthen||0);f.dc=10+Math.ceil(f.will/2);f.atk=2+Math.ceil(f.will/2);Object.assign(vars,{will:f.will,fdc:f.dc,fatk:f.atk})}
   if(c.caster){c.caster.slots=[...cl.col.slots[L]];c.caster.cantrips=cl.col.cantrips[L];
     if(sc&&sc.domain)c.caster.domain=Object.entries(sc.domain).filter(([l])=>+l<=L).flatMap(([,ids])=>ids).filter(id=>SPELLS_SRC[id])}
+  if(P.pet==="gone"){delete c.companion;c.resources=c.resources.filter(r=>!r.pet)}
   c.gained=[];c.extras=[];
   for(const f of gained){if(f.res)c.resources.push(f.res);if(f.act)c.actions.push({...f.act,xid:"g:"+f.id});if(f.x)c.extras.push(f.x);
     if(f.k!=="have"&&f.k!=="info")c.gained.push({n:f.n,sum:f.sum,lvl:f.lvl})}
@@ -938,7 +946,7 @@ function levelSrc(k,P){
 /* Ficha ya traducida y con las plantillas resueltas */
 function buildChar(k,P){const [src,vars]=levelSrc(k,P);V=vars;let c;try{c=lv(src)}finally{V=null}
   /* Cambiar de mano: la acción de Atacar y la de la segunda arma llevan el nombre del arma que usan */
-  if(c.weapons&&c.actions&&offKey(c))for(const a of c.actions)if(a.kind==="attack"&&!a.fixedW&&(a.offhand||a.cost==="accion"&&a.w==="main"))
+  if(c.weapons&&c.actions&&offDecl(c))for(const a of c.actions)if(a.kind==="attack"&&!a.fixedW&&(a.offhand||a.cost==="accion"&&a.w==="main")&&a.name===c.weapons[a.w].name)
     Object.defineProperty(a,"name",{get:()=>wOf(c,a).name,enumerable:true,configurable:true});
   /* Hoja del Coloso: la acción de Atacar y Scrapper llevan el nombre del arma que empuña */
   if(c.weapons&&c.weapons.coloso)for(const a of c.actions)if(a.kind==="attack"&&a.w==="main"&&!a.fixedW&&(a.cost==="accion"||a.offhand)){const n0=a.name;
@@ -959,8 +967,8 @@ function cleanProg(k,v){const b=CHARS_SRC[k];if(!b||!v||typeof v!=="object")retu
     hist:Array.isArray(v.hist)?v.hist.map(cleanStep).filter(Boolean).slice(-20).map(h=>({from:h.from,to:h.to,at:isInt(h.at,0,1e13)?h.at:0,die:isInt(h.die,0,20)?h.die:0,hp:isInt(h.hp,-20,40)?h.hp:0,
       asi:cleanAsi(h.asi),feat:cleanFeat(h.feat),picks:cleanPicks(h.picks),fury:cleanFury(h.fury),ok:cleanIds(h.ok,x=>x.length<40)})):[],
     prestige:isInt(v.prestige,0,9999)?v.prestige:0,
-    grants:Array.isArray(v.grants)?v.grants.filter(g=>g&&typeof g.id==="string"&&Number.isSafeInteger(g.m||0)&&Number.isInteger(g.q||0)).slice(0,30).map(g=>({id:g.id.slice(0,20),at:isInt(g.at,0,1e13)?g.at:0,m:Math.max(-1e12,Math.min(1e12,g.m||0)),n:typeof g.n==="string"?g.n.slice(0,60):"",q:Math.max(-999,Math.min(999,g.q||0)),note:typeof g.note==="string"?g.note.slice(0,80):""})):[],furyOpen:isInt(v.furyOpen,0,1e13)?v.furyOpen:0,
-    haki:cleanIds(v.haki,x=>HAKI.some(e=>e.id===x)),hakiN:Object.fromEntries(Object.entries(v.hakiN&&typeof v.hakiN==="object"?v.hakiN:{}).filter(([a,b])=>HAKI.some(e=>e.id===a)&&isInt(b,0,40))),king:v.king===true,
+    grants:Array.isArray(v.grants)?v.grants.filter(g=>g&&typeof g.id==="string"&&Number.isSafeInteger(g.m||0)&&Number.isInteger(g.q||0)).slice(0,30).map(g=>({id:g.id.slice(0,20),at:isInt(g.at,0,1e13)?g.at:0,m:Math.max(-1e12,Math.min(1e12,g.m||0)),n:typeof g.n==="string"?g.n.slice(0,60):"",...(typeof g.w==="string"?{w:g.w.slice(0,24)}:{}),q:Math.max(-999,Math.min(999,g.q||0)),note:typeof g.note==="string"?g.note.slice(0,80):""})):[],furyOpen:isInt(v.furyOpen,0,1e13)?v.furyOpen:0,
+    pet:v.pet==="gone"?"gone":"",haki:cleanIds(v.haki,x=>HAKI.some(e=>e.id===x)),hakiN:Object.fromEntries(Object.entries(v.hakiN&&typeof v.hakiN==="object"?v.hakiN:{}).filter(([a,b])=>HAKI.some(e=>e.id===a)&&isInt(b,0,40))),king:v.king===true,
     buy:v.buy&&typeof v.buy==="object"&&HAKI.some(e=>e.id===v.buy.id)&&["pend","ok","no"].includes(v.buy.st)?{id:v.buy.id,st:v.buy.st,at:isInt(v.buy.at,0,1e13)?v.buy.at:0,note:typeof v.buy.note==="string"?v.buy.note.slice(0,120):""}:null,
     plog:Array.isArray(v.plog)?v.plog.filter(o=>o&&isInt(o.n,-99,99)).slice(0,30).map(o=>({at:isInt(o.at,0,1e13)?o.at:0,n:o.n,r:isInt(o.r,1,5)?o.r:0,note:typeof o.note==="string"?o.note.slice(0,80):""})):[],
     event:ev&&typeof ev.id==="string"?{id:ev.id.slice(0,20),from:ev.from,to:ev.to,rej:!!ev.rej}:null,
@@ -1140,7 +1148,9 @@ function wStats(w){const c=C(),h=S.hard>0?c.hardening.bonus:0,fr=S.frenzy&&w.bru
   return{hit:w.hit+h+mu+fa,mod:w.mod+h+fr+mu+fa,h:h||mu,fr}}
 /* Cambiar de mano (S.swapHands): w:"main" usa el arma de la segunda mano y viceversa. Solo si la segunda arma es otra (Udon).
    fixedW: habilidad del objeto, no de la mano (Desvío, Viento de Acero) */
-function offKey(c){const o=c.actions.filter(a=>a.offhand);return o.length===1&&o[0].w!=="main"&&c.weapons[o[0].w]?o[0].w:null} // declaradas: buildChar las usa al cargar
+function offKey(c){const o=offDecl(c);return o&&(!o.needW||c===C()&&hasW(o.needW))?o.w:null}
+function offDecl(c){const o=c.actions.filter(a=>a.offhand);return o.length===1&&o[0].w!=="main"&&c.weapons[o[0].w]?o[0]:null} // declaradas: buildChar las usa al cargar
+function hasW(k){return!!S&&!!S.inv&&S.inv.items.some(x=>x.w===k&&x.q>0)}
 /* Ryuga: las armas a dos manos son excluyentes. Lo que empuña (S.wield) es lo que usa w:"main" (Atacar, Ataque extra, Scrapper, oportunidad, Contraataque); con la hoja apagada, golpe sin arma */
 function wKey(c,a,sw=c===C()&&!!S&&!!S.swapHands){const o=offKey(c),k=!sw||!o||a.fixedW?a.w:a.w==="main"?o:a.w===o?"main":a.w;
   return k==="main"&&!a.fixedW&&c.weapons&&c.weapons.coloso&&c===C()&&S&&S.wield==="coloso"?(bladeOn()?"coloso":"fist"):k}
@@ -1289,7 +1299,7 @@ function render(){
   document.documentElement.style.setProperty("--hdr",$("hero").offsetHeight+"px");
 }
 /* Acciones de una forma (form) solo en esa forma y con su opción elegida (opt); en una forma con hideAttacks se ocultan los ataques normales */
-const formShows=(c,a)=>{const f=formOf(c);return a.form?S.form===a.form&&(!a.opt||S.formOpts.includes(a.opt)):!(f&&f.hideAttacks&&a.kind==="attack")};
+const formShows=(c,a)=>{if(a.needW&&!(c===C()&&hasW(a.needW)))return false;const f=formOf(c);return a.form?S.form===a.form&&(!a.opt||S.formOpts.includes(a.opt)):!(f&&f.hideAttacks&&a.kind==="attack")};
 /* on: el efecto está activo (tocar lo termina) · out: no se puede usar ahora (sin usos, ya usado, requisito) */
 function actState(a){return{
   eco:a.kind!=="info"&&!(a.kind==="frenzy"&&S.frenzy)&&econWarn(a.cost),
@@ -1297,6 +1307,7 @@ function actState(a){return{
   on:a.kind==="haki"&&S.hard>0||a.kind==="frenzy"&&S.frenzy||a.kind==="transform"&&S.trans||a.kind==="toggle"&&S.turn[a.flag]||a.kind==="form"&&S.form===a.form}}
 function actBtn(a,i){
   const c=C();let big="",tags="";
+  if(a.kind==="fang"){const f=fangW(c),st=wStats(f);big=`${sgn(st.hit)}<small>${f.dice}+${st.mod} · 2d4 · +${2*c.abil.DES}</small>`}
   if(a.kind==="attack"||a.kind==="deflect"){const w=wOf(c,a),st=wStats(w);big=`${sgn(st.hit)}<small>${w.dice}${st.mod?sgn(st.mod):""} ${w.type}</small>`;if(st.h)tags+=`<span class="tag h">Haki</span>`;if(st.fr)tags+=`<span class="tag h">${tx("Frenesí","Frenzy")}</span>`}
   else if(a.kind==="reduce")big=`−${a.red||"1d10+"+c.level}<small>${tx("daño","damage")}</small>`;
   else if(a.kind==="dash")big=`${tx("CD","DC")} ${a.dc}<small>${tx(`salv. ${a.save}`,`${a.save} save`)}${a.dmg?" · "+a.dmg:""}</small>`;
@@ -1397,8 +1408,8 @@ const grantTxt=g=>[g.m?`${g.m>0?"+":"−"}฿${fmtB(g.m)}`:"",g.n?`${g.q>0?"+":"
 function invGrants(P){const gs=(P.grants||[]).filter(g=>!S.gotG.includes(g.id)).reverse();if(!gs.length)return;const L=[];
   for(const g of gs){const p=[];
     if(g.m){S.inv.money=Math.max(0,S.inv.money+g.m);p.push(g.m>0?tx(`El DM te dio ฿${fmtB(g.m)}`,`The DM gave you ฿${fmtB(g.m)}`):tx(`El DM te quitó ฿${fmtB(g.m)}`,`The DM took ฿${fmtB(g.m)} from you`))}
-    if(g.n&&g.q){const low=g.n.trim().toLowerCase(),x=S.inv.items.find(y=>(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
-      if(x){x.q=Math.max(0,x.q+g.q);if(!x.q&&!x.k&&g.q<0)S.inv.items=S.inv.items.filter(y=>y!==x)}else if(g.q>0)S.inv.items.push({id:"g"+g.id,n:g.n,q:g.q,note:"",eq:false});
+    if(g.n&&g.q){const low=g.n.trim().toLowerCase(),w=g.w&&C().weapons&&C().weapons[g.w]?g.w:"",x=S.inv.items.find(y=>w?y.w===w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
+      if(x){x.q=Math.max(0,x.q+g.q);if(!x.q&&!x.k&&g.q<0)S.inv.items=S.inv.items.filter(y=>y!==x)}else if(g.q>0)S.inv.items.push(w?{id:"g"+g.id,w,n:CHARS_SRC[cur].weapons[w].name,q:g.q,note:"",eq:true}:{id:"g"+g.id,n:g.n,q:g.q,note:"",eq:false});
       p.push(g.q>0?tx(`Recibiste: ${g.n} x${g.q}`,`You received: ${g.n} x${g.q}`):tx(`El DM se llevó: ${g.n} x${-g.q}`,`The DM took: ${g.n} x${-g.q}`))}
     S.gotG=[g.id,...S.gotG].slice(0,40);
     if(p.length){S.ilog=[{at:g.at||Date.now(),by:"DM",t:p.join(" · "),note:g.note},...S.ilog].slice(0,60);L.push(p.join(" · ")+(g.note?" · "+g.note:""))}}
@@ -1420,6 +1431,16 @@ function invGive(k,s){const v=id=>(($(id+"-"+k)||{}).value||"").trim(),m=parseIn
   const {g,patch}=grantPatch(PROG[k],s*m,n,s*q,note); // entregas.js (lo mismo que las Recompensas de dm.html)
   for(const id of ["gm","gi","gn"])$(id+"-"+k).value="";$("gq-"+k).value="1";
   progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name}: ${grantTxt(g)}`,`Sent to ${CHARS[k].name}: ${grantTxt(g)}`))}
+/* Mesa: Fluffy se va con su dueño / vuelve (entregas.js: petPatch y petBest, lo mismo que dm.html). Dos toques para confirmar */
+let PETARM=null;
+function petDm(k){const gone=(PROG[k]||{}).pet==="gone",nm=CHARS_SRC[k].companion.name;
+  return`<details class="lvhist"><summary>${nm} · ${gone?tx("se fue con su dueño","left with its owner"):tx("en la tripulación","in the crew")}</summary>
+   <ul class="note">${petSteps(!gone).map(x=>`<li>${tl(x)}</li>`).join("")}</ul>
+   <label class="ck"><input type="checkbox" id="petz-${k}" checked>${gone?tx("Devolver a Zephrael sus PV de antes","Give Zephrael back its previous HP"):tx("Ajustar a Zephrael sin Fluffy (dragón 300 PV, Goldberg 240)","Adjust Zephrael without Fluffy (dragon 300 HP, Goldberg 240)")}</label>
+   <div class="trayact"><button class="btn ${gone?"":"primary"}" data-petgo="${k}">${PETARM===k?tx("Toca otra vez para confirmar","Tap again to confirm"):gone?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button></div></details>`}
+async function petGo(k,gone,z){const {patch}=petPatch(PROG[k],gone);await progWrite(k,patch);
+  if(z&&fb&&user&&!SANDBOX)try{const {F,db}=fb,ref=F.doc(db,"combat","bestiary"),d=await F.getDoc(ref);if(d.exists()&&d.data().B)await F.setDoc(ref,{B:petBest(d.data().B,gone),at:Date.now()})}catch(e){console.warn("No se pudo ajustar el bestiario",e)}
+  cbToast(gone?tx("Fluffy se fue con su dueño · Sungsopp recibe Fama","Fluffy left with its owner · Sungsopp receives Fame"):tx("Fluffy vuelve a la tripulación · Fama vuelve al DM","Fluffy rejoins the crew · Fame goes back to the DM"))}
 function compSec(c){
   const cp=c.companion,k=S.comp,pct=Math.max(0,k.hp/cp.hp*100),down=k.hp<=0;
   return`<section id="sec-mascota"><h2><span class="h2t">${sico("companion")}${tx("Mascota","Companion")}</span> <small>${cp.name} · ${cp.kind} · ${tx("CA","AC")} ${cp.ac}</small></h2><div class="box2">
@@ -1717,6 +1738,7 @@ function actRows(c,a){const r=a.res&&c.resources.find(x=>x.id===a.res),w=(a.kind
     :a.perTurn?tx("Una vez por turno","Once per turn")+(S.turn[a.perTurn]?tx(" · ya la usaste este turno"," · already used this turn"):""):UNL_()]];
   if(w){const st=wStats(w),b=w.dice+"+"+st.mod;R.push(["roll",atkRoll(st.hit,Math.min(c.critMin,w.critMin||20))],["dmg",`${recipe(b)} ${w.type}${w.extra?` + ${recipe(w.extra)} ${w.extraType}`:""} · ${tx("crítico","critical")}: ${recipe(b,true)}`])}
   else if(a.kind==="dash")R.push(["roll",svRoll(a.dc,a.save)],a.dmg&&["dmg",`${recipe(a.dmg)} ${a.type} · ${halfTxt(a.half)}`]);
+  else if(a.kind==="fang"){const f=fangW(c),st=wStats(f);R.push(["roll",atkRoll(st.hit,19)],["dmg",`${recipe(f.dice+"+"+st.mod)} ${f.type} + ${recipe(f.extra)} ${f.extraType} + ${2*c.abil.DES} (${tx("2 × DES","2 × DEX")}) + ${c.sneak.name} ${recipe(mulDice(c.sneak.dice,2))}`])}
   else if(a.kind==="reduce")R.push(["fx",tx(`Reduces el daño en ${recipe(a.red)}`,`You reduce the damage by ${recipe(a.red)}`)]);
   else if(a.kind==="steel")R.push(["roll",tx(`Hasta ${a.targets} objetivos: cada uno 1d20 ${sgnS(a.hit)}`,`Up to ${a.targets} targets: each 1d20 ${sgnS(a.hit)}`)],["dmg",`${recipe(a.dmg)} ${a.type}`]);
   else if(a.kind==="heal"||a.kind==="firstaid")R.push(["heal",`${recipe(a.heal)}${a.kind==="firstaid"?tx(" + nivel de la criatura"," + the creature's level"):""} ${tx("PV","HP")}`]);
@@ -2045,6 +2067,11 @@ function spendAttack(){const t=S.turn,c=C();
 
 /* ===================== ACCIONES ===================== */
 /* o.dis: desventaja forzada (Vortex Strike) */
+/* Colmillo Cruzado (Sungsopp con Riqueza y Fama): 4d4 + la magia de las dos dagas, 2d4 de oscuridad y 2 × DES aparte; crítico con 19–20; Ataque furtivo automático con el doble de dados (o.sneakX) */
+function fangW(c){const r=c.weapons.main,dx=c.abil.DES;return{name:"",hit:r.hit,dice:"4d4",mod:2*(r.mod-dx),type:r.type,extra:"2d4",extraType:r.extraType,critMin:19,melee:true,finesse:true,abil:"DES"}}
+const mulDice=(e,k)=>String(e).replace(/(\d*)d(\d+)/g,(m,n,d)=>((+n||1)*k)+"d"+d);
+console.assert(mulDice("4d6",2)==="8d6"&&mulDice("d8+2",2)==="2d8+2","dados por dos");
+/* o.dis: desventaja forzada (Vortex Strike) · o.fixed {l, n}: daño fijo aparte si impacta · o.sneakX: Ataque furtivo automático con los dados multiplicados */
 function weaponAttack(w,title,warn,tip,o={}){
   const c=C(),st=wStats(w),m0=mode,tr=S.trans&&c.transform,cm=Math.min(c.critMin,w.critMin||20);if(w.blade)tip=(tip?tip+" ":"")+euReachTxt(S.eu);
   let adv=S.turn.rampage&&w.melee||tr&&tr.advAtk; // Ataque temerario o transformación
@@ -2064,6 +2091,8 @@ function weaponAttack(w,title,warn,tip,o={}){
     if(tr&&tr.hitDmg)boxes.push({l:tr.name+" · "+tr.hitType,v:"+"+tr.hitDmg,s:tx("si impacta","on a hit"),cls:"ex",fixed:true});
     if(w.extra){dmg.push({...dmgE(boxes.length,w.extra,"ex"),plus:true});boxes.push({l:tx("Daño ","Damage ")+w.extraType,v:"+"+recipe(w.extra),s:CRIT_()+"+"+recipe(w.extra,true),cls:"ex"})}
     if(sb){dmg.push({...dmgE(boxes.length,sb.dmg,"ex"),plus:true});boxes.push({l:sb.name,v:"+"+recipe(sb.dmg),s:`${CRIT_()}+${recipe(sb.dmg,true)} · ${tx(`+${sb.hit} al ataque (incluido)`,`+${sb.hit} to attack (included)`)}`,cls:"ex"})}
+    if(o.fixed)boxes.push({l:o.fixed.l,v:"+"+o.fixed.n,s:tx("si impacta · no se duplica con crítico","on a hit · not doubled on a critical"),cls:"ex",fixed:true});
+    if(o.sneakX&&c.sneak){const sd=mulDice(c.sneak.dice,o.sneakX);S.turn.sneak=true;dmg.push({...dmgE(boxes.length,sd,"ex"),plus:true});boxes.push({l:`${c.sneak.name} ×${o.sneakX}`,v:"+"+recipe(sd),s:CRIT_()+"+"+recipe(sd,true),cls:"ex"})}
     const sn=w.sneak&&c.sneak&&!o.dis&&!S.turn.sneak;
     show({title,warn,boxes,d20:0,exec:true,crit:false,dmgBox:1,dexpr:base,storm:true,ts:TS.test(w.type),atkRoll:true,pulse:!!w.pulse,
       sneak:!!(w.sneak&&!o.dis),stage:!!w.finesse,flow:!!w.melee,dragon:!!w.dragon,dbase:DMG.find(k=>k===w.type||dmgT(k)===w.type)||"",eu:!!w.blade||euHas(c),
@@ -2079,6 +2108,8 @@ function weaponAttack(w,title,warn,tip,o={}){
   if(w.extra){const x=roll(w.extra,crit);boxes.push({l:tx("Daño ","Damage ")+w.extraType,v:"+"+x.tot,s:x.txt,cls:"ex"})}
   if(sb){const x=roll(sb.dmg,crit);boxes.push({l:sb.name,v:"+"+x.tot,s:`${x.txt} · ${tx(`+${sb.hit} al ataque (incluido)`,`+${sb.hit} to attack (included)`)}`,cls:"ex"})}
   if(sb&&boxes[0])boxes[0].s+=` · +${sb.hit} ${sb.name}`;
+  if(o.fixed)boxes.push({l:o.fixed.l,v:"+"+o.fixed.n,s:tx("si impacta","on a hit"),cls:"ex"});
+  if(o.sneakX&&c.sneak){const x=roll(mulDice(c.sneak.dice,o.sneakX),crit);S.turn.sneak=true;boxes.push({l:`${c.sneak.name} ×${o.sneakX}`,v:"+"+x.tot,s:x.txt,cls:"ex"})}
   const sn=w.sneak&&c.sneak&&!o.dis&&!S.turn.sneak;
   show({title,warn,boxes,d20:0,exec:true,crit,dmgBox:1,dexpr:dice+"+"+st.mod,storm:true,ts:TS.test(type),atkRoll:true,pulse:!!w.pulse,
     sneak:!!(w.sneak&&!o.dis),stage:!!w.finesse,flow:!!w.melee,dragon:!!w.dragon,dbase:DMG.find(k=>k===w.type||dmgT(k)===w.type)||"",eu:euHas(c),
@@ -2090,13 +2121,18 @@ function doAct(i){
   if(a.dur!=null&&a.kind!=="group"&&!(a.res&&S.res[a.res]<=0)&&!(a.once&&S.used[a.once]))fxAdd(c,a);
   if(a.kind==="haki"&&S.hard>0){S.hard=0;log(tx("Endurecimiento terminado","Weapon Hardening ended"));trayDone();save();render();return}
   if(a.kind==="attack"){
-    const w=wOf(c,a);
+    let w=wOf(c,a);if(a.twf&&w.abil)w={...w,mod:w.mod-Math.max(0,c.abil[w.abil]||0)};
     if(w.ammo&&invQ(w.ammo)<=0){show({title:a.name,warn:tx("No te queda munición en el inventario.","You have no ammo left in your inventory.")});return}
     if(a.cost==="accion"&&!a.cast)warn=spendAttack();
     else{if(a.offhand&&!S.turn.attacked)warn=(a.req||tx("Recuerda: la segunda arma requiere haber usado la acción de Atacar.","Remember: the second weapon requires having taken the Attack action."))+" ";warn+=spend(a.cost)}
     if(w.ammo)invUse(w.ammo);
     if(a.perTurn)S.turn[a.perTurn]=true;
     weaponAttack(w,a.name,warn,(w.ammo?tx(`Te quedan ${invQ(w.ammo)} de munición.`,`You have ${invQ(w.ammo)} ammo left.`):"")+(a.vortex?tx(" Usa esta tirada contra cada criatura a 5 pies."," Use this roll against each creature within 5 feet."):""),{dis:!!a.vortex});
+  } else if(a.kind==="fang"){const why=euWhy(c,a);if(why)return show({title:a.name,warn:why});
+    if(S.res[a.res]<=0)return show({title:a.name,warn:tx("Ya lo usaste: vuelve con un descanso corto o largo.","Already used: it comes back with a short or long rest.")});
+    if(!S.turn.attacked)warn=tx("Recuerda: Colmillo Cruzado requiere haber usado la acción de Atacar.","Remember: Crossed Fang requires having taken the Attack action.")+" ";
+    warn+=spend(a.cost);S.res[a.res]--;const f=fangW(c);
+    weaponAttack(f,a.name,warn,tx(`Reemplaza el ataque con la segunda arma. ${c.sneak.name} automático, sin requisitos y con el doble de dados.`,`Replaces the off-hand attack. Automatic ${c.sneak.name}, no requirements and double the dice.`),{fixed:{l:tx("2 × DES","2 × DEX"),n:2*c.abil.DES},sneakX:2});
   } else if(a.kind==="use"){
     warn=spend(a.cost);if(a.res)S.res[a.res]--;if(a.inv)invUse(a.inv);if(a.once)S.used[a.once]=true;
     show({title:a.name,warn,tip:a.note+(a.inv?" · "+invLeft(a.inv):"")+(a.res?` · ${tx(`te quedan ${S.res[a.res]}`,`${S.res[a.res]} left`)}`:"")});log(`<b>${a.name}</b>`);
@@ -2333,7 +2369,7 @@ function gate(){
       ${mesa.state[k]?`<div class="hptxt"><span><b>${s.hp}</b> / ${mhp(c,s)} ${tx("PV","HP")}${s.temp?` (+${s.temp} temp.)`:""}${s.hp<=0?tx(" · inconsciente"," · unconscious"):""}</span><span>${s.conds.map(condT).join(", ")||tx("Sin estados","No conditions")}</span></div>
       <div class="track"><div class="fill ${pct<25?"low":pct<50?"mid":""}" style="width:${pct}%"></div></div>
       <p class="note">${c.resources.map(r=>`${r.name} ${s.res[r.id]}/${r.max}`).join(" · ")} · ${tx("Sueño","Dream")} ${s.dream}/${c.level}${s.hard>0?` · ${tx("Haki activo","Haki active")} (${s.hard} t.)`:""}${c.caster?` · ${tx("Espacios","Slots")} ${s.slots.map((v,i)=>`${tx("N","L")}${i+1} ${v}/${c.caster.slots[i]}`).join(", ")}`:""}${s.conc.id?` · ${tx("Concentrado en","Concentrating on")} ${concOf(c,s.conc.id).n}`:""}${s.sea?tx(" · Sin fruta (agua o kairoseki)"," · No fruit (water or seastone)"):""}${s.form&&c.forms?" · "+c.forms[s.form].name:""}${c.companion?` · ${c.companion.name} ${s.comp.hp}/${c.companion.hp} ${tx("PV","HP")}${c.companion.heads?tx(`, ${s.comp.heads} cabezas`,`, ${s.comp.heads} heads`):""}`:""}${s.frenzy?" · "+c.frenzy.label:""}${s.trans&&c.transform?" · "+c.transform.name:""}${s.exh?` · ${tx("Agotamiento","Exhaustion")} ${s.exh}`:""}${s.mw&&c.fruit?` · ${c.fruit.weapons[s.mw].name}`:""}</p>
-      ${s.log[0]?`<p class="note">${tx("Último","Latest")}: ${s.log[0]}</p>`:""}`:`<p class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</p>`}<p class="note"><b>Haki</b> · ${hakiLine(k)}</p>${prestDm(k)}${buyDm(k)}${invDm(k,s)}${lvDmCard(k,c)}</div>`}).join("")}</div></section>
+      ${s.log[0]?`<p class="note">${tx("Último","Latest")}: ${s.log[0]}</p>`:""}`:`<p class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</p>`}<p class="note"><b>Haki</b> · ${hakiLine(k)}</p>${prestDm(k)}${buyDm(k)}${invDm(k,s)}${CHARS_SRC[k].companion?petDm(k):""}${lvDmCard(k,c)}</div>`}).join("")}</div></section>
     <section><h2>${tx("Jugadores","Players")} <small>${tx("un personaje por cuenta","one character per account")}</small></h2><div class="box2">${mesa.players.some(p=>p.id!==user.uid)?mesa.players.filter(p=>p.id!==user.uid).map(p=>`<div class="resrow"><span>${esc(p.name||p.email)}<br><small style="font-weight:400">${esc(p.email)}</small></span>
       <select data-assign="${esc(p.id)}" aria-label="${tx("Personaje de","Character for")} ${esc(p.name||p.email)}">${opts(p.char)}</select></div>`).join(""):`<p class="note">${tx("Todavía no ha entrado ningún jugador. Pídeles que abran la app y entren con Google.","No player has signed in yet. Ask them to open the app and sign in with Google.")}</p>`}</div></section>
     <p class="note">${tx("Conectado como DM","Signed in as DM")}: ${esc(user.email)}</p>${outBtn()}`;
@@ -2575,7 +2611,7 @@ function onProg(k,raw){if(!CHARS_SRC[k])return;
    hit = {id, n, type, save, dc, half, src, sea, pet, crit, at}: abre el panel de Daño con todo anotado; con salvación, Superé / Fallé */
 const seenAdd=(k,id)=>{const L=store.get(k)||[];if(L.includes(id))return false;store.set(k,[...L,id].slice(-20));return true};
 const fresh10=v=>v&&typeof v==="object"&&typeof v.id==="string"&&isInt(v.at,0,1e14)&&Date.now()-v.at<6e5;
-function dmHit(h){if(h&&h.kind==="attack")return dmAtk(h);if(!fresh10(h)||!seenAdd("mc:hitseen",h.id))return;const c=C(),pet=h.pet===true&&!!c.companion,n=isInt(h.n,0,9999)?h.n:0,ty=DMG.includes(h.type)?h.type:"",
+function dmHit(h){if(h&&h.pet===true&&!C().companion)return;if(h&&h.kind==="attack")return dmAtk(h);if(!fresh10(h)||!seenAdd("mc:hitseen",h.id))return;const c=C(),pet=h.pet===true&&!!c.companion,n=isInt(h.n,0,9999)?h.n:0,ty=DMG.includes(h.type)?h.type:"",
     ab=ABS.includes(h.save)&&isInt(h.dc,1,40)?h.save:"",src=String(h.src||"").replace(/[<>&"]/g,"").slice(0,40),sv=ab?`${SVT_(ab)} ${tx("CD","DC")} ${h.dc}`:"";
   buzz([200,80,200]);NAVSRC=false;
   cbBanner(pet?tx(`¡${src||"Un golpe"} alcanza a ${esc(c.companion.name)}!`,`${src||"A hit"} hits ${esc(c.companion.name)}!`):h.crit===true?tx(`¡Golpe crítico${src?" de "+src:""}!`,`Critical hit${src?" from "+src:""}!`):tx(`¡Te alcanza ${src||"un golpe"}!`,`${src||"A hit"} hits you!`),
@@ -2671,10 +2707,12 @@ function euWatch(){const c=C();if(!S||!euHas(c)){EUW=null;return}const fr=c.fren
     if(now.fur<EUW.fur)euAdd(EUW.fur-now.fur);if(!EUW.sangre&&now.sangre)euAdd(3)}
   EUW={...now,fur:fr?S.res[fr]:0,frenzy:!!S.frenzy}}
 /* Por qué no se puede usar una habilidad de la hoja ahora ("" = se puede) */
-function euWhy(c,a){if(!a.blade)return"";if(S.wield!=="coloso")return tx("Necesitas empuñar la Hoja del Coloso","You need to wield the Colossus Blade");
+function euWhy(c,a){if(a.both&&!a.both.every(k=>S.inv.items.some(x=>x.w===k&&x.eq&&x.q>0)))return tx(`Necesitas empuñar ${listY(a.both.map(k=>c.weapons[k].name))}`,`You need to wield ${listY(a.both.map(k=>c.weapons[k].name))}`);
+  if(!a.blade)return"";if(S.wield!=="coloso")return tx("Necesitas empuñar la Hoja del Coloso","You need to wield the Colossus Blade");
   if(!bladeOn())return S.bladeOff>0?tx("La hoja está sobrecalentada: apagada hasta el final de tu próximo turno","The blade is overheated: off until the end of your next turn"):tx("La hoja está apagada","The blade is off");
   if(S.eu<a.eu)return tx(`Necesitas ${tl(euSt(a.eu).n)} (${a.eu})`,`You need ${tl(euSt(a.eu).n)} (${a.eu})`);return""}
 /* Panel de la hoja (sección Acción): qué empuña, euforia, nivel y estado de la hoja */
+const listY=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+tx(" y "," and ")+L[L.length-1];
 function euPanel(c){if(!euHas(c))return"";const w=S.wield==="coloso",e=S.eu,st=euSt(e);
   const wb=(k,n)=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${n}</button>`;
   return`<div class="eu"><div class="trayact" role="group" aria-label="${tx("Arma que empuñas","Weapon you wield")}"><b>${tx("Empuñas","Wielding")}</b>${wb("kanabo","Kanabo")}${wb("coloso",tl(CHARS_SRC.ryuga.weapons.coloso.name))}</div>
@@ -3050,6 +3088,7 @@ document.addEventListener("click",e=>{
     ilogAdd(tx(`${nmOf(x)}: ${o} → ${x.q}`,`${nmOf(x)}: ${o} → ${x.q}`));save();render();return}
   if(ds.inved!==undefined){invForm(ds.inved);return}
   if(ds.give){invGive(ds.give,+ds.s);return}
+  if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
   if(ds.x){explainStat(ds.x);return}
   if(ds.fx){fxOpen(ds.fx);return}
   if(ds.hbuy){hakiOpen(ds.hbuy);return}
