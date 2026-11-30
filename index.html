@@ -229,6 +229,13 @@ button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);colo
 .eu{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .eu .trayact{margin:0}.eu .note.warn{color:var(--bad)}.eum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eum .pips{display:flex;gap:4px}
 .eum .pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);display:inline-block}.eum .pips i.on{background:var(--gold)}
+/* Fotos de armas: miniatura con Ver arma y visor a pantalla completa (fondo oscuro aparte de las paletas, como un visor de fotos) */
+.btn.wimg{display:inline-flex;align-items:center;gap:8px;min-height:44px}.btn.wimg img{width:32px;height:32px;border-radius:6px;object-fit:cover}.btn.wimg.sm{padding:4px;min-width:44px;justify-content:center}.btn.wimg[hidden]{display:none}
+.wths{display:flex;flex-wrap:wrap;gap:6px}.wths:empty{display:none}
+.wv{position:fixed;inset:0;z-index:80;background:rgb(0 0 0 / .94);display:flex;flex-direction:column;align-items:center}.wv[hidden]{display:none}
+.wvs{flex:1;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.wvs img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none}
+.wvx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:1;width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255 / .16);color:#fff;font-size:22px;cursor:pointer}
+.wvc{color:#fff;font-weight:700;margin:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
 .btn.lnk{min-height:44px;background:none;border:0;color:var(--accent);text-decoration:underline;padding:0 6px;font-weight:700}
 .eut{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.eut th,.eut td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.eut tr.now td{background:var(--chip);font-weight:700}.eut tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .cbar .pclk{font-weight:700;padding:0 8px;border-radius:8px;background:var(--surface);color:var(--ink)!important}.cbar .pclk.over{background:var(--bad);color:var(--bg)!important}
@@ -351,7 +358,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:47";
+const APP_VERSION="2026-11-30 19:52";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -994,6 +1001,30 @@ const C=()=>CHARS[cur];
 const NOIMG=new Set();
 function pic(k,kind,w,h=w,name){const n=name||(CHARS[k]&&CHARS[k].name)||k,src=`imagenes/${k}-${kind}.jpg`;
   return`<span class="av" style="width:${w}px;height:${h}px">${esc(n[0])}${NOIMG.has(src)?"":`<img src="${src}" width="${w}" height="${h}" alt=""${kind==="retrato"?"":` loading="lazy"`} onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`}</span>`}
+/* ===== Fotos de armas: imagenes/armas/<personaje>-<arma>.jpg (ver su README). El botón Ver arma solo aparece si la imagen existe:
+   se precarga con Image() y las que faltan quedan en WNO hasta recargar (como NOIMG). Visor a pantalla completa con zoom (pellizco y doble toque) ===== */
+const WOK=new Set(),WNO=new Set(),WLD=new Set();
+const wSrc=(k,w)=>`imagenes/armas/${encodeURIComponent(k)}-${encodeURIComponent(w)}.jpg`;
+function wPre(s){if(WOK.has(s)||WNO.has(s)||WLD.has(s))return;WLD.add(s);const i=new Image();
+  i.onload=()=>{WLD.delete(s);WOK.add(s);document.querySelectorAll(`[data-wsrc="${s}"]`).forEach(b=>b.hidden=false)};i.onerror=()=>{WLD.delete(s);WNO.add(s)};i.src=s}
+function wBtn(k,w,small){const c=CHARS[k];if(!w||!c||!c.weapons||!c.weapons[w])return"";const s=wSrc(k,w);if(WNO.has(s))return"";wPre(s);const nm=c.weapons[w].name;
+  return`<button class="btn wimg${small?" sm":""}" data-wview="${k}" data-w="${w}" data-wsrc="${s}" ${WOK.has(s)?"":"hidden"} aria-label="${tx(`Ver arma: ${esc(nm)}`,`See weapon: ${esc(nm)}`)}"><img src="${s}" width="40" height="40" alt="" loading="lazy">${small?"":`<span>${tx("Ver arma","See weapon")}</span>`}</button>`}
+let WV=null;
+function wView(k,w){const nm=CHARS[k].weapons[w].name,s=wSrc(k,w);let d=$("wv");
+  if(!d){d=document.createElement("div");d.id="wv";d.className="wv";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);wvInit(d)}
+  d.setAttribute("aria-label",nm);d.innerHTML=`<button class="wvx" data-wvx aria-label="${tx("Cerrar","Close")}">✕</button><div class="wvs"><img src="${s}" alt="${esc(nm)}" draggable="false"></div><p class="wvc">${esc(nm)}</p>`;
+  WV={z:1,x:0,y:0};d.hidden=false;d.querySelector(".wvx").focus();navLater()}
+function wvClose(){const d=$("wv");if(d)d.hidden=true;WV=null;navLater()}
+function wvApply(){const i=document.querySelector("#wv img");if(i&&WV)i.style.transform=`translate(${WV.x}px,${WV.y}px) scale(${WV.z})`}
+function wvInit(d){const P=new Map();let d0=0,z0=1,last=0;
+  d.addEventListener("click",e=>{const t=e.target;if(t.closest("[data-wvx]")||t===d||t.classList.contains("wvs")||t.classList.contains("wvc"))wvClose()});
+  d.addEventListener("pointerdown",e=>{if(e.target.tagName!=="IMG"||!WV)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.target.setPointerCapture(e.pointerId)}catch(x){}
+    if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=WV.z;last=0}
+    else{const t=Date.now();if(t-last<320){WV.z=WV.z>1?1:2.5;WV.x=WV.y=0;wvApply();last=0}else last=t}});
+  d.addEventListener("pointermove",e=>{if(!P.has(e.pointerId)||!WV)return;const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){const [a,b]=[...P.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(d0)WV.z=Math.max(1,Math.min(5,z0*dd/d0))}else if(WV.z>1){WV.x+=dx;WV.y+=dy}wvApply()});
+  const up=e=>{P.delete(e.pointerId);if(P.size<2)d0=0;if(WV&&WV.z<=1){WV.x=WV.y=0;wvApply()}};d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape")wvClose()})}
 /* Cambia el contenido sin parpadeo: vuelve a usar las <img> ya cargadas (misma src) y conserva lo escrito sin confirmar,
    el foco y el cursor de las casillas con id, y la posición de la página. Quien usa una casilla la vacía antes de render */
 function put(el,html){
@@ -1384,7 +1415,7 @@ function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&
   return`<section id="sec-inv"><details class="skills inv" ${invOpen?"open":""}><summary><h2><span>${tx("Inventario","Inventory")}</span><small>฿${fmtB(I.money)} · ${I.items.length} ${tx("objetos","items")}</small></h2></summary>
    <div class="invit"><div><small class="tip">${tx("Dinero","Money")}</small><br><b class="money" data-x="money">฿${fmtB(I.money)}</b></div><div class="cnt"><button class="btn" data-do="money" data-s="1">${tx("Ganar","Earn")}</button><button class="btn" data-do="money" data-s="-1" ${I.money?"":"disabled"}>${tx("Gastar","Spend")}</button></div></div>
    ${I.items.map(x=>{const i=x.w?ai(x.w):-1,n=esc(nmOf(x));return`<div class="invit"><div><b>${n}</b> ×${x.q}${x.eq?` <span class="tag">${tx("Equipado","Equipped")}</span>`:""}${x.w&&handOf(c,x.w)?` <span class="tag">${handOf(c,x.w)}</span>`:""}${x.k&&!x.q?` <span class="tag">${tx("Agotado","Out")}</span>`:""}${x.note?`<br><small class="tip">${esc(tl(x.note))}</small>`:""}</div>
-     <div class="cnt"><button class="btn" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${n}">−</button><button class="btn" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${n}">+</button>${i>=0?`<button class="btn" data-act="${i}" data-peek>${tx("Ataque","Attack")}</button>`:""}<button class="btn" data-inved="${x.id}">${tx("Editar","Edit")}</button></div></div>`}).join("")}
+     <div class="cnt"><button class="btn" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${n}">−</button><button class="btn" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${n}">+</button>${x.w?wBtn(cur,x.w,true):""}${i>=0?`<button class="btn" data-act="${i}" data-peek>${tx("Ataque","Attack")}</button>`:""}<button class="btn" data-inved="${x.id}">${tx("Editar","Edit")}</button></div></div>`}).join("")}
    ${swapUi(c)}<div class="trayact"><button class="btn" data-inved="">${tx("Agregar objeto","Add item")}</button></div>
    ${S.ilog.length?`<details class="lvhist"><summary>${tx("Historial","History")} (${S.ilog.length})</summary>${S.ilog.slice(0,20).map(ilogRow).join("")}</details>`:""}
   </details></section>`}
@@ -1654,8 +1685,8 @@ function navRestore(f){T=f.t;RESTORED=T;setTimeout(()=>RESTORED=null);$("scrim")
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(trayOn()&&T?STK.length+1:0)+(W?1:0)}
-function navPop(){if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}}
+function navDepth(){return(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)}
+function navPop(){if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -1758,6 +1789,7 @@ function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn=""
   if(k==="tech")return techOpen(v,ex);
   if(k==="act"){const a=c.actions[+v],{out,on,eco}=actState(a);title=a.name;R=actRows(c,a);warn=euWhy(c,a)||eco||"";if(a.kind==="attack"&&a.w==="main"&&euHas(c))extra+=wieldUi(c);key=xKey(a);cost=a.cost;ix=actInter(c,a);
     if(a.res||a.once)extra=resFix(c,a);
+    if(a.kind==="attack"||a.kind==="deflect")extra+=wBtn(cur,wKey(c,a));
     const hk=a.kind==="attack"&&handOf(c,wKey(c,a));if(hk){R.unshift([hk,wOf(c,a).name]);extra+=swapUi(c)}
     btn=a.kind==="info"?"":useEco(`data-act="${v}"`,out&&!on,eco,on?tx("Terminar","End"):USE_())}
   else if(k==="sr"){const s=SPECIALS.find(x=>x.id===v);title=s.name;
@@ -2375,7 +2407,7 @@ function gate(){
       ${mesa.state[k]?`<div class="hptxt"><span><b>${s.hp}</b> / ${mhp(c,s)} ${tx("PV","HP")}${s.temp?` (+${s.temp} temp.)`:""}${s.hp<=0?tx(" · inconsciente"," · unconscious"):""}</span><span>${s.conds.map(condT).join(", ")||tx("Sin estados","No conditions")}</span></div>
       <div class="track"><div class="fill ${pct<25?"low":pct<50?"mid":""}" style="width:${pct}%"></div></div>
       <p class="note">${c.resources.map(r=>`${r.name} ${s.res[r.id]}/${r.max}`).join(" · ")} · ${tx("Sueño","Dream")} ${s.dream}/${c.level}${s.hard>0?` · ${tx("Haki activo","Haki active")} (${s.hard} t.)`:""}${c.caster?` · ${tx("Espacios","Slots")} ${s.slots.map((v,i)=>`${tx("N","L")}${i+1} ${v}/${c.caster.slots[i]}`).join(", ")}`:""}${s.conc.id?` · ${tx("Concentrado en","Concentrating on")} ${concOf(c,s.conc.id).n}`:""}${s.sea?tx(" · Sin fruta (agua o kairoseki)"," · No fruit (water or seastone)"):""}${s.form&&c.forms?" · "+c.forms[s.form].name:""}${c.companion?` · ${c.companion.name} ${s.comp.hp}/${c.companion.hp} ${tx("PV","HP")}${c.companion.heads?tx(`, ${s.comp.heads} cabezas`,`, ${s.comp.heads} heads`):""}`:""}${s.frenzy?" · "+c.frenzy.label:""}${s.trans&&c.transform?" · "+c.transform.name:""}${s.exh?` · ${tx("Agotamiento","Exhaustion")} ${s.exh}`:""}${s.mw&&c.fruit?` · ${c.fruit.weapons[s.mw].name}`:""}</p>
-      ${s.log[0]?`<p class="note">${tx("Último","Latest")}: ${s.log[0]}</p>`:""}`:`<p class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</p>`}<p class="note"><b>Haki</b> · ${hakiLine(k)}</p>${prestDm(k)}${buyDm(k)}${invDm(k,s)}${CHARS_SRC[k].companion?petDm(k):""}${lvDmCard(k,c)}</div>`}).join("")}</div></section>
+      ${s.log[0]?`<p class="note">${tx("Último","Latest")}: ${s.log[0]}</p>`:""}`:`<p class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</p>`}<p class="note"><b>Haki</b> · ${hakiLine(k)}</p><div class="wths">${Object.keys(CHARS_SRC[k].weapons||{}).map(w=>wBtn(k,w,true)).join("")}</div>${prestDm(k)}${buyDm(k)}${invDm(k,s)}${CHARS_SRC[k].companion?petDm(k):""}${lvDmCard(k,c)}</div>`}).join("")}</div></section>
     <section><h2>${tx("Jugadores","Players")} <small>${tx("un personaje por cuenta","one character per account")}</small></h2><div class="box2">${mesa.players.some(p=>p.id!==user.uid)?mesa.players.filter(p=>p.id!==user.uid).map(p=>`<div class="resrow"><span>${esc(p.name||p.email)}<br><small style="font-weight:400">${esc(p.email)}</small></span>
       <select data-assign="${esc(p.id)}" aria-label="${tx("Personaje de","Character for")} ${esc(p.name||p.email)}">${opts(p.char)}</select></div>`).join(""):`<p class="note">${tx("Todavía no ha entrado ningún jugador. Pídeles que abran la app y entren con Google.","No player has signed in yet. Ask them to open the app and sign in with Google.")}</p>`}</div></section>
     <p class="note">${tx("Conectado como DM","Signed in as DM")}: ${esc(user.email)}</p>${outBtn()}`;
@@ -3174,6 +3206,7 @@ document.addEventListener("click",e=>{
     ilogAdd(tx(`${nmOf(x)}: ${o} → ${x.q}`,`${nmOf(x)}: ${o} → ${x.q}`));save();render();return}
   if(ds.inved!==undefined){invForm(ds.inved);return}
   if(ds.give){invGive(ds.give,+ds.s);return}
+  if(ds.wview){wView(ds.wview,ds.w);return}
   if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
   if(ds.x){explainStat(ds.x);return}
   if(ds.fx){fxOpen(ds.fx);return}
