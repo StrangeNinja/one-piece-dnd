@@ -223,6 +223,8 @@ code{font-size:12px;word-break:break-all;user-select:all}
 .cbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:6px 12px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--muted)}
 .cbar b{color:var(--ink)} .cbar span:not(.nx){color:var(--ink);font-weight:700} .cbar .nx{margin-left:auto}
 .cbar .ordr{display:flex;gap:4px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} .cbar .ordr span{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted)!important}
+.rxs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.rxc{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--good);background:var(--surface);color:var(--ink);font:700 13px var(--f-body,system-ui)}
+button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);color:var(--muted);opacity:.75}.rxc b{color:var(--good)}
 .cbar .ordr span.now{background:var(--ink);color:var(--bg)!important} .cbar .ordr span.mine{box-shadow:inset 0 0 0 2px var(--accent)} .cbar .ordr span.ko{text-decoration:line-through;opacity:.6} .cbar .ordme{font-size:12px}
 .eu{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .eu .trayact{margin:0}.eu .note.warn{color:var(--bad)}.eum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eum .pips{display:flex;gap:4px}
@@ -347,7 +349,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:33";
+const APP_VERSION="2026-11-30 19:44";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -375,11 +377,13 @@ function drawLook(){const t=isDark()?"dark":"light",d=document.getElementById("l
   <p class="note" style="margin-top:6px">${look.dice==="fis"?tx("Tiras tus dados y la app te dice qué tirar. Puedes anotar el resultado.","You roll your own dice and the app tells you what to roll. You can enter the result."):tx("La app tira los dados por ti.","The app rolls the dice for you.")}</p>
   ${document.body.hasAttribute("data-quick")?`<h3>${tx("Uso rápido para ataques sin límite","Quick use for unlimited attacks")}</h3><div class="lk-mode lk-two">${[["1",tx("Activado","On")],["0",tx("Desactivado","Off")]].map(([k,n])=>`<button data-lkquick="${k}" aria-pressed="${look.quick===(k==="1")}">${n}</button>`).join("")}</div>
   <p class="note" style="margin-top:6px">${tx("Activado: armas, golpes sin arma y trucos se usan con un toque. Lo que tiene usos limitados siempre muestra antes su ficha.","On: weapons, unarmed strikes and cantrips are used with one tap. Anything with limited uses always shows its sheet first.")}</p>`:""}
+  ${typeof lookExtra==="function"?lookExtra():""}
   <h3>Idioma / Language</h3><div class="lk-mode lk-two">${Object.entries(LANGS).map(([k,o])=>`<button data-lklang="${k}" lang="${k}" aria-pressed="${look.lang===k}">${n(o)}</button>`).join("")}</div>
   <p class="lk-ver">${tx("Versión","Version")} ${APP_VERSION}</p></div>`}
 function openLook(){let d=document.getElementById("lk");
   if(!d){d=document.createElement("dialog");d.id="lk";d.className="lk";document.body.append(d);d.addEventListener("close",()=>navLater());
     d.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===d||(b&&b.dataset.lk==="close"))return d.close();if(!b)return;
+      if(b.dataset.lkx!=null){if(typeof lookExtraClick==="function")lookExtraClick(b);drawLook();d.querySelector(`[data-lkx="${b.dataset.lkx}"]`)?.focus();return}
       const k=b.dataset.lkpal?"pal":b.dataset.lkmode?"mode":b.dataset.lklang?"lang":b.dataset.lkquick?"quick":"dice",val=b.dataset["lk"+k];
       setLook({...look,[k]:val});d.querySelector(`[data-lk${k}="${val}"]`)?.focus()})}
   drawLook();d.showModal();navLater()}
@@ -472,7 +476,7 @@ const CHARS = {
       {cost:"adicional",kind:"haki",hakiId:"weaponHardening",name:{es:"Endurecimiento (Haki)",en:"Weapon Hardening (Haki)"},res:"haki",note:{es:"+3 al ataque y daño de ambas katanas durante 1 minuto (10 turnos)",en:"+3 to attack and damage with both katanas for 1 minute (10 turns)"}},
       {cost:"adicional",kind:"heal",name:{es:"Tomar aliento",en:"Second Wind"},res:"aliento",heal:"1d10+{lvl}",note:{es:"Recuperas PV",en:"You regain hit points"}},
       {cost:"reaccion",kind:"deflect",onHit:1,w:"sc",fixedW:true,name:{es:"Desvío",en:"Deflection"},note:{es:"Cuando te aciertan cuerpo a cuerpo: si tu ataque iguala o supera el del enemigo, desvías y le haces daño",en:"When a melee attack hits you: if your attack roll equals or beats the enemy's, you deflect it and deal damage"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
+      {cost:"reaccion",kind:"attack",w:"main",on:"leave",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
       {cost:"gratis",kind:"surge",name:{es:"Oleada de acción",en:"Action Surge"},res:"oleada",note:{es:"Una acción extra este turno (2 golpes más)",en:"One extra action this turn (2 more attacks)"}},
       {cost:"fuera",role:true,kind:"group",name:{es:"Presencia de comandante",en:"Commanding Presence"},temp:"=lvl",t:"=prof",note:{es:"1 minuto de palabras motivadoras: hasta {prof} criaturas ganan {lvl} PV temporales hasta el siguiente descanso largo",en:"1 minute of motivating words: up to {prof} creatures gain {lvl} temporary hit points until the next long rest"}},
       {cost:"gratis",kind:"info",res:"ejecutar",name:{es:"Ejecutar",en:"Execute"},note:{es:"Una vez por turno, al impactar cuerpo a cuerpo: +{exec} de trueno; CD {8+prof+FUE} de FUE o empujado 10 pies y derribado. Aparece en la bandeja del ataque",en:"Once per turn, on a melee hit: +{exec} thunder; DC {8+prof+FUE} STR save or pushed 10 feet and knocked prone. It shows up in the attack tray"}},
@@ -568,12 +572,12 @@ const CHARS = {
       {cost:"reaccion",kind:"dash",onHit:1,name:{es:"Golpe atronador de dial",en:"Thunderous Dial Strike"},res:"dial",dc:"=8+prof+SAB",save:"DES",dmg:"2d8",type:"trueno o rayo",half:true,note:{es:"Cuando una criatura a 5 pies que ves te golpea. Eliges trueno o rayo",en:"When a creature within 5 feet that you can see hits you. You choose thunder or lightning"}},
       {cost:"accion",role:true,kind:"use",name:{es:"Estabilizar con kit",en:"Stabilize with Kit"},inv:"kits",note:{es:"Kit de sanación: una criatura moribunda queda estable y con 1 PV · gasta 1 kit",en:"Healer's kit: a dying creature becomes stable with 1 hit point · uses 1 kit"}},
       {cost:"accion",role:true,kind:"firstaid",name:{es:"Primeros auxilios",en:"First Aid"},heal:"1d6+4",note:{es:"cura 1d6 + 4 + el nivel (dados de golpe) de una criatura herida. Una vez por criatura hasta un descanso corto o largo",en:"Heals an injured creature 1d6 + 4 + its level (Hit Dice). Once per creature until a short or long rest"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Disruptor de lanzadores",en:"Spellcaster Disruptor"},note:{es:"Una criatura a 5 pies lanza un conjuro: la atacas con el sable. Si la dañas, tiene desventaja para mantener la concentración",en:"A creature within 5 feet casts a spell: you attack it with your saber. If you damage it, it has disadvantage to maintain concentration"}},
-      {cost:"reaccion",kind:"use",haki:true,hakiId:"predictOutcome",name:{es:"Predecir el resultado",en:"Predict Outcome"},res:"predecir",note:{es:"Tú o un aliado a 30 pies vuelve a tirar el d20 de un ataque, prueba o salvación, ya visto el resultado",en:"You or an ally within 30 feet rerolls the d20 of an attack roll, ability check or saving throw after seeing the result"}},
+      {cost:"reaccion",kind:"attack",w:"main",on:"cast",name:{es:"Disruptor de lanzadores",en:"Spellcaster Disruptor"},note:{es:"Una criatura a 5 pies lanza un conjuro: la atacas con el sable. Si la dañas, tiene desventaja para mantener la concentración",en:"A creature within 5 feet casts a spell: you attack it with your saber. If you damage it, it has disadvantage to maintain concentration"}},
+      {cost:"reaccion",kind:"use",haki:true,hakiId:"predictOutcome",on:"allyRoll",name:{es:"Predecir el resultado",en:"Predict Outcome"},res:"predecir",note:{es:"Tú o un aliado a 30 pies vuelve a tirar el d20 de un ataque, prueba o salvación, ya visto el resultado",en:"You or an ally within 30 feet rerolls the d20 of an attack roll, ability check or saving throw after seeing the result"}},
       {cost:"fuera",kind:"use",name:{es:"Protección de las Nubes",en:"Protection of the Clouds"},res:"pluma",note:{es:"Caída de pluma (reacción al caer): tú y hasta 5 criaturas a 60 pies caen despacio y sin daño",en:"Feather Fall (reaction when falling): you and up to 5 creatures within 60 feet fall slowly and take no damage"}},
       {cost:"fuera",kind:"use",name:{es:"Dial de tono: grabar",en:"Tone Dial: Record"},res:"tono",note:{es:"Acción adicional, 1 carga: graba hasta 60 segundos. Grabación actual: «Esto va a destruir el mundo»",en:"Bonus action, 1 charge: records up to 60 seconds. Current recording: “This is going to destroy the world”"}},
       {cost:"fuera",kind:"use",name:{es:"Dial de tono: reproducir",en:"Tone Dial: Play"},note:{es:"Acción: reproduce lo grabado",en:"Action: plays back the recording"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}}
+      {cost:"reaccion",kind:"attack",w:"main",on:"leave",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}}
     ]
   },
   kalgo:{
@@ -646,7 +650,7 @@ const CHARS = {
       {cost:"adicional",kind:"use",dur:"until:frenzy",name:{es:"Hazlo caer",en:"Bring Him Down"},only:"frenzy",once:"caer",perFrenzy:true,note:{es:"Black Fist: los enemigos a 15 pies tienen desventaja al atacar a otros que no seas tú, hasta que termine la Emoción del combate. 1 vez por Emoción",en:"Black Fist Style: enemies within 15 feet have disadvantage on attacks against anyone but you until Thrill of the Fight ends. Once per Thrill of the Fight"}},
       {cost:"adicional",kind:"muscle",haki:true,hakiId:"armamentCoatedMuscles",onHit:1,name:{es:"Músculos recubiertos de Haki",en:"Armament-Coated Muscles"},only:"frenzy",note:{es:"Black Fist: hasta el inicio de tu siguiente turno, elige defensa (−{CON} al daño de cada golpe, salvo fuerza y psíquico) o ataque (+{ceil(CON/2)} al ataque y +{ceil(CON/2)} al daño con Puños y golpes sin arma)",en:"Black Fist Style: until the start of your next turn, choose defense (−{CON} to each hit's damage, except force and psychic) or attack (+{ceil(CON/2)} to attack and +{ceil(CON/2)} to damage with Fists and unarmed strikes)"}},
       {cost:"reaccion",kind:"temproll",name:{es:"Sangre por músculo",en:"Blood for Brawn"},once:"sangre",trigger:"half",temp:"{scrap}+{lvl}",refill:"furia",note:{es:"Al quedar con la mitad de tus PV o menos: ganas PV temporales y recuperas todos los puntos de furia. 1 vez por descanso corto o largo",en:"When you drop to half your hit points or less: you gain temporary hit points and regain all fury points. Once per short or long rest"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
+      {cost:"reaccion",kind:"attack",w:"main",on:"leave",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
       {cost:"gratis",kind:"toggle",flag:"rampage",name:{es:"Ataque temerario",en:"Rampage"},note:{es:"Este turno tienes ventaja en tus ataques cuerpo a cuerpo; los ataques contra ti tienen ventaja hasta tu siguiente turno",en:"This turn you have advantage on melee weapon attack rolls; attack rolls against you have advantage until your next turn"}},
       {cost:"gratis",kind:"temproll",name:{es:"Postura de hierro",en:"Iron Stance"},only:"frenzy",perTurn:"iron",temp:"{scrap}",note:{es:"Black Fist, en frenesí: al inicio de cada turno ganas PV temporales",en:"Black Fist Style, while frenzied: at the start of each turn you gain temporary hit points"}},
       {cost:"gratis",kind:"stay1",name:{es:"Resiliencia del carroñero",en:"Scavenger Resilience"},once:"carronero",long:true,trigger:"zero",note:{es:"Mink: si llegas a 0 PV sin morir, quedas en 1 PV. 1 vez por descanso largo",en:"Mink: if you drop to 0 hit points without being killed outright, you drop to 1 hit point instead. Once per long rest"}},
@@ -747,8 +751,8 @@ const CHARS = {
       {cost:"adicional",kind:"toggle",flag:"aim",needs:"still",advNext:true,name:{es:"Puntería firme",en:"Steady Aim"},note:{es:"Ventaja en tu siguiente ataque de este turno; tu velocidad queda en 0. Requiere no haberte movido",en:"Advantage on your next attack this turn; your speed becomes 0. Requires not having moved"}},
       {cost:"adicional",kind:"toggle",haki:true,hakiId:"farSight",flag:"far",res:"vista",advNext:true,ranged:true,name:{es:"Vista lejana",en:"Far Sight"},note:{es:"Haki: ventaja en tu siguiente ataque a distancia, o el triple de alcance",en:"Haki: advantage on your next ranged attack, or triple range"}},
       {cost:"reaccion",kind:"halve",onHit:1,name:{es:"Esquiva asombrosa",en:"Uncanny Dodge"},note:{es:"Un atacante que ves te impacta: recibes la mitad del daño de ese ataque",en:"An attacker you can see hits you: you take half the damage from that attack"}},
-      {cost:"reaccion",kind:"use",haki:true,hakiId:"predictOutcome",name:{es:"Predecir el resultado",en:"Predict Outcome"},res:"predecir",note:{es:"Tú o un aliado a 30 pies vuelve a tirar un d20 ya visto el resultado",en:"You or an ally within 30 feet rerolls a d20 after seeing the result"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
+      {cost:"reaccion",kind:"use",haki:true,hakiId:"predictOutcome",on:"allyRoll",name:{es:"Predecir el resultado",en:"Predict Outcome"},res:"predecir",note:{es:"Tú o un aliado a 30 pies vuelve a tirar un d20 ya visto el resultado",en:"You or an ally within 30 feet rerolls a d20 after seeing the result"}},
+      {cost:"reaccion",kind:"attack",w:"main",on:"leave",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
       {cost:"gratis",kind:"toggle",flag:"still",name:{es:"No me he movido",en:"I Haven't Moved"},note:{es:"Activa Puntería firme y el Impacto calculado del Ojo del Horizonte (+2 al ataque y +1d6 en el primer disparo). Se reinicia con Nuevo turno",en:"Enables Steady Aim and the Eye of the Horizon's Calculated Shot (+2 to attack and +1d6 on the first shot). Resets with New Turn"}},
       {cost:"gratis",kind:"info",haki:true,hakiId:"enhancedStrike",name:{es:"Golpe mejorado",en:"Enhanced Strike"},note:{es:"Haki de Armadura, pasivo: el dado base de tus ataques con arma sube un tamaño (máximo d12), en todos los ataques. Ya está en tus armas. No cambia los dados de Haki ni de clase (Ataque furtivo, la oscuridad de Riqueza, Impacto calculado, Escenario de batalla) ni la forma Zoan",en:"Armament Haki, passive: the base die of your weapon attacks goes up one size (max d12), on every attack. It's already in your weapons. It doesn't change Haki or class dice (Sneak Attack, Wealth's darkness, Calculated Shot, Stage of Battle) or the Zoan form"}},
       {cost:"accion",role:true,kind:"group",dur:10,name:{es:"Orden del capitán",en:"Captain's Order"},once:"orden",temp:"=lvl+prof",
@@ -813,7 +817,7 @@ const CHARS = {
       {cost:"adicional",kind:"frenzy",name:{es:"Emoción del combate",en:"Thrill of the Fight"},note:{es:"Frenesí de 1 minuto: +{prof} de daño con el kanabo y golpes sin arma, resistencia a contundente, perforante y cortante, ventaja en pruebas y salvaciones de FUE. Al entrar recuperas 1 punto de furia",en:"1-minute frenzy: +{prof} damage with the kanabo and unarmed strikes, resistance to bludgeoning, piercing and slashing, advantage on STR checks and saving throws. When you enter it you regain 1 fury point"}},
       {cost:"adicional",kind:"float",res:"nube",turns:2,name:{es:"Paso de nube",en:"Cloud Walk"},bar:{es:"Flotas en el aire",en:"You hover in the air"},note:{es:"Te teletransportas hasta 30 pies a un punto que veas, flotas hasta el final de tu siguiente turno y tienes ventaja en tu siguiente ataque",en:"You teleport up to 30 feet to a point you can see, hover until the end of your next turn and have advantage on your next attack"}},
       {cost:"reaccion",kind:"temproll",name:{es:"Sangre por músculo",en:"Blood for Brawn"},once:"sangre",trigger:"half",temp:"{scrap}+{lvl}",refill:"furia",note:{es:"Al quedar con la mitad de tus PV o menos: ganas PV temporales y recuperas todos los puntos de furia. 1 vez por descanso corto o largo",en:"When you drop to half your hit points or less: you gain temporary hit points and regain all fury points. Once per short or long rest"}},
-      {cost:"reaccion",kind:"attack",w:"main",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
+      {cost:"reaccion",kind:"attack",w:"main",on:"leave",name:{es:"Ataque de oportunidad",en:"Opportunity Attack"},note:{es:"Cuando un enemigo sale de tu alcance",en:"When an enemy leaves your reach"}},
       {cost:"gratis",kind:"toggle",flag:"rampage",name:{es:"Ataque temerario",en:"Rampage"},note:{es:"Este turno tienes ventaja en tus ataques cuerpo a cuerpo; los ataques contra ti tienen ventaja hasta tu siguiente turno",en:"This turn you have advantage on melee weapon attack rolls; attack rolls against you have advantage until your next turn"}},
       /* Haki (los pasivos van en la sección Haki; los activos, en su sección de acción). Números fijos de la hoja, sin Voluntad; ya incluyen el dado extra de Purista del Haki */
       {cost:"gratis",kind:"info",haki:true,purist:true,name:{es:"Purista del Haki · Entrenamiento de calidad",en:"Haki Purist · Train Quality"},note:{es:"Pasivo: tus rasgos de Haki tiran 1 dado más (ya incluido en Aura de vida y Fuerza de voluntad). Lo pierdes si algún día comes una Fruta del Diablo",en:"Passive: your Haki features roll 1 extra die (already included in Aura of Life and Force of Will). You lose it if you ever eat a Devil Fruit"}},
@@ -826,7 +830,7 @@ const CHARS = {
       /* Hoja del Coloso: habilidades que se desbloquean con la euforia (eu = euforia mínima; blade: hay que empuñarla encendida). No gastan euforia */
       {cost:"accion",kind:"use",res:"caut",blade:true,eu:0,name:{es:"Cauterizar",en:"Cauterize"},note:{es:"Hoja del Coloso · toque: termina el sangrado de una criatura y, si está moribunda, la estabiliza. Le hace 1 de fuego",en:"Colossus Blade · touch: ends a creature's bleeding and, if it's dying, stabilizes it. It takes 1 fire damage"}},
       {cost:"adicional",kind:"dash",res:"dest",blade:true,eu:0,dc:16,save:"CON",name:{es:"Destello",en:"Flare"},note:{es:"Hoja del Coloso: las criaturas que elijas a 10 pies que vean la hoja, salvación de CON o quedan cegadas hasta el final de tu siguiente turno",en:"Colossus Blade: creatures of your choice within 10 feet that can see the blade make a CON save or are blinded until the end of your next turn"}},
-      {cost:"reaccion",kind:"reduce",onHit:1,res:"bloq",red:"1d10+5",rangedOnly:true,redirect:true,blade:true,eu:2,name:{es:"Bloqueo de energía",en:"Energy Block"},note:{es:"Hoja del Coloso · al recibir un ataque a distancia, un rayo o un proyectil: reduces el daño en 1d10 + 5. Si llega a 0 y era energía (láser, rayo, fuego), lo devuelves: ataque a distancia +8 contra otra criatura a 60 pies con ese daño",en:"Colossus Blade · when hit by a ranged attack, a ray or a projectile: you reduce the damage by 1d10 + 5. If it drops to 0 and it was energy (laser, ray, fire), you send it back: ranged attack +8 against another creature within 60 feet with that damage"}},
+      {cost:"reaccion",kind:"reduce",onHit:1,on:"energy",res:"bloq",red:"1d10+5",rangedOnly:true,redirect:true,blade:true,eu:2,name:{es:"Bloqueo de energía",en:"Energy Block"},note:{es:"Hoja del Coloso · al recibir un ataque a distancia, un rayo o un proyectil: reduces el daño en 1d10 + 5. Si llega a 0 y era energía (láser, rayo, fuego), lo devuelves: ataque a distancia +8 contra otra criatura a 60 pies con ese daño",en:"Colossus Blade · when hit by a ranged attack, a ray or a projectile: you reduce the damage by 1d10 + 5. If it drops to 0 and it was energy (laser, ray, fire), you send it back: ranged attack +8 against another creature within 60 feet with that damage"}},
       {cost:"accion",kind:"dash",atkSlot:true,perTurn:"arco",blade:true,eu:4,dc:16,save:"DES",dmg:"2d10",type:"radiante",half:true,name:{es:"Tajo en arco",en:"Arc Slash"},note:{es:"Hoja del Coloso · con la acción de Atacar, reemplaza uno de tus golpes: cada criatura que elijas dentro de tu alcance, delante de ti. 1 vez por turno",en:"Colossus Blade · with the Attack action, replaces one of your attacks: each creature of your choice within your reach, in front of you. Once per turn"}},
       {cost:"accion",kind:"dash",res:"colosal",overheat:"2d10",blade:true,eu:6,dc:16,save:"DES",dmg:"10d10",type:"radiante",half:true,name:{es:"Hoja colosal",en:"Colossal Blade"},note:{es:"Hoja del Coloso · línea de 40 × 10 pies; doble daño a objetos y estructuras. Después se sobrecalienta: recibes 2d10 de fuego y la hoja queda apagada hasta el final de tu siguiente turno. La euforia no baja",en:"Colossus Blade · 40 × 10-foot line; double damage to objects and structures. Then it overheats: you take 2d10 fire damage and the blade is off until the end of your next turn. Euphoria doesn't drop"}}
     ]
@@ -839,7 +843,7 @@ for(const c of Object.values(CHARS))if(c.fruit&&!c.fruit.noCharges)c.resources.p
 
 /* Reglas universales de Dungeons & Devil Fruits */
 const SPECIALS_SRC=[
-  {id:"contra",name:{es:"Contraataque",en:"Counter Strike"},kind:"attack",w:"main",note:{es:"Cuando un enemigo falla un ataque contra ti",en:"When an enemy misses an attack against you"}},
+  {id:"contra",name:{es:"Contraataque",en:"Counter Strike"},kind:"attack",w:"main",on:"miss",note:{es:"Cuando un enemigo falla un ataque contra ti",en:"When an enemy misses an attack against you"}},
   {id:"bloqueo",name:{es:"Bloquear golpe",en:"Parry Blow"},kind:"reduce",onHit:1,note:{es:"Te aciertan cuerpo a cuerpo: reduces el daño",en:"A melee attack hits you: you reduce the damage"}},
   {id:"proyectil",name:{es:"Desviar proyectil",en:"Deflect Projectile"},kind:"reduce",onHit:1,note:{es:"Te aciertan a distancia: reduces el daño",en:"A ranged attack hits you: you reduce the damage"}},
   {id:"paso",name:{es:"Paso relámpago",en:"Flash Step"},kind:"flash",onHit:1,note:{es:"Antes del daño: salvación de DES contra su tirada de ataque. Éxito = 0 daño y te mueves 10 pies",en:"Before damage: DEX saving throw against their attack roll. Success = 0 damage and you move 10 feet"}}
@@ -1163,7 +1167,7 @@ function log(t,ev){S.log.unshift(t);S.log=S.log.slice(0,12);if(ev!==false)clogLi
 /* ===== Crónica del combate: S.clog (máx. 200, solo con combate activo en combat/live, marcado con su cid) =====
    Lo lee dm.html desde state/{personaje} para narrar el combate. Eventos: use (carta usada: m nombre, tot, dmg, ty, crit, ph dados físicos),
    dmg (daño recibido: n, ty, src, sv), heal, down, up, ds (salvación de muerte), dream (No abandonaré mis sueños), dp (punto de sueño), sea (kairoseki on/off). pet: de la mascota */
-const CLOG_K=["use","dmg","heal","down","up","ds","dream","dp","sea","atk"]; // atk: ataque del DM contra la CA (res hit | miss | deflected | halved, tot, ac)
+const CLOG_K=["use","dmg","heal","down","up","ds","dream","dp","sea","atk","help"]; // atk: ataque del DM contra la CA (res hit | miss | deflected | halved, tot, ac)
 function clogClean(v){return Array.isArray(v)?v.slice(-200).filter(x=>x&&typeof x==="object"&&CLOG_K.includes(x.k)).map(x=>{const o={t:+x.t||0,r:+x.r||0,tid:+x.tid||0,k:x.k,a:String(x.a||"").slice(0,40)};
   for(const f of["m","ty","src","sv","res"])if(typeof x[f]==="string")o[f]=x[f].slice(0,60);for(const f of["n","tot","dmg","ac"])if(Number.isFinite(x[f]))o[f]=x[f];
   for(const f of["crit","ph","pet","on"])if(typeof x[f]==="boolean")o[f]=x[f];return o}):[]}
@@ -2311,7 +2315,7 @@ function openChar(k){
 /* La apariencia viaja en el documento del jugador (o del DM) para seguirlo a otros dispositivos */
 function lookToCloud(v){if(fb&&user)fb.F.setDoc(fb.F.doc(fb.db,"players",user.uid),{look:v},{merge:true}).catch(e=>console.warn("No se pudo guardar la apariencia",e))}
 function push(){clearTimeout(pushT);pushT=null;if(!fb||!user||SANDBOX)return;
-  fb.F.setDoc(fb.F.doc(fb.db,"state",cur),{...S,maxHp:C().maxHp,concN:S.conc.id?concOf(C(),S.conc.id).n:"",by:user.uid,at:fb.F.serverTimestamp()}).catch(e=>console.warn("No se pudo guardar en la nube",e))}
+  fb.F.setDoc(fb.F.doc(fb.db,"state",cur),{...S,maxHp:C().maxHp,concN:S.conc.id?concOf(C(),S.conc.id).n:"",rx:rxPub(),by:user.uid,at:fb.F.serverTimestamp()}).catch(e=>console.warn("No se pudo guardar en la nube",e))}
 
 /* Inicio de sesión obligatorio: Google o correo y contraseña (Firebase Authentication). LOGIN.m: formulario de correo (in, new, reset).
    NEWNAME: nombre de la cuenta nueva, por si el documento del jugador se crea antes de que llegue updateProfile */
@@ -2374,7 +2378,7 @@ function gate(){
       <select data-assign="${esc(p.id)}" aria-label="${tx("Personaje de","Character for")} ${esc(p.name||p.email)}">${opts(p.char)}</select></div>`).join(""):`<p class="note">${tx("Todavía no ha entrado ningún jugador. Pídeles que abran la app y entren con Google.","No player has signed in yet. Ask them to open the app and sign in with Google.")}</p>`}</div></section>
     <p class="note">${tx("Conectado como DM","Signed in as DM")}: ${esc(user.email)}</p>${outBtn()}`;
 }
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="in-d20")setD20(parseInt(t.value,10));if(t.id==="hpn")hpCalc();
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="in-d20")setD20(parseInt(t.value,10));if(t.id==="hpn")hpCalc();if(t.id==="henn"&&T&&T.hp&&T.hp.en){T.hp.en.n=parseInt(t.value,10);hitN();hpCalc()}
   if(t.id==="rin"&&T&&T.resp){const c=C(),R=T.resp,v=R.rv[R.sel];v.n=parseInt(t.value,10);$("rprev").innerHTML=respPrev(c,R);document.querySelector('#trayin [data-do="rconf"]').disabled=!!respNeed(c,respOf(c,R.sel).a,v)}
   /* Dado de PV del asistente: se actualiza en el lugar (sin redibujar, para no perder el foco) */
   if(t.id==="lv-die"&&W){const hd=lvCl(W.k).hd,n=parseInt(t.value,10),con=CHARS[W.k].abil.CON;W.die=n>=1&&n<=hd?n:null;W.mode="roll";
@@ -2441,7 +2445,18 @@ function hpOpen(k,who,hit=null){const c=C(),cp=who==="comp"&&c.companion,nm=cp?c
     tip:k==="dmg"?tx("Elige el tipo para aplicar tus resistencias. El Haki de Armadura cuenta como mágico.","Pick the type to apply your resistances. Armament Haki counts as magical."):k==="temp"?tx("No se acumulan: queda el valor más alto.","They don't stack: the higher value stays."):""});
   hpCalc();$("hpn").focus()}
 function hitHtml(c,who,x){return`<p class="note"><b>${x.src||tx("Golpe del DM","Hit from the DM")}</b>${x.crit?tx(" · crítico"," · critical"):""} · ${x.n} ${x.ty?dmgT(x.ty):""}</p>${x.ab?`<p class="note"><b>${SVT_(x.ab)} ${tx("CD","DC")} ${x.dc}</b>${who!=="comp"?` · ${tx("tira","roll")} 1d20 ${sgnS(sv(c,x.ab))}`:""}${x.half?tx(" · mitad si superas"," · half on a success"):tx(" · nada si superas"," · nothing on a success")}${x.sea?tx(" · si fallas, kairoseki"," · on a failure, seastone"):""}</p>
-    <div class="trayact"><button class="btn big" data-hsv="ok" aria-pressed="false">${tx("Superé","I succeeded")}</button><button class="btn big" data-hsv="ko" aria-pressed="false">${tx("Fallé","I failed")}</button>${!phys()&&who!=="comp"?`<button class="btn" data-hsv="roll">${tx("Tirar","Roll")} (${sgn(sv(c,x.ab))})</button>`:""}</div>`:""}`}
+    <div class="trayact"><button class="btn big" data-hsv="ok" aria-pressed="false">${tx("Superé","I succeeded")}</button><button class="btn big" data-hsv="ko" aria-pressed="false">${tx("Fallé","I failed")}</button>${!phys()&&who!=="comp"?`<button class="btn" data-hsv="roll">${tx("Tirar","Roll")} (${sgn(sv(c,x.ab))})</button>`:""}</div>`:""}
+    ${x.energy?`<p class="note">${tx("Efecto de energía (haz, rayo, láser o fuego)","Energy effect (beam, lightning, laser or fire)")}</p>`:""}<div id="hrx"></div>`}
+/* Reacciones antes del daño de un golpe del DM: energía (Bloqueo de energía, después de la mitad y antes de las resistencias) y la ayuda de un aliado (Predecir el resultado) */
+function hitRx(){const h=T&&T.hp,el=$("hrx");if(!h||!h.hit||!el||(document.activeElement||{}).id==="henn")return;const c=C(),x=h.hit,L=[];
+  if(h.who!=="comp"&&x.energy&&(!x.ab||h.sv)){for(const r of reactionsFor(c,"energy")){const on=h.en&&h.en.i===r.i;
+      L.push(`<button class="btn ${on?"primary":""}" data-hen="${r.i}" aria-pressed="${!!on}">${esc(r.a.name)}: −${recipe(r.a.red)}${r.left!=null?` · ${tx(`te quedan ${r.left}`,`${r.left} left`)}`:""}</button>`);
+      if(on&&phys())L.push(`<label class="note" for="henn">${tx(`Tira ${recipe(r.a.red)} y anota el total`,`Roll ${recipe(r.a.red)} and enter the total`)}</label><input class="hpin" id="henn" type="number" inputmode="numeric" min="0" value="${h.en.n??""}" style="width:84px">`);
+      if(on&&!phys())L.push(`<span class="note">${h.en.txt} = <b>${h.en.n}</b></span>`)}}
+  if(x.ab&&h.sv==="ko"&&h.who!=="comp"&&rxHelp())L.push(`<button class="btn" data-do="helpsv">${tx(`Un aliado me da ${helpName()}: repetir`,`An ally gives me ${helpName()}: reroll`)}</button>`);
+  el.innerHTML=L.length?`<div class="trayact">${L.join("")}</div>`:""}
+/* El número del panel: el golpe después de la salvación (Evasión) menos la reducción elegida */
+function hitN(){const h=T.hp,c=C(),b=h.hit.ab?(h.sv?hitEff(c,h.hit,h.sv,h.who):h.hit.n):h.hit.n,r=h.en&&h.en.n>=0?h.en.n:0;$("hpn").value=Math.max(0,b-r)}
 /* Cálculo en vivo del panel (sin redibujar la bandeja, para no perder lo escrito) */
 function hpCalc(){const h=T&&T.hp,el=$("hpcalc");if(!h||!el)return;
   const c=C(),cp=h.who==="comp"&&c.companion,k=cp?S.comp:S,max=cp?cp.hp:mhp(c),n=parseInt($("hpn").value,10),L=[];
@@ -2450,6 +2465,7 @@ function hpCalc(){const h=T&&T.hp,el=$("hpcalc");if(!h||!el)return;
   document.querySelectorAll("#trayin [data-hsv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hsv===h.sv));
   const need=h.hit&&h.hit.ab&&!h.sv,ok=!need&&(n>0||!!(h.hit&&h.sv)&&n===0);
   document.querySelector('#trayin [data-do="hpgo"]').disabled=!ok;
+  hitRx();
   if(need){el.innerHTML=`<li>${tx("Tira tu salvación y elige el resultado.","Roll your saving throw and pick the result.")}</li>`;return}
   if(h.hit&&h.sv)L.push(`${h.roll?h.roll+" · ":""}${h.sv==="ok"?tx("Superaste la salvación","You succeeded on the save"):tx("Fallaste la salvación","You failed the save")}: ${h.hit.n} → <b>${n||0}</b>${evasionOf(c)&&h.who!=="comp"&&h.hit.ab==="DES"&&h.hit.half?tx(" (Evasión)"," (Evasion)"):""}`);
   if(!(n>0)){el.innerHTML=ok?[...L,`<b>${tx("No recibes daño","You take no damage")}</b>`].map(x=>`<li>${x}</li>`).join(""):"";return}
@@ -2496,9 +2512,7 @@ function takeDamage(c,raw,ty="",mag=false,why="",parts=null){
     tips.push(tx(`Si fallas, pierdes la concentración en ${concOf(c,S.conc.id).n}.`,`If you fail, you lose concentration on ${concOf(c,S.conc.id).n}.`))}
   if(offA.length)tips.push(S.hp<=0?tx("Puedes evitar caer inconsciente.","You can avoid falling unconscious."):tx("Quedaste con la mitad de tus PV o menos.","You're at half your HP or less."));
   /* Respuestas al golpe (rasgos con trigger y reacciones onHit disponibles): se eligen en una lista que solo muestra el efecto; nada se gasta hasta Confirmar */
-  const econOk=cost=>({reaccion:S.turn.r,adicional:S.turn.b}[cost]??1)>0;
-  const opts=[...offA.map(([,i])=>"a"+i),...(n>0?[...c.actions.map((a,i)=>a.onHit&&!a.trigger&&econOk(a.cost)&&!(a.res&&S.res[a.res]<=0)&&!(a.only&&!S[a.only])&&known(a)&&!(a.kind==="muscle"&&S.muscle==="def")&&!euWhy(c,a)&&!(a.rangedOnly&&HITCTX&&!HITCTX.ranged)?"a"+i:""),
-    ...SPECIALS.map(s=>s.onHit&&S.turn.sr>0&&S.sr[s.id]>0?"s"+s.id:"")].filter(Boolean):[])];
+  const opts=[...offA.map(([,i])=>"a"+i),...(n>0?reactionsFor(c,"hit").filter(x=>!x.a.trigger&&!(x.a.rangedOnly&&HITCTX&&!HITCTX.ranged)).map(x=>x.k):[])];
   if(opts.length)tips.push(tx("Elige cómo respondes para ver el efecto; puedes cambiarla o tocarla otra vez para quitarla. No se gasta nada hasta Confirmar.","Pick how you respond to see the effect; you can change it or tap it again to clear it. Nothing is spent until you Confirm."));
   lastHit={cur,raw:parts?parts.reduce((a,p)=>a+p.n,0):raw,ty,mag,snap,th,line,hp:S.hp,temp:S.temp,n,pre:preU,parts,src:why,euh}; // pre: estado de antes del daño, para que Deshacer tras Confirmar lo revierta todo
   if(quiet)return;
@@ -2611,12 +2625,13 @@ function onProg(k,raw){if(!CHARS_SRC[k])return;
    hit = {id, n, type, save, dc, half, src, sea, pet, crit, at}: abre el panel de Daño con todo anotado; con salvación, Superé / Fallé */
 const seenAdd=(k,id)=>{const L=store.get(k)||[];if(L.includes(id))return false;store.set(k,[...L,id].slice(-20));return true};
 const fresh10=v=>v&&typeof v==="object"&&typeof v.id==="string"&&isInt(v.at,0,1e14)&&Date.now()-v.at<6e5;
-function dmHit(h){if(h&&h.pet===true&&!C().companion)return;if(h&&h.kind==="attack")return dmAtk(h);if(!fresh10(h)||!seenAdd("mc:hitseen",h.id))return;const c=C(),pet=h.pet===true&&!!c.companion,n=isInt(h.n,0,9999)?h.n:0,ty=DMG.includes(h.type)?h.type:"",
+function dmHit(h){if(h&&h.pet===true&&!C().companion)return;if(h&&h.kind==="attack")return dmAtk(h);if(h&&h.kind==="react")return trayOn()?rxLater(h):dmReact(h);
+  if(h&&Array.isArray(h.more))for(const m of h.more.slice(0,4))if(m&&m.kind==="react")rxLater(m);if(!fresh10(h)||!seenAdd("mc:hitseen",h.id))return;const c=C(),pet=h.pet===true&&!!c.companion,n=isInt(h.n,0,9999)?h.n:0,ty=DMG.includes(h.type)?h.type:"",
     ab=ABS.includes(h.save)&&isInt(h.dc,1,40)?h.save:"",src=String(h.src||"").replace(/[<>&"]/g,"").slice(0,40),sv=ab?`${SVT_(ab)} ${tx("CD","DC")} ${h.dc}`:"";
   buzz([200,80,200]);NAVSRC=false;
   cbBanner(pet?tx(`¡${src||"Un golpe"} alcanza a ${esc(c.companion.name)}!`,`${src||"A hit"} hits ${esc(c.companion.name)}!`):h.crit===true?tx(`¡Golpe crítico${src?" de "+src:""}!`,`Critical hit${src?" from "+src:""}!`):tx(`¡Te alcanza ${src||"un golpe"}!`,`${src||"A hit"} hits you!`),
     sv||`${n} ${ty?dmgT(ty):tx("de daño","damage")}`);
-  hpOpen("dmg",pet?"comp":"me",{n,ty,src,ab,dc:ab?h.dc:0,half:h.half!==false,sea:h.sea===true&&!pet,crit:h.crit===true})}
+  hpOpen("dmg",pet?"comp":"me",{n,ty,src,ab,dc:ab?h.dc:0,half:h.half!==false,sea:h.sea===true&&!pet,crit:h.crit===true,energy:h.energy===true&&!pet})}
 function dmSea(v){if(!fresh10(v)||!seenAdd("mc:seaseen",v.id))return;const c=C();if(!c.fruit||typeof v.on!=="boolean")return;
   const ch=S.sea!==v.on;seaSet(c,v.on);S.seaT=v.on&&v.temp===true?seaTemp():0;if(!ch&&!v.temp)return;buzz([160,60,160]);
   cbToast(v.on?tx(`El DM marcó kairoseki: pierdes tu fruta${v.temp?" hasta el final de tu próximo turno":""}`,`The DM marked seastone: you lose your fruit${v.temp?" until the end of your next turn":""}`):tx("El DM quitó el kairoseki: vuelve tu fruta","The DM removed the seastone: your fruit is back"));save();render()}
@@ -2654,7 +2669,9 @@ function atkShow(c,x){const pet=x.pet&&c.companion,ac0=pet?c.companion.ac:acOf(c
   const ctr=!pet&&S.sr.contra>0&&S.turn.sr>0,left=ATKQ.length;
   const res=r==="hit"?`<p class="note"><b>${x.crit?tx("¡Crítico! ","Critical! "):""}${pet?tx(`¡Le acierta a ${nm}! ${x.total} contra su CA ${ac}`,`It hits ${nm}! ${x.total} against its AC ${ac}`):tx(`¡Te acierta! ${x.total} contra tu CA ${ac}`,`It hits you! ${x.total} against your AC ${ac}`)}</b>${x.nat===20?tx(" (un 20 natural siempre acierta)"," (a natural 20 always hits)"):""}</p>
       <p class="note">${tx("Daño","Damage")}: <b>${dm}</b> · ${x.magic?tx("mágico o con Haki","magical or with Haki"):tx("no mágico","nonmagical")}</p>
-      <div class="trayact"><button class="btn primary big" data-do="atkgo">${tx("Recibir el daño","Take the damage")}</button></div>`
+      <div class="trayact"><button class="btn primary big" data-do="atkgo">${tx("Recibir el daño","Take the damage")}</button></div>
+      ${!pet&&rxHelp()?`<div class="trayact"><label class="note" for="atkhd">${x.nat?tx("Nuevo d20 del enemigo","The enemy's new d20"):tx("Nuevo total del enemigo","The enemy's new total")}</label><input class="hpin" id="atkhd" type="number" inputmode="numeric" min="1" style="width:76px">
+        <button class="btn" data-do="atkhelp">${tx(`Un aliado me da ${helpName()}: repetir`,`An ally gives me ${helpName()}: reroll`)}</button></div>`:""}`
     :`<p class="note"><b>${pet?tx(`¡Falla! La CA ${ac} de ${nm} lo detiene`,`It misses! ${nm}'s AC ${ac} stops it`):tx(`¡Falla! Tu CA ${ac} lo detiene`,`It misses! Your AC ${ac} stops it`)}</b>${x.nat===1?tx(" (un 1 natural siempre falla)"," (a natural 1 always misses)"):""}</p>
       <div class="trayact">${ctr?`<button class="btn primary" data-do="atkctr">${SPECIALS.find(s=>s.id==="contra").name} · ${tx(`te quedan ${S.sr.contra}`,`${S.sr.contra} left`)}</button>`:""}<button class="btn ${ctr?"":"primary"} big" data-do="atkok">${tx("Listo","Done")}</button></div>`;
   const t={title:tx(`Ataque${x.src?": "+esc(x.src):""}`,`Attack${x.src?": "+esc(x.src):""}`),sheet:true,atk:x,
@@ -3011,6 +3028,8 @@ function onCombat(raw){onFall(raw);const prev=CB;CB=cleanCB(raw);
   if(CB&&S&&!admin&&view==="char"&&CB.turnId!==store.get("mc:turnseen")){store.set("mc:turnseen",CB.turnId);const c=C(),t=CB.cur,n=CB.next;
     if(cbMine(t)&&t.kind==="pc")myTurn(c);
     else if(cbMine(t)&&t.kind==="pet")petTurn(t);
+    else if(t.kind==="foe"&&rxMode()==="all"&&(S.turn.r>0||S.turn.sr>0)){const o=(CB.order||[]).find(o=>o.cur),nm=[...new Set(reactionsFor(c,"*").map(x=>x.a.name))];
+      cbToast(tx(`Turno de ${o?ordName(o):"los enemigos"} · `,`${o?ordName(o):"Enemies"}'s turn · `)+(nm.length?tx(`Tienes listas: ${esc(nm.join(", "))}`,`You have ready: ${esc(nm.join(", "))}`):tx("Tienes tu reacción lista","Your reaction is ready"))+` (${tx("especiales","specials")} ${S.turn.sr}/2)`+(cbMine(n)?"<br>"+tx(`Prepárate, vas después`,`Get ready, you're up next`):""))}
     else if(cbMine(n))cbToast(n.kind==="pet"?tx(`Prepárate: ${esc(n.name)} va después de ${cbName(t)}`,`Get ready: ${esc(n.name)} goes after ${cbName(t)}`):tx(`Prepárate, vas después de ${cbName(t)}`,`Get ready, you're up after ${cbName(t)}`))}
   /* Aviso de apertura del encuentro (combat/live.intro): una vez por teléfono; si ya está el aviso de turno, se suma a él */
   if(CB&&CB.intro&&S&&!admin&&view==="char"&&CB.intro.id!==store.get("mc:introseen")){store.set("mc:introseen",CB.intro.id);const y=$("yt");
@@ -3029,10 +3048,56 @@ function cbBanner(title,sub){let d=$("yt");if(!d){d=document.createElement("div"
 function cbToast(text){let d=$("yn");if(!d){d=document.createElement("div");d.id="yn";d.className="yn";d.setAttribute("role","status");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
   d.innerHTML=text;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,5000)}
 /* Barra de combate (todos, mientras el DM tiene un combate activo) e insignia "Tu turno" */
+/* ===================== AVISOS DE REACCIONES =====================
+   Disparadores (reTags): hit (onHit: te aciertan), miss (te fallan), leave (un enemigo sale de tu alcance), cast (a 5 pies lanzan un conjuro o técnica),
+   allyRoll (tú o un aliado a 30 pies tira un d20), energy (te alcanza un efecto de área de energía), half y zero (trigger).
+   reactionsFor(c,t) da las que puedes usar ahora (reacción o especial de la ronda, usos, forma, frenesí, hoja, rasgos que conoces); con all, también las que no, con el motivo (why).
+   t "*": todas tus reacciones (la tira de la barra). Ajuste por teléfono (mc:rx): all (todos), hit (solo cuando me atacan: sin tira ni aviso del turno enemigo) u off */
+const reTags=a=>[...(a.onHit?["hit"]:[]),...(a.trigger?[a.trigger]:[]),...[].concat(a.on||[])];
+function reWhy(c,a,sp){
+  if(sp)return S.turn.sr<=0?tx("Ya usaste tus 2 reacciones especiales esta ronda","You already used your 2 special reactions this round"):S.sr[a.id]<=0?tx("Sin usos: vuelven con un descanso corto","No uses left: they come back with a short rest"):"";
+  if(!known(a)||!formShows(c,a))return"-"; // no la tienes ahora: ni se muestra
+  if(a.cost==="reaccion"&&S.turn.r<=0)return tx("Ya usaste tu reacción este turno","You already used your reaction this turn");
+  if(a.cost==="adicional"&&S.turn.b<=0)return tx("Ya usaste tu acción adicional","You already used your bonus action");
+  if(a.res&&S.res[a.res]<=0)return tx("No te quedan usos","No uses left");
+  if(a.once&&S.used[a.once])return tx("Ya la usaste","Already used");
+  if(a.only&&!S[a.only])return c.frenzy&&a.only==="frenzy"?tx(`Solo en ${c.frenzy.name}`,`Only during ${c.frenzy.name}`):tx("No está disponible ahora","Not available right now");
+  if(a.kind==="muscle"&&S.muscle==="def")return tx("Ya estás en defensa","You're already defending");
+  return euWhy(c,a)}
+function reactionsFor(c,t,all){const L=[];
+  c.actions.forEach((a,i)=>{if(t==="*"?a.cost!=="reaccion":!reTags(a).includes(t))return;const why=reWhy(c,a);if(why==="-"||why&&!all)return;L.push({k:"a"+i,i,a,why,left:a.res?S.res[a.res]:null})});
+  SPECIALS.forEach(s=>{if(t!=="*"&&!reTags(s).includes(t))return;const why=reWhy(c,s,true);if(why&&!all)return;L.push({k:"s"+s.id,sr:s.id,a:s,why,left:S.sr[s.id]})});
+  return L}
+const rxMode=()=>["all","hit","off"].includes(store.get("mc:rx"))?store.get("mc:rx"):"all";
+/* Ajuste en Ajustes (el script de apariencia llama a lookExtra y lookExtraClick) */
+function lookExtra(){const m=rxMode();return`<h3>${tx("Avisos de reacciones","Reaction reminders")}</h3><div class="lk-mode">${[["all",tx("Todos","All")],["hit",tx("Solo cuando me atacan","Only when I'm attacked")],["off",tx("Apagados","Off")]].map(([k,n])=>`<button data-lkx="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>
+  <p class="note" style="margin-top:6px">${tx("En este teléfono. «Solo cuando me atacan» deja los avisos de golpes y del DM, sin la tira de reacciones ni el aviso del turno enemigo.","On this phone. “Only when I'm attacked” keeps the hit and DM prompts, without the reactions strip or the enemy-turn reminder.")}</p>`}
+function lookExtraClick(b){store.set("mc:rx",b.dataset.lkx);if(typeof render==="function"&&S)render()}
+/* Tira "Reacciones listas" en la barra de combate: reacción, especiales y una ficha por reacción (apagada con el motivo si ahora no se puede) */
+function rxStrip(){if(!CB||!S||admin||view!=="char"||rxMode()!=="all")return"";const c=C(),L=reactionsFor(c,"*",true),r=S.turn.r>0,sr=S.turn.sr;
+  return`<div class="rxs" role="group" aria-label="${tx("Reacciones listas","Reactions ready")}"><span class="rxc ${r?"ok":"off"}">${r?tx("Reacción ✓","Reaction ✓"):tx("Reacción usada","Reaction used")}</span><span class="rxc ${sr>0?"ok":"off"}">${tx("Especiales","Specials")} ${sr}/2</span>
+    ${L.map(x=>`<button class="rxc ${x.why?"off":""}" ${x.sr?`data-sr="${x.sr}"`:`data-act="${x.i}"`} data-peek ${x.why?`aria-description="${esc(x.why)}"`:""}>${esc(x.a.name)}${x.left!=null?` <b>${x.left}</b>`:""}</button>`).join("")}</div>`}
+/* Lo que publica el teléfono (state.rx) para que el DM sepa a quién avisar: nombres de las reacciones listas por disparador */
+const rxPub=()=>{const c=C();return Object.fromEntries(["leave","cast","allyRoll","energy"].map(t=>[t,reactionsFor(c,t).map(x=>String(x.a.name).slice(0,40))]))};
+/* Aviso del DM: un enemigo sale de tu alcance (leave) o lanza un conjuro o técnica a 5 pies (cast). Elegir abre el ataque y gasta la reacción; No cierra */
+function dmReact(h){if(!fresh10(h)||!seenAdd("mc:hitseen",h.id)||!["leave","cast"].includes(h.trigger))return;const c=C();if(h.pet===true&&!c.companion)return;
+  const pet=h.pet===true,src=esc(String(atkWho({by:typeof h.by==="string"?h.by.slice(0,40):"",byN:isInt(h.byN,1,99)?h.byN:0})||h.src||"").slice(0,40))||tx("Un enemigo","An enemy"),cp=pet&&c.companion;
+  const msg=h.trigger==="leave"?(pet?tx(`${src} sale del alcance de ${esc(cp.name)}: ¿ataque de oportunidad?`,`${src} leaves ${esc(cp.name)}'s reach: opportunity attack?`):tx(`${src} sale de tu alcance: ¿ataque de oportunidad?`,`${src} leaves your reach: opportunity attack?`))
+    :tx(`${src} lanza un conjuro o técnica a 5 pies de ti`,`${src} casts a spell or technique within 5 feet of you`);
+  if(rxMode()==="off"){cbToast(msg);return}
+  const b=pet?(S.comp.hp>0?cp.attacks.filter(a=>!a.res&&a.atk).slice(0,1).map(a=>`<button class="btn primary" data-cact="${a.id}">${esc(cp.name)}: ${esc(a.n)}</button>`).join(""):"")
+    :reactionsFor(c,h.trigger).map(x=>`<button class="btn primary" ${x.sr?`data-sr="${x.sr}"`:`data-act="${x.i}"`}>${esc(x.a.name)}${x.left!=null?` · ${tx(`te quedan ${x.left}`,`${x.left} left`)}`:""}</button>`).join("");
+  buzz(120);NAVSRC=false;show({title:msg,html:`<div class="trayact">${b}<button class="btn" data-do="close">${tx("No","No")}</button></div>`,tip:b?"":tx("Ahora no tienes ninguna reacción para esto.","You don't have any reaction for this right now.")})}
+/* Varios avisos seguidos: el siguiente se abre cuando se cierra la bandeja */
+let RXQ=[],RXW=null;
+function rxLater(h){RXQ.push(h);if(RXW)return;RXW=setInterval(()=>{if(trayOn())return;clearInterval(RXW);RXW=null;const L=RXQ;RXQ=[];for(const x of L)dmReact(x)},600)}
+/* Un aliado con Predecir el resultado en el combate (lo detecta por los datos: hakiId predictOutcome), sin contarte a ti */
+const rxHelp=()=>!!CB&&(CB.order||[]).some(o=>o.kind==="pc"&&o.char&&o.char!==cur&&CHARS[o.char]&&CHARS[o.char].actions.some(a=>a.hakiId==="predictOutcome"));
+const helpName=()=>{const k=(CB.order||[]).map(o=>o.char).find(ch=>ch&&ch!==cur&&CHARS[ch]&&CHARS[ch].actions.some(a=>a.hakiId==="predictOutcome"));const a=k&&CHARS[k].actions.find(a=>a.hakiId==="predictOutcome");return a?a.name:tx("Predecir el resultado","Predict Outcome")};
 function cbBar(){const fb=FALL.map(f=>`<i class="fb ${f.st}">${esc(f.name)} · ${{down:tx("a 0 PV","at 0 HP"),stable:tx("estable","stable"),dead:tx("sin vida","dead")}[f.st]}</i>`).join("");
   if(!CB)return fb?`<div class="cbar" role="status">${fb}</div>`:"";const t=CB.cur,n=CB.next;
   const tt=t.kind==="foe"?tx("Turno de los enemigos","Enemies' turn"):t.kind==="env"?tx("Turno de El cielo","The sky's turn"):cbMine(t)&&t.kind==="pc"?tx("Tu turno","Your turn"):tx(`Turno de ${esc(t.name)}`,`${esc(t.name)}'s turn`);
-  return`<div class="cbar${cbMine(t)?" me":""}" role="status"><b>${tx("Ronda","Round")} ${CB.round}</b><span>${tt}</span>${n?`<span class="nx">${tx("Después","Next")}: ${cbName(n)}</span>`:""}${fb}${CB.turnAt?`<span class="pclk" id="pclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(CB.turnAt)}</span>`:""}${ordStrip()}</div>`}
+  return`${rxStrip()}<div class="cbar${cbMine(t)?" me":""}" role="status"><b>${tx("Ronda","Round")} ${CB.round}</b><span>${tt}</span>${n?`<span class="nx">${tx("Después","Next")}: ${cbName(n)}</span>`:""}${fb}${CB.turnAt?`<span class="pclk" id="pclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(CB.turnAt)}</span>`:""}${ordStrip()}</div>`}
 /* Reloj de turno del DM (combat/live.turnAt y clock): en rojo al pasar el límite y, si es tu turno, vibra una vez. Nunca pasa el turno solo */
 const clkT=at=>{const s=Math.max(0,Math.floor((Date.now()-at)/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 let CLKBZ=null;
@@ -3055,7 +3120,9 @@ document.addEventListener("click",e=>{
   /* Panel de daño: tipo y "Mágico / con Haki" (sin redibujar la bandeja) */
   if(ds.dty!==undefined&&T&&T.hp){T.hp.ty=T.hp.ty===ds.dty?"":ds.dty;hpCalc();return}
   if(ds.dmag!==undefined&&T&&T.hp){T.hp.mag=!T.hp.mag;hpCalc();return}
-  if(ds.hsv&&T&&T.hp&&T.hp.hit){const h=T.hp,x=h.hit;let r=ds.hsv;h.roll=0;if(r==="roll"){h.roll=d(20)+sv(c,x.ab);r=h.roll>=x.dc?"ok":"ko"}h.sv=r;$("hpn").value=hitEff(c,x,r,h.who);hpCalc();return}
+  if(ds.hsv&&T&&T.hp&&T.hp.hit){const h=T.hp,x=h.hit;let r=ds.hsv;h.roll=0;if(r==="roll"){h.roll=d(20)+sv(c,x.ab);r=h.roll>=x.dc?"ok":"ko"}h.sv=r;hitN();hpCalc();return}
+  if(ds.hen!==undefined&&T&&T.hp&&T.hp.hit){const h=T.hp,i=+ds.hen,a=c.actions[i];if(h.en&&h.en.i===i)h.en=null;else if(phys())h.en={i,n:null};else{const r=roll(a.red);h.en={i,n:r.tot,txt:r.txt}}hitN();hpCalc();return}
+  if(ds.do==="helpsv"&&T&&T.hp&&T.hp.hit){const h=T.hp;h.sv="";h.roll=0;h.en=null;h.helped=true;$("hpn").value=h.hit.n;clogAdd({k:"help",m:helpName()});log(tx(`Un aliado te da ${helpName()}: repites la salvación`,`An ally gives you ${helpName()}: you reroll the save`),false);hpCalc();return}
   /* Respuesta al golpe: elegir solo muestra el efecto (la app tira una vez por opción, para que cambiar no vuelva a tirar) */
   if(ds.resp&&T&&T.resp){const R=T.resp,k=ds.resp;R.sel=R.sel===k?"":k;
     if(R.sel&&!R.rv[k]){const a=respOf(c,k).a,v=R.rv[k]={},dz=respDice(c,a);
@@ -3257,12 +3324,15 @@ document.addEventListener("click",e=>{
   if(act==="hpopen"){hpOpen(ds.k,ds.who);return}
   /* Ataque del DM contra tu CA */
   if(act==="atkbon"&&T&&T.atk){T.atk.bon=Math.max(-5,Math.min(10,T.atk.bon+ +ds.v));atkShow(c,T.atk);return}
+  if(act==="atkhelp"&&T&&T.atk){const x=T.atk,v=parseInt(($("atkhd")||{}).value,10);if(!(v>0))return;if(x.nat){x.total=x.total-x.nat+Math.min(20,v);x.nat=Math.min(20,v);x.crit=x.nat===20}else x.total=v;
+    clogAdd({k:"help",m:helpName()});log(tx(`Un aliado te da ${helpName()}: el enemigo repite su tirada (${x.total})`,`An ally gives you ${helpName()}: the enemy rerolls (${x.total})`),false);atkShow(c,x);return}
   if(act==="atkgo"&&T&&T.atk){const x=T.atk;if(atkRes(x.total,x.nat,atkAc(c,x))!=="hit")return;trayDone();atkTake(c,x);save();render();atkNext(true);return}
   if((act==="atkok"||act==="atkctr")&&T&&T.atk){const x=T.atk,ac=atkAc(c,x);clogAdd({k:"atk",res:"miss",tot:x.total,ac,...(x.src?{src:x.src}:{}),...(x.pet?{pet:true}:{})});ackSet(x,"miss",0,ac);log(tx(`${esc(atkWhy(x)||"Un ataque")} falla contra tu CA ${ac}`,`${esc(atkWhy(x)||"An attack")} misses against your AC ${ac}`),false);
     if(act==="atkctr"){doSpecial("contra");save();render();atkNext(true);return}trayDone();save();render();atkNext(true);return}
   if(act==="atkvoid"&&T&&T.atk){ackSet(T.atk,"void",0,atkAc(c,T.atk));trayDone();save();render();atkNext(true);return}
   if(act==="hpgo"){const h=T&&T.hp,n=parseInt($("hpn").value,10);if(!h||!(n>0||h.hit&&h.sv&&n===0)||h.hit&&h.hit.ab&&!h.sv)return;const src=h.k==="heal"?$("hpsrc").value.trim().slice(0,40):"",pet=h.who==="comp",hp=()=>pet?S.comp.hp:S.hp,h0=hp();
     trayDone();
+    if(h.en&&h.en.n>=0){const a=c.actions[h.en.i],w=spend(a.cost);if(a.res)S.res[a.res]--;log(`<b>${a.name}</b>: −${h.en.n}${w?" · "+w:""}`)}
     if(h.k==="dmg")(pet?compDamage:takeDamage)(c,n,h.ty,h.mag,h.hit?h.hit.src:"");else if(h.k==="heal")healHp(c,h.who,n,src);else tempHp(c,h.who,n);
     /* DM con una ficha abierta desde Mesa: vista previa del aviso al grupo (dm.html no avisa los cambios hechos con la cuenta del DM) */
     if(h.hit){const e=(S.clog||[])[S.clog.length-1];if(e&&e.k==="dmg"&&h.sv)e.sv=h.sv;
