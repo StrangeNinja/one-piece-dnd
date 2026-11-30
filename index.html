@@ -229,6 +229,8 @@ button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);colo
 .eu{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .eu .trayact{margin:0}.eu .note.warn{color:var(--bad)}.eum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eum .pips{display:flex;gap:4px}
 .eum .pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);display:inline-block}.eum .pips i.on{background:var(--gold)}
+.btn.lnk{min-height:44px;background:none;border:0;color:var(--accent);text-decoration:underline;padding:0 6px;font-weight:700}
+.eut{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.eut th,.eut td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.eut tr.now td{background:var(--chip);font-weight:700}.eut tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .cbar .pclk{font-weight:700;padding:0 8px;border-radius:8px;background:var(--surface);color:var(--ink)!important}.cbar .pclk.over{background:var(--bad);color:var(--bg)!important}
 .cbar.me{background:var(--accent);color:var(--accent-ink)} .cbar.me b,.cbar.me span{color:var(--accent-ink)!important}
 .yt{position:fixed;left:0;right:0;top:0;z-index:58;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;
@@ -349,7 +351,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:44";
+const APP_VERSION="2026-11-30 19:47";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -1135,7 +1137,7 @@ function setD20(n){const t=T,p=t&&t.p;if(!p||t.d20==null)return;
     const r=$("trayres");if(r)r.innerHTML=boxesHtml(t);save();render();return}
   if(!t.o0)t.o0={b:{...t.boxes[t.d20]},line:t.logLine,raw:t.raw};
   const crit=p.cmin?n>=p.cmin:false,fail=n===1,tot=n+p.mod+(t.bonus||0),b=t.boxes[t.d20];
-  t.nat=n;t.raw=n;t.crit=crit;if(crit&&t.atkRoll&&!t.euCrit){t.euCrit=true;euAdd(1)} // Hoja del Coloso: un crítico da euforia
+  t.nat=n;t.raw=n;t.crit=crit;if(crit&&t.atkRoll&&!t.euCrit){t.euCrit=true;euAdd(1,tx("sacaste un crítico","you scored a critical hit"))} // Hoja del Coloso: un crítico da euforia
   b.v=tot;b.s=`d20 ${n} ${sgn(p.mod)}${t.bonus?` + ${t.bonus}`:""}${crit?tx(" · ¡CRÍTICO!"," · CRITICAL!"):fail?tx(" · pifia"," · fumble"):n===20?tx(" · 20 natural"," · natural 20"):""}`;b.cls=crit?"crit":fail?"fail":"";
   for(const e of p.dmg){const x=t.boxes[e.i];if(!x||x.fixed)continue;x.v=(e.plus?"+":"")+(crit?e.crit:e.norm);x.s=crit?e.critS:e.normS;x.cls=crit?"crit":(e.cls||"")}
   if(p.onSet)p.onSet(b,n,tot);
@@ -2103,7 +2105,7 @@ function weaponAttack(w,title,warn,tip,o={}){
       p:{mod:hit,cmin:cm,dmg,fmt:(tot,n,cr)=>`<b>${title}</b>: ${tot} ${tx("para impactar","to hit")}${cr?tx(" (crítico)"," (critical)"):n===1?tx(" (pifia)"," (fumble)"):""}`},
       tip:(c.blackArmory?tx("Con crítico (Black Weapon): +2d6 y todo el daño pasa a fuerza; el objetivo recibe la mitad de curación durante 1 minuto. ","On a critical (Black Weapon): +2d6 and all the damage becomes force; the target receives half healing for 1 minute. "):"")+(tip||"")+(sn?` ${c.sneak.name}: ${c.sneak.cond}`:"")});
     log(`<b>${title}</b>`);T.logLine=S.log[0];return}
-  const r=d20(),tot=r.v+st.hit+(sb?sb.hit:0),crit=r.v>=cm,fail=r.v===1;mode=m0;if(crit)euAdd(1);
+  const r=d20(),tot=r.v+st.hit+(sb?sb.hit:0),crit=r.v>=cm,fail=r.v===1;mode=m0;if(crit)euAdd(1,tx("sacaste un crítico","you scored a critical hit"));
   const dm=roll(dice+"+"+st.mod,crit);let dmg=dm.tot,dtxt=dm.txt+(dice!==w.dice?` (${FOCUS_(c)}: ${dice})`:""),type=w.type;
   if(crit&&c.blackArmory){const ex=roll("2d6");dmg+=ex.tot;dtxt+=tx(" + Armería negra "," + Blackened Armory ")+ex.txt;type=dmgT("fuerza")}
   const boxes=[{l:tx("Ataque","Attack"),v:tot,s:`d20 ${r.txt} ${sgn(st.hit)}${critS(r.v,crit)}`,cls:crit?"crit":fail?"fail":""},
@@ -2497,7 +2499,7 @@ function takeDamage(c,raw,ty="",mag=false,why="",parts=null){
   const f=formOf(c);
   if(f&&f.hp&&rest>=S.hp){const ex=rest-S.hp;S.hp=S.humanHp;S.form="";S.formOpts=[];rest=ex;log(tx(`Vuelves a forma humana${ex?`: ${ex} de daño sobrante`:""}`,`Back to human form${ex?`: ${ex} leftover damage`:""}`))}
   S.hp=Math.max(0,S.hp-rest);if(n>0){S.hurt=true;S.turn.hurt=true}
-  if(n>=10&&euHas(c)&&!S.turn.euHit){S.turn.euHit=true;euAdd(1)} // Hoja del Coloso: 10 o más de un golpe, una vez por turno
+  if(n>=10&&euHas(c)&&!S.turn.euHit){S.turn.euHit=true;euAdd(1,tx("recibiste 10 o más de daño de un golpe","you took 10 or more damage from a single hit"))} // Hoja del Coloso: 10 o más de un golpe, una vez por turno
   clogAdd({k:"dmg",n,ty,...(why?{src:String(why).slice(0,60)}:{})});
   const w=why?` (${why})`:"",line=tx(`Recibiste <b>${n}</b> de ${dmgName(ty)}${w}${calc?` · ${calc}`:""}${ab?` · tus PV temporales absorbieron ${ab}`:""}`,`You took <b>${n}</b> ${dmgName(ty)}${w}${calc?` · ${calc}`:""}${ab?` · your temporary HP absorbed ${ab}`:""}`);log(line);
   if(S.hp<=0&&S.form){log(HUMAN_(formOf(c).name));endForm(c)}
@@ -2707,21 +2709,25 @@ function euWeapon(w,e=S?S.eu:0){const st=euSt(e);return{...w,dice:st.dice,...(e>
 const euName=e=>tl(euSt(e).n),euReach=e=>5+euSt(e).reach;
 const euDesc=e=>{const st=euSt(e);return`${tl(st.n)} (${st.dice}${st.reach?tx(`, +${st.reach} pies de alcance`,`, +${st.reach} feet of reach`):""})`};
 /* Cambiar la euforia: avisa si cambia el nivel de la hoja (vibra, aviso en segunda persona y crónica). quiet: vista previa de las reacciones */
-function euSet(v){const o=S.eu,n=Math.max(0,Math.min(6,v|0));S.eu=n;if(quiet||euIx(o)===euIx(n))return;
-  buzz(90);cbToast(n>o?tx(`Tu hoja ruge: ${euDesc(n)}`,`Your blade roars: ${euDesc(n)}`):tx(`Tu hoja se calma: ${euDesc(n)}`,`Your blade settles: ${euDesc(n)}`));
-  clogAdd({k:"eu",n,m:euSt(n).k,on:n>o})}
+/* why: el motivo, en segunda persona; cada cambio automático lo dice en un aviso ("+2 euforia: entraste en Emoción del combate") */
+function euSet(v,why){const o=S.eu,n=Math.max(0,Math.min(6,v|0)),st=euIx(o)!==euIx(n);S.eu=n;if(quiet||!why&&!st)return;const L=[];
+  if(why){if(n!==o)L.push(`<b>${n>o?"+":"−"}${Math.abs(n-o)} ${tx("euforia","euphoria")}</b>: ${why}`);else if(why.block)L.push(tx(`No ganas euforia (asustado o hechizado): ${why.t}`,`You don't gain euphoria (frightened or charmed): ${why.t}`));else if(n===6&&why.up)L.push(tx(`Euforia al máximo (6): ${why.t}`,`Euphoria at its maximum (6): ${why.t}`))}
+  if(st){buzz(90);L.push(n>o?tx(`Tu hoja ruge: ${euDesc(n)}`,`Your blade roars: ${euDesc(n)}`):tx(`Tu hoja se calma: ${euDesc(n)}`,`Your blade settles: ${euDesc(n)}`));clogAdd({k:"eu",n,m:euSt(n).k,on:n>o})}
+  if(L.length)cbToast(L.join(" · "))}
 /* Ganar o perder: asustado o hechizado no gana (Determinación inquebrantable te saca de eso); tope 6 */
 const euBlocked=()=>S.conds.includes("Asustado")||S.conds.includes("Hechizado");
 const euNext=(e,d,blocked)=>Math.max(0,Math.min(6,e+(d>0&&blocked?0:d)));
-function euAdd(d){const c=C();if(!euHas(c)||!d)return;euSet(euNext(S.eu,d,euBlocked()))}
+function euAdd(d,why){const c=C();if(!euHas(c)||!d)return;const n=euNext(S.eu,d,euBlocked()),w=why&&(n===S.eu?{t:why,block:d>0&&euBlocked(),up:d>0,toString:()=>why}:why);euSet(n,w)}
 console.assert(euNext(3,2,true)===3&&euNext(5,3,false)===6&&euNext(1,-2,false)===0&&euNext(1,-2,true)===0&&Math.floor(5/2)===2,"euforia: sube, tope, asustado y turno sin pelear");
 /* Final de tu turno: sin atacar ni recibir daño desde tu último turno, −2; la hoja apagada por Hoja colosal cuenta un final de turno */
-function euEnd(c,hint){if(!euHas(c))return;if(!hint)euAdd(-2);if(S.bladeOff>0)S.bladeOff--}
+function euEnd(c,hint){if(!euHas(c))return;if(!hint&&S.eu>0)euAdd(-2,tx("terminaste tu turno sin atacar ni recibir daño","you ended your turn without attacking or taking damage"));if(S.bladeOff>0)S.bladeOff--}
 /* Lo que la app ve al guardar: entrar en Emoción del combate +2, terminarla deja la mitad, cada punto de furia gastado +1, Sangre por músculo +3 */
 let EUW=null;
 function euWatch(){const c=C();if(!S||!euHas(c)){EUW=null;return}const fr=c.frenzy&&c.frenzy.fury,now={cur,fur:fr?S.res[fr]:0,sangre:!!S.used.sangre,frenzy:!!S.frenzy};
-  if(EUW&&EUW.cur===cur){if(!EUW.frenzy&&now.frenzy)euAdd(2);if(EUW.frenzy&&!now.frenzy)euSet(Math.floor(S.eu/2));
-    if(now.fur<EUW.fur)euAdd(EUW.fur-now.fur);if(!EUW.sangre&&now.sangre)euAdd(3)}
+  if(EUW&&EUW.cur===cur){if(!EUW.frenzy&&now.frenzy)euAdd(2,tx(`entraste en ${c.frenzy.name}`,`you entered ${c.frenzy.name}`));
+    if(EUW.frenzy&&!now.frenzy&&S.eu>0)euSet(Math.floor(S.eu/2),tx(`terminó ${c.frenzy.name}: te queda la mitad`,`${c.frenzy.name} ended: you keep half`));
+    if(now.fur<EUW.fur){const k=EUW.fur-now.fur;euAdd(k,tx(`gastaste ${k} ${k>1?"puntos":"punto"} de furia`,`you spent ${k} fury ${k>1?"points":"point"}`))}
+    if(!EUW.sangre&&now.sangre)euAdd(3,tx(`usaste ${(c.actions.find(a=>a.once==="sangre")||{}).name||"Sangre por músculo"}`,`you used ${(c.actions.find(a=>a.once==="sangre")||{}).name||"Blood for Brawn"}`))}
   EUW={...now,fur:fr?S.res[fr]:0,frenzy:!!S.frenzy}}
 /* Por qué no se puede usar una habilidad de la hoja ahora ("" = se puede) */
 function euWhy(c,a){if(a.both&&!a.both.every(k=>S.inv.items.some(x=>x.w===k&&x.eq&&x.q>0)))return tx(`Necesitas empuñar ${listY(a.both.map(k=>c.weapons[k].name))}`,`You need to wield ${listY(a.both.map(k=>c.weapons[k].name))}`);
@@ -2734,13 +2740,26 @@ function euPanel(c){if(!euHas(c))return"";const w=S.wield==="coloso",e=S.eu,st=e
   const wb=(k,n)=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${n}</button>`;
   return`<div class="eu"><div class="trayact" role="group" aria-label="${tx("Arma que empuñas","Weapon you wield")}"><b>${tx("Empuñas","Wielding")}</b>${wb("kanabo","Kanabo")}${wb("coloso",tl(CHARS_SRC.ryuga.weapons.coloso.name))}</div>
    <p class="note">${tx("Cambiar de arma es una interacción con objeto","Switching weapons is an object interaction")}</p>
-   ${w||e>0?`<div class="eum"><b>${tx("Euforia","Euphoria")} ${e}/6</b><span class="pips" aria-hidden="true">${[1,2,3,4,5,6].map(i=>`<i class="${i<=e?"on":""}"></i>`).join("")}</span>
+   ${w||e>0?`<div class="eum"><b>${tx("Euforia","Euphoria")} ${e}/6</b><button class="btn lnk" data-do="euhelp">${tx("¿Cómo funciona?","How does it work?")}</button><span class="pips" aria-hidden="true">${[1,2,3,4,5,6].map(i=>`<i class="${i<=e?"on":""}"></i>`).join("")}</span>
      <button class="btn" data-do="eu" data-v="-1" aria-label="${tx("Euforia −1","Euphoria −1")}">−1</button><button class="btn" data-do="eu" data-v="1" aria-label="${tx("Euforia +1","Euphoria +1")}">+1</button></div>
    <p class="note"><b>${tl(st.n)}</b>: ${st.dice} + 5 ${dmgT("radiante")} · ${tl(st.fx)}${st.reach?tx(` · +${st.reach} pies de alcance`,` · +${st.reach} feet of reach`):""}${euBlocked()?tx(" · asustado o hechizado: no ganas euforia"," · frightened or charmed: you don't gain euphoria"):""}</p>
-   <button class="btn" data-do="euhype">${tx("Me arengaron (+1)","I was rallied (+1)")}<small style="display:block;font-weight:400">${tx("Grito de batalla de Udon u Orden del capitán de Sungsopp","Udon's Battle Cry or Sungsopp's Captain's Order")}</small></button>`:""}
+   <div class="trayact"><button class="btn" data-do="euhype">${tx("Me arengaron (+1)","I was rallied (+1)")}<small style="display:block;font-weight:400">${tx("Grito de batalla de Udon u Orden del capitán de Sungsopp","Udon's Battle Cry or Sungsopp's Captain's Order")}</small></button><button class="btn" data-do="eukp">${tx("Dejé a alguien en 0 PV (+1)","I dropped someone to 0 HP (+1)")}</button></div>`:""}
    ${w?(S.bladeOff>0?`<p class="note"><b>${tx("Sobrecalentada","Overheated")}</b>: ${tx("apagada hasta el final de tu próximo turno; atacas sin arma o cambias al kanabo","off until the end of your next turn; you attack unarmed or switch to the kanabo")}</p>`
      :S.lit===false||S.sea?`<p class="note warn">${tx("La hoja se apaga al tocar kairoseki: vuelve a encenderla con una acción adicional","The blade goes out when it touches seastone: turn it back on with a bonus action")}${tx(" (sumergida no enciende hasta salir del agua)"," (underwater it won't light until it leaves the water)")}</p><div class="trayact"><button class="btn primary" data-do="eulit">${tx("Encender (acción adicional)","Light it (bonus action)")}</button></div>`
      :`<p class="note">${tx("Encendida: luz brillante a 15 pies y tenue 15 más · doble daño a objetos no mágicos y abre un agujero de 1 pie por turno · no corta kairoseki · sumergida se apaga","Lit: bright light 15 feet and dim light 15 more · double damage to nonmagical objects and cuts a 1-foot hole per turn · doesn't cut seastone · it goes out underwater")}</p><div class="trayact"><button class="btn" data-do="euoff">${tx("Se apagó (kairoseki o agua)","It went out (seastone or water)")}</button></div>`):""}</div>`}
+/* ¿Cómo funciona? (ficha de explicación de la euforia, con Volver y el gesto Atrás como las demás) */
+function euHelp(c){const e=S.eu,cur=euIx(e),fr=c.frenzy?c.frenzy.name:tx("Emoción del combate","Thrill of the Fight"),bb=(c.actions.find(a=>a.once==="sangre")||{}).name||tx("Sangre por músculo","Blood for Brawn");
+  const ab=k=>c.actions.filter(a=>a.blade&&euIx(a.eu||0)===k).map(a=>a.name);
+  const li=L=>`<ul class="note">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  show({title:tx("Euforia y la Hoja del Coloso","Euphoria and the Colossus Blade"),sheet:true,html:`<p class="note">${tx("Tu hoja crece con tu euforia (0 a 6). Empieza cada combate en 0.","Your blade grows with your euphoria (0 to 6). It starts every combat at 0.")} <b>${tx(`Ahora: ${e}/6`,`Now: ${e}/6`)}</b></p>
+    <h3>${tx("Sube sola","Goes up by itself")}</h3>${li([tx(`+2 cuando entras en ${fr}`,`+2 when you enter ${fr}`),tx(`+1 al inicio de cada uno de tus turnos en ${fr}`,`+1 at the start of each of your turns in ${fr}`),tx("+1 por cada punto de furia que gastas","+1 for each fury point you spend"),
+      tx("+1 por un golpe crítico","+1 for a critical hit"),tx("+1 cuando recibes 10 o más de daño de un solo golpe (una vez por turno)","+1 when you take 10 or more damage from a single hit (once per turn)"),tx(`+3 con ${bb}`,`+3 with ${bb}`)])}
+    <p class="note">${tx("Con botones: «Dejé a alguien en 0 PV» (+1) y «Me arengaron» (+1, el Grito de batalla de Udon o la Orden del capitán de Sungsopp).","With buttons: “I dropped someone to 0 HP” (+1) and “I was rallied” (+1, Udon's Battle Cry or Sungsopp's Captain's Order).")}</p>
+    <h3>${tx("Baja sola","Goes down by itself")}</h3>${li([tx("−2 si terminas tu turno sin atacar ni recibir daño","−2 if you end your turn without attacking or taking damage"),tx(`Queda la mitad cuando termina ${fr}`,`It halves when ${fr} ends`),tx("0 cuando termina el combate o tras un descanso largo","0 when the combat ends or after a long rest")])}
+    <p class="note">${tx("Mientras estás asustado o hechizado no ganas euforia.","While you're frightened or charmed you don't gain euphoria.")}${euBlocked()?` <b>${tx("Ahora lo estás.","You are right now.")}</b>`:""}</p>
+    <h3>${tx("Niveles de la hoja","Blade stages")}</h3><table class="eut"><thead><tr><th>${tx("Nivel","Stage")}</th><th>${tx("Euforia","Euphoria")}</th><th>${tx("Daño","Damage")}</th><th>${tx("Alcance","Reach")}</th></tr></thead><tbody>
+    ${EU.map((s,i)=>`<tr class="${i===cur?"now":""}"${i===cur?' aria-current="true"':""}><td><b>${tl(s.n)}</b>${i===3?tx(" · crítico 19–20"," · crit 19–20"):""}${ab(i).length?`<br><small>${tx("Desbloquea","Unlocks")}: ${ab(i).map(esc).join(", ")}</small>`:""}</td><td>${euMin[i]}${i<3?"–"+(euMin[i+1]-1):""}</td><td>${s.dice}</td><td>${s.reach?"+"+s.reach+tx(" pies"," ft"):"—"}</td></tr>`).join("")}</tbody></table>
+    <p class="note">${tx("Las habilidades de la hoja nunca gastan euforia: solo piden un nivel mínimo.","The blade's abilities never spend euphoria: they only need a minimum stage.")}</p>`})}
 const wieldUi=c=>euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div><p class="note">${tx("Cambiar de arma es una interacción con objeto","Switching weapons is an object interaction")}</p>`:"";
 /* Alcance con la hoja: 5 + Alcance de gigante (en tu turno) + el del nivel de la hoja */
 const euReachTxt=e=>{const st=euSt(e),b=5+st.reach;return tx(`Alcance: ${b+5} pies en tu turno (5 + 5 de Alcance de gigante${st.reach?` + ${st.reach} de ${tl(st.n)}`:""}); ${b} fuera de tu turno.`,`Reach: ${b+5} feet on your turn (5 + 5 Giant's Reach${st.reach?` + ${st.reach} from ${tl(st.n)}`:""}); ${b} outside your turn.`)};
@@ -2973,7 +2992,7 @@ function lvSheet(c){const P=PROG[cur]||{},g=c.gained||[],hi=P.hist||[];if(!g.len
     ${hi.length?`<details class="lvhist"><summary>${tx("Historial de niveles","Level history")} (${hi.length})</summary>${hi.map(h=>lvHist(cur,h)).reverse().join("")}</details>`:""}</div></section>`}
 
 /* Inicio de turno: economía, efectos por turno y duraciones (botón "Nuevo turno" o aviso del DM) */
-function startTurn(c){const ask=!S.turnEnded&&S.frenzy,hint=S.turn.attacked||S.turn.hurt||S.hurt;if(!S.turnEnded){fxEndTurn(c);seaTick(c);euEnd(c,hint)}S.turnEnded=false;S.turn=newTurn(c);S.turn.hurt=S.hurt;S.hurt=false;S.muscle="";S.stageAC=false;if(c.companion)S.comp.turnDmg=0;fxTick(c);if(S.frenzy)euAdd(1);$("tray").classList.add("hide");log(tx("— Nuevo turno —","— New turn —"));
+function startTurn(c){const ask=!S.turnEnded&&S.frenzy,hint=S.turn.attacked||S.turn.hurt||S.hurt;if(!S.turnEnded){fxEndTurn(c);seaTick(c);euEnd(c,hint)}S.turnEnded=false;S.turn=newTurn(c);S.turn.hurt=S.hurt;S.hurt=false;S.muscle="";S.stageAC=false;if(c.companion)S.comp.turnDmg=0;fxTick(c);if(S.frenzy)euAdd(1,tx(`empezaste tu turno en ${c.frenzy.name}`,`you started your turn in ${c.frenzy.name}`));$("tray").classList.add("hide");log(tx("— Nuevo turno —","— New turn —"));
   /* En frenesí, Postura de hierro se ofrece al inicio de cada turno */
   const ir=c.actions.findIndex(x=>x.kind==="temproll"&&x.perTurn&&x.only&&S[x.only]);
   if(ir>=0)show({title:tx("Inicio de turno · ","Start of turn · ")+c.frenzy.label,html:`<div class="trayact"><button class="btn primary" data-act="${ir}">${c.actions[ir].name}: +${c.actions[ir].temp} ${tx("PV temporales","temporary HP")}</button></div>`,tip:c.frenzy.note});if(ask)thrillAsk(c,hint);fxNotice()}
@@ -3018,7 +3037,7 @@ function onFall(raw){FALL=cleanFallen(raw&&raw.fallen);const al=Array.isArray(ra
     fallAlert({char:a.char,kind:a.kind,name:String(a.name||"").slice(0,40),ev:a.ev},mine&&a.kind==="pc")}
   if(top>seen)store.set("mc:alertseen",top)}
 function onCombat(raw){onFall(raw);const prev=CB;CB=cleanCB(raw);
-  if(prev&&!CB&&S&&!admin&&view==="char"&&euHas(C())&&(S.eu||S.bladeOff)){euSet(0);S.bladeOff=0;save()} // Hoja del Coloso: al terminar el combate
+  if(prev&&!CB&&S&&!admin&&view==="char"&&euHas(C())&&(S.eu||S.bladeOff)){euSet(0,tx("terminó el combate","the combat ended"));S.bladeOff=0;save()} // Hoja del Coloso: al terminar el combate
   /* Avanzar tiempo del DM (también sin combate): una vez por aviso, y solo si es reciente */
   if(raw&&raw.adv&&isInt(raw.adv.id,0,1e13)&&isInt(raw.adv.min,1,1440)&&raw.adv.id!==store.get("mc:advseen")){store.set("mc:advseen",raw.adv.id);
     if(S&&!admin&&view==="char"&&Date.now()-raw.adv.id<36e5){fxAdvance(C(),raw.adv.min);fxNotice();save()}}
@@ -3202,8 +3221,10 @@ document.addEventListener("click",e=>{
   /* Hoja del Coloso */
   if(act==="wield"&&euHas(c)){S.wield=ds.w==="coloso"?"coloso":"kanabo";log(tx(`Empuñas: ${ds.w==="coloso"?c.weapons.coloso.name:"Kanabo"}`,`Wielding: ${ds.w==="coloso"?c.weapons.coloso.name:"Kanabo"}`),false);save();render();if(T&&T.reopen&&trayOn())T.reopen();return}
   if(act==="eu"&&euHas(c)){euSet(S.eu+ +ds.v);save();render();return}
-  if(act==="euhype"){euAdd(1);if(euBlocked())cbToast(tx("Asustado o hechizado: no ganas euforia","Frightened or charmed: you don't gain euphoria"));save();render();return}
-  if(act==="euko"&&T){T.euKo=true;euAdd(1);drawTray();save();render();return}
+  if(act==="euhype"){euAdd(1,tx("te arengaron","you were rallied"));save();render();return}
+  if(act==="euko"&&T){T.euKo=true;euAdd(1,tx("dejaste a alguien en 0 PV","you dropped someone to 0 HP"));drawTray();save();render();return}
+  if(act==="eukp"){euAdd(1,tx("dejaste a alguien en 0 PV","you dropped someone to 0 HP"));save();render();return}
+  if(act==="euhelp"){euHelp(c);return}
   if(act==="eulit"){const w=spend("adicional");S.lit=true;if(w)cbToast(w);log(tx("Enciendes la Hoja del Coloso","You light the Colossus Blade"),false);save();render();return}
   if(act==="euoff"){S.lit=false;save();render();return}
   if(act==="euredir"){trayDone();const a=c.actions.find(x=>x.redirect);log(`<b>${a.name}</b>: ${tx("devuelto","sent back")} · ${+ds.n}`,{k:"use",m:a.name,src:"redir",dmg:+ds.n||0});save();render();return}
@@ -3346,6 +3367,7 @@ document.addEventListener("click",e=>{
   if(act==="short"||act==="long"){
     if(armed!==act){armed=act;render();return}
     armed=null;
+    if(act==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
     if(act==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid},
         manual=c.resources.filter(r=>r.rest==="none").map(r=>[r.id,S.res[r.id]]);
       S=Object.assign(fresh(c),keep);manual.forEach(([k,v])=>S.res[k]=v);foreArm=null;log(tx("<b>Descanso largo</b>: PV y usos recuperados","<b>Long rest</b>: HP and uses recovered"));
