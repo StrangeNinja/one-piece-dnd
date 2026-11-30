@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:20";
+const APP_VERSION="2026-11-30 19:24";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -823,7 +823,7 @@ function bestHtml(){return`<div class="list">${BEST.list.map(b=>{const o=bOpen==
    PANEL.k: edit | aoe | cron. Cuenta como un nivel para el gesto Atrás (navDepth) */
 let PANEL=null;
 function panOpen(p){PANEL=p;let d=$("pan");
-  if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{PANEL=null;navLater()})}
+  if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
 function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml}[PANEL.k]()}</div>`)}
@@ -1013,7 +1013,11 @@ function party(pet){const inL=S.list.map(linkOf).filter(l=>l&&l.kind==="pc").map
 function diffOf(xp,P){const b=P.reduce((a,p)=>BUDGET[p.lvl].map((v,i)=>a[i]+v),[0,0,0]),k=xp<=b[0]?0:xp<=b[1]?1:xp<=b[2]?2:3;return{b,k}}
 const DIFF=[L2("Baja","Low"),L2("Moderada","Moderate"),L2("Alta","High"),L2("Por encima de Alta","Above High")],DIFFC=["var(--good)","var(--warn)","var(--bad)","var(--foe)"];
 console.assert(CR_XP["1/4"]===50&&CR_XP[11]===7200&&diffOf(7000,[1,2,3,4,5].map(()=>({lvl:7}))).k===2&&diffOf(13900,[1,2,3,4,5].map(()=>({lvl:7}))).k===3&&diffOf(100,[{lvl:1}]).k===2&&crOk("1/8")&&!crOk("1/3")&&!crOk("31"),"encuentros: PX y dificultad");
-const encXp=e=>e.items.reduce((a,it)=>a+xpOf(BEST.list.find(b=>b.id===it.bid))*(it.q||0),0);
+/* PX de una hoja para el encuentro: el entorno y los objetos no cuentan; un jefe con fases suma todas (dragón + Goldberg = una pelea) */
+function xpFight(b){let xp=0,k=0;const seen=new Set();while(b&&!seen.has(b.id)&&b.type!=="env"&&!b.obj){seen.add(b.id);xp+=xpOf(b);k++;b=nextOf(b)}return{xp,k}}
+const encXp=e=>e.items.reduce((a,it)=>a+xpFight(BEST.list.find(b=>b.id===it.bid)).xp*(it.q||0),0);
+const encPh=e=>Math.max(1,...e.items.map(it=>xpFight(BEST.list.find(b=>b.id===it.bid)).k));
+const encN=e=>e.items.reduce((a,it)=>{const b=BEST.list.find(x=>x.id===it.bid);return a+(b&&b.type==="env"?0:it.q||0)},0);
 function encBar(xp,pet){const P=party(pet),{b,k}=diffOf(xp,P),w=Math.min(100,xp/Math.max(1,b[2]*1.3)*100);
   return`<div class="encd"><div class="encb" role="img" aria-label="${tl(DIFF[k])}"><i style="width:${w}%;background:${DIFFC[k]}"></i>${b.map(v=>`<s style="left:${Math.min(100,v/(b[2]*1.3)*100)}%"></s>`).join("")}</div>
     <p class="note"><b style="color:${DIFFC[k]}">${tl(DIFF[k])}</b> · ${nfmt(xp)} ${tx("PX","XP")} · ${tx("Baja","Low")} ${nfmt(b[0])} · ${tx("Moderada","Moderate")} ${nfmt(b[1])} · ${tx("Alta","High")} ${nfmt(b[2])}
@@ -1026,15 +1030,31 @@ function bestMig(){let ch=false;const CR={"b-zahir":"11","b-lysander":"6","b-gri
     items:[{bid:"b-zahir",q:1},{bid:"b-lysander",q:1},{bid:"b-grisk",q:1},{bid:"b-grask",q:1},{bid:"b-capa",q:4}],
     note:L2("Tejados y muelle del puerto: alturas de 10 a 20 pies, toldos, cajas para cobertura media, el agua a un lado (peligrosa para Codel, Kalgo y Sungsopp).","Harbor rooftops and dock: heights of 10 to 20 feet, awnings, crates for half cover, the water on one side (dangerous for Codel, Kalgo and Sungsopp)."),
     loot:L2("Botín del PDF original convertido a berries","Loot from the original PDF converted to berries")});BEST.encPre=1;ch=true}
+  /* encPre2: la revancha de Hammer y Zephrael, una sola vez (solo los que falten) */
+  if(!BEST.encPre2){BEST.enc=BEST.enc||[];
+    if(!BEST.enc.some(e=>e.id==="e-hammer"))BEST.enc.push({id:"e-hammer",name:L2("La revancha de Hammer","Hammer's Revenge"),
+      items:[{bid:"b-hammer",q:1},{bid:"b-robot-asalto",q:2},{bid:"b-robot-yunque",q:1},{bid:"b-antena",q:3,pow:["b-robot-asalto#1","b-robot-asalto#2","b-robot-yunque#1"]}],
+      note:L2("Taller de Hammer, cerca de la cima. Las 3 antenas están en las paredes a 20 pies de altura (se alcanzan a distancia o trepando, Atletismo CD 13). El cuerpo de Kayn está en una cápsula al fondo. Si Hammer queda con 25 PV o menos, escapa por los ductos.",
+        "Hammer's workshop, near the summit. The 3 antennas are on the walls, 20 ft. up (reachable at range or by climbing, DC 13 Athletics). Kayn's body is in a pod at the back. If Hammer drops to 25 HP or fewer, he escapes through the ducts."),
+      loot:L2("El cuerpo de Kayn; piezas de robot para Fausto.","Kayn's body; robot parts for Fausto.")});
+    if(!BEST.enc.some(e=>e.id==="e-zephrael"))BEST.enc.push({id:"e-zephrael",name:L2("Zephrael, Rey del Cielo","Zephrael, King of the Sky"),arena:true,
+      items:[{bid:"b-entorno-cielo",q:1},{bid:"b-zephrael-dragon",q:1}],
+      note:L2("Arena de escombros flotantes: el Corazón (círculo de 60 pies, columnas para cobertura media) y 4 islotes de 20 × 20 pies a 10–15 pies, más arriba o abajo; saltar entre ellos: Atletismo CD 12 si el hueco pasa de tu FUE en pies. Escombros de abajo a 30 pies. Nadie muere por una caída: el mar de nubes los saca 1d4 rondas y vuelven con 4d6.",
+        "Arena of floating rubble: the Heart (a 60-ft. circle, columns for half cover) and 4 islets of 20 × 20 ft., 10–15 ft. away, higher or lower; jumping between them: DC 12 Athletics if the gap is longer than your STR in feet. Rubble below at 30 ft. No one dies from a fall: the sea of clouds takes them out for 1d4 rounds and they come back with 4d6."),
+      loot:L2("Fin del acto 2.","End of act 2."),
+      intro:{dm:L2("Todos empiezan en el aire. En su primer turno: Acrobacias o Atletismo CD 12 para aterrizar donde quieran; si fallan, islote al azar (1d4) o el Corazón, derribados",
+          "Everyone starts in the air. On their first turn: DC 12 Acrobatics or Athletics to land wherever they want; on a failure, a random islet (1d4) or the Heart, prone"),
+        pc:L2("Caes entre los escombros: en tu primer turno haz Acrobacias o Atletismo CD 12 para aterrizar donde quieras","You fall among the rubble: on your first turn, make a DC 12 Acrobatics or Athletics check to land wherever you want")}});
+    BEST.encPre2=1;ch=true}
   /* pre2: Hammer y sus máquinas y Zephrael en dos fases (solo las que falten: nunca pisa una hoja que el DM editó) */
   /* pre3: la arena de escombros (entorno) */
   if(!BEST.pre3){if(!BEST.list.some(b=>b.id==="b-entorno-cielo"))BEST.list.push(...preSheets2().filter(b=>b.type==="env"));BEST.pre3=1;ch=true}
   if(!BEST.pre2){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSheets2().filter(b=>b.type!=="env"&&!have.has(b.id)));BEST.pre2=1;ch=true}
   BEST.enc=BEST.enc||[];return ch}
 let eOpen=null,encPet=false;
-function encHtml(){const E=BEST.enc||[];return`<div class="list">${E.map(e=>{const o=eOpen===e.id,xp=encXp(e),{k}=diffOf(xp,party(encPet)),n=e.items.reduce((a,it)=>a+(it.q||0),0);
+function encHtml(){const E=BEST.enc||[];return`<div class="list">${E.map(e=>{const o=eOpen===e.id,xp=encXp(e),{k}=diffOf(xp,party(encPet)),n=encN(e),ph=encPh(e);
     return`<div class="card"><div class="head"><button class="name" data-ex="open" data-e="${e.id}" aria-expanded="${o}"><b>${esc(tl2(e.name))}</b>
-      <span>${n} ${tx("criaturas","creatures")} · ${nfmt(xp)} ${tx("PX","XP")} · <b style="color:${DIFFC[k]}">${tl(DIFF[k])}</b></span></button></div>
+      <span>${n} ${tx("criaturas","creatures")}${ph>1?` · ${tx(`${ph} fases`,`${ph} phases`)}`:""} · ${nfmt(xp)} ${tx("PX","XP")} · <b style="color:${DIFFC[k]}">${tl(DIFF[k])}</b></span></button></div>
     ${o?`<div class="more"><p class="note">${e.items.map(it=>{const b=BEST.list.find(x=>x.id===it.bid);return`${it.q}× ${esc(b?short(b.name):"?")}`}).join(" · ")}</p>
       ${e.note?`<p class="note"><b>${tx("Escenario","Scenario")}:</b> ${esc(tl2(e.note))}</p>`:""}${e.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(tl2(e.loot))}</p>`:""}${encBar(xp,encPet)}
       <button class="btn primary big" data-ex="go" data-e="${e.id}">${tx("Lanzar","Launch")}</button>
@@ -1052,11 +1072,13 @@ function encEdHtml(){const e=EE,q=id=>(e.items.find(it=>it.bid===id)||{}).q||0;
     <label class="w2">${tx("Botín (nota)","Loot (note)")}<input data-ee="loot" maxlength="200" value="${esc(tl2(e.loot))}"></label></div>
     <h3>${tx("Criaturas","Creatures")}</h3>${BEST.list.map(b=>`<div class="aor"><b>${esc(short(b.name))}</b> <span class="note">${crOk(b.cr)?`${tx("VD","CR")} ${esc(b.cr)} · ${nfmt(xpOf(b))} ${tx("PX","XP")}`:tx("Sin VD: pónselo en su hoja","No CR: set it on its sheet")}</span>
       <div class="cnt"><b>× ${q(b.id)}</b><button class="btn" data-eq="${b.id}" data-v="-1" aria-label="${tx(`Una menos de ${esc(short(b.name))}`,`One fewer ${esc(short(b.name))}`)}">−</button><button class="btn" data-eq="${b.id}" data-v="1" aria-label="${tx(`Una más de ${esc(short(b.name))}`,`One more ${esc(short(b.name))}`)}">+</button></div></div>`).join("")}
-    ${encBar(encXp(e),encPet)}
+    ${encBar(encXp(e),encPet)}${encPh(e)>1?`<p class="note">${tx(`${encPh(e)} fases: los PX suman todas`,`${encPh(e)} phases: XP adds them all`)}</p>`:""}
     <div class="row"><button class="btn primary big" data-pan="eesave">${tx("Guardar encuentro","Save encounter")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`}
 /* Lanzar: pregunta si quita los enemigos actuales, agrega todas las copias (numeradas, iniciativa tirada) y muestra el escenario arriba del combate */
 function encGo(e){if(S.list.some(c=>c.type==="foe"||c.type==="env")&&confirm(tx("¿Quitar los enemigos actuales?","Remove the current enemies?"))){S.list=S.list.filter(c=>c.type!=="foe"&&c.type!=="env");if(!S.list.some(c=>c.id===S.cur))S.cur=null}
-  for(const it of e.items){const b=BEST.list.find(x=>x.id===it.bid);if(b&&it.q>0)addFromSheet(b,it.q,null)}
+  /* Copias por hoja, para los enlaces antena → robot (it.pow: "hoja#copia" que alimenta cada copia, en orden) */
+  const made={};for(const it of e.items){const b=BEST.list.find(x=>x.id===it.bid);if(!b||!(it.q>0))continue;const n0=S.list.length;addFromSheet(b,it.q,null);made[b.id]=S.list.slice(n0)}
+  for(const it of e.items)(it.pow||[]).forEach((p,i)=>{const [tb,k]=String(p).split("#"),a=(made[it.bid]||[])[i],t=(made[tb]||[])[(+k||1)-1];if(a&&t){a.pw=t.id;a.pwOff=false}});
   if(!S.cur&&S.list.length)S.cur=sorted()[0].id;S.scene={name:tl2(e.name),note:tl2(e.note||""),loot:tl2(e.loot||""),eid:e.id,...(e.arena?{arena:true,isl:4}:{}),...(e.intro?{intro:tl2(e.intro.dm),pc:e.intro.pc,pcId:nid()}:{})};eOpen=null;save();render();
   dmToast("h",tx(`Encuentro listo: <b>${esc(tl2(e.name))}</b>`,`Encounter ready: <b>${esc(tl2(e.name))}</b>`)+(e.intro?"<br>"+esc(tl2(e.intro.dm)):""))}
 /* Arena (encuentro con arena): islotes que quedan (S.scene.isl, 0–4) y recordatorios; plegable (S.scene.arx = plegada) */
@@ -1483,7 +1505,7 @@ function logClick(d){if(!d.lg)return false;const x=CHRL[+d.i];if(!x)return true;
 function rwFoes(cid){const E=cronEvents(cid),st=E.find(e=>e.k==="start"),who=(st&&Array.isArray(st.who)?st.who:[]),
     gone=[...new Set([...E.filter(e=>e.k==="down"&&e.o==="dm").map(e=>e.target),...E.filter(e=>e.k==="flee").map(e=>e.target)])];
   const info=n=>{const w=who.find(x=>x.n===n),c=S.list.find(x=>x.name===n);return{foe:(w&&w.ty==="foe")||(c&&c.type==="foe"),bid:(w&&w.bid)||(c&&c.bid)||""}};
-  return gone.map(n=>({n,...info(n)})).filter(x=>x.foe).map(x=>({n:x.n,b:BEST.list.find(b=>b.id===x.bid)})).map(x=>({n:x.n,cr:x.b&&crOk(x.b.cr)?x.b.cr:"",xp:xpOf(x.b)}))}
+  return gone.map(n=>({n,...info(n)})).filter(x=>x.foe).map(x=>({n:x.n,b:BEST.list.find(b=>b.id===x.bid)})).filter(x=>!(x.b&&(x.b.obj||x.b.type==="env"))).map(x=>({n:x.n,cr:x.b&&crOk(x.b.cr)?x.b.cr:"",xp:xpOf(x.b)}))}
 function rwCrew(cid){const st=cronEvents(cid).find(e=>e.k==="start"),L=(st&&Array.isArray(st.who)?st.who:[]).filter(w=>w.ty==="pc").map(w=>w.n.toLowerCase()).filter(ch=>CHAR_KEYS.includes(ch));
   return[...new Set(L.length?L:party(false).map(p=>p.ch))]}
 const chN=ch=>ch[0].toUpperCase()+ch.slice(1);
