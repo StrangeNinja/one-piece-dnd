@@ -347,7 +347,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:12";
+const APP_VERSION="2026-11-30 19:20";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -2927,20 +2927,21 @@ function startTurn(c){const ask=!S.turnEnded&&S.frenzy,hint=S.turn.attacked||S.t
 /* combat/live (lo escribe dm.html con sesión de DM): active, round, turnId (sube en cada cambio de turno), cur y next {kind: pc | pet | ally | foe, char, name}.
    Los enemigos llegan sin nombre. mc:turnseen: último turno ya avisado en este teléfono */
 let CB=null;
-const CB_KINDS=["pc","pet","ally","foe"],CB_CHARS=["udon","codel","kalgo","sungsopp","ryuga"];
-const cbWho=x=>x&&typeof x==="object"&&CB_KINDS.includes(x.kind)?{kind:x.kind,char:CB_CHARS.includes(x.char)?x.char:null,name:x.kind==="foe"?"":String(x.name||"").slice(0,40)}:null;
-const cleanCB=v=>v&&typeof v==="object"&&v.active===true&&cbWho(v.cur)?{round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,cur:cbWho(v.cur),next:cbWho(v.next),cid:typeof v.cid==="string"?v.cid.replace(/[^\w-]/g,"").slice(0,24):"",order:ordClean(v.order),turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0}:null;
+const CB_KINDS=["pc","pet","ally","foe","env"],CB_CHARS=["udon","codel","kalgo","sungsopp","ryuga"];
+const cbWho=x=>x&&typeof x==="object"&&CB_KINDS.includes(x.kind)?{kind:x.kind,char:CB_CHARS.includes(x.char)?x.char:null,name:x.kind==="foe"||x.kind==="env"?"":String(x.name||"").slice(0,40)}:null;
+const cleanCB=v=>v&&typeof v==="object"&&v.active===true&&cbWho(v.cur)?{round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,cur:cbWho(v.cur),next:cbWho(v.next),cid:typeof v.cid==="string"?v.cid.replace(/[^\w-]/g,"").slice(0,24):"",order:ordClean(v.order),turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
+  intro:v.intro&&typeof v.intro==="object"&&typeof v.intro.id==="string"?{id:v.intro.id.slice(0,24),es:String(v.intro.es||"").slice(0,300),en:String(v.intro.en||v.intro.es||"").slice(0,300)}:null}:null;
 /* Orden de iniciativa (combat/live.order): enemigos sin nombre salvo que el DM lo muestre (n = número de enemigo), sin PV ni CA */
-function ordClean(v){return Array.isArray(v)?v.slice(0,40).filter(o=>o&&typeof o==="object"&&["pc","pet","ally","foe"].includes(o.kind)).map(o=>({kind:o.kind,char:CB_CHARS.includes(o.char)?o.char:null,name:String(o.name||"").replace(/[<>&"]/g,"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,
+function ordClean(v){return Array.isArray(v)?v.slice(0,40).filter(o=>o&&typeof o==="object"&&CB_KINDS.includes(o.kind)).map(o=>({kind:o.kind,char:CB_CHARS.includes(o.char)?o.char:null,name:String(o.name||"").replace(/[<>&"]/g,"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,
   band:["ok","hurt","bad","near","ko"].includes(o.band)?o.band:"",conds:Array.isArray(o.conds)?o.conds.filter(x=>CONDS.includes(x)).slice(0,8):[],cur:o.cur===true,...(isInt(o.hp,0,9999)&&isInt(o.max,1,9999)?{hp:o.hp,max:o.max}:{})})):[]}
-const ordName=o=>o.name?esc(o.name):tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
+const ordName=o=>o.kind==="env"?tx("El cielo","The sky"):o.name?esc(o.name):tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
 function ordStrip(){const O=CB&&CB.order;if(!O||!O.length)return"";const i=O.findIndex(o=>o.cur),me=O.findIndex(o=>o.kind==="pc"&&o.char===cur),R=i>0?[...O.slice(i),...O.slice(0,i)]:O;
   return`<div class="ordr" role="list" aria-label="${tx("Orden de iniciativa","Initiative order")}">${R.map(o=>`<span role="listitem" class="${o.cur?"now":""}${o.kind==="pc"&&o.char===cur?" mine":""}${o.band==="ko"?" ko":""}">${ordName(o)}</span>`).join("")}</div>${me>=0?`<small class="ordme">${tx(`Tu lugar: ${me+1}.º de ${O.length}`,`Your spot: ${me+1} of ${O.length}`)}</small>`:""}`}
 console.assert(cleanCB({active:true,round:2,turnId:5,cur:{kind:"foe",name:"Kaido"},next:{kind:"pc",char:"udon",name:"Udon"}}).cur.name===""&&cleanCB({active:false})===null,"combate");
 console.assert(JSON.stringify(ordClean([{kind:"foe",n:2,band:"x",conds:["Cegado","<i>"],hp:"5"},{kind:"zz"}]))==='[{"kind":"foe","char":null,"name":"","n":2,"band":"","conds":["Cegado"],"cur":false}]',"orden de iniciativa");
 /* Turno de quién, visto desde este teléfono: mine (es mi personaje), name (escapado) */
 const cbMine=x=>!!x&&!admin&&view==="char"&&x.char===cur;
-const cbName=x=>x.kind==="foe"?tx("los enemigos","the enemies"):cbMine(x)&&x.kind==="pc"?tx("tú","you"):esc(x.name);
+const cbName=x=>x.kind==="foe"?tx("los enemigos","the enemies"):x.kind==="env"?tx("el cielo","the sky"):cbMine(x)&&x.kind==="pc"?tx("tú","you"):esc(x.name);
 /* ===== Caídos (los publica dm.html en combat/live: fallen = quién está a 0 PV, estable o sin vida; alerts = los últimos avisos) =====
    Cada aviso se muestra una vez por teléfono (mc:alertseen) y solo si es reciente. El jugador caído ya vio su tarjeta en segunda persona */
 let FALL=[];
@@ -2968,10 +2969,14 @@ function onCombat(raw){onFall(raw);const prev=CB;CB=cleanCB(raw);
     if(S&&!admin&&view==="char"&&Date.now()-raw.adv.id<36e5){fxAdvance(C(),raw.adv.min);fxNotice();save()}}
   /* Fin de tu turno: el DM pasó el turno de tu personaje a otro */
   if(prev&&S&&!admin&&view==="char"&&cbMine(prev.cur)&&prev.cur.kind==="pc"&&(!CB||CB.turnId!==prev.turnId&&!(cbMine(CB.cur)&&CB.cur.kind==="pc"))){endTurn(C());save()}
+  /* Aviso de apertura del encuentro (combat/live.intro): una vez por teléfono */
   if(CB&&S&&!admin&&view==="char"&&CB.turnId!==store.get("mc:turnseen")){store.set("mc:turnseen",CB.turnId);const c=C(),t=CB.cur,n=CB.next;
     if(cbMine(t)&&t.kind==="pc")myTurn(c);
     else if(cbMine(t)&&t.kind==="pet")petTurn(t);
     else if(cbMine(n))cbToast(n.kind==="pet"?tx(`Prepárate: ${esc(n.name)} va después de ${cbName(t)}`,`Get ready: ${esc(n.name)} goes after ${cbName(t)}`):tx(`Prepárate, vas después de ${cbName(t)}`,`Get ready, you're up after ${cbName(t)}`))}
+  /* Aviso de apertura del encuentro (combat/live.intro): una vez por teléfono; si ya está el aviso de turno, se suma a él */
+  if(CB&&CB.intro&&S&&!admin&&view==="char"&&CB.intro.id!==store.get("mc:introseen")){store.set("mc:introseen",CB.intro.id);const y=$("yt");
+    if(y&&!y.hidden)y.querySelector("small").insertAdjacentHTML("beforebegin",`<span class="intro">${esc(tl(CB.intro))}</span>`);else cbBanner(tx("Empieza el combate","The combat begins"),esc(tl(CB.intro)))}
   render()}
 const reduceM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // Android vibra; iPhone no tiene la función y no pasa nada
@@ -2988,7 +2993,7 @@ function cbToast(text){let d=$("yn");if(!d){d=document.createElement("div");d.id
 /* Barra de combate (todos, mientras el DM tiene un combate activo) e insignia "Tu turno" */
 function cbBar(){const fb=FALL.map(f=>`<i class="fb ${f.st}">${esc(f.name)} · ${{down:tx("a 0 PV","at 0 HP"),stable:tx("estable","stable"),dead:tx("sin vida","dead")}[f.st]}</i>`).join("");
   if(!CB)return fb?`<div class="cbar" role="status">${fb}</div>`:"";const t=CB.cur,n=CB.next;
-  const tt=t.kind==="foe"?tx("Turno de los enemigos","Enemies' turn"):cbMine(t)&&t.kind==="pc"?tx("Tu turno","Your turn"):tx(`Turno de ${esc(t.name)}`,`${esc(t.name)}'s turn`);
+  const tt=t.kind==="foe"?tx("Turno de los enemigos","Enemies' turn"):t.kind==="env"?tx("Turno de El cielo","The sky's turn"):cbMine(t)&&t.kind==="pc"?tx("Tu turno","Your turn"):tx(`Turno de ${esc(t.name)}`,`${esc(t.name)}'s turn`);
   return`<div class="cbar${cbMine(t)?" me":""}" role="status"><b>${tx("Ronda","Round")} ${CB.round}</b><span>${tt}</span>${n?`<span class="nx">${tx("Después","Next")}: ${cbName(n)}</span>`:""}${fb}${CB.turnAt?`<span class="pclk" id="pclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(CB.turnAt)}</span>`:""}${ordStrip()}</div>`}
 /* Reloj de turno del DM (combat/live.turnAt y clock): en rojo al pasar el límite y, si es tu turno, vibra una vez. Nunca pasa el turno solo */
 const clkT=at=>{const s=Math.max(0,Math.floor((Date.now()-at)/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};

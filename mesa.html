@@ -98,7 +98,7 @@ button{cursor:pointer;border:0;background:none}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:12";
+const APP_VERSION="2026-11-30 19:20";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -181,10 +181,10 @@ let fb=null,user=null,LIVE=null,CRON=null,ERR="",lastTid=null,LOGIN={err:"",busy
 /* Lo que llega de la nube se limpia antes de pintarlo (lo escribe el DM, pero se muestra como HTML) */
 function cleanLive(v){if(!v||typeof v!=="object")return null;const O=Array.isArray(v.order)?v.order.slice(0,40).filter(o=>o&&typeof o==="object"):[];
   return{active:v.active===true,round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
-    order:O.map(o=>({kind:["pc","pet","ally","foe"].includes(o.kind)?o.kind:"ally",char:CHAR_KEYS.includes(o.char)?o.char:null,name:String(o.name||"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,band:BANDS[o.band]?o.band:"",
+    order:O.map(o=>({kind:["pc","pet","ally","foe","env"].includes(o.kind)?o.kind:"ally",char:CHAR_KEYS.includes(o.char)?o.char:null,name:String(o.name||"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,band:BANDS[o.band]?o.band:"",
       conds:Array.isArray(o.conds)?o.conds.filter(x=>typeof x==="string"&&CONDS_EN[x]).slice(0,8):[],cur:o.cur===true,hp:isInt(o.hp,0,9999)?o.hp:null,max:isInt(o.max,1,9999)?o.max:null})),
     ticker:Array.isArray(v.ticker)?v.ticker.filter(x=>typeof x==="string").slice(-5).map(x=>x.slice(0,240)):[]}}
-const nameOf=o=>o.name||tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
+const nameOf=o=>o.kind==="env"?tx("El cielo","The sky"):o.name||tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
 const pic=o=>o.char&&o.kind==="pc"?`<span class="av">${esc(nameOf(o)[0]||"?")}<img src="imagenes/${o.char}-mini.jpg" alt="" width="96" height="96" onerror="this.remove()"></span>`:`<span class="av ${o.kind==="foe"?"foe":""}">${esc(nameOf(o)[0]||"?")}</span>`;
 function rowHtml(o){const p=o.hp!=null&&o.max?Math.max(0,Math.min(100,o.hp/o.max*100)):null;
   return`<li class="row ${o.cur?"cur":""} ${o.band==="ko"||o.hp===0?"ko":""}" ${o.cur?'aria-current="true"':""}>${pic(o)}<span class="nm">${esc(nameOf(o))}</span>

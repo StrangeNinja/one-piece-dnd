@@ -174,6 +174,8 @@ body{padding-bottom:90px}
 .dclk{font-size:14px;font-weight:700;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--ink)}.dclk.over{background:var(--bad);color:var(--bg)}
 .encb{position:relative;height:14px;border-radius:7px;background:var(--chip);overflow:hidden;margin:6px 0}.encb i{position:absolute;inset:0 auto 0 0;border-radius:7px}.encb s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
 .scene{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--gold);border-radius:12px;background:var(--surface)}.scene p{margin:4px 0 0}
+.scene.arena{display:block}.scene.arena summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.scene.intro{border-color:var(--warn)}
+.card.env{border-style:dashed}.card.env .head{grid-template-columns:auto 1fr}.btn.phase{width:100%;margin:8px 0}
 .cnt b{flex:1;min-width:0}
 .cnt .btn{min-width:48px}
 .btn:disabled{opacity:.45;cursor:default}
@@ -195,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 19:12";
+const APP_VERSION="2026-11-30 19:20";
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -295,7 +297,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 const CONDS=["Agarrado","Apresado","Asustado","Aturdido","Cegado","Derribado","Ensordecido","Envenenado","Hechizado","Incapacitado","Invisible","Paralizado","Concentrado"];
 const CONDS_EN={Agarrado:"Grappled",Apresado:"Restrained",Asustado:"Frightened",Aturdido:"Stunned",Cegado:"Blinded",Derribado:"Prone",Ensordecido:"Deafened",Envenenado:"Poisoned",Hechizado:"Charmed",Incapacitado:"Incapacitated",Invisible:"Invisible",Paralizado:"Paralyzed",Concentrado:"Concentrating"};
 const condT=x=>tx(x,CONDS_EN[x]||x),tl=v=>v[look.lang]||v.es;
-const TYPE={pc:{es:"Jugador",en:"Player"},foe:{es:"Enemigo",en:"Enemy"},ally:{es:"Aliado",en:"Ally"}};
+const TYPE={pc:{es:"Jugador",en:"Player"},foe:{es:"Enemigo",en:"Enemy"},ally:{es:"Aliado",en:"Ally"},env:{es:"Entorno",en:"Environment"}};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let uid=1;const nid=()=>"c"+(Date.now().toString(36))+(uid++);
 /* ===== Nube (Firebase): combate compartido con los jugadores =====
@@ -360,23 +362,25 @@ if(S.v<8){for(const c of S.list)if((c.name||"").toLowerCase()==="fluffy")c.mod=3
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Tiene turno: vivo o jugador, y no es un objeto (antena) */
-const turnable=c=>!(sheetOf(c)||{}).obj&&(c.hp>0||c.type==="pc");
-function sorted(){return S.list.map((c,i)=>[c,i]).sort((a,b)=>(b[0].init??-99)-(a[0].init??-99)||a[1]-b[1]).map(x=>x[0])}
+const turnable=c=>c.type==="env"||!(sheetOf(c)||{}).obj&&(c.hp>0||c.type==="pc");
+function sorted(){return S.list.map((c,i)=>[c,i]).sort((a,b)=>(b[0].init??-99)-(a[0].init??-99)||(a[0].type==="env")-(b[0].type==="env")||a[1]-b[1]).map(x=>x[0])}
 /* Enlace con la app: jugador → su personaje; aliado con dueño (Fluffy) → el personaje del dueño */
 function linkOf(c){const n=(c.char||c.name||"").trim().toLowerCase(),o=(c.owner||"").trim().toLowerCase();
   if(c.type==="pc"&&CHAR_KEYS.includes(n))return{char:n,kind:"pc"};if(c.type==="ally"&&CHAR_KEYS.includes(o))return{char:o,kind:"pet"};return null}
 /* Lo que ven los jugadores: sin nombres, PV ni CA de enemigos */
 function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx=null;
   for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(turnable(c)){nx=c;break}}
-  const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
+  const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};if(c.type==="env")return{kind:"env",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
   /* Caídos y avisos: solo jugadores y mascotas (nombre, tipo y estado; nada privado) */
   const fallen=Object.entries(S.fall||{}).map(([k,st])=>{const c=S.list.find(x=>{const l=linkOf(x);return l&&fallKey(l)===k});return c&&{...linkOf(c),name:c.name,st}}).filter(Boolean);
   /* Orden de iniciativa para la pantalla de mesa y los teléfonos: enemigos sin PV ni CA (franja de estado si S.showBand) y sin nombre salvo que el DM lo muestre (c.show; si no, n = número de enemigo) */
-  let fi=0;const order=L.map(c=>{const l=linkOf(c),kind=c.type==="foe"?"foe":l?l.kind:"ally",o={id:String(c.id).slice(0,24),kind,char:l?l.char:null,name:c.name,band:"",conds:(c.conds||[]).filter(x=>CONDS.includes(x)),cur:c.id===S.cur};
+  let fi=0;const order=L.map(c=>{const l=linkOf(c),kind=c.type==="foe"?"foe":c.type==="env"?"env":l?l.kind:"ally",o={id:String(c.id).slice(0,24),kind,char:l?l.char:null,name:c.name,band:"",conds:(c.conds||[]).filter(x=>CONDS.includes(x)),cur:c.id===S.cur};
     if(kind==="foe"){fi++;if(!c.show){o.name="";o.n=foeNums()[c.id].n}if(S.showBand!==false)o.band=bandOf(c)}
+    else if(kind==="env")o.name="";
     else if(kind==="ally")o.band=bandOf(c);
     else{const lv=liveView(c),v=lv||c;if(lv)o.conds=lv.conds.filter(x=>CONDS.includes(x));if(Number.isFinite(v.hp)&&v.max>0){o.hp=Math.max(0,v.hp);o.max=v.max}o.band=bandOf(v)}return o});
-  return{active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,at:Date.now()}}
+  return{active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
+    intro:S.active&&S.round<=1&&S.scene&&S.scene.pc?{id:S.scene.pcId||"x",es:String(S.scene.pc.es||""),en:String(S.scene.pc.en||S.scene.pc.es||"")}:null,at:Date.now()}}
 /* ===== Reloj de turno (opcional): S.clockOn, S.clockLim (0, 60, 90 o 120 s), S.turnAt (inicio del turno). Nunca pasa el turno solo: al llegar al límite se pone rojo.
    La duración de cada turno queda en la crónica (tdur, en segundos) y el epílogo dice el turno más rápido y el promedio ===== */
 const clkT=at=>{const s=Math.max(0,Math.floor((Date.now()-at)/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
@@ -513,7 +517,12 @@ function watchFall(){let ch=false;S.fall=S.fall||{};
 /* Muerte: la confirma el DM (tras 3 salvaciones falladas y No abandonaré mis sueños; sin datos en vivo, cuando el DM lo decida) */
 function canDie(c){const l=linkOf(c),f=l&&(S.fall||{})[fallKey(l)];if(!f||f==="dead")return false;const st=liveView(c)&&LIVE.state[l.char];
   return l.kind==="pet"||!st||st.dead===true||(st.ds&&st.ds.ko>=3)}
-function card(c0){
+/* Entorno (La arena de escombros): sin PV ni CA; su turno trae sus cartas */
+function envCard(c){const isOpen=open===c.id;return`<div class="card env ${S.cur===c.id?"cur":""}"><div class="head"><span class="init">${c.init??"–"}</span>
+  <button class="name" data-open="${c.id}" aria-expanded="${isOpen}"><b>${esc(c.name)}</b><span><span class="tag">${tl(TYPE.env)}</span> · ${tx("sin PV ni CA","no HP or AC")}</span></button></div>
+  ${isOpen?`<div class="more">${bestCard(c)}<div class="row"><button class="btn" data-turn="${c.id}">${tx("Darle el turno","Give it the turn")}</button>
+    <button class="btn ${armed==="del"+c.id?"arm":""}" data-del="${c.id}">${armed==="del"+c.id?tx("Toca para quitar","Tap to remove"):tx("Quitar","Remove")}</button></div></div>`:""}</div>`}
+function card(c0){if(c0.type==="env")return envCard(c0);
   const lv=liveView(c0),c=lv?{...c0,...lv}:c0,b=band(c),pend=b==="pend",tot=c.max+c.temp,hpW=c.hp/tot*100,tW=c.temp/tot*100,isOpen=open===c.id,own=lv&&linkOf(c0).kind==="pc";
   const lk=linkOf(c0),fs=lk&&(S.fall||{})[fallKey(lk)];
   return `<div class="card ${S.cur===c.id?"cur":""} ${b==="ko"?"ko":""}">
@@ -526,6 +535,7 @@ function card(c0){
    ${c.conds.length?`<div class="conds">${c.conds.map(x=>`<b>${condT(x)}</b>`).join("")}</div>`:""}
    ${liveBadges(c0)}${pwBadge(c0)}${sentTag(c0,lv)}${ackBadge(c0)}${moraleWarn(c0)}${concRow(c0)}
    ${fxHtml(c0,lv)}
+   ${nextOf(sheetOf(c0))&&c0.hp<=0?`<button class="btn primary big phase" data-phase="${c.id}">${tx(`Fase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`,`Phase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`)}</button>`:""}
    ${canDie(c0)?`<div class="row"><button class="btn ${armed==="dead"+c.id?"arm":""}" data-dead="${c.id}">${armed==="dead"+c.id?tx("Toca para confirmar: avisa a todos","Tap to confirm: tells everyone"):tx("Confirmar muerte","Confirm death")}</button></div>`:""}
    ${pend?"":lv?`<p class="note">${own?tx("PV y estados en vivo desde la app del jugador: los cambia el jugador.","Live HP and conditions from the player's app: the player changes them."):tx("PV en vivo desde la app de su dueño.","Live HP from the owner's app.")}</p>`:`<div class="ctrl"><input type="number" inputmode="numeric" min="0" id="n-${c.id}" placeholder="0" aria-label="${tx(`Cantidad para ${esc(c.name)}`,`Amount for ${esc(c.name)}`)}">
      <select id="ty-${c.id}" aria-label="${tx(`Tipo de daño para ${esc(c.name)}`,`Damage type for ${esc(c.name)}`)}"><option value="">${tx("Daño sin tipo","Untyped damage")}</option>${DMG.map(t=>`<option value="${t}">${tx(t[0].toUpperCase()+t.slice(1),DMG_EN[t][0].toUpperCase()+DMG_EN[t].slice(1))}</option>`).join("")}</select>
@@ -743,7 +753,8 @@ const usesT=(c,x)=>x.rech?((c.rch||{})[x.id]===false?tx(`recarga ${x.rech}–6`,
   :x.uses>0?`${(c.u||{})[x.id]??x.uses}/${x.uses} ${x.per==="desc"?tx("por descanso","per rest"):tx("al día","per day")}`:"";
 /* Copias en combate (numeradas como hoy). Iniciativa: d20 + modificador de la hoja en cada copia, salvo que el DM escriba una */
 function addFromSheet(b,qty,init){qty=Math.min(20,Math.max(1,qty||1));const nm=short(b.name);
-  for(let k=1;k<=qty;k++)S.list.push({id:nid(),name:qty>1?`${nm} ${k}`:nm,type:b.type||"foe",init:b.obj?null:init!=null?init:d20()+(b.init||0),mod:b.init||0,ac:b.ac,max:b.hp,hp:b.hp,temp:0,conds:[],fx:[],
+  const env=b.type==="env";if(env)qty=1;
+  for(let k=1;k<=qty;k++)S.list.push({id:nid(),name:qty>1?`${nm} ${k}`:nm,type:b.type||"foe",init:b.obj?null:init!=null?init:env?b.init||0:d20()+(b.init||0),mod:b.init||0,ac:env?null:b.ac,max:env?null:b.hp,hp:env?null:b.hp,temp:0,conds:[],fx:[],
     bid:b.id,u:Object.fromEntries(b.cards.filter(x=>x.uses>0).map(x=>[x.id,x.uses])),rch:Object.fromEntries(b.cards.filter(x=>x.rech).map(x=>[x.id,true])),lr:b.lr||0,la:b.la||0});
   if(!S.cur)S.cur=sorted()[0].id;dmToast("h",tx(`Se agregó ${esc(nm)}${qty>1?" ×"+qty:""} al combate`,`${esc(nm)}${qty>1?" ×"+qty:""} added to combat`))}
 /* Inicio del turno de una criatura del bestiario: vuelven sus acciones legendarias y tira d6 para cada recarga gastada */
@@ -756,7 +767,21 @@ function hurt(c,v,ty,meta={}){const b=sheetOf(c),h0=c.hp;applyDamage(c,v);const 
   clog({k:"dmg",target:c.name,n:v,ty,...meta});
   if(v>0&&c.conds.includes("Concentrado")&&!linkOf(c)){c.cs=concDc(v);out.push(tx(`Salvación de concentración: ${abT("CON")} CD ${c.cs}`,`Concentration save: CON DC ${c.cs}`))}
   if(b&&Number.isFinite(b.moraleHp)&&h0>=b.moraleHp&&c.hp<b.moraleHp&&c.hp>0&&b.morale)out.push(tx("Moral: ","Morale: ")+esc(tl2(b.morale)));
-  if(h0>0&&c.hp<=0)clog({k:"down",target:c.name});return out}
+  out.push(...hpAlerts(c,b));
+  if(h0>0&&c.hp<=0){clog({k:"down",target:c.name});const nb=nextOf(b);if(nb)out.push(tx(`<b>${esc(c.name)}</b> cae: toca <b>Fase 2: ${esc(short(nb.name))}</b> en su tarjeta`,`<b>${esc(c.name)}</b> falls: tap <b>Phase 2: ${esc(short(nb.name))}</b> on its card`))}return out}
+/* Avisos de PV por porcentaje de la hoja (alerts [{pct, text, rech}]): cada uno una vez por criatura (c.alf), contra los PV máx. de ese momento; rech recarga esa carta */
+function hpAlerts(c,b){const out=[];if(!b||!Array.isArray(b.alerts)||!(c.max>0))return out;c.alf=c.alf||[];
+  b.alerts.forEach((a,i)=>{if(c.alf.includes(i)||!(a.pct>0)||c.hp>c.max*a.pct/100)return;c.alf.push(i);if(a.rech){(c.rch=c.rch||{})[a.rech]=true}
+    out.push(`<b>${a.pct} %</b>: ${esc(tl2(a.text))}`)});return out}
+console.assert((()=>{const c={max:100,hp:49,alf:[],rch:{}},b={alerts:[{pct:75,text:"a"},{pct:50,text:"b",rech:"x"},{pct:25,text:"c"}]},o=hpAlerts(c,b),o2=hpAlerts(c,b);c.max=200;const o3=hpAlerts(c,b);return o.length===2&&c.rch.x===true&&!o2.length&&o3.length===1})(),"avisos de PV por porcentaje");
+/* Fase siguiente: la hoja next ocupa el mismo lugar de la iniciativa, con PV completos, contadores nuevos, sin estados ni efectos y oculta en la mesa */
+const nextOf=b=>b&&b.next?BEST.list.find(x=>x.id===b.next)||null:null;
+function phaseGo(c){const nb=nextOf(sheetOf(c));if(!nb)return;const i=S.list.indexOf(c),nm=short(nb.name);
+  const n={id:nid(),name:nm,type:nb.type||"foe",init:c.init,mod:nb.init||0,ac:nb.ac,max:nb.hp,hp:nb.hp,temp:0,conds:[],fx:[],bid:nb.id,show:false,
+    u:Object.fromEntries(nb.cards.filter(x=>x.uses>0).map(x=>[x.id,x.uses])),rch:Object.fromEntries(nb.cards.filter(x=>x.rech).map(x=>[x.id,true])),lr:nb.lr||0,la:nb.la||0};
+  S.list[i]=n;if(S.cur===c.id)S.cur=n.id;for(const o of S.list)if(o.fx)o.fx=o.fx.filter(x=>x.own!==c.id);open=n.id;foeNums();
+  clog({k:"phase",target:c.name,to:nm,bid:nb.id});const P=NARR[look.lang]||NARR.es,line=fill(P.phase[Math.floor(Math.random()*P.phase.length)],{t:nm,a:c.name});
+  dmToast("t",`<b>${tx("Fase 2","Phase 2")}</b> · ${esc(line)}`)}
 /* Usar una carta: gasta usos, recarga o acciones legendarias, da la receta (dados físicos) o tira (roll) y lo anota para la crónica */
 function bUse(c,id,roll){const b=sheetOf(c),x=b&&b.cards.find(y=>y.id===id);if(!x)return;const nm=tl2(x.n);if(!bSpend(c,x,nm))return;
   const e={k:x.k==="leg"?"leg":x.k==="react"?"react":"use",m:nm,cx:x.id,rec:recOf(x)};let txt=`<b>${esc(nm)}</b>${e.rec?" · "+esc(e.rec):""}`;
@@ -765,7 +790,8 @@ function bUse(c,id,roll){const b=sheetOf(c),x=b&&b.cards.find(y=>y.id===id);if(!
     txt=`<b>${esc(nm)}</b>`+(atk?tx(`: <b>${e.tot}</b> para impactar (d20 ${nat})`,`: <b>${e.tot}</b> to hit (d20 ${nat})`)+(crit?tx(" · ¡crítico!"," · critical!"):""):"")
       +(dm?` · <b>${dm.tot}</b> ${esc(tyT(x.ty))}`:"")+(xd?` + <b>${xd.tot}</b> ${esc(tyT(x.xty))}`:"")}
   clog(e);S.lastUse={m:nm,tid:S.turnId||0,ty:x.ty||""};dmToast("t",`${esc(c.name)}: ${txt}`);
-  if(x.ab&&(x.dmg||x.sea))aoeOpen({src:nm,cx:x.id,n:e.dmg??"",ty:x.ty||"",ab:x.ab,dc:x.dc||"",half:!!x.half,sea:!!x.sea,rec:x.dmg?`${x.dmg} ${tyT(x.ty)}`:"",by:c.id})}
+  if(c.type==="env"&&x.k==="save")c.lastFx={cx:x.id,r:S.round};
+  if(x.ab)aoeOpen({src:nm,cx:x.id,n:e.dmg??(x.dmg?"":0),ty:x.ty||"",ab:x.ab,dc:x.dc||"",half:!!x.half,sea:!!x.sea,rec:x.dmg?`${x.dmg} ${tyT(x.ty)}`:"",by:c.id})}
 /* Lo que se ve de la hoja en la tarjeta abierta */
 function bestCard(c){const b=sheetOf(c);if(!b)return"";
   const sv=ABS.filter(a=>Number.isFinite((b.sv||{})[a])).map(a=>`${abT(a)} ${sgn(b.sv[a])}`).join(", "),rs=[...(b.res||[]).map(t=>tyT(t)),...(b.resNm||[]).map(t=>tyT(t)+tx(" no mágico"," (nonmagical)")),...(b.imm||[]).map(t=>tx("inmune a ","immune to ")+tyT(t)),
@@ -776,10 +802,12 @@ function bestCard(c){const b=sheetOf(c);if(!b)return"";
     ${sp?`<p class="note"><b>${tx(`Reacción especial de jefe: ${spOff?0:1}/1 esta ronda`,`Boss special reaction: ${spOff?0:1}/1 this round`)}</b> · ${tx("aparte de su reacción normal","apart from its normal reaction")}</p>`:""}
     ${b.obj?`<label class="f">${tx("Alimenta a","Powers")}<select data-pw="${c.id}"><option value="">${tx("Nadie","Nobody")}</option>${sorted().filter(t=>t.id!==c.id&&t.type==="foe"&&!(sheetOf(t)||{}).obj).map(t=>`<option value="${t.id}" ${t.id===c.pw?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`:""}
     ${b.cards.map(x=>{const left=x.uses>0?((c.u||{})[x.id]??x.uses):1,off=left<=0||x.rech&&(c.rch||{})[x.id]===false||x.k==="leg"&&(c.la??0)<(x.cost||1)||x.special&&spOff,can=Number.isFinite(x.hit)||!!x.dmg,r=recOf(x),u=usesT(c,x);
-      return`<div class="bcd"><div><b>${esc(tl2(x.n))}</b> <span class="tag">${tl(KIND[x.k])}</span>${u?` <span class="tag">${esc(u)}</span>`:""}${r?`<span class="note" style="display:block">${esc(r)}</span>`:""}${x.note?`<span class="note" style="display:block">${esc(tl2(x.note))}</span>`:""}</div>
+      const lf=c.lastFx&&c.lastFx.cx===x.id?(c.lastFx.r===S.round?tx("usado esta ronda","used this round"):c.lastFx.r===S.round-1?tx("usado la ronda pasada","used last round"):""):"";
+      return`<div class="bcd"><div><b>${esc(tl2(x.n))}</b> <span class="tag">${tl(KIND[x.k])}</span>${lf?` <span class="tag foe">${lf}</span>`:""}${u?` <span class="tag">${esc(u)}</span>`:""}${r?`<span class="note" style="display:block">${esc(r)}</span>`:""}${x.note?`<span class="note" style="display:block">${esc(tl2(x.note))}</span>`:""}</div>
         <div class="row"><button class="btn primary" data-bu="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Usar","Use")}</button>${can?`<button class="btn" data-bu="${c.id}" data-x="${x.id}" data-roll="1" ${off?"disabled":""}>${tx("Tirar","Roll")}</button>`:""}${Number.isFinite(x.hit)?`<button class="btn" data-ba="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Atacar a…","Attack…")}</button>`:""}</div></div>`}).join("")}
     ${b.morale?`<p class="note"><b>${tx("Moral","Morale")}:</b> ${esc(tl2(b.morale))}</p>`:""}
-    <div class="row">${["flee","surr"].map(f=>`<button class="btn ${armed===f+c.id?"arm":""}" data-flee="${c.id}" data-f="${f}">${armed===f+c.id?tx("Toca para confirmar","Tap to confirm"):f==="flee"?tx("Huye","Flees"):tx("Se rinde","Surrenders")}</button>`).join("")}</div></div>`}
+    ${(b.alerts||[]).length?`<p class="note"><b>${tx("Avisos de PV","HP alerts")}:</b> ${b.alerts.map((a,i)=>`${(c.alf||[]).includes(i)?"✓ ":""}${a.pct} % (${Math.floor((c.max||0)*a.pct/100)} ${tx("PV","HP")})`).join(" · ")}</p>`:""}
+    ${c.type==="env"?"":`<div class="row">${["flee","surr"].map(f=>`<button class="btn ${armed===f+c.id?"arm":""}" data-flee="${c.id}" data-f="${f}">${armed===f+c.id?tx("Toca para confirmar","Tap to confirm"):f==="flee"?tx("Huye","Flees"):tx("Se rinde","Surrenders")}</button>`).join("")}</div>`}</div>`}
 /* Sección Bestiario: lista de hojas; al tocar una, Agregar al combate (cantidad e iniciativa), Editar, Duplicar y Borrar */
 let bOpen=null;
 function bestHtml(){return`<div class="list">${BEST.list.map(b=>{const o=bOpen===b.id;return`<div class="card"><div class="head"><button class="name" data-bx="open" data-b="${b.id}" aria-expanded="${o}"><b>${esc(tl2(b.name))}</b>
@@ -807,7 +835,7 @@ const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${A
 const EF={atk:["hit","dmg","ty","xd","xty","area","ranged","uses","per","note"],save:["ab","dc","dmg","ty","half","area","uses","per","rech","sea","energy","note"],feat:["dmg","ty","uses","per","rech","note"],react:["uses","per","special","note"],leg:["cost","hit","ab","dc","dmg","ty","half","area","energy","note"]};
 const EFL={hit:L2("Bono de ataque","Attack bonus"),dmg:L2("Daño (dados + mod.)","Damage (dice + mod.)"),ty:L2("Tipo","Type"),xd:L2("Daño extra","Extra damage"),xty:L2("Tipo extra","Extra type"),ab:L2("Salvación","Save"),dc:L2("CD","DC"),
   half:L2("Mitad si supera","Half on a success"),area:L2("Alcance o área","Reach or area"),ranged:L2("A distancia, rayo o proyectil","Ranged, ray or projectile"),energy:L2("Es energía: haz, rayo, láser o fuego","It's energy: beam, lightning, laser or fire"),special:L2("Reacción especial de jefe (1 por ronda)","Boss special reaction (1 per round)"),uses:L2("Usos (0: sin límite)","Uses (0: unlimited)"),per:L2("Por","Per"),rech:L2("Recarga (5 = 5–6)","Recharge (5 = 5–6)"),cost:L2("Coste (1–3)","Cost (1–3)"),sea:L2("Kairoseki si falla","Seastone on a failure"),note:L2("Nota","Note")};
-const NUMF=["hit","dc","uses","rech","cost","ac","hp","init","lr","la","moraleHp"];
+const NUMF=["hit","dc","uses","rech","cost","ac","hp","init","lr","la","moraleHp","pct"];
 let ED=null,EDO=new Set();
 function edOpen(b){ED=JSON.parse(JSON.stringify(b||blank()));EDO=new Set();panOpen({k:"edit",title:tx("Hoja de criatura","Creature sheet")})}
 function edField(path,f,x){const v=x[f],a=`data-ef="${path}.${f}"`,lb=tl(EFL[f]);
@@ -820,7 +848,7 @@ function edField(path,f,x){const v=x[f],a=`data-ef="${path}.${f}"`,lb=tl(EFL[f])
 function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button data-edt="${k}" data-t="${t}" aria-pressed="${(b[k]||[]).includes(t)}">${tyT(t)}</button>`).join("")}</div>`;
   const inp=(f,lb,num,w)=>`<label class="${w||""}">${lb}<input data-ef="${f}" ${num?`type="number" inputmode="numeric"`:""} value="${esc(num?b[f]??"":tl2(b[f]))}"></label>`;
   return panTop(b.id?tx("Editar hoja","Edit sheet"):tx("Nueva hoja","New sheet"))+`
-  <div class="fgrid">${inp("name",tx("Nombre","Name"),0,"w2")}<label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option></select></label>
+  <div class="fgrid">${inp("name",tx("Nombre","Name"),0,"w2")}<label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option><option value="env" ${b.type==="env"?"selected":""}>${tl(TYPE.env)}</option></select></label>
     ${inp("cr",tx("VD (0, 1/8, 1/4, 1/2, 1–30)","CR (0, 1/8, 1/4, 1/2, 1–30)"),0)}${inp("ac",tx("CA","AC"),1)}${inp("hp",tx("PV máx.","Max HP"),1)}${inp("init",tx("Mod. de iniciativa","Initiative mod."),1)}${inp("speed",tx("Velocidad","Speed"),0,"w2")}${inp("size",tx("Tamaño (opcional)","Size (optional)"),0)}
     <label>${tx("Fase siguiente","Next phase")}<select data-ef="next"><option value="">${tx("Ninguna","None")}</option>${BEST.list.filter(x=>x.id!==b.id&&x.type!=="env").map(x=>`<option value="${x.id}" ${x.id===b.next?"selected":""}>${esc(short(x.name))}</option>`).join("")}</select></label>
     <label class="ck w2"><input type="checkbox" data-ef="obj" ${b.obj?"checked":""}>${tx("Objeto: sin turno ni PX (una antena, una puerta…)","Object: no turn or XP (an antenna, a door…)")}</label></div>
@@ -833,6 +861,10 @@ function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button 
   <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${CONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>
   <div class="fgrid">${inp("lr",tx("Resist. legendarias al día","Legendary resist. per day"),1)}${inp("la",tx("Acciones legendarias por ronda","Legendary actions per round"),1)}
     ${inp("morale",tx("Moral (nota)","Morale (note)"),0,"w2")}${inp("moraleHp",tx("Avisar bajo estos PV","Warn below this HP"),1)}${inp("flavor",tx("Línea épica (crónica)","Epic line (chronicle)"),0,"w2")}</div>
+  <h3>${tx("Avisos de PV (porcentaje)","HP alerts (percentage)")}</h3>
+  ${(b.alerts||[]).map((a,i)=>`<div class="fgrid"><label>%<input data-ef="alerts.${i}.pct" type="number" inputmode="numeric" min="1" max="100" value="${a.pct??""}"></label>
+    <label class="w2">${tx("Aviso","Alert")}<input data-ef="alerts.${i}.text" maxlength="300" value="${esc(tl2(a.text))}"></label><button class="btn" data-edal="${i}">${tx("Quitar aviso","Remove alert")}</button></div>`).join("")}
+  <button class="btn" data-edal="add">+ ${tx("Aviso de PV","HP alert")}</button>
   <h3>${tx("Cartas","Cards")} (${b.cards.length})</h3>
   ${b.cards.map((x,i)=>`<details class="edc" data-edo="${i}" ${EDO.has(i)?"open":""}><summary>${esc(tl2(x.n)||"?")} · ${tl(KIND[x.k])}</summary><div class="fgrid">
     <label class="w2">${tx("Nombre","Name")}<input data-ef="cards.${i}.n" value="${esc(tl2(x.n))}" maxlength="60"></label>${EF[x.k].map(f=>edField("cards."+i,f,x)).join("")}</div>
@@ -841,7 +873,7 @@ function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button 
   <div class="row"><button class="btn primary big" data-pan="edsave">${tx("Guardar hoja","Save sheet")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`}
 function edSet(path,el){const ks=path.split("."),last=ks.pop();let o=ED;for(const k of ks)o=o[k];const f=last,raw=el.type==="checkbox"?el.checked:el.value;
   if(el.type==="checkbox")o[f]=raw;else if(NUMF.includes(f)||ks[0]==="ab"||ks[0]==="sv"){const n=parseInt(raw,10);if(isNaN(n))delete o[f];else o[f]=n}
-  else o[f]=["name","speed","flavor","morale","n","note","area","size"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
+  else o[f]=["name","speed","flavor","morale","n","note","area","size","text"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
 
 /* ----- Daño en área: varias criaturas, salvación opcional, mitad si supera, kairoseki y fuente. Las enlazadas (jugadores y Fluffy) reciben el golpe en su teléfono ----- */
 function aoeOpen(o={}){panOpen({k:"aoe",title:tx("Daño en área","Area damage"),src:o.src||"",n:o.n??"",ty:o.ty||"",ab:o.ab||"",dc:o.dc??"",half:o.half!==false,sea:!!o.sea,rec:o.rec||"",by:o.by||"",cx:o.cx||"",sel:{},sv:{},roll:{}})}
@@ -851,8 +883,9 @@ function aoeRow(c){const P=PANEL,on=!!P.sel[c.id],l=linkOf(c),b=sheetOf(c),n=par
       body=(P.ab?`<div class="row"><button class="btn" data-aor="${c.id}" data-r="roll">${tx("Tirar","Roll")} (${sgn(svB(b,P.ab))})</button><button class="btn" data-aor="${c.id}" data-r="ok" aria-pressed="${s==="ok"}">${tx("Superó","Saved")}</button><button class="btn" data-aor="${c.id}" data-r="ko" aria-pressed="${s==="ko"}">${tx("Falló","Failed")}</button></div>`:"")
         +`<span class="note">${P.roll[c.id]?P.roll[c.id]+" · ":""}${v==null||P.ab&&!s?tx("Falta el resultado","Result missing"):`→ <b>${v}</b>${rTag(r)}${P.ab&&s==="ok"?(P.half?tx(" · superó: la mitad"," · saved: half"):tx(" · superó: nada"," · saved: nothing")):""}`}</span>`}}
   return`<div class="aor"><label class="ck"><input type="checkbox" data-aosel="${c.id}" ${on?"checked":""}><b>${esc(c.name)}</b> <span class="tag ${c.type==="foe"?"foe":""}">${tl(TYPE[c.type])}</span></label>${body}</div>`}
-function aoeMissing(){const P=PANEL;return!P.ab?[]:sorted().filter(c=>P.sel[c.id]&&!linkOf(c)&&!P.sv[c.id]).map(c=>c.name)}
-function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=sorted().some(c=>P.sel[c.id]);
+const aoeL=()=>sorted().filter(c=>c.type!=="env");
+function aoeMissing(){const P=PANEL;return!P.ab?[]:aoeL().filter(c=>P.sel[c.id]&&!linkOf(c)&&!P.sv[c.id]).map(c=>c.name)}
+function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=aoeL().some(c=>P.sel[c.id]);
   return panTop(tx("Daño en área","Area damage"))+`<div class="fgrid">
     <label class="w2">${tx("Fuente (opcional)","Source (optional)")}<input id="ao-src" data-ao="src" maxlength="40" value="${esc(P.src)}"></label>
     <label>${tx("Daño total","Total damage")}<input id="ao-n" data-ao="n" type="number" inputmode="numeric" min="0" value="${P.n}"></label>
@@ -864,11 +897,11 @@ function aoeHtml(){const P=PANEL,miss=aoeMissing(),n=parseInt(P.n,10),any=sorted
     <label class="ck w2"><input type="checkbox" data-ao="mag" ${P.mag?"checked":""}>${tx("Mágico o con Haki","Magical or with Haki")}</label></div>
     ${P.rec?`<p class="note">${tx("Tira","Roll")} ${esc(P.rec)}</p>`:""}
     <div class="row"><button class="btn" data-aoall="foe">${tx("Todos los enemigos","All enemies")}</button><button class="btn" data-aoall="pc">${tx("Todos los jugadores","All players")}</button><button class="btn" data-aoall="">${tx("Nadie","Nobody")}</button></div>
-    ${sorted().map(aoeRow).join("")}
+    ${aoeL().map(aoeRow).join("")}
     ${miss.length?`<p class="note">${tx("Falta la salvación de: ","Save missing for: ")}${esc(miss.join(", "))}</p>`:""}
     <button class="btn primary big" data-pan="aoego" ${any&&n>=0&&!miss.length&&(!P.ab||parseInt(P.dc,10)>0)?"":"disabled"}>${tx("Aplicar","Apply")}</button>`}
 function aoeGo(){const P=PANEL,n=parseInt(P.n,10),dc=parseInt(P.dc,10)||0,out=[];let need=false;
-  for(const c of sorted()){if(!P.sel[c.id])continue;const l=linkOf(c);
+  for(const c of aoeL()){if(!P.sel[c.id])continue;const l=linkOf(c);
     if(l){if(sendHit(c,l,{n,type:P.ty,save:P.ab,dc,half:P.half,src:P.src,sea:P.sea}))out.push(`${esc(c.name)}: ${tx("enviado","sent")}`);else need=true;continue}
     const b=sheetOf(c),saved=P.ab?P.sv[c.id]==="ok":null,v=aoeDmg(n,{saved,half:P.half,r:resOf(b,P.ty,P.mag)});
     const extra=hurt(c,v,P.ty,{aoe:true,...(P.ab?{saved}:{}),...(P.src?{src:P.src}:{}),...(P.cx?{cx:P.cx}:{})});out.push(`${esc(c.name)}: <b>${v}</b>${P.ab?` (${saved?tx("superó","saved"):tx("falló","failed")})`:""}${extra.length?" · "+extra.join(" · "):""}`)}
@@ -911,14 +944,14 @@ const parOf=c=>{const b=sheetOf(c);if(!b)return[];return b.cards.filter(x=>x.k==
 const akItem=(cx,tid,rng=false)=>({cx,tid:tid||"",tot:"",nat:null,crit:false,n:"",xn:"",mag:false,par:0,roll:"",rng});
 /* A distancia, rayo o proyectil (lo propone la carta: alcance "80/320 pies", ballesta, arco, rayo, láser): el teléfono ofrece entonces reacciones como Bloqueo de energía */
 const rngOf=(c,cx)=>{const x=hitCards(c).find(y=>y.id===cx);if(!x)return false;if(x.ranged)return true;const t=[x.n,x.note].map(v=>!v?"":typeof v==="string"?v:`${v.es||""} ${v.en||""}`).join(" ");return/\d+\s*\/\s*\d+\s*(pies|ft)|rayo|láser|laser|\bray\b|ballesta|crossbow|\barco\b|\bbow\b|proyectil|projectile/i.test(t)};
-function akOpen(c,cx){const L=sorted().filter(t=>t.id!==c.id),t=L.find(t=>c.type==="foe"?t.type!=="foe":t.type==="foe")||L[0];panOpen({k:"atk",title:tx("Atacar a…","Attack…"),by:c.id,q:[akItem(cx,t?t.id:"",rngOf(c,cx))]})}
+function akOpen(c,cx){const L=aoeL().filter(t=>t.id!==c.id),t=L.find(t=>c.type==="foe"?t.type!=="foe":t.type==="foe")||L[0];panOpen({k:"atk",title:tx("Atacar a…","Attack…"),by:c.id,q:[akItem(cx,t?t.id:"",rngOf(c,cx))]})}
 function akView(it,c){const x=hitCards(c).find(y=>y.id===it.cx),t=S.list.find(y=>y.id===it.tid),tot=parseInt(it.tot,10),n=parseInt(it.n,10),xn=parseInt(it.xn,10);
   const l=t&&linkOf(t),ac=t&&t.ac!=null?t.ac+(it.par||0):null,res=t&&!l&&ac!=null&&Number.isFinite(tot)?atkRes(tot,it.nat,ac):"";return{x,t,l,tot,n:n>=0?n:0,xn:xn>=0?xn:0,ac,res}}
 function akHtml(){const P=PANEL,c=S.list.find(y=>y.id===P.by);if(!c)return panTop(tx("Atacar a…","Attack…"));const cards=hitCards(c),ok=P.q.every(it=>{const v=akView(it,c);return v.x&&v.t&&Number.isFinite(v.tot)&&(v.l||v.ac!=null)});
   return panTop(tx(`${esc(c.name)} ataca`,`${esc(c.name)} attacks`))+P.q.map((it,i)=>{const v=akView(it,c),pars=v.t&&!v.l?parOf(v.t):[];
     return`<div class="aor"><b>${tx("Ataque","Attack")} ${i+1}</b><div class="fgrid">
       <label class="w2">${tx("Carta","Card")}<select data-ak="cx" data-i="${i}">${cards.map(x=>`<option value="${x.id}" ${x.id===it.cx?"selected":""}>${esc(tl2(x.n))} (${sgn(x.hit)})</option>`).join("")}</select></label>
-      <label class="w2">${tx("Objetivo","Target")}<select data-ak="tid" data-i="${i}"><option value="">—</option>${sorted().filter(t=>t.id!==c.id).map(t=>`<option value="${t.id}" ${t.id===it.tid?"selected":""}>${esc(t.name)}${linkOf(t)?tx(" · en su teléfono"," · on their phone"):t.ac!=null?` · ${tx("CA","AC")} ${t.ac}`:""}</option>`).join("")}</select></label>
+      <label class="w2">${tx("Objetivo","Target")}<select data-ak="tid" data-i="${i}"><option value="">—</option>${aoeL().filter(t=>t.id!==c.id).map(t=>`<option value="${t.id}" ${t.id===it.tid?"selected":""}>${esc(t.name)}${linkOf(t)?tx(" · en su teléfono"," · on their phone"):t.ac!=null?` · ${tx("CA","AC")} ${t.ac}`:""}</option>`).join("")}</select></label>
       <label>${tx("Total para impactar","Total to hit")}<input id="ak-tot-${i}" data-ak="tot" data-i="${i}" type="number" inputmode="numeric" value="${esc(it.tot)}"></label>
       <label>${tx("Daño","Damage")}${v.x?` (${esc(v.x.dmg||"–")})`:""}<input id="ak-n-${i}" data-ak="n" data-i="${i}" type="number" inputmode="numeric" min="0" value="${esc(it.n)}"></label>
       ${v.x&&v.x.xd?`<label>${tx("Daño extra","Extra damage")} (${esc(v.x.xd)} ${esc(tyT(v.x.xty))})<input id="ak-xn-${i}" data-ak="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${esc(it.xn)}"></label>`:""}
@@ -994,6 +1027,8 @@ function bestMig(){let ch=false;const CR={"b-zahir":"11","b-lysander":"6","b-gri
     note:L2("Tejados y muelle del puerto: alturas de 10 a 20 pies, toldos, cajas para cobertura media, el agua a un lado (peligrosa para Codel, Kalgo y Sungsopp).","Harbor rooftops and dock: heights of 10 to 20 feet, awnings, crates for half cover, the water on one side (dangerous for Codel, Kalgo and Sungsopp)."),
     loot:L2("Botín del PDF original convertido a berries","Loot from the original PDF converted to berries")});BEST.encPre=1;ch=true}
   /* pre2: Hammer y sus máquinas y Zephrael en dos fases (solo las que falten: nunca pisa una hoja que el DM editó) */
+  /* pre3: la arena de escombros (entorno) */
+  if(!BEST.pre3){if(!BEST.list.some(b=>b.id==="b-entorno-cielo"))BEST.list.push(...preSheets2().filter(b=>b.type==="env"));BEST.pre3=1;ch=true}
   if(!BEST.pre2){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSheets2().filter(b=>b.type!=="env"&&!have.has(b.id)));BEST.pre2=1;ch=true}
   BEST.enc=BEST.enc||[];return ch}
 let eOpen=null,encPet=false;
@@ -1020,11 +1055,17 @@ function encEdHtml(){const e=EE,q=id=>(e.items.find(it=>it.bid===id)||{}).q||0;
     ${encBar(encXp(e),encPet)}
     <div class="row"><button class="btn primary big" data-pan="eesave">${tx("Guardar encuentro","Save encounter")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`}
 /* Lanzar: pregunta si quita los enemigos actuales, agrega todas las copias (numeradas, iniciativa tirada) y muestra el escenario arriba del combate */
-function encGo(e){if(S.list.some(c=>c.type==="foe")&&confirm(tx("¿Quitar los enemigos actuales?","Remove the current enemies?"))){S.list=S.list.filter(c=>c.type!=="foe");if(!S.list.some(c=>c.id===S.cur))S.cur=null}
+function encGo(e){if(S.list.some(c=>c.type==="foe"||c.type==="env")&&confirm(tx("¿Quitar los enemigos actuales?","Remove the current enemies?"))){S.list=S.list.filter(c=>c.type!=="foe"&&c.type!=="env");if(!S.list.some(c=>c.id===S.cur))S.cur=null}
   for(const it of e.items){const b=BEST.list.find(x=>x.id===it.bid);if(b&&it.q>0)addFromSheet(b,it.q,null)}
-  if(!S.cur&&S.list.length)S.cur=sorted()[0].id;S.scene={name:tl2(e.name),note:tl2(e.note||""),loot:tl2(e.loot||""),eid:e.id};eOpen=null;save();render();
-  dmToast("h",tx(`Encuentro listo: <b>${esc(tl2(e.name))}</b>`,`Encounter ready: <b>${esc(tl2(e.name))}</b>`))}
-const sceneHtml=()=>S.scene&&(S.scene.note||S.scene.loot)?`<div class="scene"><div><b>${esc(S.scene.name)}</b>${S.scene.note?`<p class="note">${esc(S.scene.note)}</p>`:""}${S.scene.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(S.scene.loot)}</p>`:""}</div><button class="btn" data-do="scenex" aria-label="${tx("Ocultar el escenario","Hide the scenario")}">✕</button></div>`:"";
+  if(!S.cur&&S.list.length)S.cur=sorted()[0].id;S.scene={name:tl2(e.name),note:tl2(e.note||""),loot:tl2(e.loot||""),eid:e.id,...(e.arena?{arena:true,isl:4}:{}),...(e.intro?{intro:tl2(e.intro.dm),pc:e.intro.pc,pcId:nid()}:{})};eOpen=null;save();render();
+  dmToast("h",tx(`Encuentro listo: <b>${esc(tl2(e.name))}</b>`,`Encounter ready: <b>${esc(tl2(e.name))}</b>`)+(e.intro?"<br>"+esc(tl2(e.intro.dm)):""))}
+/* Arena (encuentro con arena): islotes que quedan (S.scene.isl, 0–4) y recordatorios; plegable (S.scene.arx = plegada) */
+const arenaHtml=()=>S.scene&&S.scene.arena?`<details class="scene arena" data-arena ${S.scene.arx?"":"open"}><summary><b>${tx(`Islotes: ${S.scene.isl??4}/4`,`Islets: ${S.scene.isl??4}/4`)}</b></summary>
+  <div class="cnt"><button class="btn" data-isl="-1" aria-label="${tx("Un islote menos","One islet fewer")}">−</button><button class="btn" data-isl="1" aria-label="${tx("Un islote más","One islet more")}">+</button></div>
+  <p class="note">${tx("Fase 2: la arena deja de caer (Goldberg la sostiene)","Phase 2: the arena stops falling (Goldberg holds it up)")}</p>
+  <p class="note">${tx("Caer: Escombros de abajo 30 pies (3d6); subir: Atletismo CD 15, 2 turnos","Falling: Rubble below 30 ft. (3d6); climbing back: DC 15 Athletics, 2 turns")}</p></details>`:"";
+const sceneHtml=()=>arenaHtml()+(S.scene&&S.scene.intro?`<div class="scene intro"><div><b>${tx("Al empezar","At the start")}</b><p class="note">${esc(S.scene.intro)}</p></div><button class="btn" data-do="introx" aria-label="${tx("Ocultar el recordatorio","Hide the reminder")}">✕</button></div>`:"")
+  +(S.scene&&(S.scene.note||S.scene.loot)?`<div class="scene"><div><b>${esc(S.scene.name)}</b>${S.scene.note?`<p class="note">${esc(S.scene.note)}</p>`:""}${S.scene.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(S.scene.loot)}</p>`:""}</div><button class="btn" data-do="scenex" aria-label="${tx("Ocultar el escenario","Hide the scenario")}">✕</button></div>`:"");
 function encClick(d){
   if(d.ex){const a=d.ex,e=(BEST.enc||[]).find(x=>x.id===d.e);if(a==="new"){encEdOpen(null);return true}if(!e)return true;
     if(a==="open"){eOpen=eOpen===e.id?null:e.id;armed=null;render();return true}
@@ -1081,6 +1122,7 @@ const NARR={es:{
   rech:["{a} recupera fuerzas para {m}.","{m} vuelve a estar lista para {a}.","{a} prepara de nuevo {m}.","El brillo en los ojos de {a} anuncia {m}.","{a} se prepara para repetir {m}.","{m} se recarga en manos de {a}.","{a} vuelve a tener {m} a mano.","Cuidado: {a} tiene otra vez {m}."],
   rechKo:["{m} todavía no está lista para {a}.","{a} no logra recuperar {m}.","{m} sigue agotada para {a}.","{a} jadea: {m} tendrá que esperar.","{m} no se recarga para {a}.","{a} busca {m}, pero aún no.","Por ahora, {a} no puede repetir {m}.","{m} queda fuera del alcance de {a}."],
   flee:["{t} huye del combate.","{t} da media vuelta y escapa.","{t} desaparece entre la confusión.","Con miedo, {t} se retira a toda prisa.","{t} abandona la pelea.","{t} escapa como puede.","{t} se escabulle lejos de la batalla.","{t} no quiere más y huye."],
+  phase:["El polvo baja… y en el centro de la arena está {t}.","Cuando {a} cae, el aire se queda quieto. Entre el humo aparece {t}.","{a} no era el final: el polvo se abre y ahí está {t}.","Un silencio enorme… y {t} se pone de pie donde estaba {a}.","Los escombros dejan de girar. Del polvo sale {t}.","{a} se deshace en luz, y la verdad queda a la vista: {t}."],
   pwOff:["La antena cae y {t} se apaga.","{a} se rompe y {t} queda inmóvil, sin señal.","Sin la señal de {a}, {t} se desploma como un muñeco.","Chispas en la pared: {a} cae y {t} se apaga.","El enlace se corta: {t} se queda congelado."],
   pwOn:["{a} vuelve a transmitir y {t} se reactiva.","Hammer repara {a}: los ojos de {t} se encienden otra vez.","La señal regresa y {t} vuelve a moverse.","{t} recupera la señal de {a} y vuelve a la pelea."],
   surr:["{t} arroja sus armas y se rinde.","{t} levanta las manos: se rinde.","{t} se arrodilla y pide clemencia.","{t} acepta la derrota.","{t} se entrega.","Sin fuerzas, {t} se rinde.","{t} suelta el arma: se acabó la pelea.","{t} reconoce que ha perdido."],
@@ -1134,6 +1176,7 @@ en:{
   rech:["{a} regains strength for {m}.","{m} is ready again for {a}.","{a} readies {m} once more.","The gleam in {a}'s eyes announces {m}.","{a} is ready to repeat {m}.","{m} recharges in {a}'s hands.","{a} has {m} at hand again.","Careful: {a} has {m} again."],
   rechKo:["{m} isn't ready yet for {a}.","{a} fails to recover {m}.","{m} is still spent for {a}.","{a} pants: {m} will have to wait.","{m} doesn't recharge for {a}.","{a} reaches for {m}, but not yet.","For now, {a} can't repeat {m}.","{m} stays out of {a}'s reach."],
   flee:["{t} flees the fight.","{t} turns tail and escapes.","{t} vanishes in the confusion.","Frightened, {t} retreats in a hurry.","{t} abandons the fight.","{t} escapes however they can.","{t} slips away from the battle.","{t} has had enough and runs."],
+  phase:["The dust settles… and in the middle of the arena stands {t}.","When {a} falls, the air goes still. Through the smoke appears {t}.","{a} wasn't the end: the dust parts and there is {t}.","A huge silence… and {t} rises where {a} was.","The rubble stops spinning. Out of the dust steps {t}.","{a} dissolves into light, and the truth is laid bare: {t}."],
   pwOff:["The antenna falls and {t} shuts down.","{a} breaks and {t} freezes, with no signal.","Without {a}'s signal, {t} collapses like a puppet.","Sparks on the wall: {a} falls and {t} goes dark.","The link is cut: {t} freezes in place."],
   pwOn:["{a} transmits again and {t} reactivates.","Hammer repairs {a}: {t}'s eyes light up again.","The signal returns and {t} moves again.","{t} gets {a}'s signal back and rejoins the fight."],
   surr:["{t} throws down their weapons and surrenders.","{t} raises their hands: they surrender.","{t} kneels and begs for mercy.","{t} accepts defeat.","{t} gives up.","Out of strength, {t} surrenders.","{t} drops their weapon: it's over for them.","{t} admits they've lost."],
@@ -1221,6 +1264,7 @@ function buildCron(cid){const E=cronEvents(cid),P=NARR[look.lang]||NARR.es,F=FLV
       case"dp":return fill(pk("dp"),{t:e.a});
       case"sea":{const t=e.o==="dm"?e.target:e.a;if(e.o!=="dm"&&E.some(x=>x.o==="dm"&&x.k==="sea"&&x.tid===e.tid&&x.target===t))return"";return fill(pk(e.on?"seaOn":"seaOff"),{t})}
       case"flee":return fill(pk(e.f==="surr"?"surr":"flee"),{t:e.target});
+      case"phase":return fill(pk("phase"),{t:e.to,a:e.target});
       case"pw":return fill(pk(e.on?"pwOn":"pwOff"),{t:e.target,a:e.a});
       default:return""}};
   /* Prólogo */
@@ -1270,7 +1314,7 @@ function bestClick(d,find){
   if(encClick(d)||logClick(d))return true;
   if(d.pan){const a=d.pan;
     if(a==="close"){panClose();return true}
-    if(a==="edsave"){if(!tl2(ED.name).trim()||!(ED.hp>0)){dmToast("d",tx("La hoja necesita nombre y PV máx.","The sheet needs a name and max HP"));return true}
+    if(a==="edsave"){if(!tl2(ED.name).trim()||!(ED.hp>0)&&ED.type!=="env"){dmToast("d",tx("La hoja necesita nombre y PV máx.","The sheet needs a name and max HP"));return true}
       ED.cr=String(ED.cr??"").trim();if(ED.cr&&!crOk(ED.cr)){dmToast("d",tx("VD no válido: usa 0, 1/8, 1/4, 1/2 o de 1 a 30","Invalid CR: use 0, 1/8, 1/4, 1/2 or 1 to 30"));return true}
       if(!ED.id)ED.id="b"+nid();ED.cards.forEach(x=>{if(!x.id)x.id=nid()});const i=BEST.list.findIndex(b=>b.id===ED.id);if(i>=0)BEST.list[i]=ED;else BEST.list.push(ED);
       bOpen=ED.id;saveBest();panClose();render();return true}
@@ -1290,6 +1334,9 @@ function bestClick(d,find){
   if(d.rwx!=null&&PANEL&&PANEL.rw){PANEL.rw.items.splice(+d.rwx,1);drawPan();return true}
   if(d.edadd){ED.cards.push({id:nid(),k:d.edadd,n:"",uses:0,per:"dia",...(d.edadd==="leg"?{cost:1}:{})});EDO.add(ED.cards.length-1);drawPan();return true}
   if(d.edx!=null){ED.cards.splice(+d.edx,1);EDO=new Set();drawPan();return true}
+  if(d.edal!=null){ED.alerts=ED.alerts||[];if(d.edal==="add")ED.alerts.push({pct:50,text:""});else ED.alerts.splice(+d.edal,1);drawPan();return true}
+  if(d.phase){const c=find(d.phase);if(c){phaseGo(c);save();render()}return true}
+  if(d.isl){S.scene.isl=Math.max(0,Math.min(4,(S.scene.isl??4)+ +d.isl));save();render();return true}
   if(d.edt){const L=ED[d.edt]=ED[d.edt]||[],i=L.indexOf(d.t);if(i>=0)L.splice(i,1);else L.push(d.t);drawPan();return true}
   if(d.aoall!=null&&PANEL){PANEL.sel={};for(const c of S.list)if(d.aoall==="foe"?c.type==="foe"&&c.id!==PANEL.by:d.aoall==="pc"&&(c.type==="pc"||linkOf(c)))PANEL.sel[c.id]=true;drawPan();return true}
   if(d.aor&&PANEL){const c=find(d.aor),P=PANEL;if(!c)return true;
@@ -1336,7 +1383,8 @@ function panInput(e){const el=e.target;if(!PANEL||!el.closest||!el.closest("#pan
 document.addEventListener("input",e=>{if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")panInput(e)});
 document.addEventListener("change",e=>{const pw=e.target.dataset&&e.target.dataset.pw;if(pw){const c=S.list.find(x=>x.id===pw);if(c){c.pw=e.target.value||null;c.pwOff=false;save();render()}return}
   const sh=e.target.dataset&&e.target.dataset.show;if(sh){const c=S.list.find(x=>x.id===sh);if(c){c.show=e.target.checked;foeNums();save();render()}return}if(e.target.dataset&&e.target.dataset.encpet!=null){encPet=e.target.checked;render();return}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")panInput(e)});
-document.addEventListener("toggle",e=>{const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){if(e.target.open)EDO.add(+o);else EDO.delete(+o)}},true);
+document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.arena!=null&&S.scene){S.scene.arx=!e.target.open;store.set("dm:combat2",S);return}
+  const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){if(e.target.open)EDO.add(+o);else EDO.delete(+o)}},true);
 /* Partes de la tarjeta: "enviado" hasta que cambian los PV en vivo, aviso de moral y salvación de concentración pendiente */
 function sentTag(c,lv){const s=SENT[c.id];if(!s)return"";const l=linkOf(c),a=l&&(LIVE.state[l.char]||{}).hitAck;if(a&&s.at&&(+a.at||0)>s.at){delete SENT[c.id];return""}if(lv&&s.hp!=null&&lv.hp!==s.hp){delete SENT[c.id];return""}return`<div class="conds"><span class="tag live">${tx("Golpe enviado","Hit sent")}</span></div>`}
 function moraleWarn(c){const b=sheetOf(c);return b&&b.morale&&Number.isFinite(b.moraleHp)&&c.hp>0&&c.hp<b.moraleHp?`<p class="note"><b>${tx("Moral","Morale")}:</b> ${esc(tl2(b.morale))}</p>`:""}
@@ -1373,7 +1421,8 @@ document.addEventListener("click",e=>{
   if(act==="look"){openLook();return}
   if(act==="aoe"){aoeOpen();return}
   if(act==="cronshow"){cronOpen();return}
-  if(act==="scenex"){S.scene=null;save();render();return}
+  if(act==="scenex"){S.scene=S.scene&&S.scene.arena?{...S.scene,note:"",loot:""}:null;save();render();return}
+  if(act==="introx"){if(S.scene)delete S.scene.intro;save();render();return}
   if(act==="clock"){S.clockOn=!S.clockOn;if(S.clockOn&&!S.turnAt&&S.active)S.turnAt=Date.now();save();render();return}
   if(act==="clocklim"){S.clockLim=+d.s||0;save();render();return}
   if(act==="bandtog"){S.showBand=S.showBand===false;save();render();return}
@@ -1483,7 +1532,7 @@ const ustr=()=>JSON.stringify({...S,at:0});
 function undoLabel(pre){const n=pre.cid===S.cid?(pre.clog||[]).length:0,E=(S.clog||[]).slice(n);
   for(const e of E){const t=esc(e.target||""),L={dmg:()=>tx(`${e.n} de daño a ${t}`,`${e.n} damage to ${t}`),heal:()=>tx(`curación a ${t}`,`healing on ${t}`),temp:()=>tx(`PV temporales a ${t}`,`temporary HP on ${t}`),
       cond:()=>tx(`${condT(e.cond)} en ${t}`,`${condT(e.cond)} on ${t}`),fx:()=>tx(`efecto en ${t}`,`effect on ${t}`),use:()=>esc(e.m||""),leg:()=>esc(e.m||""),hit:()=>tx(`golpe a ${t}`,`hit on ${t}`),atks:()=>tx(`ataque a ${t}`,`attack on ${t}`),
-      flee:()=>tx(`${t} sale del combate`,`${t} leaves combat`),conc:()=>tx(`concentración de ${t}`,`${t}'s concentration`),end:()=>tx("fin del combate","end of combat"),start:()=>tx("inicio del combate","start of combat"),turn:()=>tx("cambio de turno","turn change"),sea:()=>tx(`kairoseki de ${t}`,`${t}'s seastone`)}[e.k];
+      flee:()=>tx(`${t} sale del combate`,`${t} leaves combat`),conc:()=>tx(`concentración de ${t}`,`${t}'s concentration`),end:()=>tx("fin del combate","end of combat"),start:()=>tx("inicio del combate","start of combat"),turn:()=>tx("cambio de turno","turn change"),sea:()=>tx(`kairoseki de ${t}`,`${t}'s seastone`),phase:()=>tx(`fase 2: ${esc(e.to||"")}`,`phase 2: ${esc(e.to||"")}`),pw:()=>tx(`enlace de ${t}`,`${t}'s link`)}[e.k];
     if(L&&(e.k!=="turn"||E.length===1||!E.some(x=>x.k!=="turn"&&x.k!=="start")))return L()}
   const a=pre.list.length,b=S.list.length;return b>a?tx("agregar criaturas","adding creatures"):b<a?tx("quitar criaturas","removing creatures"):pre.cur!==S.cur?tx("cambio de turno","turn change"):tx("el último cambio","the last change")}
 function undoDraw(){let b=$("undo");if(!b){b=document.createElement("button");b.id="undo";b.className="btn undo";b.dataset.undo="1";document.body.append(b)}
@@ -1497,7 +1546,7 @@ function undoDo(){const u=UNDO.pop();if(!u)return;const was=S,p=JSON.parse(u.s);
   dmToast("t",tx(`Deshecho: ${u.label}`,`Undone: ${u.label}`)+(ph.length?"<br>"+tx(`El golpe ya llegó al teléfono de ${esc(listJ(ph))}: pídele que toque Deshacer en su app`,`The hit already reached ${esc(listJ(ph))}'s phone: ask them to tap Undo in their app`):""))}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.dataset.undo&&!b.closest("#lk"))UPRE=ustr()},true);
 document.addEventListener("submit",()=>{UPRE=ustr()},true);
-document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#lk"))return;if(e.target.dataset&&(e.target.dataset.initfor||e.target.dataset.show))UPRE=ustr()},true);
+document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#lk"))return;if(e.target.dataset&&(e.target.dataset.initfor||e.target.dataset.show||e.target.dataset.pw))UPRE=ustr()},true);
 for(const ev of["click","submit","change"])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-undo]")){if(ev==="click")undoDo();return}undoNote()});
 /* Lo publicado nunca lleva nombre, PV ni CA de enemigos */
 {const t={...S};S={round:2,cur:"e",list:[{id:"e",name:"Kaido",type:"foe",init:20,ac:22,hp:500,max:500,temp:0,conds:[]},{id:"u",name:"Udon",char:"udon",type:"pc",init:10,ac:15,hp:66,max:66,temp:0,conds:[]}],active:true,turnId:3};
