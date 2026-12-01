@@ -256,6 +256,9 @@ body.kb .tabbar{display:none}
 #awx{z-index:71}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
 .jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
+.jit .jfull,.jbig .jfull{color:var(--muted);font-size:calc(13px*var(--fs,1))}.jchips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.jbig .jchips{justify-content:center}
+.js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img{filter:grayscale(1)}
+.jgf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jgf .btn{min-height:44px}.jgf .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}.rxfold{margin-top:14px}.rxfold>.btn{min-height:44px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
@@ -392,7 +395,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 23:02";
+const APP_VERSION="2026-12-01 00:26";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1455,7 +1458,7 @@ function srchIdx(c){const L=[],ex=k=>tl(EXPL[k]||{es:""});
   if(c.fruit)for(const x of c.fruit.tech||[])L.push({n:x.n,s:tx("Técnica de fruta","Fruit technique"),a:`data-tech="${x.id}" data-peek`,t:x.sum});
   for(const x of c.items||[])L.push({n:x.n,s:"Pop Green",a:`data-item="${x.id}" data-peek`,t:x.sum});
   for(const x of S.inv.items)L.push({n:nmOf(x),s:tx("Mochila","Bag"),a:`data-inved="${x.id}"`});
-  if(JOUR)for(const k of ["missions","npcs","places"])for(const e of JOUR[k])L.push({n:tl(k==="missions"?e.title:e.name),s:tx("Bitácora","Journal"),a:`data-jour="${k}:${e.id}"`,t:tl(e.note)});
+  if(JOUR)for(const k of ["missions","npcs","places"])for(const e of JOUR[k])L.push({n:tl(k==="missions"?e.title:e.name),n2:[e.full,e.group].filter(Boolean).map(v=>typeof v==="object"?v.es+" "+v.en:v).join(" "),s:tx("Bitácora","Journal"),a:`data-jour="${k}:${e.id}"`,t:tl(e.note)});
   for(const k of CONDS)L.push({n:condT(k),n2:k+" "+(CONDS_EN[k]||""),s:tx("Estado","Condition"),a:`data-x="cond:${k}"`,t:ex("cond:"+k)});
   for(const [k,n] of RULES())L.push({n,n2:k==="sea"?"kairoseki seastone piedra marina":"",s:tx("Regla","Rule"),a:`data-x="${k}"`,t:ex("stat:"+k)});
   return L}
@@ -3036,13 +3039,21 @@ function copyT(t){const ok=()=>cbToast(tx("Copiado","Copied")),old=()=>{const a=
   try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
 /* ===================== BITÁCORA (combat/chronicle.journal, solo lo que el DM muestra) =====================
    JOUR: {missions, npcs, places, recap}. Pestañas Misiones · Personajes · Lugares en Perfil; Buscar también las encuentra. Punto rojo en Perfil con entradas nuevas (mc:jourseen) */
-let JOUR=null,JTAB="missions";
+let JOUR=null,JTAB="missions",JGRP="";
+/* Situación de un personaje: etiqueta y un ícono chico (muerto: cruz; presuntamente muerto: signo de pregunta; preso: barrotes; derrotado: espada rota) */
+const JSI=p=>`<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${p}</svg>`;
+const JSTA={vivo:["Vivo","Alive",""],muerto:["Muerto","Dead",JSI('<path d="M6 1v10M3 4h6"/>')],"presuntamente muerto":["Presuntamente muerto","Presumed dead",JSI('<path d="M4 4.2a2 2 0 1 1 2.8 1.8C6.2 6.3 6 6.8 6 7.5"/><circle cx="6" cy="10" r=".4" fill="currentColor"/>')],
+  preso:["Preso","Imprisoned",JSI('<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M4.5 1.5v9M7.5 1.5v9"/>')],derrotado:["Derrotado","Defeated",JSI('<path d="M1.5 10.5l3.5-3.5M6.5 5.5l4-4M2 7.5l2.5 2.5"/>')],desconocido:["Desconocido","Unknown",""]};
+const jStat=k=>JSTA[k]?`<span class="tag js ${k.replace(/ /g,"-")}">${JSTA[k][2]}${tx(JSTA[k][0],JSTA[k][1])}</span>`:"";
+const jFirst=t=>{const m=String(t||"").match(/^.*?[.!?…](?=\s|$)/);return m?m[0]:String(t||"")};
+const jGrp=e=>e.group?tl(e.group):"";
 const jTxt=(v,n)=>v&&typeof v==="object"?{es:String(v.es||"").slice(0,n),en:String(v.en||v.es||"").slice(0,n)}:String(v||"").slice(0,n);
 const jId=v=>String(v||"").replace(/[^\w-]/g,"").slice(0,40);
 function jourClean(v){if(!v||typeof v!=="object")return null;const arr=(L,f)=>(Array.isArray(L)?L:[]).slice(0,80).filter(x=>x&&typeof x==="object"&&jId(x.id)).map(f);
-  return{missions:arr(v.missions,x=>({id:jId(x.id),title:jTxt(x.title,80),note:jTxt(x.note,300),status:["activa","completada","fallida"].includes(x.status)?x.status:"activa"})),
-    npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,300),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido"})),
-    places:arr(v.places,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,300),visited:x.visited===true})),
+  return{missions:arr(v.missions,x=>({id:jId(x.id),title:jTxt(x.title,80),note:jTxt(x.note,1000),status:["activa","completada","fallida"].includes(x.status)?x.status:"activa"})),
+    npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido",
+      ...(x.full?{full:jTxt(x.full,80)}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{})})),
+    places:arr(v.places,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000),visited:x.visited===true})),
     recap:v.recap&&typeof v.recap==="object"&&typeof v.recap.text==="string"&&isInt(v.recap.at,0,1e14)?{text:v.recap.text.slice(0,3000),at:v.recap.at}:null}}
 const jIds=()=>JOUR?[...JOUR.missions,...JOUR.npcs,...JOUR.places].map(e=>e.id):[];
 const JST={activa:["Activa","Active"],completada:["Completada","Completed"],fallida:["Fallida","Failed"],aliado:["Aliado","Ally"],neutral:["Neutral","Neutral"],enemigo:["Enemigo","Enemy"],desconocido:["Desconocido","Unknown"]};
@@ -3052,11 +3063,14 @@ function jourSeen(){if(JOUR)store.set("mc:jourseen",jIds())}
 function jourNew(){if(!JOUR)return;const seen=store.get("mc:jourseen")||[];if(jIds().some(id=>!seen.includes(id))){if(TAB==="profile")jourSeen();else BADGE.profile=true}}
 function jourItem(k,e){const nm=esc(tl(k==="missions"?e.title:e.name)),nt=tl(e.note)?`<small>${esc(tl(e.note))}</small>`:"";
   if(k==="missions")return`<button class="jit ${e.status}" data-jour="${k}:${e.id}"><span class="jt"><b>${nm}</b>${nt}</span><span class="tag">${jSt(e.status)}</span></button>`;
-  if(k==="npcs")return`<button class="jit" data-jour="${k}:${e.id}">${pic(jSlug(e.name),"mini",40,40,tl(e.name))}<span class="jt"><b>${nm}</b>${nt}</span><span class="tag att ${e.attitude}">${jSt(e.attitude)}</span></button>`;
+  if(k==="npcs")return`<button class="jit jnpc${e.status==="muerto"?" dead":""}" data-jour="${k}:${e.id}">${pic(jSlug(e.name),"mini",40,40,tl(e.name))}<span class="jt"><b>${nm}</b>${e.full?`<i class="jfull">${esc(tl(e.full))}</i>`:""}
+    <span class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</span>${tl(e.note)?`<small>${esc(jFirst(tl(e.note)))}</small>`:""}</span></button>`;
   return`<button class="jit" data-jour="${k}:${e.id}"><span class="jt"><b>${nm}</b>${nt}</span>${e.visited?`<span class="tag">${tx("Visitado","Visited")}</span>`:""}</button>`}
-function jourSec(){if(!JOUR)return"";const ord={activa:0,completada:1,fallida:2},L=JTAB==="missions"?[...JOUR.missions].sort((a,b)=>ord[a.status]-ord[b.status]):JOUR[JTAB];
+function jourSec(){if(!JOUR)return"";const ord={activa:0,completada:1,fallida:2},G=[...new Set(JOUR.npcs.map(jGrp).filter(Boolean))];if(!G.includes(JGRP))JGRP="";
+  const L=JTAB==="missions"?[...JOUR.missions].sort((a,b)=>ord[a.status]-ord[b.status]):JTAB==="npcs"&&JGRP?JOUR.npcs.filter(e=>jGrp(e)===JGRP):JOUR[JTAB];
   return`<section id="sec-jour"><h2>${tx("Bitácora","Crew journal")}</h2>${JOUR.recap?`<button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button>`:""}
     <div class="adv three" role="group" aria-label="${tx("Bitácora","Crew journal")}">${[["missions",tx("Misiones","Missions")],["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]].map(([k,n])=>`<button data-jt="${k}" aria-pressed="${JTAB===k}">${n}</button>`).join("")}</div>
+    ${JTAB==="npcs"&&G.length>1?`<div class="jgf" role="group" aria-label="${tx("Filtrar por grupo","Filter by group")}">${[["",tx("Todos","All")],...G.map(g=>[g,g])].map(([g,n])=>`<button class="btn" data-jg="${esc(g)}" aria-pressed="${JGRP===g}">${esc(n)}</button>`).join("")}</div>`:""}
     <div class="list jl">${L.map(e=>jourItem(JTAB,e)).join("")||`<p class="note">${tx("Todavía no hay nada aquí.","Nothing here yet.")}</p>`}</div></section>`}
 /* La sesión pasada: tarjeta a pantalla completa la primera vez que se abre la app después de publicarse (mc:recapseen = recap.at); también desde la Bitácora */
 function recapShow(force){const R=JOUR&&JOUR.recap;if(!R||!S||admin||view!=="char")return;if(!force&&store.get("mc:recapseen")===R.at)return;
@@ -3081,8 +3095,9 @@ function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","
   <div class="trayact"><button class="btn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></div>
   ${S.reports.length?`<div class="list">${S.reports.slice(0,5).map(r=>`<div class="repi ${repSt(r)}"><span>${esc(r.text.slice(0,80))}${r.text.length>80?"…":""}</span><span class="tag">${tx(...REP_T[repSt(r)])}</span></div>`).join("")}</div>`:""}</div></section>`}
 function jourOpen(v){const [k,id]=String(v).split(":"),e=JOUR&&JOUR[k]&&JOUR[k].find(x=>x.id===id);if(!e)return;
-  show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}</div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
-    <p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(k==="missions"?e.status:e.attitude)}</p>`})}
+  show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}${e.full?`<p class="jfull">${esc(tl(e.full))}</p>`:""}
+    <div class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</div></div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
+    ${k==="npcs"?"":`<p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(e.status)}</p>`}`})}
 /* ===================== PREMIOS DE LA SESIÓN (combat/chronicle.awards) =====================
    Sección antes del Diario de a bordo y tarjeta de celebración una vez por premio compartido (mc:awseen) */
 let AWARDS=null;
@@ -3511,6 +3526,7 @@ document.addEventListener("click",e=>{
   if(ds.sq!==undefined){SQ=ds.sq;render();const i=$("srch");if(i)i.focus();return}
   if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
   if(ds.jt){JTAB=["missions","npcs","places"].includes(ds.jt)?ds.jt:"missions";render();return}
+  if(ds.jg!=null){JGRP=ds.jg;render();return}
   if(ds.jour){jourOpen(ds.jour);return}
   if(ds.x&&(ds.x==="exh"||ds.x.startsWith("cond:")&&CR_[ds.x.slice(5)])){condSheet(ds.x==="exh"?"exh":ds.x.slice(5));return}
   if(ds.x){explainStat(ds.x);return}
