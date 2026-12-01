@@ -711,6 +711,7 @@ service cloud.firestore {
 
 - Colecciones y documentos: `admins`, `players`, `state`, `progress`, `combat/live`, `combat/dm`, `combat/bestiary`, `combat/chronicle` (ninguno nuevo en 2.0: las reglas no cambian).
 - `progress.hit.kind`: sin campo = golpe con o sin salvación; `"attack"` = ataque contra la CA. `hitAck.res`: `hit`, `miss`, `deflected`, `halved`, `void`. `order.band`: `ok`, `hurt`, `bad`, `near`, `ko`.
+- Mejoras de la mesa (30-11-2026): ninguna colección nueva y **sin cambios en las reglas**. Valores fijos: `rest.kind` `short` | `long`; `journal.missions[].status` `activa` | `completada` | `fallida`; `journal.npcs[].attitude` `aliado` | `neutral` | `enemigo` | `desconocido`; `reports[].status` y `rstat` `nuevo` | `visto` | `resuelto`; `awards.list[].id` `dmg`, `epic`, `wall`, `floor`, `crit`, `heal`, `rx`, `dog`; `combat/live.ini.who` usa `"<personaje>"` y `"pet:<personaje>"`. Límites: `reports` 20 (textos 1000), Bitácora 80 por lista (nombres 80, notas 300), `recap.text` 3000, `sess` 30.
 - Ids de personaje: `udon`, `codel`, `kalgo`, `sungsopp`, `ryuga` (en minúsculas).
 - Estados en español (`Agarrado`, `Derribado`…), no en inglés.
 - Fechas en milisegundos (`Date.now()`), salvo `state.at` (`serverTimestamp`).
