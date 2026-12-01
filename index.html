@@ -247,6 +247,9 @@ body.kb .tabbar{display:none}
 .hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:16px}
 .inic{margin:10px 0;padding:12px;border-radius:14px;border:2px solid var(--accent);background:var(--surface)}.inic h2{margin:0 0 4px;font-size:18px}.inir{display:flex;gap:8px;margin:8px 0}.inir input{flex:1;min-height:44px;min-width:0}.inic .btn{min-height:44px}
 .cmods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cm{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.cm.adv{color:var(--good)}.cm.dis{color:var(--bad)}.csum{font-size:16px;margin:4px 0 8px}li.on{font-weight:700}
+.recapc{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
+.recapc .rin{max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px}.recapc h2{font-size:28px;margin:0;color:var(--accent)}.recapc small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.recapc .rtx{white-space:pre-wrap;font-size:18px;line-height:1.5}.recapc .btn{min-height:52px;font-size:18px}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
 .jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
@@ -385,7 +388,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:29";
+const APP_VERSION="2026-11-30 22:36";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1159,7 +1162,7 @@ function merge(c,s){
     eu:isInt(s.eu,0,6)?s.eu:0,wield:s.wield==="coloso"&&c.weapons&&c.weapons.coloso?"coloso":"kanabo",lit:pick(true,s.lit),bladeOff:isInt(s.bladeOff,0,2)?s.bladeOff:0,colInv:true};
 }
 console.assert(merge(CHARS.udon,{hp:"<i>",log:["<b>a</b><img src=x onerror=alert(1)"],conds:["Cegado","<x>"]}).log[0]==="<b>a</b>"&&merge(CHARS.udon,{hp:"<i>"}).hp===CHARS.udon.maxHp&&merge(CHARS.udon,{conds:["Cegado","<x>"]}).conds.join()==="Cegado","merge");
-function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
+function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;setTimeout(()=>recapShow(),0);const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
 /* Buscar actualización (script de apariencia): en tu turno de combate pregunta antes de recargar; antes de recargar sube lo pendiente */
 function updBusy(){return !!(S&&!admin&&view==="char"&&CB&&cbMine(CB.cur)&&CB.cur.kind==="pc")}
 function updFlush(){if(S&&!SANDBOX&&cur)store.set("mc2:"+cur,S);if(pushT)push()}
@@ -3036,12 +3039,17 @@ function jourSec(){if(!JOUR)return"";const ord={activa:0,completada:1,fallida:2}
   return`<section id="sec-jour"><h2>${tx("Bitácora","Crew journal")}</h2>${JOUR.recap?`<button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button>`:""}
     <div class="adv three" role="group" aria-label="${tx("Bitácora","Crew journal")}">${[["missions",tx("Misiones","Missions")],["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]].map(([k,n])=>`<button data-jt="${k}" aria-pressed="${JTAB===k}">${n}</button>`).join("")}</div>
     <div class="list jl">${L.map(e=>jourItem(JTAB,e)).join("")||`<p class="note">${tx("Todavía no hay nada aquí.","Nothing here yet.")}</p>`}</div></section>`}
+/* La sesión pasada: tarjeta a pantalla completa la primera vez que se abre la app después de publicarse (mc:recapseen = recap.at); también desde la Bitácora */
+function recapShow(force){const R=JOUR&&JOUR.recap;if(!R||!S||admin||view!=="char")return;if(!force&&store.get("mc:recapseen")===R.at)return;
+  let d=$("recap");if(!d){d=document.createElement("div");d.id="recap";d.className="recapc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d)}
+  d.innerHTML=`<div class="rin"><small>${tx("Mesa de Combate","Combat Table")}</small><h2>${tx("La sesión pasada","Last session")}</h2><div class="rtx">${esc(R.text)}</div><button class="btn primary big" data-do="recapok">${tx("¡A jugar!","Let's play!")}</button></div>`;
+  d.setAttribute("aria-label",tx("La sesión pasada","Last session"));d.hidden=false;d.querySelector("button").focus()}
 function jourOpen(v){const [k,id]=String(v).split(":"),e=JOUR&&JOUR[k]&&JOUR[k].find(x=>x.id===id);if(!e)return;
   show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}</div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
     <p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(k==="missions"?e.status:e.attitude)}</p>`})}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact"><button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"";
@@ -3498,6 +3506,8 @@ document.addEventListener("click",e=>{
   if(ds.prbuy){prOpen=prOpen===ds.prbuy?null:ds.prbuy;render();return}
   if(ds.pr){const k=ds.pr,n=+ds.n,r=+ds.r||0,el=$("pn-"+k),note=r&&el?el.value.trim():"";if(r)prOpen=null;prestGive(k,n,r,note);render();return}
   const act=ds.do;if(!act)return;
+  if(act==="recap"){recapShow(true);return}
+  if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}
   if(act==="tall"){TALL=!TALL;render();return}
   if(act==="inisend"||act==="iniroll"){if(!INI)return;const k=ds.k==="pet"?"pet":"pc";
     if(act==="iniroll"){const n=d(20),m=iniMod(C(),k);iniSend(k,n+m,` (d20 ${n} ${m<0?"−":"+"} ${Math.abs(m)})`);return}
