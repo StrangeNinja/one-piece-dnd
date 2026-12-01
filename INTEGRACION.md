@@ -220,6 +220,7 @@ Ejemplo (recortado):
   - El DM, cuando abre una ficha desde Mesa con **Editar ficha real** (mismo formato; `by` = uid del DM).
   - `dm.html` **no** escribe `state`.
 - **Lee**: el jugador de ese personaje (escucha su documento y reemplaza su estado local si cambió) y el DM (escucha toda la colección: Mesa y `dm.html`).
+- Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño).
 
 ### 3.4 `progress/{personaje}`
 
@@ -315,6 +316,7 @@ Ejemplo:
 
 - **Escribe**: solo el DM (`dm.html`).
 - Campos nuevos (30-11-2026): `kind` también puede ser `"env"` (el entorno, como La arena de escombros: en `cur`, `next` y `order`, siempre con `name: ""` y sin `band`; los teléfonos y la pantalla de mesa lo muestran como "El cielo" / "The sky"; **nunca es un enemigo**). `intro`: `{id, es, en}` o `null`, el aviso de apertura del encuentro para los teléfonos (solo en la ronda 1; cada teléfono lo muestra una vez, `mc:introseen`).
+- Campo nuevo (mejoras de la mesa): `ini` `{id, who}` o `null`: pedido de iniciativa (también con `active: false`). `who`: claves de los que faltan (`"udon"`, `"pet:sungsopp"`). Ver 4.16.
 - **Lee**: cualquier usuario con sesión **y** con documento en `players` (todos los jugadores), y el DM.
 
 ### 3.6 `combat/dm`
@@ -339,6 +341,7 @@ El combate **completo** del DM (con enemigos, PV y CA). Sirve para que varios di
 | `fall` | `{clave: "down" \| "stable" \| "dead"}` | Caídos. Clave: `"kalgo"` o `"pet:sungsopp"`. |
 | `alerts` | objeto[] | Los mismos avisos que se publican. |
 | `adv` | `{id, min}` | Último Avanzar tiempo. |
+| `iniId` | string o `null` | Id del pedido de iniciativa en curso (`combat/live.ini.id`). Terminar combate lo borra junto con la iniciativa de los enlazados. |
 
 Criatura de `list`:
 
@@ -349,8 +352,9 @@ Criatura de `list`:
 | `type` | `"pc"`, `"foe"`, `"ally"` | Jugador, enemigo o aliado. |
 | `char` | string (solo `pc`) | Id del personaje enlazado. |
 | `owner` | string (aliados) | Nombre del dueño (Fluffy: `"Sungsopp"`): lo enlaza como mascota. |
-| `init` | número o `null` | Iniciativa (orden de mayor a menor; empate: orden de la lista). |
-| `mod` | número (opcional) | Modificador de iniciativa de un aliado (Fluffy: 3); lo usa el botón d20. |
+| `init` | número o `null` | Iniciativa (orden de mayor a menor; empate: el entorno después, jugadores y aliados antes que enemigos, después mayor `mod`, después el orden de la lista). |
+| `iniH` | boolean | El DM escribió la iniciativa a mano (o con d20): la del teléfono ya no la cambia. |
+| `mod` | número (opcional) | Modificador de iniciativa (Fluffy: 3; de un jugador, el que mandó su teléfono). Lo usan el botón d20 y el desempate. |
 | `ac` | número | CA. |
 | `max` | número o `null` | PV máximos (`null` = hoja pendiente). |
 | `hp`, `temp` | número | PV y PV temporales. Para jugadores con datos en vivo, `dm.html` muestra los de `state` en lugar de estos. |
@@ -469,6 +473,12 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 
 - `dm.html` (herramientas) o Mesa (`index.html`, tarjeta de Sungsopp): **Fluffy se va con su dueño** escribe en `progress/sungsopp` `pet: "gone"` y una entrega `{n: "Fama", q: 1, w: "fama"}` (`entregas.js`: `petPatch`). Con la casilla "Ajustar a Zephrael sin Fluffy", el bestiario pasa a dragón 300 PV y Goldberg 240 (`petBest`, guarda los de antes en `hpWith`). **Fluffy vuelve** hace lo contrario (`pet: ""`, entrega con `q: -1`).
 - `dm.html` quita a Fluffy del combate y de "Agregar tripulación" mientras `pet` sea `"gone"`.
+
+### 4.16 Iniciativa desde el teléfono (mejoras de la mesa)
+
+- `dm.html` pide la iniciativa a los enlazados (jugadores y Fluffy) que no la tienen, mientras haya algún enemigo en pie: `S.iniId` y `combat/live.ini`. Línea "Iniciativa: 4/6 recibidas · faltan …" con **Pedir de nuevo** (id nuevo).
+- El teléfono muestra en Turno "Tira iniciativa: d20 + mod" (casilla del total; en digitales también **Tirar por mí**) y escribe `initRoll` en su `state`. `dm.html` la pone sola si el `cid` es el del pedido y el DM no la escribió a mano (`iniH`); reordena y avisa ("Udon: 17"). Un `initRoll` de otro pedido se ignora.
+- **Terminar combate** borra la iniciativa de los enlazados y el pedido; el próximo combate la vuelve a pedir.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -718,6 +728,7 @@ service cloud.firestore {
 | `mc:introseen` | `index.html` | Último aviso de apertura de encuentro mostrado. |
 | `mc:srch` | `index.html` | Búsquedas recientes (pestaña Buscar, las 6 últimas). |
 | `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
+| `mc:iniseen` | `index.html` | Último pedido de iniciativa avisado. |
 
 Además, IndexedDB guarda la caché de Firestore (la crea el SDK, `persistentLocalCache` con varias pestañas) y Cache Storage guarda las páginas (`mesa-<versión>`, la crea `sw.js`).
 

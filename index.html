@@ -245,6 +245,7 @@ body.kb .tabbar{display:none}
 .tstat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.tstat .stat{min-width:56px;min-height:48px;justify-content:center}.tstat .tsub{flex:1 1 160px;font-size:13px;color:var(--muted)}
 .cchips,.rrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.econ.cond{border-color:var(--bad)}
 .hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:16px}
+.inic{margin:10px 0;padding:12px;border-radius:14px;border:2px solid var(--accent);background:var(--surface)}.inic h2{margin:0 0 4px;font-size:18px}.inir{display:flex;gap:8px;margin:8px 0}.inir input{flex:1;min-height:44px;min-width:0}.inic .btn{min-height:44px}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}.rxfold{margin-top:14px}.rxfold>.btn{min-height:44px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:12px;color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec{margin-top:6px}.fsec>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary h2{margin:12px 0 6px;flex:1}.fsec>summary h2::after{content:"▸";margin-left:8px;color:var(--muted)}.fsec[open]>summary h2::after{content:"▾"}
@@ -380,7 +381,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 21:46";
+const APP_VERSION="2026-11-30 22:01";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -766,7 +767,7 @@ const CHARS = {
       hybrid:{name:{es:"Forma híbrida",en:"Hybrid Form"},scores:{FUE:14,DES:20,CON:15},pick:2,endCost:"adicional",bar:{es:"FUE 14, DES 20, CON 15",en:"STR 14, DEX 20, CON 15"},
         opts:[{id:"climb",n:{es:"Trepar 30 pies",en:"Climb 30 feet"}},{id:"fist",n:{es:"Puño de simio",en:"Ape Fist"}},{id:"rock",n:{es:"Lanzar roca",en:"Throw Rock"}},{id:"boostFUE",n:{es:"+2 a FUE",en:"+2 STR"}},{id:"boostDES",n:{es:"+2 a DES",en:"+2 DEX"}},{id:"boostCON",n:{es:"+2 a CON",en:"+2 CON"}}]}},
     /* Mascota: Fluffy (cerbero). Números dados por el DM */
-    companion:{name:"Fluffy",kind:{es:"Cerbero",en:"Cerberus"},hp:68,ac:15,dc:17,atk:11,heads:3,headDmg:56,
+    companion:{name:"Fluffy",kind:{es:"Cerbero",en:"Cerberus"},hp:68,ac:15,dc:17,atk:11,heads:3,headDmg:56,init:3,
       def:[{k:"imm",on:"fuego veneno",src:"Fluffy"},{k:"res",on:"frío",src:"Fluffy"},{k:"res",on:"contundente perforante cortante",nm:1,src:"Fluffy"}],
       tfName:{es:"Transformar (1 acción)",en:"Transform (1 action)"},tfNote:{es:"Fluffy gasta 1 acción para transformarse o volver.",en:"Fluffy spends 1 action to transform or turn back."},
       attacks:[
@@ -1119,7 +1120,9 @@ function acOf(c){if(S.sea&&c.fruit&&c.fruit.seaAC)return c.fruit.seaAC;const f=f
   return c.ac+(c.acDex?fdelta(c).DES||0:0)+(S.stageAC&&c.stage?c.stage.ac:0)}
 function newTurn(c){return{a:1,b:1,r:1,sr:2,atk:apa(c),exec:false,attacked:false,storm:false,fore:false,pulse:0,iron:false,rampage:false,
   sneak:false,still:false,stillUsed:false,aim:false,far:false,focus:false,focusUsed:false,stage:false,vortex:false,xu:"",hurt:false,euHit:false,arco:false}}
-function fresh(c){return{lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
+/* Iniciativa enviada al DM: {cid (id del pedido, combat/live.ini.id), v (total), m (modificador), at} */
+function iniClean(v){return v&&typeof v==="object"&&typeof v.cid==="string"&&isInt(v.v,-20,60)?{cid:v.cid.replace(/[^\w-]/g,"").slice(0,24),v:v.v,m:isInt(v.m,-10,20)?v.m:0,at:isInt(v.at,0,1e14)?v.at:0}:null}
+function fresh(c){return{initRoll:null,lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
   sr:Object.fromEntries(SPECIALS.map(s=>[s.id,c.prof])),dream:c.level,
   conds:[],hard:0,turn:newTurn(c),ds:{ok:0,ko:0},dead:false,log:[],hurt:false,
   slots:c.caster?[...c.caster.slots]:[],spells:{c:[],p:[]},conc:{id:"",lvl:0},sea:false,mw:"",aided:[],temp:0,comp:c.companion?{hp:c.companion.hp,temp:0,heads:c.companion.heads||0,tf:false,turnDmg:0}:{},frenzy:false,muscle:"",trans:false,exh:0,form:"",formOpts:[],humanHp:c.maxHp,stageAC:false,
@@ -1143,7 +1146,7 @@ function merge(c,s){
     humanHp:pick(f.humanHp,s.humanHp),stageAC:pick(false,s.stageAC),swapHands:pick(false,s.swapHands),inv:colInv(c,s,invClean(c,s,f.inv)),
     ilog:Array.isArray(s.ilog)?s.ilog.slice(0,60).filter(x=>x&&typeof x==="object").map(x=>({at:pick(0,x.at),by:String(x.by||"").slice(0,30),t:String(x.t||"").slice(0,160),note:String(x.note||"").slice(0,80)})):[],
     gotG:Array.isArray(s.gotG)?s.gotG.filter(x=>typeof x==="string").slice(0,40):[],
-    comp:obj(f.comp,s.comp),
+    comp:Object.assign(obj(f.comp,s.comp),c.companion?{initRoll:iniClean(s.comp&&s.comp.initRoll)}:{}),initRoll:iniClean(s.initRoll),
     sea:pick(false,s.sea),frenzy:pick(false,s.frenzy),muscle:["def","atk"].includes(s.muscle)?s.muscle:"",trans:pick(false,s.trans),exh:Math.min(6,Math.max(0,pick(0,s.exh))),temp:Math.max(0,pick(0,s.temp)),used:obj(f.used,s.used),aided:Array.isArray(s.aided)?s.aided.slice(0,30).map(x=>String(x).slice(0,40)):[],mw:c.fruit&&Object.hasOwn(c.fruit.weapons,s.mw)?s.mw:"",
     fore:fo.map(x=>({v:Math.min(20,Math.max(0,Math.round(pick(10,x&&x.v)))),u:pick(false,x&&x.u)})),
     fury:Array.isArray(s.fury)?[...new Set(s.fury)].filter(id=>FURY.some(x=>x.id===id)):f.fury,furyDone:pick(0,s.furyDone),fx:fxClean(s),turnEnded:pick(false,s.turnEnded),hid:Array.isArray(s.hid)?s.hid.filter(x=>typeof x==="string").map(x=>x.slice(0,40)).slice(0,80):[],float:Math.min(3,Math.max(0,pick(0,s.float))),advNext:pick(false,s.advNext),
@@ -1330,7 +1333,7 @@ function nowGroup(c,cost,id,title,nt){const L=nowL(c,cost);
   if(!cards&&!sp&&!(TALL&&L.length))return off.length?`<section ${id?`id="${id}"`:""}><h2>${title}</h2><p class="note">${tx(`Nada disponible ahora (${off.length} con Ver todo)`,`Nothing available right now (${off.length} with See all)`)}</p></section>`:"";
   return`<section ${id?`id="${id}"`:""}><h2>${title}${cost==="accion"?` <small>${tx("Crítico con","Critical on")} ${c.critMin}–20</small>`:""}</h2>${cards?`<div class="list">${cards}</div>`:""}${sp}</section>`}
 function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"&&c.companion;
-  let h=cbBar()+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
+  let h=iniCard(c)+cbBar()+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
       <button class="stat" data-do="init"><b>${sgn(ini(c))}</b><small>${tx("Inic.","Init.")}</small></button>
       <button class="stat${S.conds.length||S.exh?" condon":""}" data-do="conds" aria-label="${tx(`Estados: ${S.conds.length+(S.exh?1:0)} activos`,`Conditions: ${S.conds.length+(S.exh?1:0)} active`)}"><b>${S.conds.length+(S.exh?1:0)}</b><small>${tx("Estados","Cond.")}</small></button>
       <span class="tsub">${c.sub} · ${c.speed}</span></div>
@@ -3185,7 +3188,22 @@ function startTurn(c){const ask=!S.turnEnded&&S.frenzy,hint=S.turn.attacked||S.t
 /* ===================== TURNOS DEL COMBATE (dm.html) ===================== */
 /* combat/live (lo escribe dm.html con sesión de DM): active, round, turnId (sube en cada cambio de turno), cur y next {kind: pc | pet | ally | foe, char, name}.
    Los enemigos llegan sin nombre. mc:turnseen: último turno ya avisado en este teléfono */
-let CB=null;
+let CB=null,INI=null;
+/* Pedido de iniciativa del DM (combat/live.ini, también sin combate activo): {id, who: ["udon", "pet:sungsopp"…]} */
+const iniLive=v=>v&&typeof v==="object"&&typeof v.id==="string"&&Array.isArray(v.who)?{id:v.id.replace(/[^\w-]/g,"").slice(0,24),who:v.who.filter(x=>typeof x==="string").map(x=>x.slice(0,30)).slice(0,20)}:null;
+/* Lo que falta enviar desde este teléfono: "pc" (tu personaje) y "pet" (tu mascota) */
+function iniPend(c){if(!INI||!S||admin||view!=="char")return[];const o=[];
+  if(INI.who.includes(cur)&&!(S.initRoll&&S.initRoll.cid===INI.id))o.push("pc");
+  if(c.companion&&INI.who.includes("pet:"+cur)&&!(S.comp.initRoll&&S.comp.initRoll.cid===INI.id))o.push("pet");return o}
+const iniMod=(c,k)=>k==="pet"?c.companion.init||0:ini(c);
+function iniCard(c){return iniPend(c).map(k=>{const m=iniMod(c,k),r=`d20 ${m<0?"−":"+"} ${Math.abs(m)}`;
+  return`<section class="inic"><h2>${k==="pet"?tx(`${esc(c.companion.name)}: tira iniciativa · ${r}`,`${esc(c.companion.name)}: roll initiative · ${r}`):tx(`Tira iniciativa: ${r}`,`Roll initiative: ${r}`)}</h2>
+    <p class="note">${tx("El DM la pide para empezar el combate.","The DM needs it to start the combat.")}</p>
+    <div class="inir"><input class="hpin" id="ini-${k}" type="number" inputmode="numeric" placeholder="${tx("Total","Total")}" aria-label="${tx("Total de la tirada","Roll total")}"><button class="btn primary" data-do="inisend" data-k="${k}">${tx("Enviar al DM","Send to the DM")}</button></div>
+    ${phys()?"":`<button class="btn" data-do="iniroll" data-k="${k}">${tx("Tirar por mí","Roll for me")}</button>`}</section>`}).join("")}
+function iniSend(k,v,why){const c=C(),r={cid:INI.id,v,m:iniMod(c,k),at:Date.now()};if(k==="pet")S.comp.initRoll=r;else S.initRoll=r;
+  log(k==="pet"?tx(`Iniciativa de ${c.companion.name}: ${v}${why}`,`${c.companion.name}'s initiative: ${v}${why}`):tx(`Tu iniciativa: ${v}${why}`,`Your initiative: ${v}${why}`),false);save();
+  if(fb&&user)push();render();cbToast(tx(`Enviaste ${v} al DM`,`You sent ${v} to the DM`))}
 const CB_KINDS=["pc","pet","ally","foe","env"],CB_CHARS=["udon","codel","kalgo","sungsopp","ryuga"];
 const cbWho=x=>x&&typeof x==="object"&&CB_KINDS.includes(x.kind)?{kind:x.kind,char:CB_CHARS.includes(x.char)?x.char:null,name:x.kind==="foe"||x.kind==="env"?"":String(x.name||"").slice(0,40)}:null;
 const cleanCB=v=>v&&typeof v==="object"&&v.active===true&&cbWho(v.cur)?{round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,cur:cbWho(v.cur),next:cbWho(v.next),cid:typeof v.cid==="string"?v.cid.replace(/[^\w-]/g,"").slice(0,24):"",order:ordClean(v.order),turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
@@ -3221,7 +3239,8 @@ function onFall(raw){FALL=cleanFallen(raw&&raw.fallen);const al=Array.isArray(ra
     if(mine&&a.ev==="down"&&card&&!card.hidden)continue; // ya está viendo su tarjeta "¡Caíste a 0 PV!"
     fallAlert({char:a.char,kind:a.kind,name:String(a.name||"").slice(0,40),ev:a.ev},mine&&a.kind==="pc")}
   if(top>seen)store.set("mc:alertseen",top)}
-function onCombat(raw){onFall(raw);const prev=CB;CB=cleanCB(raw);
+function onCombat(raw){onFall(raw);const prev=CB;CB=cleanCB(raw);INI=iniLive(raw&&raw.ini);
+  if(INI&&S&&!admin&&view==="char"&&iniPend(C()).length&&store.get("mc:iniseen")!==INI.id){store.set("mc:iniseen",INI.id);buzz(120);if(TAB!=="turn")BADGE.turn=true;cbToast(tx("El DM pide tu iniciativa: está en Turno","The DM is asking for your initiative: it's in Turn"))}
   if(prev&&!CB&&S&&!admin&&view==="char"&&euHas(C())&&(S.eu||S.bladeOff)){euSet(0,tx("terminó el combate","the combat ended"));S.bladeOff=0;save()} // Hoja del Coloso: al terminar el combate
   /* Avanzar tiempo del DM (también sin combate): una vez por aviso, y solo si es reciente */
   if(raw&&raw.adv&&isInt(raw.adv.id,0,1e13)&&isInt(raw.adv.min,1,1440)&&raw.adv.id!==store.get("mc:advseen")){store.set("mc:advseen",raw.adv.id);
@@ -3409,6 +3428,9 @@ document.addEventListener("click",e=>{
   if(ds.pr){const k=ds.pr,n=+ds.n,r=+ds.r||0,el=$("pn-"+k),note=r&&el?el.value.trim():"";if(r)prOpen=null;prestGive(k,n,r,note);render();return}
   const act=ds.do;if(!act)return;
   if(act==="tall"){TALL=!TALL;render();return}
+  if(act==="inisend"||act==="iniroll"){if(!INI)return;const k=ds.k==="pet"?"pet":"pc";
+    if(act==="iniroll"){const n=d(20),m=iniMod(C(),k);iniSend(k,n+m,` (d20 ${n} ${m<0?"−":"+"} ${Math.abs(m)})`);return}
+    const i=$("ini-"+k),v=i?parseInt(i.value,10):NaN;if(!isInt(v,-20,60)){if(i){i.focus();i.setAttribute("aria-invalid","true")}return}iniSend(k,v,"");return}
   if(act==="rxfold"){RXOPEN=!RXOPEN;render();return}
   if(act==="tour"){tourShow(0);return}
   if(act!=="short"&&act!=="long")armed=null;
