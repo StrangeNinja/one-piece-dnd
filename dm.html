@@ -145,7 +145,7 @@ h1{font-family:var(--f-display);font-size:26px;margin:0;line-height:1.05}
 section h2{font-family:var(--f-display);font-size:19px;margin:0 0 8px}
 .add{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
 .add .w3{grid-column:span 3} .add .w2{grid-column:span 2} .add .w1{grid-column:span 1} .add .w6{grid-column:span 6}
-.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}
+.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}
 .initroll input{flex:1}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sync{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap} .sync b{color:var(--good)} .sync .btn{padding:6px 10px;font-size:12.5px}
@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:19";
+const APP_VERSION="2026-11-30 22:29";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -325,6 +325,8 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
     <div class="tools" id="tools"></div>
   </section>
   <section><h2 data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
+  </section>
+  <section><h2 data-en="Crew journal">Bitácora</h2><div id="jour"></div>
   </section>
   <div data-updbox></div>
 </div>
@@ -484,8 +486,8 @@ async function cloudInit(){
       /* Otro dispositivo del DM: gana el combate guardado más nuevo */
       unsubs.push(F.onSnapshot(F.doc(db,"combat","dm"),d=>{const v=d.exists()&&d.data();
         if(v&&v.S&&Array.isArray(v.S.list)&&(v.at||0)>(S.at||0)&&!d.metadata.hasPendingWrites){S=v.S;store.set("dm:combat2",S);render()}
-        if(firstDm){firstDm=false;syncOut()}}));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];render()},()=>{}));
+        if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
         if(v&&v.B&&Array.isArray(v.B.list)&&(v.at||0)>(BEST.at||0)&&!d.metadata.hasPendingWrites){BEST={...v.B,pre:1};if(bestMig())saveBest();else store.set("dm:best",BEST);render()}
         if(firstBest){firstBest=false;if(!v||(BEST.at||0)>(v.at||0))bestOut()}}));
@@ -549,6 +551,58 @@ function restGo(){const P=PANEL,on=k=>{const i=document.querySelector(`[data-rk=
   dmToast("h",(P.kind==="long"?tx("Descanso largo enviado: ","Long rest sent: "):tx("Descanso corto enviado: ","Short rest sent: "))+who.map(capN).join(", "))}
 function restLine(){const R=S.lastRest;if(!R||Date.now()-R.at>432e5||!R.who.length)return"";
   return`<div class="advt"><b>${R.kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest")}</b>${R.who.map(k=>{const ok=(LIVE.state[k]||{}).restAck===R.id;return`<span class="tag ${ok?"live":""}">${capN(k)} · ${ok?tx("Descansado ✓","Rested ✓"):tx("pendiente","pending")}</span>`}).join("")}</div>`}
+/* ===================== BITÁCORA (journal) =====================
+   Todo vive en S.jour (combat/dm, solo el DM): {missions, npcs, places, recap}. Cada entrada lleva show (Mostrar a los jugadores; predeterminado sí).
+   A los jugadores llega solo lo visible, en combat/chronicle.journal (setDoc con merge: la crónica y el diario no se tocan). Los textos pueden ser texto o {es, en}.
+   Precarga (una vez, ids fijos): si S.jour no existe. Se publica la primera vez solo si combat/chronicle todavía no tiene journal (así un teléfono nuevo no pisa lo editado) */
+const J2=(es,en)=>({es,en}); // bitácora (L2 se declara más abajo)
+const JSEED=()=>({missions:[
+    {id:"jm-cima",title:J2("Llegar a la cima de la torre","Reach the top of the tower"),note:"",status:"activa"},
+    {id:"jm-fausto",title:J2("Encontrar a Fausto","Find Fausto"),note:"",status:"activa"},
+    {id:"jm-kayn",title:J2("Recuperar el cuerpo de Kayn","Recover Kayn's body"),note:"",status:"activa"}],
+  npcs:[
+    {id:"jn-jojo",name:"Jojo",note:J2("Busca a Fausto junto a Fate","Looking for Fausto with Fate"),attitude:"aliado"},
+    {id:"jn-fate",name:"Fate",note:J2("Antiguo compañero, buscaba a Fausto en la torre","Former crewmate, was looking for Fausto in the tower"),attitude:"aliado"},
+    {id:"jn-fausto",name:"Fausto",note:J2("Inventor que todos buscan. Nadie sabe dónde está","An inventor everyone is looking for. No one knows where he is"),attitude:"desconocido"},
+    {id:"jn-dante",name:"Dante",note:J2("Rey del continente del Sol. Unió a los piratas en 20 años","King of the Sun continent. United the pirates in 20 years"),attitude:"neutral"},
+    {id:"jn-zahir",name:"Zahir",note:J2("Capitán de los Piratas Capa Verde, fiel a Dante","Captain of the Green Cloak Pirates, loyal to Dante"),attitude:"desconocido"},
+    {id:"jn-hammer",name:"Hammer",note:J2("Comandante de Zephrael. Controla robots a distancia. Nadie lo ha visto en persona","Zephrael's commander. Controls robots remotely. No one has seen him in person"),attitude:"enemigo"},
+    {id:"jn-alice",name:"Lady Alice",note:J2("Dueña de la biblioteca del piso 17","Owner of the library on floor 17"),attitude:"aliado"},
+    {id:"jn-vulcan",name:"Vulcan",note:J2("Maestro de Haki del piso 21–30","Haki master of floors 21–30"),attitude:"neutral"},
+    {id:"jn-yeti",name:"Yeti",note:J2("Quiere llegar a la cima por su perro","Wants to reach the top for his dog"),attitude:"neutral"}],
+  places:[
+    {id:"jp-torre",name:J2("La torre","The tower"),note:J2("Cada 10 pisos: lobby, habitaciones, comedor, tiendas, farmeo de aura y un combate en el piso 10, 20, 30…","Every 10 floors: lobby, rooms, dining hall, shops, aura farming and a fight on floor 10, 20, 30…"),visited:true},
+    {id:"jp-1-10",name:J2("Pisos 1–10","Floors 1–10"),note:"",visited:true},
+    {id:"jp-11-20",name:J2("Pisos 11–20","Floors 11–20"),note:"",visited:true},
+    {id:"jp-21-30",name:J2("Pisos 21–30","Floors 21–30"),note:"",visited:true},
+    {id:"jp-piso30",name:J2("Piso 30: combate contra los Piratas Capa Verde","Floor 30: fight against the Green Cloak Pirates"),note:"",visited:true}],recap:null});
+console.assert(!JSON.stringify(JSEED()).match(/vidente|Goldberg|Zephrael,|75\.5|Kayn (está|is) (vivo|alive)/i),"bitácora: sin secretos en la precarga");
+let JT="missions",CHRJ=false,CHRJL=false,jourT=null;
+const JK={missions:{f:"title",st:"status",opts:["activa","completada","fallida"]},npcs:{f:"name",st:"attitude",opts:["aliado","neutral","enemigo","desconocido"]},places:{f:"name",st:"visited"}};
+const JOPT={activa:J2("Activa","Active"),completada:J2("Completada","Completed"),fallida:J2("Fallida","Failed"),aliado:J2("Aliado","Ally"),neutral:J2("Neutral","Neutral"),enemigo:J2("Enemigo","Enemy"),desconocido:J2("Desconocido","Unknown")};
+function jourEnsure(){if(!S.jour||typeof S.jour!=="object"||!Array.isArray(S.jour.missions))S.jour=JSEED()} // sin save: si llega el combate de la nube, gana ese
+const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{missions:pub(J.missions),npcs:pub(J.npcs),places:pub(J.places),recap:J.recap||null}};
+function jourPub(){if(!fb||!isDM||firstDm)return;clearTimeout(jourT);jourT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{journal:jourPublic()},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo publicar la bitácora","Couldn't publish the journal"))})},300)}
+function jourSeedPub(){if(isDM&&!firstDm&&CHRJL&&!CHRJ){jourEnsure();CHRJ=true;jourPub()}}
+const jFind=id=>{for(const k of Object.keys(JK)){const i=S.jour[k].findIndex(e=>e.id===id);if(i>=0)return{k,i,e:S.jour[k][i]}}return null};
+function jourChanged(){save();jourPub();render()}
+function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
+  return`<div class="adv three" role="group" aria-label="${tx("Bitácora","Journal")}">${[["missions",tx("Misiones","Missions")],["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]].map(([k,n])=>`<button data-jt="${k}" aria-pressed="${JT===k}">${n} (${S.jour[k].length})</button>`).join("")}</div>
+  <div class="list">${L.map((e,i)=>`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
+    <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
+    <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
+    <label class="w6">${tx("Nota (una línea)","Note (one line)")}<textarea id="j-${e.id}-n" data-jid="${e.id}" data-jf="note" rows="2" maxlength="300">${esc(tl2(e.note))}</textarea></label>
+    <label class="ck w6"><input type="checkbox" data-jid="${e.id}" data-jf="show" ${e.show!==false?"checked":""}>${tx("Mostrar a los jugadores","Show to the players")}</label></div>
+    <div class="row"><button class="btn" data-jmv="${e.id}" data-d="-1" ${i?"":"disabled"} aria-label="${tx("Subir","Move up")}">↑</button><button class="btn" data-jmv="${e.id}" data-d="1" ${i<L.length-1?"":"disabled"} aria-label="${tx("Bajar","Move down")}">↓</button>
+      <button class="btn ${armed==="jdel:"+e.id?"arm":""}" data-jdel="${e.id}">${armed==="jdel:"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`).join("")||`<p class="note">${tx("Sin entradas.","No entries.")}</p>`}</div>
+  <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
+  const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?300:80);f.e[d.jf]=v;jourChanged()});
+function jourClick(d){if(d.jt){JT=["missions","npcs","places"].includes(d.jt)?d.jt:"missions";render();return true}
+  if(d.jadd){jourEnsure();const k=d.jadd,K=JK[k];if(!K)return true;const e={id:"j"+nid(),[K.f]:"",note:""};if(K.opts)e[K.st]=K.opts[0];else e.visited=false;S.jour[k].push(e);jourChanged();setTimeout(()=>$(`j-${e.id}-t`)?.focus(),0);return true}
+  if(d.jmv){const f=jFind(d.jmv);if(!f)return true;const L=S.jour[f.k],j=f.i+(+d.d);if(j<0||j>=L.length)return true;[L[f.i],L[j]]=[L[j],L[f.i]];jourChanged();return true}
+  if(d.jdel){if(armed!=="jdel:"+d.jdel){armed="jdel:"+d.jdel;render();return true}armed=null;const f=jFind(d.jdel);if(f)S.jour[f.k].splice(f.i,1);jourChanged();return true}
+  return false}
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -559,7 +613,7 @@ function render(){navLater();
     <div class="sync">${S.active?`<b>${tx("Combate en curso","Combat in progress")}</b>`:tx("Sin combate: «Siguiente» lo empieza","No combat: “Next” starts it")} · ${!fb?tx("solo en este teléfono","this phone only")
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
-  put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
+  put($("jour"),jourHtml());put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
@@ -1458,7 +1512,7 @@ function bestClick(d,find){
     if(a==="crshare"){if(!fb||!isDM){noDm();return true}
       const rv=!$("cr-rev")||$("cr-rev").checked,hd=t=>rv?t:hideTxt(t,true); // sin "Revelar todos los nombres": los que nunca se mostraron en la mesa van como "Enemigo N"
       const ent={cid:PANEL.cid||"",title:hd($("cr-title").value).slice(0,120),text:hd($("cr-txt").value).slice(0,30000),at:Date.now()};
-      fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{...ent,list:logAdd(ent)})
+      fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{...ent,list:logAdd(ent)},{merge:true}) // merge: conserva journal (la bitácora)
         .then(()=>dmToast("h",tx("Crónica compartida con los jugadores","Chronicle shared with the players")),e=>{console.warn(e);dmToast("d",tx("No se pudo compartir","Couldn't share"))});return true}
     return true}
   if(d.rwx!=null&&PANEL&&PANEL.rw){PANEL.rw.items.splice(+d.rwx,1);drawPan();return true}
@@ -1559,6 +1613,7 @@ document.addEventListener("click",e=>{
     const c=find(d.dead),l=linkOf(c);armed=null;if(c&&l){S.fall[fallKey(l)]="dead";addAlert(c,l,"dead");save()}render();return}
   if(d.del){if(armed!=="del"+d.del){armed="del"+d.del;render();return}
     delC(d.del);armed=null;save();render();return}
+  if(jourClick(d))return;
   const act=d.do;if(!act)return;
   if(act==="look"){openLook();return}
   if(act==="iniask"){S.iniId=nid();save();render();dmToast("h",tx("Se pidió de nuevo la iniciativa a los que faltan","Initiative requested again from those missing"));return}
@@ -1591,7 +1646,7 @@ document.addEventListener("click",e=>{
     if(act==="foes"){S.list=S.list.filter(c=>c.type!=="foe");S.round=1;S.cur=sorted()[0]?.id||null}
     if(act==="end"){tdurLog();clog({k:"end"});S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
       if(S.list.some(c=>(c.fx||[]).length)&&confirm(tx("¿Borrar también los efectos de enemigos y aliados? (Cancelar: se conservan)","Also clear the effects on enemies and allies? (Cancel: keep them)")))S.list.forEach(c=>{for(const x of c.fx||[])if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond);c.fx=[]})}
-    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId}} // v: que no vuelvan a correr las migraciones
+    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour}} // v: que no vuelvan a correr las migraciones
     save();render();if(act==="end"&&(S.clog||[]).length)cronOpen();return}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.initfor;if(!id)return;
@@ -1686,7 +1741,7 @@ function undoNote(){if(UPRE==null)return;const pre=UPRE,sent=USENT;UPRE=null;USE
   const p=JSON.parse(pre);UNDO.push({s:pre,label:undoLabel(p),sent:[...new Set(sent)]});if(UNDO.length>30)UNDO.shift();undoDraw()}
 function undoDo(){const u=UNDO.pop();if(!u)return;const was=S,p=JSON.parse(u.s);
   /* Si vuelve a un turno anterior, el turno restaurado lleva un turnId nuevo: así los teléfonos lo vuelven a avisar */
-  p.turnId=Math.max(p.turnId||0,was.turnId||0)+(p.cur!==was.cur?1:0);S=p;SENT={};save();render();undoDraw();
+  p.turnId=Math.max(p.turnId||0,was.turnId||0)+(p.cur!==was.cur?1:0);S=p;SENT={};save();if(JSON.stringify(was.jour)!==JSON.stringify(p.jour))jourPub();render();undoDraw();
   const ph=u.sent.map(ch=>ch[0].toUpperCase()+ch.slice(1));
   dmToast("t",tx(`Deshecho: ${u.label}`,`Undone: ${u.label}`)+(ph.length?"<br>"+tx(`El golpe ya llegó al teléfono de ${esc(listJ(ph))}: pídele que toque Deshacer en su app`,`The hit already reached ${esc(listJ(ph))}'s phone: ask them to tap Undo in their app`):""))}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.dataset.undo&&!b.closest("#lk"))UPRE=ustr()},true);

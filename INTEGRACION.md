@@ -342,6 +342,7 @@ El combate **completo** del DM (con enemigos, PV y CA). Sirve para que varios di
 | `fall` | `{clave: "down" \| "stable" \| "dead"}` | Caídos. Clave: `"kalgo"` o `"pet:sungsopp"`. |
 | `alerts` | objeto[] | Los mismos avisos que se publican. |
 | `adv` | `{id, min}` | Último Avanzar tiempo. |
+| `jour` | objeto | La Bitácora completa (también lo oculto): como `combat/chronicle.journal`, más `show` en cada entrada. Vaciar combate la conserva. |
 | `lastRest` | `{id, kind, at, who}` | Último descanso enviado (para la línea "Descansado"). |
 | `iniId` | string o `null` | Id del pedido de iniciativa en curso (`combat/live.ini.id`). Terminar combate lo borra junto con la iniciativa de los enlazados. |
 
@@ -379,6 +380,8 @@ Hojas de criaturas del DM: `{B: {list: hoja[], enc: encuentro[], at, pre, crv, e
 ### 3.8 `combat/chronicle`
 
 Crónica del último combate que el DM comparte: `{cid, title, text, at, list}`; `list` es el Diario de a bordo, las 30 últimas crónicas compartidas `{cid, title, text, at}` (la más nueva primero; compartir otra vez el mismo `cid` reemplaza su entrada; si el documento se acerca a 1 MB se quitan las más viejas). Si el DM desmarca "Revelar todos los nombres en la crónica" (marcada por defecto), los enemigos cuyo nombre nunca mostró en la mesa van como "Enemigo N" (texto plano, hasta 30.000 caracteres). La escribe solo el DM; la leen los jugadores con cuenta (misma condición que `combat/live`). Los teléfonos muestran la tarjeta "Crónica del último combate" y avisan cuando llega una nueva (`mc:cronseen`).
+
+- Campo nuevo (mejoras de la mesa): `journal` = `{missions: [{id, title, note, status: "activa" | "completada" | "fallida"}], npcs: [{id, name, note, attitude: "aliado" | "neutral" | "enemigo" | "desconocido"}], places: [{id, name, note, visited}], recap: {text, at} | null}` (la Bitácora; textos como texto o `{es, en}`). Solo lleva lo que el DM muestra: lo oculto queda en `combat/dm` (`S.jour`, cada entrada con `show`). `dm.html` escribe siempre con `merge` (compartir una crónica ya no borra la bitácora). Retrato de un personaje: `imagenes/<nombre en minúsculas, sin acentos, con guiones>-mini.jpg` si existe.
 
 ---
 
@@ -736,6 +739,7 @@ service cloud.firestore {
 | `mc:srch` | `index.html` | Búsquedas recientes (pestaña Buscar, las 6 últimas). |
 | `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
 | `mc:iniseen` | `index.html` | Último pedido de iniciativa avisado. |
+| `mc:jourseen` | `index.html` | Ids de la Bitácora ya vistos (punto rojo en Perfil). |
 | `mc:restseen` | `index.html` | Ids de descansos del DM ya aplicados (los últimos 20). |
 
 Además, IndexedDB guarda la caché de Firestore (la crea el SDK, `persistentLocalCache` con varias pestañas) y Cache Storage guarda las páginas (`mesa-<versión>`, la crea `sw.js`).

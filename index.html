@@ -247,6 +247,9 @@ body.kb .tabbar{display:none}
 .hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:16px}
 .inic{margin:10px 0;padding:12px;border-radius:14px;border:2px solid var(--accent);background:var(--surface)}.inic h2{margin:0 0 4px;font-size:18px}.inir{display:flex;gap:8px;margin:8px 0}.inir input{flex:1;min-height:44px;min-width:0}.inic .btn{min-height:44px}
 .cmods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cm{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.cm.adv{color:var(--good)}.cm.dis{color:var(--bad)}.csum{font-size:16px;margin:4px 0 8px}li.on{font-weight:700}
+.jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
+.jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
+.att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}.rxfold{margin-top:14px}.rxfold>.btn{min-height:44px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:12px;color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec{margin-top:6px}.fsec>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary h2{margin:12px 0 6px;flex:1}.fsec>summary h2::after{content:"▸";margin-left:8px;color:var(--muted)}.fsec[open]>summary h2::after{content:"▾"}
@@ -382,7 +385,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:19";
+const APP_VERSION="2026-11-30 22:29";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1307,7 +1310,7 @@ function tabBar(){let n=$("tabs");if(!n){n=document.createElement("nav");n.id="t
 /* keepTray: el panel abierto se queda encima (un aviso del DM); si no, el de esta pestaña se guarda y vuelve al regresar */
 function tabGo(t,keepTray){if(!TABS.some(x=>x[0]===t))return;if(t===TAB){if(!keepTray)scrollTo({top:0,behavior:reduceM()?"auto":"smooth"});BADGE[t]=false;tabBar();return}
   TABY[TAB]=scrollY;if(!keepTray&&trayOn()&&T){TABSTK[TAB]={stk:STK.slice(),snap:navSnap()};$("tray").classList.add("hide")}
-  TAB=t;BADGE[t]=false;render();scrollTo(0,TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}}
+  TAB=t;BADGE[t]=false;if(t==="profile")jourSeen();render();scrollTo(0,TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}}
 /* Al empezar tu turno o llegar un aviso: a Turno (con una ficha de detalle abierta, cuando se cierre) */
 function tabAuto(req){if(TAB==="turn")return;BADGE.turn=true;if(!req&&trayOn()&&T&&T.sheet){TABPEND="turn";tabBar();return}tabGo("turn",true)}
 new MutationObserver(()=>{if(!trayOn()&&TABPEND){const t=TABPEND;TABPEND=null;setTimeout(()=>tabGo(t),0)}}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
@@ -1430,6 +1433,7 @@ function srchIdx(c){const L=[],ex=k=>tl(EXPL[k]||{es:""});
   if(c.fruit)for(const x of c.fruit.tech||[])L.push({n:x.n,s:tx("Técnica de fruta","Fruit technique"),a:`data-tech="${x.id}" data-peek`,t:x.sum});
   for(const x of c.items||[])L.push({n:x.n,s:"Pop Green",a:`data-item="${x.id}" data-peek`,t:x.sum});
   for(const x of S.inv.items)L.push({n:nmOf(x),s:tx("Mochila","Bag"),a:`data-inved="${x.id}"`});
+  if(JOUR)for(const k of ["missions","npcs","places"])for(const e of JOUR[k])L.push({n:tl(k==="missions"?e.title:e.name),s:tx("Bitácora","Journal"),a:`data-jour="${k}:${e.id}"`,t:tl(e.note)});
   for(const k of CONDS)L.push({n:condT(k),n2:k+" "+(CONDS_EN[k]||""),s:tx("Estado","Condition"),a:`data-x="cond:${k}"`,t:ex("cond:"+k)});
   for(const [k,n] of RULES())L.push({n,n2:k==="sea"?"kairoseki seastone piedra marina":"",s:tx("Regla","Rule"),a:`data-x="${k}"`,t:ex("stat:"+k)});
   return L}
@@ -1453,7 +1457,7 @@ function profTab(c){let h=lvBanner()+furyBanner();
 
 
 var drH=h}h+=drH;
-  h+=logSec();
+  h+=logSec()+jourSec();
   if(CB)h+=cronSec(); // en combate, la última crónica queda aquí (sin combate está en Turno)
   h+=`<section><h2>${tx("Ajustes","Settings")}</h2><div class="box2"><p class="note">${tx("Idioma, paleta, día o noche, dados y avisos de reacciones.","Language, palette, day or night, dice and reaction reminders.")}</p>
     <div class="trayact"><button class="btn" data-do="look">${ICON} ${tx("Abrir ajustes","Open settings")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div></div></section>`;
@@ -3008,9 +3012,36 @@ const logClean=v=>Array.isArray(v)?v.slice(0,30).filter(x=>x&&typeof x==="object
 const dateT=at=>new Date(at).toLocaleDateString(look.lang==="en"?"en-US":"es",{day:"numeric",month:"short",year:"numeric"});
 function copyT(t){const ok=()=>cbToast(tx("Copiado","Copied")),old=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()};
   try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
+/* ===================== BITÁCORA (combat/chronicle.journal, solo lo que el DM muestra) =====================
+   JOUR: {missions, npcs, places, recap}. Pestañas Misiones · Personajes · Lugares en Perfil; Buscar también las encuentra. Punto rojo en Perfil con entradas nuevas (mc:jourseen) */
+let JOUR=null,JTAB="missions";
+const jTxt=(v,n)=>v&&typeof v==="object"?{es:String(v.es||"").slice(0,n),en:String(v.en||v.es||"").slice(0,n)}:String(v||"").slice(0,n);
+const jId=v=>String(v||"").replace(/[^\w-]/g,"").slice(0,40);
+function jourClean(v){if(!v||typeof v!=="object")return null;const arr=(L,f)=>(Array.isArray(L)?L:[]).slice(0,80).filter(x=>x&&typeof x==="object"&&jId(x.id)).map(f);
+  return{missions:arr(v.missions,x=>({id:jId(x.id),title:jTxt(x.title,80),note:jTxt(x.note,300),status:["activa","completada","fallida"].includes(x.status)?x.status:"activa"})),
+    npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,300),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido"})),
+    places:arr(v.places,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,300),visited:x.visited===true})),
+    recap:v.recap&&typeof v.recap==="object"&&typeof v.recap.text==="string"&&isInt(v.recap.at,0,1e14)?{text:v.recap.text.slice(0,3000),at:v.recap.at}:null}}
+const jIds=()=>JOUR?[...JOUR.missions,...JOUR.npcs,...JOUR.places].map(e=>e.id):[];
+const JST={activa:["Activa","Active"],completada:["Completada","Completed"],fallida:["Fallida","Failed"],aliado:["Aliado","Ally"],neutral:["Neutral","Neutral"],enemigo:["Enemigo","Enemy"],desconocido:["Desconocido","Unknown"]};
+const jSt=k=>tx(...JST[k]);
+const jSlug=n=>norm(tl(n)).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function jourSeen(){if(JOUR)store.set("mc:jourseen",jIds())}
+function jourNew(){if(!JOUR)return;const seen=store.get("mc:jourseen")||[];if(jIds().some(id=>!seen.includes(id))){if(TAB==="profile")jourSeen();else BADGE.profile=true}}
+function jourItem(k,e){const nm=esc(tl(k==="missions"?e.title:e.name)),nt=tl(e.note)?`<small>${esc(tl(e.note))}</small>`:"";
+  if(k==="missions")return`<button class="jit ${e.status}" data-jour="${k}:${e.id}"><span class="jt"><b>${nm}</b>${nt}</span><span class="tag">${jSt(e.status)}</span></button>`;
+  if(k==="npcs")return`<button class="jit" data-jour="${k}:${e.id}">${pic(jSlug(e.name),"mini",40,40,tl(e.name))}<span class="jt"><b>${nm}</b>${nt}</span><span class="tag att ${e.attitude}">${jSt(e.attitude)}</span></button>`;
+  return`<button class="jit" data-jour="${k}:${e.id}"><span class="jt"><b>${nm}</b>${nt}</span>${e.visited?`<span class="tag">${tx("Visitado","Visited")}</span>`:""}</button>`}
+function jourSec(){if(!JOUR)return"";const ord={activa:0,completada:1,fallida:2},L=JTAB==="missions"?[...JOUR.missions].sort((a,b)=>ord[a.status]-ord[b.status]):JOUR[JTAB];
+  return`<section id="sec-jour"><h2>${tx("Bitácora","Crew journal")}</h2>${JOUR.recap?`<button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button>`:""}
+    <div class="adv three" role="group" aria-label="${tx("Bitácora","Crew journal")}">${[["missions",tx("Misiones","Missions")],["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]].map(([k,n])=>`<button data-jt="${k}" aria-pressed="${JTAB===k}">${n}</button>`).join("")}</div>
+    <div class="list jl">${L.map(e=>jourItem(JTAB,e)).join("")||`<p class="note">${tx("Todavía no hay nada aquí.","Nothing here yet.")}</p>`}</div></section>`}
+function jourOpen(v){const [k,id]=String(v).split(":"),e=JOUR&&JOUR[k]&&JOUR[k].find(x=>x.id===id);if(!e)return;
+  show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}</div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
+    <p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(k==="missions"?e.status:e.attitude)}</p>`})}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact"><button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){LOGB=logClean(v&&v.list);const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"";
@@ -3423,6 +3454,8 @@ document.addEventListener("click",e=>{
   if(ds.tour){tourShow(ds.tour==="next"?TOURI+1:-1);return}
   if(ds.sq!==undefined){SQ=ds.sq;render();const i=$("srch");if(i)i.focus();return}
   if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
+  if(ds.jt){JTAB=["missions","npcs","places"].includes(ds.jt)?ds.jt:"missions";render();return}
+  if(ds.jour){jourOpen(ds.jour);return}
   if(ds.x&&(ds.x==="exh"||ds.x.startsWith("cond:")&&CR_[ds.x.slice(5)])){condSheet(ds.x==="exh"?"exh":ds.x.slice(5));return}
   if(ds.x){explainStat(ds.x);return}
   if(ds.fx){fxOpen(ds.fx);return}
