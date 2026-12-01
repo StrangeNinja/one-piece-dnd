@@ -250,6 +250,8 @@ body.kb .tabbar{display:none}
 .recapc{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
 .recapc .rin{max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px}.recapc h2{font-size:28px;margin:0;color:var(--accent)}.recapc small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .recapc .rtx{white-space:pre-wrap;font-size:18px;line-height:1.5}.recapc .btn{min-height:52px;font-size:18px}
+.rpt{width:100%;min-height:88px;font:inherit;resize:vertical}.replink{text-align:center;margin:10px 0 0}.replink .linkbtn{min-height:44px;color:var(--muted);font-size:13px}
+.repi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}.repi span:first-child{min-width:0;overflow-wrap:anywhere}.repi.resuelto .tag{color:var(--good)}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
 .jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
@@ -388,7 +390,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:36";
+const APP_VERSION="2026-11-30 22:44";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1129,7 +1131,13 @@ function newTurn(c){return{a:1,b:1,r:1,sr:2,atk:apa(c),exec:false,attacked:false
   sneak:false,still:false,stillUsed:false,aim:false,far:false,focus:false,focusUsed:false,stage:false,vortex:false,xu:"",hurt:false,euHit:false,arco:false}}
 /* Iniciativa enviada al DM: {cid (id del pedido, combat/live.ini.id), v (total), m (modificador), at} */
 function iniClean(v){return v&&typeof v==="object"&&typeof v.cid==="string"&&isInt(v.v,-20,60)?{cid:v.cid.replace(/[^\w-]/g,"").slice(0,24),v:v.v,m:isInt(v.m,-10,20)?v.m:0,at:isInt(v.at,0,1e14)?v.at:0}:null}
-function fresh(c){return{initRoll:null,hd:0,restAck:"",lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
+/* Reportes al DM: S.reports [{id, at, text, expected, ctx: {char, tab, sheet, ver, lang, dice, combat, log, at}, status}] (máx. 20) y S.rstat {id: "visto" | "resuelto"} (lo escribe el DM con merge) */
+const REP_ST=["nuevo","visto","resuelto"];
+function repClean(v){return(Array.isArray(v)?v:[]).slice(0,20).filter(r=>r&&typeof r==="object"&&typeof r.id==="string"&&typeof r.text==="string").map(r=>{const x=r.ctx&&typeof r.ctx==="object"?r.ctx:{},s=(v,n)=>String(v==null?"":v).replace(/<[^>]*>?/g,"").slice(0,n);
+  return{id:r.id.replace(/[^\w-]/g,"").slice(0,24),at:isInt(r.at,0,1e14)?r.at:0,text:s(r.text,1000),expected:s(r.expected,1000),status:REP_ST.includes(r.status)?r.status:"nuevo",
+    ctx:{char:s(x.char,20),tab:s(x.tab,20),sheet:s(x.sheet,80),ver:s(x.ver,24),lang:x.lang==="en"?"en":"es",dice:x.dice==="dig"?"dig":"fis",combat:x.combat===true,log:(Array.isArray(x.log)?x.log:[]).slice(0,10).map(l=>s(l,200)),at:isInt(x.at,0,1e14)?x.at:0}}})}
+const rstClean=v=>v&&typeof v==="object"?Object.fromEntries(Object.entries(v).slice(0,40).filter(([k,x])=>/^[\w-]{1,24}$/.test(k)&&REP_ST.includes(x))):{};
+function fresh(c){return{initRoll:null,hd:0,restAck:"",reports:[],rstat:{},lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
   sr:Object.fromEntries(SPECIALS.map(s=>[s.id,c.prof])),dream:c.level,
   conds:[],hard:0,turn:newTurn(c),ds:{ok:0,ko:0},dead:false,log:[],hurt:false,
   slots:c.caster?[...c.caster.slots]:[],spells:{c:[],p:[]},conc:{id:"",lvl:0},sea:false,mw:"",aided:[],temp:0,comp:c.companion?{hp:c.companion.hp,temp:0,heads:c.companion.heads||0,tf:false,turnDmg:0}:{},frenzy:false,muscle:"",trans:false,exh:0,form:"",formOpts:[],humanHp:c.maxHp,stageAC:false,
@@ -1153,7 +1161,7 @@ function merge(c,s){
     humanHp:pick(f.humanHp,s.humanHp),stageAC:pick(false,s.stageAC),swapHands:pick(false,s.swapHands),inv:colInv(c,s,invClean(c,s,f.inv)),
     ilog:Array.isArray(s.ilog)?s.ilog.slice(0,60).filter(x=>x&&typeof x==="object").map(x=>({at:pick(0,x.at),by:String(x.by||"").slice(0,30),t:String(x.t||"").slice(0,160),note:String(x.note||"").slice(0,80)})):[],
     gotG:Array.isArray(s.gotG)?s.gotG.filter(x=>typeof x==="string").slice(0,40):[],
-    hd:isInt(s.hd,0,30)?s.hd:0,restAck:typeof s.restAck==="string"?s.restAck.replace(/[^\w-]/g,"").slice(0,24):"",
+    reports:repClean(s.reports),rstat:rstClean(s.rstat),hd:isInt(s.hd,0,30)?s.hd:0,restAck:typeof s.restAck==="string"?s.restAck.replace(/[^\w-]/g,"").slice(0,24):"",
     comp:Object.assign(obj(f.comp,s.comp),c.companion?{initRoll:iniClean(s.comp&&s.comp.initRoll)}:{}),initRoll:iniClean(s.initRoll),
     sea:pick(false,s.sea),frenzy:pick(false,s.frenzy),muscle:["def","atk"].includes(s.muscle)?s.muscle:"",trans:pick(false,s.trans),exh:Math.min(6,Math.max(0,pick(0,s.exh))),temp:Math.max(0,pick(0,s.temp)),used:obj(f.used,s.used),aided:Array.isArray(s.aided)?s.aided.slice(0,30).map(x=>String(x).slice(0,40)):[],mw:c.fruit&&Object.hasOwn(c.fruit.weapons,s.mw)?s.mw:"",
     fore:fo.map(x=>({v:Math.min(20,Math.max(0,Math.round(pick(10,x&&x.v)))),u:pick(false,x&&x.u)})),
@@ -1460,7 +1468,7 @@ function profTab(c){let h=lvBanner()+furyBanner();
 
 
 var drH=h}h+=drH;
-  h+=logSec()+jourSec();
+  h+=logSec()+jourSec()+repSec();
   if(CB)h+=cronSec(); // en combate, la última crónica queda aquí (sin combate está en Turno)
   h+=`<section><h2>${tx("Ajustes","Settings")}</h2><div class="box2"><p class="note">${tx("Idioma, paleta, día o noche, dados y avisos de reacciones.","Language, palette, day or night, dice and reaction reminders.")}</p>
     <div class="trayact"><button class="btn" data-do="look">${ICON} ${tx("Abrir ajustes","Open settings")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div></div></section>`;
@@ -1900,7 +1908,7 @@ function drawTray(){
    ${t.boxes&&t.boxes.length?`<div class="res" id="trayres">${boxesHtml(t)}</div>`:""}
    ${t.p&&t.d20!=null?`<div class="hp d20in"><label for="in-d20">${tx("Si quieres, anota el d20 natural","Optionally, enter the natural d20")}</label><input class="hpin" id="in-d20" type="number" inputmode="numeric" min="1" max="20" value="${t.nat??""}" placeholder="d20"></div>`:""}
    ${Object.entries(t.apply||{}).map(([k,a])=>`<div class="hp"><input class="hpin" id="in-${k}" type="number" inputmode="numeric" placeholder="total" aria-label="${a.label}"><button class="btn primary" data-do="apply" data-k="${k}">${a.label}</button></div>`).join("")}
-   ${t.html||""}${t.tip?`<div class="tip">${t.tip}</div>`:""}${t.resp?respHtml(c,t.resp):""}${acts?`<div class="trayact">${acts}</div>`:""}`;
+   ${t.html||""}${t.tip?`<div class="tip">${t.tip}</div>`:""}${t.resp?respHtml(c,t.resp):""}${acts?`<div class="trayact">${acts}</div>`:""}${t.sheet&&!t.rep&&view==="char"&&!admin?`<p class="replink"><button class="linkbtn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></p>`:""}`;
 }
 
 /* ===================== FICHA DE DETALLE ===================== */
@@ -3044,6 +3052,23 @@ function recapShow(force){const R=JOUR&&JOUR.recap;if(!R||!S||admin||view!=="cha
   let d=$("recap");if(!d){d=document.createElement("div");d.id="recap";d.className="recapc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d)}
   d.innerHTML=`<div class="rin"><small>${tx("Mesa de Combate","Combat Table")}</small><h2>${tx("La sesión pasada","Last session")}</h2><div class="rtx">${esc(R.text)}</div><button class="btn primary big" data-do="recapok">${tx("¡A jugar!","Let's play!")}</button></div>`;
   d.setAttribute("aria-label",tx("La sesión pasada","Last session"));d.hidden=false;d.querySelector("button").focus()}
+/* ===================== REPORTAR UN PROBLEMA (Perfil y el enlace al final de cada ficha) ===================== */
+const repSt=r=>(S.rstat||{})[r.id]||r.status;
+const REP_T={nuevo:["Enviado","Sent"],visto:["Visto por el DM","Seen by the DM"],resuelto:["Resuelto ✓","Resolved ✓"]};
+function repCtx(){const sh=trayOn()&&T&&!T.rep?String(T.title||"").replace(/<[^>]*>?/g,""):"";
+  return{char:cur,tab:TAB,sheet:sh,ver:APP_VERSION,lang:look.lang,dice:phys()?"fis":"dig",combat:!!CB,log:S.log.slice(0,10).map(l=>String(l).replace(/<[^>]*>?/g,"")),at:Date.now()}}
+function repOpen(){const ctx=repCtx();show({title:tx("Reportar un problema","Report a problem"),sheet:true,rep:true,repCtx:ctx,
+  html:`<label class="tip" for="rp-what">${tx("¿Qué pasó?","What happened?")}</label><textarea class="hpin rpt" id="rp-what" rows="4" maxlength="1000"></textarea>
+    <label class="tip" for="rp-exp">${tx("¿Qué esperabas que pasara? (opcional)","What did you expect to happen? (optional)")}</label><textarea class="hpin rpt" id="rp-exp" rows="3" maxlength="1000"></textarea>
+    <p class="note">${tx(`Se adjunta solo: tu personaje, la pestaña${ctx.sheet?" y la ficha abierta":""}, la versión, el idioma, los dados, si había combate y tus últimas 10 jugadas.`,`Attached automatically: your character, the tab${ctx.sheet?" and the open sheet":""}, the version, the language, the dice, whether there was a combat and your last 10 plays.`)}</p>
+    <button class="btn primary use" data-do="repsend">${tx("Enviar al DM","Send to the DM")}</button>`})}
+function repSend(){const w=($("rp-what")||{}).value||"";if(!w.trim()){$("rp-what").focus();$("rp-what").setAttribute("aria-invalid","true");return}
+  const r=repClean([{id:"p"+Date.now().toString(36),at:Date.now(),text:w.trim(),expected:(($("rp-exp")||{}).value||"").trim(),ctx:T.repCtx||repCtx(),status:"nuevo"}])[0];
+  S.reports=[r,...S.reports].slice(0,20);save();if(fb&&user)push();render();
+  show({title:tx("Reporte enviado","Report sent"),tip:tx("Gracias. El DM lo ve en su panel; aquí verás cuando lo revise.","Thanks. The DM sees it on their panel; you'll see here when they review it.")})}
+function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","Report a problem")}</h2><div class="box2"><p class="note">${tx("¿Algo no funcionó como esperabas? Cuéntaselo al DM.","Did something not work as you expected? Tell the DM.")}</p>
+  <div class="trayact"><button class="btn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></div>
+  ${S.reports.length?`<div class="list">${S.reports.slice(0,5).map(r=>`<div class="repi ${repSt(r)}"><span>${esc(r.text.slice(0,80))}${r.text.length>80?"…":""}</span><span class="tag">${tx(...REP_T[repSt(r)])}</span></div>`).join("")}</div>`:""}</div></section>`}
 function jourOpen(v){const [k,id]=String(v).split(":"),e=JOUR&&JOUR[k]&&JOUR[k].find(x=>x.id===id);if(!e)return;
   show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}</div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
     <p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(k==="missions"?e.status:e.attitude)}</p>`})}
@@ -3507,6 +3532,8 @@ document.addEventListener("click",e=>{
   if(ds.pr){const k=ds.pr,n=+ds.n,r=+ds.r||0,el=$("pn-"+k),note=r&&el?el.value.trim():"";if(r)prOpen=null;prestGive(k,n,r,note);render();return}
   const act=ds.do;if(!act)return;
   if(act==="recap"){recapShow(true);return}
+  if(act==="report"){repOpen();return}
+  if(act==="repsend"){repSend();return}
   if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}
   if(act==="tall"){TALL=!TALL;render();return}
   if(act==="inisend"||act==="iniroll"){if(!INI)return;const k=ds.k==="pet"?"pet":"pc";
@@ -3679,7 +3706,7 @@ function restRun(c,kind,o={me:true,pet:true}){const b=JSON.parse(JSON.stringify(
   if(o.me){
     if(kind==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
     if(kind==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid,
-        hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),restAck:S.restAck},
+        hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),restAck:S.restAck,reports:S.reports,rstat:S.rstat},
         manual=c.resources.filter(r=>r.rest==="none").map(r=>[r.id,S.res[r.id]]);
       S=Object.assign(fresh(c),keep);manual.forEach(([k,v])=>S.res[k]=v);foreArm=null;log(tx("<b>Descanso largo</b>: PV y usos recuperados","<b>Long rest</b>: HP and uses recovered"));
       if(S.fore.length&&phys()){S.fore.forEach(f=>{f.v=0;f.u=false});

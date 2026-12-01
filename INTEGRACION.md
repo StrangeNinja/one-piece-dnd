@@ -218,9 +218,9 @@ Ejemplo (recortado):
   - El teléfono del jugador, **unos 0,7 s después de cada cambio** (tiradas que gastan algo, daño, curación, estados, descansos, inventario…). Escribe el **documento completo** con `setDoc` **sin `merge`**: lo que no esté en su estado desaparece.
   - Si el documento no existe al abrir la ficha, lo crea.
   - El DM, cuando abre una ficha desde Mesa con **Editar ficha real** (mismo formato; `by` = uid del DM).
-  - `dm.html` **no** escribe `state`.
+  - `dm.html` solo escribe `state/{p}.rstat` (respuesta a un reporte, con `merge`); nada más.
 - **Lee**: el jugador de ese personaje (escucha su documento y reemplaza su estado local si cambió) y el DM (escucha toda la colección: Mesa y `dm.html`).
-- Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño). `hd` (dados de golpe gastados, 0 a nivel) y `restAck` (id del último descanso del DM aplicado; ver 4.17).
+- Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño). `reports` (máx. 20, el más nuevo primero: `{id, at, text, expected, ctx: {char, tab, sheet, ver, lang, dice, combat, log (10 líneas sin HTML), at}, status: "nuevo"}`) y `rstat` (`{id: "visto" | "resuelto"}`: lo escribe el DM con `setDoc` y `merge`, ver 4.18). `hd` (dados de golpe gastados, 0 a nivel) y `restAck` (id del último descanso del DM aplicado; ver 4.17).
 
 ### 3.4 `progress/{personaje}`
 
@@ -489,6 +489,11 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 
 - `dm.html` (herramientas): **Descanso corto** / **Descanso largo** con casillas (los 5 y Fluffy, todos marcados). Escribe `progress/{p}.rest` con `merge`.
 - Cada teléfono lo aplica una vez (`restAck`, `mc:restseen`; si tiene más de 48 horas solo se marca) con la misma función que su propio botón (`restRun`) y muestra el resumen en segunda persona. El corto pregunta cuántos dados de golpe gastar (total anotado o tirada de la app). `dm.html` muestra "Descansado ✓" cuando `state/{p}.restAck` es el id.
+
+### 4.18 Reportar un problema (mejoras de la mesa)
+
+- En la app: Perfil y el enlace **Reportar un problema** al final de cada ficha. "¿Qué pasó?" (obligatorio) y "¿Qué esperabas que pasara?"; el contexto se adjunta solo. Se guarda en `state/{p}.reports`.
+- `dm.html`: sección **Reportes** con los nuevos de todos (contador), su contexto y **Visto**, **Resuelto** (escribe `rstat`) y **Copiar para Claude**. El jugador ve Enviado, Visto por el DM o Resuelto ✓.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 

@@ -145,7 +145,7 @@ h1{font-family:var(--f-display);font-size:26px;margin:0;line-height:1.05}
 section h2{font-family:var(--f-display);font-size:19px;margin:0 0 8px}
 .add{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
 .add .w3{grid-column:span 3} .add .w2{grid-column:span 2} .add .w1{grid-column:span 1} .add .w6{grid-column:span 6}
-.recap textarea{width:100%;font:inherit}.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}
+.rep p{margin:6px 0;white-space:pre-wrap}.rep.resuelto{opacity:.75}.recap textarea{width:100%;font:inherit}.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}
 .initroll input{flex:1}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sync{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap} .sync b{color:var(--good)} .sync .btn{padding:6px 10px;font-size:12.5px}
@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:36";
+const APP_VERSION="2026-11-30 22:44";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -327,6 +327,8 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   <section><h2 data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
   </section>
   <section><h2 data-en="Crew journal">Bitácora</h2><div id="jour"></div>
+  </section>
+  <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
   </section>
   <div data-updbox></div>
 </div>
@@ -620,6 +622,21 @@ function jourClick(d){if(d.jr==="draft"){S.jour.draft=recapDraft();save();render
   if(d.jmv){const f=jFind(d.jmv);if(!f)return true;const L=S.jour[f.k],j=f.i+(+d.d);if(j<0||j>=L.length)return true;[L[f.i],L[j]]=[L[j],L[f.i]];jourChanged();return true}
   if(d.jdel){if(armed!=="jdel:"+d.jdel){armed="jdel:"+d.jdel;render();return true}armed=null;const f=jFind(d.jdel);if(f)S.jour[f.k].splice(f.i,1);jourChanged();return true}
   return false}
+/* ===================== REPORTES de los jugadores (state/{p}.reports; el DM responde en state/{p}.rstat = {id: "visto" | "resuelto"} con merge) ===================== */
+const REPS=()=>CHAR_KEYS.flatMap(k=>{const s=LIVE.state[k]||{},st=s.rstat&&typeof s.rstat==="object"?s.rstat:{};return(Array.isArray(s.reports)?s.reports:[]).filter(r=>r&&typeof r.id==="string"&&typeof r.text==="string").slice(0,20).map(r=>({...r,k,st:["nuevo","visto","resuelto"].includes(st[r.id])?st[r.id]:"nuevo"}))}).sort((a,b)=>(b.at||0)-(a.at||0));
+const repCtxL=r=>{const x=r.ctx||{};return[[tx("Personaje","Character"),capN(r.k)],[tx("Pestaña","Tab"),x.tab],[tx("Ficha abierta","Open sheet"),x.sheet],[tx("Versión","Version"),x.ver],[tx("Idioma","Language"),x.lang],[tx("Dados","Dice"),x.dice==="dig"?tx("digitales","digital"):tx("físicos","physical")],[tx("Combate","Combat"),x.combat?tx("sí","yes"):tx("no","no")],[tx("Hora","Time"),r.at?new Date(r.at).toLocaleString():""]].filter(([,v])=>v)};
+function repClaude(r){const x=r.ctx||{};return`Reporte de un jugador de Mesa de Combate (app web de combate de D&D; index.html).\n\n¿Qué pasó?\n${r.text}\n\n¿Qué esperaba?\n${r.expected||"(no lo dijo)"}\n\nContexto:\n${repCtxL(r).map(([k,v])=>"- "+k+": "+v).join("\n")}\n\nÚltimas jugadas (la más nueva primero):\n${(x.log||[]).map(l=>"- "+String(l).replace(/<[^>]*>?/g,"")).join("\n")||"(ninguna)"}`}
+function repHtml(){const L=REPS();if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para ver los reportes.","Sign in as the DM to see the reports.")}</p>`;
+  if(!L.length)return`<p class="note">${tx("Sin reportes.","No reports.")}</p>`;
+  return`<div class="list">${L.map(r=>`<div class="card rep ${r.st}"><div class="row"><b>${esc(capN(r.k))}</b><span class="tag ${r.st==="nuevo"?"foe":r.st==="resuelto"?"live":""}">${{nuevo:tx("Nuevo","New"),visto:tx("Visto","Seen"),resuelto:tx("Resuelto","Resolved")}[r.st]}</span></div>
+    <p>${esc(r.text)}</p>${r.expected?`<p class="note"><b>${tx("Esperaba","Expected")}:</b> ${esc(r.expected)}</p>`:""}
+    <details><summary>${tx("Contexto","Context")}</summary><ul class="note">${repCtxL(r).map(([k,v])=>`<li>${k}: ${esc(String(v))}</li>`).join("")}</ul>${(r.ctx&&r.ctx.log||[]).length?`<ol class="note">${r.ctx.log.map(l=>`<li>${esc(String(l))}</li>`).join("")}</ol>`:""}</details>
+    <div class="row"><button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="visto" ${r.st==="visto"?"disabled":""}>${tx("Visto","Seen")}</button><button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="resuelto" ${r.st==="resuelto"?"disabled":""}>${tx("Resuelto","Resolved")}</button><button class="btn" data-repc="${r.k}" data-rid="${esc(r.id)}">${tx("Copiar para Claude","Copy for Claude")}</button></div></div>`).join("")}</div>`}
+function repClick(d){if(d.repc){const r=REPS().find(x=>x.k===d.repc&&x.id===d.rid);if(r)copyTxt(repClaude(r));return true}
+  if(d.rep){if(!fb||!isDM){noDm();return true}const k=d.rep,id=String(d.rid||"").replace(/[^\w-]/g,"").slice(0,24),st=d.st==="resuelto"?"resuelto":"visto";if(!CHAR_KEYS.includes(k)||!id)return true;
+    fb.F.setDoc(fb.F.doc(fb.db,"state",k),{rstat:{[id]:st}},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar","Couldn't save"))});
+    const s=LIVE.state[k]||(LIVE.state[k]={});s.rstat={...(s.rstat||{}),[id]:st};render();return true}
+  return false}
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -630,7 +647,7 @@ function render(){navLater();
     <div class="sync">${S.active?`<b>${tx("Combate en curso","Combat in progress")}</b>`:tx("Sin combate: «Siguiente» lo empieza","No combat: “Next” starts it")} · ${!fb?tx("solo en este teléfono","this phone only")
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
-  put($("jour"),jourHtml());put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
+  put($("jour"),jourHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
@@ -1630,7 +1647,7 @@ document.addEventListener("click",e=>{
     const c=find(d.dead),l=linkOf(c);armed=null;if(c&&l){S.fall[fallKey(l)]="dead";addAlert(c,l,"dead");save()}render();return}
   if(d.del){if(armed!=="del"+d.del){armed="del"+d.del;render();return}
     delC(d.del);armed=null;save();render();return}
-  if(jourClick(d))return;
+  if(jourClick(d)||repClick(d))return;
   const act=d.do;if(!act)return;
   if(act==="look"){openLook();return}
   if(act==="iniask"){S.iniId=nid();save();render();dmToast("h",tx("Se pidió de nuevo la iniciativa a los que faltan","Initiative requested again from those missing"));return}
