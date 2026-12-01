@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:01";
+const APP_VERSION="2026-11-30 22:11";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -329,6 +329,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   <div data-updbox></div>
 </div>
 
+<script src="explicaciones.js"></script>
 <script src="entregas.js"></script>
 <script>
 /* Estados: el id (en español) es lo que se guarda; CONDS_EN da el nombre en inglés (mismos nombres que index.html) */
@@ -594,7 +595,7 @@ function card(c0){if(c0.type==="env")return envCard(c0);
      <div class="hpnum">${pend?`<b>—</b><small>${tx("sin PV todavía","no HP yet")}</small>`:b==="ko"?`<b>KO</b><small>${tx(`de ${c.max} PV`,`of ${c.max} HP`)}</small>`:`<b>${c.hp}</b>${c.temp?` <span class="t">+${c.temp}</span>`:""}<small>${tx(`de ${c.max} PV`,`of ${c.max} HP`)}</small>`}</div>
    </div>
    ${pend?`<p class="note">${tx("Su hoja llega más adelante. Puedes ponerle CA y PV máx. tocando su nombre.","Their sheet comes later. You can set AC and max HP by tapping their name.")}</p>`:`<div class="track" aria-hidden="true"><i class="hp ${b==="mid"?"mid":b==="low"?"low":""}" style="width:${hpW}%"></i><i class="tp" style="width:${tW}%"></i></div>`}
-   ${c.conds.length?`<div class="conds">${c.conds.map(x=>`<b>${condT(x)}</b>`).join("")}</div>`:""}
+   ${c.conds.length?`<div class="conds">${c.conds.map(x=>`<b>${condT(x)}</b>`).join("")}</div>`:""}${c0.type==="foe"?condLine(c0):""}
    ${liveBadges(c0)}${pwBadge(c0)}${sentTag(c0,lv)}${ackBadge(c0)}${moraleWarn(c0)}${concRow(c0)}
    ${fxHtml(c0,lv)}
    ${nextOf(sheetOf(c0))&&c0.hp<=0?`<button class="btn primary big phase" data-phase="${c.id}">${tx(`Fase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`,`Phase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`)}</button>`:""}
@@ -1042,7 +1043,7 @@ function akHtml(){const P=PANEL,c=S.list.find(y=>y.id===P.by);if(!c)return panTo
       ${v.x&&v.x.xd?`<label>${tx("Daño extra","Extra damage")} (${esc(v.x.xd)} ${esc(tyT(v.x.xty))})<input id="ak-xn-${i}" data-ak="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${esc(it.xn)}"></label>`:""}
       <label class="ck"><input type="checkbox" data-ak="crit" data-i="${i}" ${it.crit?"checked":""}>${tx("Crítico (dados dobles)","Critical (double dice)")}</label>
       <label class="ck w2"><input type="checkbox" data-ak="mag" data-i="${i}" ${it.mag?"checked":""}>${tx("Mágico o con Haki","Magical or with Haki")}</label>
-      <label class="ck w2"><input type="checkbox" data-ak="rng" data-i="${i}" ${it.rng?"checked":""}>${tx("A distancia, rayo o proyectil","Ranged, ray or projectile")}</label></div>
+      <label class="ck w2"><input type="checkbox" data-ak="rng" data-i="${i}" ${it.rng?"checked":""}>${tx("A distancia, rayo o proyectil","Ranged, ray or projectile")}</label></div>${akHint(c,v.t,it.rng)}
       <div class="row"><button class="btn" data-akr="${i}">${tx("Tirar","Roll")}${v.x?` (d20 ${sgn(v.x.hit)})`:""}</button>${P.q.length>1?`<button class="btn" data-akx="${i}">${tx("Quitar","Remove")}</button>`:""}</div>
       ${it.roll?`<span class="note">${it.roll}</span>`:""}
       ${pars.map(p=>`<button class="btn" data-akp="${i}" data-n="${p.n}" aria-pressed="${it.par===p.n}">${esc(tl2(p.x.n))}: +${p.n} ${tx("CA","AC")}</button>`).join("")}
@@ -1505,6 +1506,14 @@ document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.are
   const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){if(e.target.open)EDO.add(+o);else EDO.delete(+o)}},true);
 /* Partes de la tarjeta: "enviado" hasta que cambian los PV en vivo, aviso de moral y salvación de concentración pendiente */
 function sentTag(c,lv){const s=SENT[c.id];if(!s)return"";const l=linkOf(c),a=l&&(LIVE.state[l.char]||{}).hitAck;if(a&&s.at&&(+a.at||0)>s.at){delete SENT[c.id];return""}if(lv&&s.hp!=null&&lv.hp!==s.hp){delete SENT[c.id];return""}return`<div class="conds"><span class="tag live">${tx("Golpe enviado","Hit sent")}</span></div>`}
+/* Estados (CONDITION_RULES de explicaciones.js): recordatorio en la tarjeta de un enemigo y pista de ventaja o desventaja en Atacar a… */
+const CRD=typeof CONDITION_RULES!=="undefined"?CONDITION_RULES:{};
+const condLine=c=>{const L=(c.conds||[]).filter(x=>CRD[x]&&CRD[x].dm);return L.length?`<p class="note crl">${L.map(x=>`<b>${condT(x)}</b>: ${esc(tl(CRD[x].dm))}`).join(" · ")}</p>`:""};
+function akHint(a,t,rng){if(!t)return"";const tc=(liveView(t)||t).conds||[],ac=a.conds||[],fx=x=>(CRD[x]||{}).fx||{},adv=[],dis=[];
+  for(const x of ac){if(fx(x).atkAdv)adv.push(tx(`el atacante está ${condT(x)}`,`the attacker is ${condT(x)}`));if(fx(x).atkDis)dis.push(tx(`el atacante está ${condT(x)}`,`the attacker is ${condT(x)}`))}
+  for(const x of tc){const f=fx(x),n=tx(`el objetivo está ${condT(x)}`,`the target is ${condT(x)}`);if(f.vsAdv||!rng&&f.vsMeleeAdv)adv.push(n);if(f.vsDis||rng&&f.vsRangedDis)dis.push(n)}
+  const cr=!rng&&tc.some(x=>fx(x).critMelee);
+  return adv.length||dis.length||cr?`<p class="note akh">${adv.length?`<b>${tx("Ventaja","Advantage")}:</b> ${adv.join(", ")}`:""}${adv.length&&dis.length?" · ":""}${dis.length?`<b>${tx("Desventaja","Disadvantage")}:</b> ${dis.join(", ")}`:""}${adv.length&&dis.length?tx(" (se anulan)"," (they cancel out)"):""}${cr?` · ${tx("Si impacta a 5 pies es crítico","A hit within 5 ft is a critical")}`:""}</p>`:""}
 function moraleWarn(c){const b=sheetOf(c);return b&&b.morale&&Number.isFinite(b.moraleHp)&&c.hp>0&&c.hp<b.moraleHp?`<p class="note"><b>${tx("Moral","Morale")}:</b> ${esc(tl2(b.morale))}</p>`:""}
 function concRow(c){if(!c.cs)return"";const m=svB(sheetOf(c),"CON");return`<div class="aor"><b>${tx(`Salvación de concentración: ${abT("CON")} CD ${c.cs}`,`Concentration save: CON DC ${c.cs}`)}</b>
   <div class="row"><button class="btn" data-cs="${c.id}" data-r="roll">${tx("Tirar","Roll")} (${sgn(m)})</button><button class="btn" data-cs="${c.id}" data-r="ok">${tx("Superó","Saved")}</button><button class="btn" data-cs="${c.id}" data-r="ko">${tx("Falló","Failed")}</button></div></div>`}

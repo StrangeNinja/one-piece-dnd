@@ -246,6 +246,7 @@ body.kb .tabbar{display:none}
 .cchips,.rrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.econ.cond{border-color:var(--bad)}
 .hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:16px}
 .inic{margin:10px 0;padding:12px;border-radius:14px;border:2px solid var(--accent);background:var(--surface)}.inic h2{margin:0 0 4px;font-size:18px}.inir{display:flex;gap:8px;margin:8px 0}.inir input{flex:1;min-height:44px;min-width:0}.inic .btn{min-height:44px}
+.cmods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cm{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.cm.adv{color:var(--good)}.cm.dis{color:var(--bad)}.csum{font-size:16px;margin:4px 0 8px}li.on{font-weight:700}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}.rxfold{margin-top:14px}.rxfold>.btn{min-height:44px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:12px;color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec{margin-top:6px}.fsec>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary h2{margin:12px 0 6px;flex:1}.fsec>summary h2::after{content:"▸";margin-left:8px;color:var(--muted)}.fsec[open]>summary h2::after{content:"▾"}
@@ -381,7 +382,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:01";
+const APP_VERSION="2026-11-30 22:11";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1323,11 +1324,11 @@ const rxNow=c=>nowL(c,"reaccion").filter(([a])=>nowOk(a)).length+(S.turn.sr>0?SP
 function nowGroup(c,cost,id,title,nt){const L=nowL(c,cost);
   if(nt){if(!TALL||!L.length)return"";return`<section ${id?`id="${id}"`:""}><h2>${title}</h2><div class="list">${L.map(([a,i])=>`<div class="nowoff">${actBtn(a,i)}<small class="why">${tx("No es tu turno","It's not your turn")}</small></div>`).join("")}</div></section>`}
   const ok=L.filter(([a])=>nowOk(a)),off=L.filter(([a])=>!nowOk(a));let sp="";
-  if(cost==="reaccion"){const SP=SPECIALS.filter(s=>!hid("r:"+s.id)),f=s=>S.sr[s.id]>0&&S.turn.sr>0;
+  if(cost==="reaccion"){const SP=SPECIALS.filter(s=>!hid("r:"+s.id)),f=s=>S.sr[s.id]>0&&S.turn.sr>0&&!noActBy();
     sp=[...SP.filter(f),...(TALL?SP.filter(s=>!f(s)):[])].map(s=>{let big="";if(s.kind==="attack"){const st=wStats(wOf(c,s));big=`${sgn(st.hit)}<small>${wOf(c,s).dice}${sgn(st.mod)}</small>`}
       if(s.kind==="reduce")big=`−1d10+${c.level}<small>${tx("daño","damage")}</small>`;if(s.kind==="flash")big=`${sgn(sv(c,"DES"))}<small>${tx("salv. DES","DEX save")}</small>`;
       const b=`<button class="act" data-sr="${s.id}" ${!f(s)?'aria-disabled="true"':""}><span class="n">${s.name}</span><span class="big">${big}</span><span class="d">${ctrHtml(S.sr[s.id],c.prof,"short")} ${s.note}</span></button>`;
-      return f(s)?b:`<div class="nowoff">${b}<small class="why">${S.turn.sr<=0?SRW_():tx("Sin usos: vuelven con un descanso corto","No uses left: they come back with a short rest")}</small></div>`}).join("");
+      return f(s)?b:`<div class="nowoff">${b}<small class="why">${noActBy()?noActW("reaccion"):S.turn.sr<=0?SRW_():tx("Sin usos: vuelven con un descanso corto","No uses left: they come back with a short rest")}</small></div>`}).join("");
     if(sp)sp=`<div id="sec-especial" class="nowsp"><h3>${tx("Reacciones especiales","Special Reactions")} <small>${tx(`2 por ronda · ${c.prof} usos c/u por descanso corto`,`2 per round · ${c.prof} uses each per short rest`)}</small></h3><div class="list">${sp}</div></div>`}
   const cards=ok.map(([a,i])=>actBtn(a,i)).join("")+(TALL?off.map(([a,i])=>`<div class="nowoff">${actBtn(a,i)}<small class="why">${nowWhy(c,a)}</small></div>`).join(""):"");
   if(!cards&&!sp&&!(TALL&&L.length))return off.length?`<section ${id?`id="${id}"`:""}><h2>${title}</h2><p class="note">${tx(`Nada disponible ahora (${off.length} con Ver todo)`,`Nothing available right now (${off.length} with See all)`)}</p></section>`:"";
@@ -1495,7 +1496,7 @@ function render(){
 const formShows=(c,a)=>{if(a.needW&&!(c===C()&&hasW(a.needW)))return false;const f=formOf(c);return a.form?S.form===a.form&&(!a.opt||S.formOpts.includes(a.opt)):!(f&&f.hideAttacks&&a.kind==="attack")};
 /* on: el efecto está activo (tocar lo termina) · out: no se puede usar ahora (sin usos, ya usado, requisito) */
 function actState(a){return{
-  eco:a.kind!=="info"&&!(a.kind==="frenzy"&&S.frenzy)&&econWarn(a.cost),
+  eco:a.kind!=="info"&&!(a.kind==="frenzy"&&S.frenzy)&&(noActW(a.cost)||econWarn(a.cost)),
   out:!!euWhy(C(),a)||a.res&&S.res[a.res]<=0&&a.kind!=="info"&&!(a.kind==="haki"&&S.hard>0)||a.inv&&invQ(a.inv)<=0||a.once&&S.used[a.once]||a.perTurn&&S.turn[a.perTurn]||a.kind==="stay1"&&S.hp>0||a.needs&&!S.turn[a.needs]||a.kind==="form"&&(S.sea||S.form&&S.form!==a.form),
   on:a.kind==="haki"&&S.hard>0||a.kind==="frenzy"&&S.frenzy||a.kind==="transform"&&S.trans||a.kind==="toggle"&&S.turn[a.flag]||a.kind==="form"&&S.form===a.form}}
 function actBtn(a,i){
@@ -1755,7 +1756,9 @@ function useTech(id,n,opt={}){const c=C(),f=c.fruit,t=f.tech.find(x=>x.id===id);
   useFx("f:"+id,opt.dmg?{...t,dmg:opt.dmg}:t,n,src,opt)}
 const concOf=(c,id)=>id.startsWith("f:")?c.fruit.tech.find(t=>"f:"+t.id===id):SPELLS[id];
 /* Resuelve un conjuro o técnica: paga (espacio o cargas), concentración compartida, ataque o CD, daño o curación con escalado */
-function useFx(id,s,lvl,src,opt={}){
+function useFx(id,s,lvl,src,opt={}){const e=opt.rep&&s.rep&&s.rep.fx?{l:s.l,...s.rep.fx}:s;if(!e.atk&&!e.hits)return useFx0(id,s,lvl,src,opt);
+  const m0=mode,o=atkMods();CNOTE=modsHtml(o);mode=mixMode(mode,o.adv.length>0,o.dis.length>0);try{return useFx0(id,s,lvl,src,opt)}finally{mode=m0;CNOTE=""}}
+function useFx0(id,s,lvl,src,opt={}){
   const c=C(),e=opt.rep&&s.rep&&s.rep.fx?{l:s.l,...s.rep.fx}:s,tips=[],boxes=[];
   let warn=opt.noEcon?"":spend(opt.rep?s.rep.c:s.c),crit=false,dmgBox=-1,dexpr="",html="";
   if(!opt.rep){
@@ -1853,7 +1856,7 @@ function show(t){let y=null;
     else if(tKey(T)!==k){STK.push(navSnap());if(STK.length>STK_MAX)STK.shift()}}
   else if(RESTORED===T&&T.sheet)STK.push(navSnap()); // el flujo ya volvió a su inicio: el resultado va encima
   else{const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop()}
-  T=t;if(t.d20!=null&&t.raw==null&&!t.p)t.raw=lastD20;drawTray();$("scrim").hidden=!t.sheet;if(t.sheet&&$("rcard"))$("rcard").hidden=true;$("tray").classList.remove("hide");if(y!=null)$("tray").scrollTop=y;navLater()}
+  if(CNOTE){t.cmods=CNOTE;CNOTE=""}T=t;if(t.d20!=null&&t.raw==null&&!t.p)t.raw=lastD20;drawTray();$("scrim").hidden=!t.sheet;if(t.sheet&&$("rcard"))$("rcard").hidden=true;$("tray").classList.remove("hide");if(y!=null)$("tray").scrollTop=y;navLater()}
 const boxesHtml=t=>(t.boxes||[]).map(b=>`<div class="box ${b.cls||""}"><small>${b.l}</small><b${typeof b.v==="string"&&b.v.length>8?' class="rc"':""}>${b.v}</b><span>${b.s||""}</span></div>`).join("");
 const DRAGON_TY=["contundente","fuego","frío","rayo"];
 function drawTray(){
@@ -1885,7 +1888,7 @@ function drawTray(){
   if(t.atkRoll||t.dmgBox>=0)(c.extras||[]).forEach(x=>{if(t["xu_"+x.id])return;const used=S.turn.xu.split(",").includes(x.id);
     acts+=`<button class="btn" data-do="xtra" data-x="${x.id}" ${used?"disabled":""}>+${x.dice} ${x.name}${used?USED_():""}</button>`});
   $("trayin").innerHTML=`<div class="grab" aria-hidden="true"></div>${navbHtml()}<div class="top"><div class="title">${t.title}</div><button class="x" data-do="close" aria-label="${STK.length?tx("Cerrar todo","Close all"):tx("Cerrar","Close")}">✕</button></div>
-   ${t.warn?`<div class="warn">${t.warn}</div>`:""}
+   ${t.warn?`<div class="warn">${t.warn}</div>`:""}${t.cmods||""}
    ${t.boxes&&t.boxes.length?`<div class="res" id="trayres">${boxesHtml(t)}</div>`:""}
    ${t.p&&t.d20!=null?`<div class="hp d20in"><label for="in-d20">${tx("Si quieres, anota el d20 natural","Optionally, enter the natural d20")}</label><input class="hpin" id="in-d20" type="number" inputmode="numeric" min="1" max="20" value="${t.nat??""}" placeholder="d20"></div>`:""}
    ${Object.entries(t.apply||{}).map(([k,a])=>`<div class="hp"><input class="hpin" id="in-${k}" type="number" inputmode="numeric" placeholder="total" aria-label="${a.label}"><button class="btn primary" data-do="apply" data-k="${k}">${a.label}</button></div>`).join("")}
@@ -1911,6 +1914,39 @@ const econWarn=cost=>cost==="accion"&&S.turn.a<=0&&S.turn.atk<=0?tx("Ya usaste t
 const SRW_=()=>tx("Ya usaste tus 2 reacciones especiales esta ronda.","You already used your 2 special reactions this round.");
 /* Usar apagado si ya gastaste esa parte del turno; "Usar de todas formas" (excepción del DM) vuelve a abrir la ficha con FORCE */
 let FORCE=false;
+/* ===================== ESTADOS QUE SE EXPLICAN SOLOS (CONDITION_RULES y CONDITION_EXH de explicaciones.js) =====================
+   condFx: tus estados con sus efectos (el agotamiento suma los de cada nivel). Los ataques, salvaciones y pruebas muestran la ventaja o desventaja con los motivos (CNOTE → t.cmods);
+   las tarjetas que no puedes usar dicen "Incapacitado: no puedes actuar"; el ataque del DM dice si te atacan con ventaja */
+const CR_=typeof CONDITION_RULES!=="undefined"?CONDITION_RULES:{},CRX_=typeof CONDITION_EXH!=="undefined"?CONDITION_EXH:[];
+function condFx(){const L=S.conds.filter(x=>CR_[x]).map(x=>({n:condT(x)+(CR_[x].fx.sight?tx(" (si ves la fuente)"," (if you see the source)"):""),k:x,fx:CR_[x].fx}));
+  if(S.exh>0){const fx={};CRX_.slice(0,S.exh).forEach(e=>{for(const [k,v] of Object.entries(e.fx))fx[k]=Array.isArray(v)?[...(fx[k]||[]),...v]:v});L.push({n:tx(`Agotamiento ${S.exh}`,`Exhaustion ${S.exh}`),k:"exh",fx})}return L}
+const cfN=f=>condFx().filter(x=>f(x.fx)).map(x=>x.n);
+const atkMods=()=>({adv:cfN(f=>f.atkAdv),dis:cfN(f=>f.atkDis)});
+/* rng: el ataque contra ti es a distancia (true) o cuerpo a cuerpo a 5 pies (false) */
+const vsMods=rng=>({adv:cfN(f=>f.vsAdv||!rng&&f.vsMeleeAdv),dis:cfN(f=>f.vsDis||rng&&f.vsRangedDis),crit:rng?[]:cfN(f=>f.critMelee)});
+const svMods=ab=>({fail:cfN(f=>(f.failSv||[]).includes(ab)),dis:cfN(f=>(f.svDis||[]).some(x=>x==="*"||x===ab))});
+const chkMods=()=>({dis:cfN(f=>f.chkDis)});
+const noActBy=()=>cfN(f=>f.noAct)[0]||"";
+const noActW=cost=>["accion","adicional","reaccion"].includes(cost)&&noActBy()?tx(`${noActBy()}: no puedes actuar`,`${noActBy()}: you can't act`):"";
+const mixMode=(m,a,d)=>{const A=m==="ventaja"||!!a,D=m==="desventaja"||!!d;return A&&D?"normal":A?"ventaja":D?"desventaja":"normal"};
+function modsHtml(o){const p=[],a=o.adv||[],d=o.dis||[];
+  if((o.fail||[]).length)p.push(`<span class="cm dis">${tx("Fallas automáticamente","You fail automatically")} (${o.fail.join(", ")})</span>`);
+  if(a.length)p.push(`<span class="cm adv">${tx("Ventaja","Advantage")}: ${a.join(", ")}</span>`);
+  if(d.length)p.push(`<span class="cm dis">${tx("Desventaja","Disadvantage")}: ${d.join(", ")}</span>`);
+  if(a.length&&d.length)p.push(`<span class="cm">${tx("Se anulan: tiras normal","They cancel out: roll normally")}</span>`);
+  return p.length?`<div class="cmods">${p.join("")}</div>`:""}
+let CNOTE=""; // motivos de ventaja o desventaja para la próxima bandeja (los toma show)
+function vsHtml(x){const o=vsMods(x.ranged),L=[];
+  if(o.adv.length)L.push(tx(`Te atacan con ventaja: estás ${o.adv.join(", ")}`,`They attack you with advantage: you're ${o.adv.join(", ")}`));
+  if(o.dis.length)L.push(tx(`Te atacan con desventaja: estás ${o.dis.join(", ")}`,`They attack you with disadvantage: you're ${o.dis.join(", ")}`));
+  if(o.crit.length)L.push(tx(`Si te acierta a 5 pies es crítico (${o.crit.join(", ")})`,`If it hits you within 5 ft it's a critical (${o.crit.join(", ")})`));
+  return L.length?`<div class="cmods">${L.map(l=>`<span class="cm dis">${l}</span>`).join("")}</div>`:""}
+/* Ficha de un estado: resumen, cómo se termina y su botón (Levantarme) */
+function condSheet(x){const ex=x==="exh",r=!ex&&CR_[x],on=ex?S.exh>0:S.conds.includes(x);
+  show({title:ex?tx(`Agotamiento ${S.exh}`,`Exhaustion ${S.exh}`):condT(x),sheet:true,
+    html:`${ex?`<ul class="note">${CRX_.map((e,i)=>`<li${i<S.exh?' class="on"':""}>${tx(`Nivel ${i+1}`,`Level ${i+1}`)}: ${tl(e.sum)}</li>`).join("")}</ul>`:`<p class="csum">${tl(r.sum)}</p>`}
+      <p class="note"><b>${tx("Cómo se termina","How it ends")}:</b> ${ex?tx("Un descanso largo lo baja en 1.","A long rest lowers it by 1."):tl(r.end)}</p>
+      <div class="trayact">${on&&r&&r.act==="stand"?`<button class="btn primary big" data-do="stand">${tx("Levantarme","Stand up")}</button>`:""}${on?`<button class="btn" data-do="conds">${tx("Quitar o cambiar estados","Remove or change conditions")}</button>`:""}<button class="btn" data-do="condx" data-k="${ex?"exh":"cond:"+x}">${tx("Explicación detallada","Detailed explanation")}</button></div>`})}
 const ecoOff=w=>!!w&&!FORCE;
 const forceLink=w=>ecoOff(w)?`<button class="linkbtn" data-do="force">${tx("Usar de todas formas","Use it anyway")}</button>`:"";
 const useEco=(attr,off,w,l)=>useBtn(attr,off||ecoOff(w),l)+(off?"":forceLink(w));
@@ -2272,7 +2308,7 @@ function weaponAttack(w,title,warn,tip,o={}){
   if(S.advNext){adv=true;S.advNext=false} // Paso de nube: ventaja en el siguiente ataque, aunque sea en otro turno
   /* Ventaja que se gasta en el siguiente ataque que califica (Puntería firme; Vista lejana solo a distancia) */
   const nx=c.actions.find(a=>a.advNext&&S.turn[a.flag]&&(!a.ranged||w.ranged));if(nx){adv=true;S.turn[nx.flag]=false}
-  const A=mode==="ventaja"||adv,D=mode==="desventaja"||o.dis;mode=A&&D?"normal":A?"ventaja":D?"desventaja":"normal";
+  const cmd=atkMods();CNOTE=modsHtml(cmd);const A=mode==="ventaja"||adv||cmd.adv.length>0,D=mode==="desventaja"||o.dis||cmd.dis.length>0;mode=A&&D?"normal":A?"ventaja":D?"desventaja":"normal";
   /* Impacto calculado: primer ataque con esa arma en un turno sin moverse */
   const sb=w.still&&S.turn.still&&!S.turn.stillUsed?w.still:null;if(sb)S.turn.stillUsed=true;
   const em=mode;
@@ -2636,7 +2672,7 @@ function hpOpen(k,who,hit=null){const c=C(),cp=who==="comp"&&c.companion,nm=cp?c
   hpCalc();$("hpn").focus()}
 function hitHtml(c,who,x){return`<p class="note"><b>${x.src||tx("Golpe del DM","Hit from the DM")}</b>${x.crit?tx(" · crítico"," · critical"):""} · ${x.n} ${x.ty?dmgT(x.ty):""}</p>${x.ab?`<p class="note"><b>${SVT_(x.ab)} ${tx("CD","DC")} ${x.dc}</b>${who!=="comp"?` · ${tx("tira","roll")} 1d20 ${sgnS(sv(c,x.ab))}`:""}${x.half?tx(" · mitad si superas"," · half on a success"):tx(" · nada si superas"," · nothing on a success")}${x.sea?tx(" · si fallas, kairoseki"," · on a failure, seastone"):""}</p>
     <div class="trayact"><button class="btn big" data-hsv="ok" aria-pressed="false">${tx("Superé","I succeeded")}</button><button class="btn big" data-hsv="ko" aria-pressed="false">${tx("Fallé","I failed")}</button>${!phys()&&who!=="comp"?`<button class="btn" data-hsv="roll">${tx("Tirar","Roll")} (${sgn(sv(c,x.ab))})</button>`:""}</div>`:""}
-    ${x.energy?`<p class="note">${tx("Efecto de energía (haz, rayo, láser o fuego)","Energy effect (beam, lightning, laser or fire)")}</p>`:""}<div id="hrx"></div>`}
+    ${x.ab&&who!=="comp"?modsHtml(svMods(x.ab)):""}${x.energy?`<p class="note">${tx("Efecto de energía (haz, rayo, láser o fuego)","Energy effect (beam, lightning, laser or fire)")}</p>`:""}<div id="hrx"></div>`}
 /* Reacciones antes del daño de un golpe del DM: energía (Bloqueo de energía, después de la mitad y antes de las resistencias) y la ayuda de un aliado (Predecir el resultado) */
 function hitRx(){const h=T&&T.hp,el=$("hrx");if(!h||!h.hit||!el||(document.activeElement||{}).id==="henn")return;const c=C(),x=h.hit,L=[];
   if(h.who!=="comp"&&x.energy&&(!x.ab||h.sv)){for(const r of reactionsFor(c,"energy")){const on=h.en&&h.en.i===r.i;
@@ -2866,7 +2902,7 @@ function atkShow(c,x){const pet=x.pet&&c.companion,ac0=pet?c.companion.ac:acOf(c
       <div class="trayact">${ctr?`<button class="btn primary" data-do="atkctr">${SPECIALS.find(s=>s.id==="contra").name} · ${tx(`te quedan ${S.sr.contra}`,`${S.sr.contra} left`)}</button>`:""}<button class="btn ${ctr?"":"primary"} big" data-do="atkok">${tx("Listo","Done")}</button></div>`;
   const t={title:tx(`Ataque${x.src?": "+esc(x.src):""}`,`Attack${x.src?": "+esc(x.src):""}`),sheet:true,atk:x,
     boxes:[{l:tx("Su ataque","Their attack"),v:x.total,s:x.nat?`d20 ${x.nat}`:""},{l:pet?tx(`CA de ${nm}`,`${nm}'s AC`):tx("Tu CA ahora","Your AC now"),v:ac,s:x.bon?`${ac0} ${sgnS(x.bon)}`:"",cls:r==="hit"?"":"crit"}],
-    html:`${res}<div class="trayact"><span class="note">${tx("Bono temporal a la CA (Escudo de fe, cobertura, una reacción)","Temporary AC bonus (Shield of Faith, cover, a reaction)")}: <b>${sgnS(x.bon)}</b></span>
+    html:`${pet?"":vsHtml(x)}${res}<div class="trayact"><span class="note">${tx("Bono temporal a la CA (Escudo de fe, cobertura, una reacción)","Temporary AC bonus (Shield of Faith, cover, a reaction)")}: <b>${sgnS(x.bon)}</b></span>
       <button class="btn" data-do="atkbon" data-v="-1" aria-label="${tx("Bajar el bono de CA","Lower the AC bonus")}">−1</button><button class="btn" data-do="atkbon" data-v="1" aria-label="${tx("Subir el bono de CA","Raise the AC bonus")}">+1</button></div>
       <div class="trayact"><button class="btn" data-do="atkvoid">${tx("El DM se equivocó","The DM made a mistake")}</button></div>${left?`<p class="note">${tx(`Después vienen ${left} ataques más`,`${left} more attacks come after this one`)}</p>`:""}`,
     tip:r==="hit"?tx("Al recibir el daño se aplican tus resistencias y luego eliges tus reacciones (Esquiva asombrosa, Bloquear golpe, Paso relámpago…) antes de confirmar.","Taking the damage applies your resistances; then you pick your reactions (Uncanny Dodge, Parry Blow, Flash Step…) before confirming."):""};
@@ -3361,13 +3397,13 @@ document.addEventListener("click",e=>{
   if(uk&&(ds.peek!==undefined||el.classList.contains("act")&&(el.getAttribute("aria-disabled")==="true"||!quickOk(c,uk,ds[uk])))){armed=null;openSheet(uk,ds[uk]);return}
   if(ds.act!==undefined){armed=null;if(c.actions[+ds.act].kind==="info"){openSheet("act",ds.act);return}doAct(+ds.act);return}
   if(ds.sr){armed=null;doSpecial(ds.sr);return}
-  if(ds.skill&&phys()){const sk=SKILLS.find(s=>s[0]===ds.skill),v=skillBonus(c,sk[0]),sn=tx(sk[1],sk[2]);
-    show({title:`${sn} (${abT(sk[3])})`,d20:0,boxes:[d20Box(tx("Prueba","Check"),v,mode)],p:{mod:v,dmg:[],fmt:tot=>`${sn}: ${tot}`}});log(sn);T.logLine=S.log[0];save();return}
-  if(ds.save&&phys()){const v=sv(c,ds.save);
-    show({title:SVT_(ds.save),d20:0,boxes:[d20Box(tx("Salvación","Saving throw"),v,mode)],p:{mod:v,dmg:[],fmt:tot=>`${SVT_(ds.save)}: ${tot}`}});log(SVT_(ds.save));T.logLine=S.log[0];save();return}
-  if(ds.skill){const sk=SKILLS.find(s=>s[0]===ds.skill),v=skillBonus(c,sk[0]),r=d20(),sn=tx(sk[1],sk[2]);
+  if(ds.skill&&phys()){const sk=SKILLS.find(s=>s[0]===ds.skill),v=skillBonus(c,sk[0]),sn=tx(sk[1],sk[2]),km=chkMods();CNOTE=modsHtml(km);
+    show({title:`${sn} (${abT(sk[3])})`,d20:0,boxes:[d20Box(tx("Prueba","Check"),v,mixMode(mode,false,km.dis.length))],p:{mod:v,dmg:[],fmt:tot=>`${sn}: ${tot}`}});log(sn);T.logLine=S.log[0];save();return}
+  if(ds.save&&phys()){const v=sv(c,ds.save),sm=svMods(ds.save);CNOTE=modsHtml(sm);
+    show({title:SVT_(ds.save),d20:0,boxes:[d20Box(tx("Salvación","Saving throw"),v,mixMode(mode,false,sm.dis.length))],p:{mod:v,dmg:[],fmt:tot=>`${SVT_(ds.save)}: ${tot}`}});log(SVT_(ds.save));T.logLine=S.log[0];save();return}
+  if(ds.skill){const sk=SKILLS.find(s=>s[0]===ds.skill),v=skillBonus(c,sk[0]),km=chkMods(),m0=mode;mode=mixMode(mode,false,km.dis.length);const r=d20(),sn=tx(sk[1],sk[2]);mode=m0;CNOTE=modsHtml(km);
     show({title:`${sn} (${abT(sk[3])})`,d20:0,boxes:[{l:tx("Resultado","Result"),v:r.v+v,s:`d20 ${r.txt} ${sgn(v)}`,cls:r.v===20?"crit":r.v===1?"fail":""}]});log(`${sn}: ${r.v+v}`);save();return}
-  if(ds.save){const v=sv(c,ds.save),r=d20();show({title:SVT_(ds.save),d20:0,boxes:[{l:tx("Resultado","Result"),v:r.v+v,s:`d20 ${r.txt} ${sgn(v)}`,cls:r.v===20?"crit":r.v===1?"fail":""}]});log(`${SVT_(ds.save)}: ${r.v+v}`);save();return}
+  if(ds.save){const v=sv(c,ds.save),sm=svMods(ds.save),m0=mode;mode=mixMode(mode,false,sm.dis.length);const r=d20();mode=m0;CNOTE=modsHtml(sm);show({title:SVT_(ds.save),d20:0,boxes:[{l:tx("Resultado","Result"),v:r.v+v,s:`d20 ${r.txt} ${sgn(v)}`,cls:r.v===20?"crit":r.v===1?"fail":""}]});log(`${SVT_(ds.save)}: ${r.v+v}`);save();return}
   if(ds.exh){S.exh=Math.min(6,Math.max(0,S.exh+(+ds.exh)));save();render();if(T&&T.conds)condsOpen();return}
   if(ds.cond){S.conds=S.conds.includes(ds.cond)?S.conds.filter(x=>x!==ds.cond):[...S.conds,ds.cond];save();render();if(T&&T.conds)condsOpen();return}
   if(ds.res){const j=+ds.j;S.res[ds.res]=j<S.res[ds.res]?j:j+1;save();render();if(T&&T.reopen&&!$("tray").classList.contains("hide"))T.reopen();return}
@@ -3386,6 +3422,7 @@ document.addEventListener("click",e=>{
   if(ds.tour){tourShow(ds.tour==="next"?TOURI+1:-1);return}
   if(ds.sq!==undefined){SQ=ds.sq;render();const i=$("srch");if(i)i.focus();return}
   if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
+  if(ds.x&&(ds.x==="exh"||ds.x.startsWith("cond:")&&CR_[ds.x.slice(5)])){condSheet(ds.x==="exh"?"exh":ds.x.slice(5));return}
   if(ds.x){explainStat(ds.x);return}
   if(ds.fx){fxOpen(ds.fx);return}
   if(ds.hbuy){hakiOpen(ds.hbuy);return}
@@ -3529,6 +3566,9 @@ document.addEventListener("click",e=>{
     S.inv.items=S.inv.items.filter(y=>y!==x);ilogAdd(tx(`Quitaste ${nmOf(x)} ×${x.q}`,`You removed ${nmOf(x)} ×${x.q}`));trayDone();save();render();return}
   if(act==="force"){FORCE=true;try{T.reopen()}finally{FORCE=false}return}
   if(act==="conds"){condsOpen();return}
+  if(act==="condx"){explainStat(ds.k);return}
+  if(act==="stand"){S.conds=S.conds.filter(x=>x!=="Derribado");log(tx("<b>Te levantaste</b>: gastaste la mitad de tu movimiento","<b>You stood up</b>: you used half your movement"));save();
+    show({title:tx("Te levantaste","You stood up"),tip:tx("Ya no estás Derribado. Gastaste la mitad de tu movimiento de este turno.","You're no longer Prone. You used half your movement this turn.")});render();return}
   if(act==="back"&&T&&T.back){T.back();return}
   if(act==="explain"){openSheet(ds.k,ds.v,true);return}
   if(act==="hexp"){hakiOpen(ds.id,true);return}

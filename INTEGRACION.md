@@ -25,7 +25,7 @@ No hay servidor propio, build ni dependencias: son páginas estáticas en GitHub
 | `conjuros.js` | Objeto global `SPELLS`: conjuros (mecánicas de 5e, resúmenes propios en español e inglés). Campos explicados al inicio del archivo. | Sí |
 | `haki.js` | Objeto global `HAKI`: 74 avances de Haki (color, rareza, nivel, requisitos, uso, resumen). Lo usa la tienda de prestigio. | Sí |
 | `progresion.js` | `PCLASS`, `PSUB`, `FEATS`, `PROG_NOTES`: progresión de clases y subclases hasta nivel 20, dotes y lo que no se pudo determinar. Lo usa la subida de nivel. | Sí |
-| `explicaciones.js` | Objeto global `EXPL`: explicaciones largas de estadísticas, estados y rasgos, en los dos idiomas. | Sí |
+| `explicaciones.js` | Objeto global `EXPL`: explicaciones largas de estadísticas, estados y rasgos, en los dos idiomas. También `CONDITION_RULES` (cada estado: `sum`, `dm`, `end`, `act` y sus efectos `fx` como datos) y `CONDITION_EXH` (agotamiento por nivel); lo cargan `index.html` y `dm.html`. | Sí |
 | `mesa.html` | Pantalla de mesa (solo lectura, para una tele o tableta en horizontal): orden de iniciativa, PV de los jugadores, franjas de estado de los enemigos, lo último del combate, reloj de turno y la crónica al terminar. Lee `combat/live` y `combat/chronicle`. | Sí |
 | `entregas.js` | `grantPatch`, `prestPatch`, `petPatch` y `petBest` (Fluffy se va o vuelve): arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usan `index.html` (Mesa) y `dm.html` (Recompensas). | Sí |
 | `sw.js` | Service worker: guarda las páginas para abrirlas sin conexión (ver 7, Despliegue). | Sí |
