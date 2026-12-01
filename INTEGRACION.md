@@ -745,6 +745,7 @@ service cloud.firestore {
 | `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
 | `mc:iniseen` | `index.html` | Último pedido de iniciativa avisado. |
 | `mc:jourseen` | `index.html` | Ids de la Bitácora ya vistos (punto rojo en Perfil). |
+| `mc:fs` | `index.html`, `dm.html` y `mesa.html` (compartida) | Tamaño de letra de este dispositivo: `1` Normal, `2` Grande, `3` Muy grande (`mesa.html` llega hasta Grande). No viaja a la nube. |
 | `mc:recapseen` | `index.html` | `at` de La sesión pasada ya mostrada. |
 | `mc:restseen` | `index.html` | Ids de descansos del DM ya aplicados (los últimos 20). |
 

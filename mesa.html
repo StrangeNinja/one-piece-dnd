@@ -32,8 +32,8 @@ body{margin:0}
 .lk::backdrop{background:var(--shadow)}
 .lk-in{padding:14px;display:flex;flex-direction:column}
 .lk-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lk-top b{font-family:var(--f-display);font-size:20px}
-.lk h3{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.lk-top b{font-family:var(--f-display);font-size:calc(20px*var(--fs,1))}
+.lk h3{font-size:calc(11.5px*var(--fs,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .lk-pal{display:flex;flex-direction:column;gap:6px}
 .lk-pal button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;text-align:left}
 .lk-pal button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -41,15 +41,15 @@ body{margin:0}
 .sw i{width:14px;height:22px}
 .sw i:nth-child(1){background:var(--bg)} .sw i:nth-child(2){background:var(--surface)} .sw i:nth-child(3){background:var(--accent)} .sw i:nth-child(4){background:var(--gold)}
 .lk-mode{display:grid;grid-template-columns:repeat(3,1fr);background:var(--chip);border-radius:10px;padding:3px}
-.lk-mode button{padding:8px 4px;border-radius:8px;font-size:14px;font-weight:700;color:var(--muted)}
+.lk-mode button{padding:8px 4px;border-radius:8px;font-size:calc(14px*var(--fs,1));font-weight:700;color:var(--muted)}
 .lk-mode button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
 .lk-mode.lk-two{grid-template-columns:1fr 1fr}
-.lk-ver{margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center}
+.lk-ver{margin:12px 0 0;font-size:calc(11px*var(--fs,1));color:var(--muted);text-align:center}
 .ico{width:20px;height:20px;display:block}
 /* ===== fin de paletas ===== */
 :root{--f-display:"Spectral SC", Georgia, "Times New Roman", serif;--f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(16px,1.6vw,26px);line-height:1.35;padding:max(12px,env(safe-area-inset-left,0px));min-height:100vh;font-variant-numeric:tabular-nums;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:calc(clamp(16px,1.6vw,26px)*var(--fs,1));line-height:1.35;padding:max(12px,env(safe-area-inset-left,0px));min-height:100vh;font-variant-numeric:tabular-nums;overflow-x:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .btn{padding:.45em .9em;border-radius:10px;background:var(--chip);font-weight:700;font-size:.8em;white-space:nowrap}
@@ -85,23 +85,30 @@ button{cursor:pointer;border:0;background:none}
 .cron{white-space:pre-wrap;font-size:1.15em;line-height:1.5;max-width:60em;margin:0 auto}
 .cron h2{font-family:var(--f-display);font-size:1.6em;color:var(--ink)}
 .empty{color:var(--muted);text-align:center;padding:3em 1em;font-size:1.2em}
-.gate{max-width:420px;margin:12vh auto 0;display:flex;flex-direction:column;gap:.7em;font-size:18px}
+.gate{max-width:420px;margin:12vh auto 0;display:flex;flex-direction:column;gap:.7em;font-size:calc(18px*var(--fs,1))}
 .gate input{padding:.6em .7em;border-radius:10px;border:1.5px solid var(--line);background:var(--surface)}
 .gate h1{font-family:var(--f-display);margin:0}
 .warn{color:var(--bad);font-weight:700}
 /* Aviso grande al cambiar de turno */
 .big{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:20}
-.big b{font-family:var(--f-display);font-size:clamp(40px,8vw,140px);color:var(--accent-ink);background:var(--accent);padding:.2em .6em;border-radius:24px;box-shadow:0 10px 40px var(--shadow);animation:pop 2.4s ease forwards}
+.big b{font-family:var(--f-display);font-size:calc(clamp(40px,8vw,140px)*var(--fs,1));color:var(--accent-ink);background:var(--accent);padding:.2em .6em;border-radius:24px;box-shadow:0 10px 40px var(--shadow);animation:pop 2.4s ease forwards}
 @keyframes pop{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.05);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.big b{animation:fade 2.4s linear forwards}.row.cur{transform:none}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:44";
+const APP_VERSION="2026-11-30 22:52";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
-  <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
+  <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
+/* Tamaño de letra (por dispositivo, mc:fs: 1 Normal, 2 Grande, 3 Muy grande; mesa.html solo hasta Grande con body[data-fsmax="2"]): --fs multiplica todos los font-size */
+const FS_K="mc:fs",FS_V={1:1,2:1.15,3:1.3};
+const fsMax=()=>document.body&&document.body.dataset.fsmax==="2"?2:3;
+function fsGet(){const v=+localStorage.getItem(FS_K);return FS_V[v]?v:1}
+function fsApply(){document.documentElement.style.setProperty("--fs",String(FS_V[Math.min(fsGet(),document.body?fsMax():3)]))}
+function fsSet(v){try{localStorage.setItem(FS_K,String(FS_V[v]?v:1))}catch(e){}fsApply();if(typeof onLook==="function")onLook()}
+fsApply();addEventListener("DOMContentLoaded",fsApply);
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -129,6 +136,7 @@ function drawLook(){const t=isDark()?"dark":"light",d=document.getElementById("l
   <p class="note" style="margin-top:6px">${look.dice==="fis"?tx("Tiras tus dados y la app te dice qué tirar. Puedes anotar el resultado.","You roll your own dice and the app tells you what to roll. You can enter the result."):tx("La app tira los dados por ti.","The app rolls the dice for you.")}</p>
   ${document.body.hasAttribute("data-quick")?`<h3>${tx("Uso rápido para ataques sin límite","Quick use for unlimited attacks")}</h3><div class="lk-mode lk-two">${[["1",tx("Activado","On")],["0",tx("Desactivado","Off")]].map(([k,n])=>`<button data-lkquick="${k}" aria-pressed="${look.quick===(k==="1")}">${n}</button>`).join("")}</div>
   <p class="note" style="margin-top:6px">${tx("Activado: armas, golpes sin arma y trucos se usan con un toque. Lo que tiene usos limitados siempre muestra antes su ficha.","On: weapons, unarmed strikes and cantrips are used with one tap. Anything with limited uses always shows its sheet first.")}</p>`:""}
+  <h3>${tx("Tamaño de letra","Text size")}</h3><div class="lk-mode${fsMax()===2?" lk-two":""}">${[[1,tx("Normal","Normal")],[2,tx("Grande","Large")],[3,tx("Muy grande","Extra large")]].slice(0,fsMax()).map(([k,n])=>`<button data-lkfs="${k}" aria-pressed="${Math.min(fsGet(),fsMax())===k}">${n}</button>`).join("")}</div>
   ${typeof lookExtra==="function"?lookExtra():""}
   <h3>Idioma / Language</h3><div class="lk-mode lk-two">${Object.entries(LANGS).map(([k,o])=>`<button data-lklang="${k}" lang="${k}" aria-pressed="${look.lang===k}">${n(o)}</button>`).join("")}</div>
   ${updHtml()}</div>`}
@@ -136,6 +144,7 @@ function openLook(){let d=document.getElementById("lk");
   if(!d){d=document.createElement("dialog");d.id="lk";d.className="lk";document.body.append(d);d.addEventListener("close",()=>navLater());
     d.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===d||(b&&b.dataset.lk==="close"))return d.close();if(!b)return;
       if(b.dataset.upd)return;
+      if(b.dataset.lkfs){fsSet(+b.dataset.lkfs);drawLook();d.querySelector(`[data-lkfs="${b.dataset.lkfs}"]`)?.focus();return}
       if(b.dataset.lkx!=null){if(typeof lookExtraClick==="function")lookExtraClick(b);drawLook();d.querySelector(`[data-lkx="${b.dataset.lkx}"]`)?.focus();return}
       const k=b.dataset.lkpal?"pal":b.dataset.lkmode?"mode":b.dataset.lklang?"lang":b.dataset.lkquick?"quick":"dice",val=b.dataset["lk"+k];
       setLook({...look,[k]:val});d.querySelector(`[data-lk${k}="${val}"]`)?.focus()})}
@@ -156,7 +165,7 @@ if(history.state&&history.state.mc){HSKIP=1;history.go(-history.state.mc)} // re
    solo recarga cuando se toca (nunca por sorpresa en medio de un turno). Sin conexión: ficha "Sin conexión: se guardará al volver" */
 let SWGO=false;
 function swBanner(w){let b=document.getElementById("swb");
-  if(!b){b=document.createElement("button");b.id="swb";b.type="button";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:40;padding:10px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font:700 14px var(--f-body,system-ui);box-shadow:0 4px 16px var(--shadow);max-width:calc(100vw - 32px)";document.body.append(b)}
+  if(!b){b=document.createElement("button");b.id="swb";b.type="button";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:40;padding:10px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font:700 calc(14px*var(--fs,1)) var(--f-body,system-ui);box-shadow:0 4px 16px var(--shadow);max-width:calc(100vw - 32px)";document.body.append(b)}
   b.textContent=tx("Hay una versión nueva · Actualizar","A new version is available · Update");b.onclick=()=>{SWGO=true;b.disabled=true;w.postMessage("skip")};b.hidden=false}
 function swInit(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(SWGO){SWGO=false;location.reload()}});
@@ -168,7 +177,7 @@ function swInit(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location
    y compara su APP_VERSION. La página puede definir updBusy() (pedir confirmación antes de recargar, como en tu turno) y updFlush() (subir lo pendiente) */
 let UPDB=false;
 function updToast(m){let t=document.getElementById("updt");
-  if(!t){t=document.createElement("div");t.id="updt";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 14px var(--f-body,system-ui);box-shadow:0 4px 16px var(--shadow);max-width:calc(100vw - 32px);text-align:center"}
+  if(!t){t=document.createElement("div");t.id="updt";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 calc(14px*var(--fs,1)) var(--f-body,system-ui);box-shadow:0 4px 16px var(--shadow);max-width:calc(100vw - 32px);text-align:center"}
   (lkOpen()?document.getElementById("lk"):document.body).append(t);t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},3500)}
 async function updReady(){if(typeof updBusy==="function"&&updBusy()&&!confirm(tx("¿Actualizar ahora? Se recargará la app","Update now? The app will reload")))return false;
   if(typeof updFlush==="function")try{updFlush()}catch(e){}
@@ -195,13 +204,13 @@ async function updReset(){if(!confirm(tx("¿Reiniciar la caché? Se borra la cop
   await new Promise(ok=>setTimeout(ok,600));location.reload()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-upd]");if(!b)return;if(b.dataset.upd==="reset")updReset();else updCheck(b)});
 function netChip(){let c=document.getElementById("offc");if(navigator.onLine){if(c)c.hidden=true;return}
-  if(!c){c=document.createElement("div");c.id="offc";c.setAttribute("role","status");c.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:5px 12px;border-radius:999px;background:var(--warn);color:var(--bg);font:700 12px var(--f-body,system-ui);pointer-events:none";document.body.append(c)}
+  if(!c){c=document.createElement("div");c.id="offc";c.setAttribute("role","status");c.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:5px 12px;border-radius:999px;background:var(--warn);color:var(--bg);font:700 calc(12px*var(--fs,1)) var(--f-body,system-ui);pointer-events:none";document.body.append(c)}
   c.textContent=tx("Sin conexión: se guardará al volver","Offline: it will be saved when you're back");c.hidden=false}
 addEventListener("load",()=>{swInit();netChip();document.querySelectorAll("[data-updbox]").forEach(e=>e.innerHTML=updHtml())});addEventListener("online",netChip);addEventListener("offline",netChip);
 addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){look=v;applyLook();if(typeof onLook==="function")onLook()}}});
 </script>
 </head>
-<body>
+<body data-fsmax="2">
 <main id="app" aria-live="polite"></main>
 <script>
 /* ===================== PANTALLA DE MESA (solo lectura) =====================
