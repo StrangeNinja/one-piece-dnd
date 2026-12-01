@@ -245,7 +245,7 @@ body.kb .tabbar{display:none}
 .tstat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.tstat .stat{min-width:56px;min-height:48px;justify-content:center}.tstat .tsub{flex:1 1 160px;font-size:13px;color:var(--muted)}
 .cchips,.rrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.econ.cond{border-color:var(--bad)}
 .hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:16px}
-.nowh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}.nowh h2{margin:0}
+.nowh{display:flex;justify-content:flex-end;margin-top:12px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:12px;color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec{margin-top:6px}.fsec>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary h2{margin:12px 0 6px;flex:1}.fsec>summary h2::after{content:"▸";margin-left:8px;color:var(--muted)}.fsec[open]>summary h2::after{content:"▾"}
 .srch{width:100%!important;text-align:left!important;font-size:17px!important;margin:6px 0 10px}.srl .act{text-align:left}
@@ -380,7 +380,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 21:32";
+const APP_VERSION="2026-11-30 21:39";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1373,7 +1373,7 @@ function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine
   h+=`<div class="adv" role="group" aria-label="${tx("Modo de tirada","Roll mode")}">${["normal","ventaja","desventaja"].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${{normal:"Normal",ventaja:tx("Ventaja","Advantage"),desventaja:tx("Desventaja","Disadvantage")}[m]}</button>`).join("")}</div>`;
 
 
-  h+=`<div class="nowh"><h2>${tx("¿Qué puedo hacer ahora?","What can I do now?")}</h2><button class="btn tgl" data-do="tall" aria-pressed="${TALL}">${tx("Ver todo","See all")}</button></div>`;
+  h+=`<div class="nowh"><button class="btn tgl" data-do="tall" aria-pressed="${TALL}">${tx("Ver todo","See all")}</button></div>`;
   h+=nowGroup(c,"accion","sec-accion",COST.accion)+nowGroup(c,"adicional","sec-adicional",COST.adicional)+nowGroup(c,"reaccion","sec-reaccion",COST.reaccion)+nowGroup(c,"gratis","",COST.gratis);
   if(c.caster)h+=spellSec(c);
   if(!CB){h+=`<section><h2>${tx("Descansos","Rests")}</h2><div class="row2">
@@ -1450,7 +1450,7 @@ var lgH=h}h+=lgH;
 var syH=h}h+=syH;
   return h}
 /* Recorrido de la primera vez (una vez por teléfono; Perfil lo repite) */
-const TOUR=[["turn",{es:"En Turno ves tus PV, tu turno y solo lo que puedes hacer ahora.",en:"In Turn you see your HP, your turn and only what you can do right now."}],["search",{es:"En Buscar encuentras cualquier acción, objeto, estado o regla de tu personaje.",en:"In Search you find any action, item, condition or rule of your character."}],
+const TOUR=[["turn",{es:"En Turno está todo lo que puedes usar en tu turno.",en:"Turn has everything you can use on your turn."}],["search",{es:"En Buscar encuentras cualquier acción, objeto, estado o regla de tu personaje.",en:"In Search you find any action, item, condition or rule of your character."}],
   ["bag",{es:"En Mochila llevas tu dinero, tus objetos y tus armas.",en:"In Bag you keep your money, your items and your weapons."}],["profile",{es:"En Perfil subes de nivel, ves tu prestigio y cambias los ajustes.",en:"In Profile you level up, see your prestige and change the settings."}]];
 let TOURI=-1,TOURAUTO=false;
 function tourShow(i){TOURI=i;let d=$("tour");if(i<0||i>=TOUR.length){if(d)d.hidden=true;TOURI=-1;store.set("mc:tour",1);navLater();return}
