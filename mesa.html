@@ -98,7 +98,10 @@ button{cursor:pointer;border:0;background:none}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 20:10";
+const APP_VERSION="2026-11-30 21:13";
+/* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
+const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
+  <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
 const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
@@ -113,7 +116,7 @@ const tx=(es,en)=>look.lang==="en"?en:es;
 const isDark=()=>look.mode==="night"||(look.mode==="auto"&&darkQ.matches);
 function applyLook(){const r=document.documentElement;r.dataset.pal=look.pal;r.dataset.theme=isDark()?"dark":"light";r.lang=look.lang;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(r).getPropertyValue("--bg").trim();
-  const d=document.getElementById("lk");if(d&&d.open)drawLook()}
+  const d=document.getElementById("lk");if(d&&d.open)drawLook();document.querySelectorAll("[data-updbox]").forEach(e=>e.innerHTML=updHtml())}
 /* fromCloud: el valor viene de Firebase, no hay que volver a subirlo */
 function setLook(v,fromCloud){v=okLook(v);if(!v||JSON.stringify(v)===JSON.stringify(look))return;look=v;
   try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}
@@ -128,10 +131,11 @@ function drawLook(){const t=isDark()?"dark":"light",d=document.getElementById("l
   <p class="note" style="margin-top:6px">${tx("Activado: armas, golpes sin arma y trucos se usan con un toque. Lo que tiene usos limitados siempre muestra antes su ficha.","On: weapons, unarmed strikes and cantrips are used with one tap. Anything with limited uses always shows its sheet first.")}</p>`:""}
   ${typeof lookExtra==="function"?lookExtra():""}
   <h3>Idioma / Language</h3><div class="lk-mode lk-two">${Object.entries(LANGS).map(([k,o])=>`<button data-lklang="${k}" lang="${k}" aria-pressed="${look.lang===k}">${n(o)}</button>`).join("")}</div>
-  <p class="lk-ver">${tx("Versión","Version")} ${APP_VERSION}</p></div>`}
+  ${updHtml()}</div>`}
 function openLook(){let d=document.getElementById("lk");
   if(!d){d=document.createElement("dialog");d.id="lk";d.className="lk";document.body.append(d);d.addEventListener("close",()=>navLater());
     d.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===d||(b&&b.dataset.lk==="close"))return d.close();if(!b)return;
+      if(b.dataset.upd)return;
       if(b.dataset.lkx!=null){if(typeof lookExtraClick==="function")lookExtraClick(b);drawLook();d.querySelector(`[data-lkx="${b.dataset.lkx}"]`)?.focus();return}
       const k=b.dataset.lkpal?"pal":b.dataset.lkmode?"mode":b.dataset.lklang?"lang":b.dataset.lkquick?"quick":"dice",val=b.dataset["lk"+k];
       setLook({...look,[k]:val});d.querySelector(`[data-lk${k}="${val}"]`)?.focus()})}
@@ -158,11 +162,42 @@ function swInit(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(SWGO){SWGO=false;location.reload()}});
   navigator.serviceWorker.register("sw.js").then(r=>{const ask=w=>{if(w&&navigator.serviceWorker.controller)swBanner(w)};ask(r.waiting);
     r.addEventListener("updatefound",()=>{const w=r.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")ask(w)})});
-    setInterval(()=>r.update().catch(()=>{}),30*60000)}).catch(()=>{})}
+    setInterval(()=>r.update().catch(()=>{}),30*60000);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
+/* Buscar actualización: registration.update(); si hay una versión esperando, skip y recarga al tomar el control; si no, baja esta página sin caché (cache: "reload")
+   y compara su APP_VERSION. La página puede definir updBusy() (pedir confirmación antes de recargar, como en tu turno) y updFlush() (subir lo pendiente) */
+let UPDB=false;
+function updToast(m){let t=document.getElementById("updt");
+  if(!t){t=document.createElement("div");t.id="updt";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 14px var(--f-body,system-ui);box-shadow:0 4px 16px var(--shadow);max-width:calc(100vw - 32px);text-align:center"}
+  (lkOpen()?document.getElementById("lk"):document.body).append(t);t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},3500)}
+async function updReady(){if(typeof updBusy==="function"&&updBusy()&&!confirm(tx("¿Actualizar ahora? Se recargará la app","Update now? The app will reload")))return false;
+  if(typeof updFlush==="function")try{updFlush()}catch(e){}
+  await new Promise(ok=>setTimeout(ok,600));return true}
+async function updCheck(b){if(UPDB)return;UPDB=true;if(b)b.disabled=true;
+  try{if(!navigator.onLine){updToast(tx("Sin conexión: inténtalo cuando vuelva internet","Offline: try again when you're back online"));return}
+    const sw=navigator.serviceWorker,r=sw&&/^https?:$/.test(location.protocol)?await sw.getRegistration().catch(()=>null):null;
+    if(r){await r.update().catch(()=>{});const i=r.installing;
+      if(i)await new Promise(ok=>{i.addEventListener("statechange",()=>{if(i.state!=="installing")ok()});setTimeout(ok,15000)})}
+    const w=r&&r.waiting;
+    if(w&&sw.controller){if(!await updReady())return;SWGO=true;w.postMessage("skip");setTimeout(()=>location.reload(),8000);return}
+    const f=await fetch(location.pathname,{cache:"reload"}).then(x=>x.ok?x.text():"").catch(()=>"");
+    await Promise.all([...document.scripts].filter(s=>s.src&&new URL(s.src).origin===location.origin).map(s=>fetch(s.src,{cache:"reload"}).catch(()=>{})));
+    const v=(f.match(/const APP_VERSION="([^"]*)"/)||[])[1];
+    if(v&&v!==APP_VERSION){if(await updReady())location.reload();return}
+    updToast(tx("Ya tienes la última versión","You already have the latest version"))
+  }finally{UPDB=false;if(b)b.disabled=false}}
+/* Reiniciar caché: quita el service worker de esta app y sus cachés ("mesa-"). Nunca toca localStorage ni Firestore (tus datos quedan) */
+async function updReset(){if(!confirm(tx("¿Reiniciar la caché? Se borra la copia guardada de la app y se recarga. Tus datos (personaje, ajustes y la nube) no se borran.","Reset the cache? The app's saved copy is deleted and it reloads. Your data (character, settings and the cloud) is not deleted.")))return;
+  if(typeof updFlush==="function")try{updFlush()}catch(e){}
+  const base=new URL("./",location.href).href;
+  try{const sw=navigator.serviceWorker;if(sw)for(const r of await sw.getRegistrations())if(r.scope.startsWith(base))await r.unregister()}catch(e){}
+  try{if(window.caches)for(const k of await caches.keys())if(k.startsWith("mesa-"))await caches.delete(k)}catch(e){}
+  await new Promise(ok=>setTimeout(ok,600));location.reload()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-upd]");if(!b)return;if(b.dataset.upd==="reset")updReset();else updCheck(b)});
 function netChip(){let c=document.getElementById("offc");if(navigator.onLine){if(c)c.hidden=true;return}
   if(!c){c=document.createElement("div");c.id="offc";c.setAttribute("role","status");c.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:5px 12px;border-radius:999px;background:var(--warn);color:var(--bg);font:700 12px var(--f-body,system-ui);pointer-events:none";document.body.append(c)}
   c.textContent=tx("Sin conexión: se guardará al volver","Offline: it will be saved when you're back");c.hidden=false}
-addEventListener("load",()=>{swInit();netChip()});addEventListener("online",netChip);addEventListener("offline",netChip);
+addEventListener("load",()=>{swInit();netChip();document.querySelectorAll("[data-updbox]").forEach(e=>e.innerHTML=updHtml())});addEventListener("online",netChip);addEventListener("offline",netChip);
 addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){look=v;applyLook();if(typeof onLook==="function")onLook()}}});
 </script>
 </head>
