@@ -197,7 +197,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:11";
+const APP_VERSION="2026-11-30 22:19";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -536,6 +536,19 @@ function petGo(){const gone=!petGone(),z=$("pet-z")&&$("pet-z").checked,{patch}=
   LIVE.prog.sungsopp={...(LIVE.prog.sungsopp||{}),pet:patch.pet,grants:patch.grants};S.petGone=gone;
   if(z){petBest(BEST,gone);saveBest()}petOut();panClose();save();render();
   dmToast("h",gone?tx("Fluffy se fue con su dueño · Sungsopp recibe Fama","Fluffy left with its owner · Sungsopp receives Fame"):tx("Fluffy vuelve a la tripulación","Fluffy rejoins the crew"))}
+/* ===== Descansos para todos: progress/{p}.rest = {id, kind, at, me, pet} (me: el personaje, pet: Fluffy). Cada teléfono lo aplica una vez y responde state.restAck = id ===== */
+const capN=k=>k[0].toUpperCase()+k.slice(1);
+const restHtml=()=>{const P=PANEL;return panTop(P.kind==="long"?tx("Descanso largo para todos","Long rest for everyone"):tx("Descanso corto para todos","Short rest for everyone"))
+  +`<p class="note">${P.kind==="long"?tx("Cada teléfono recupera PV, usos, cargas, espacios y reacciones especiales, como con su propio botón.","Each phone recovers HP, uses, charges, slots and special reactions, just like its own button."):tx("Cada teléfono recupera lo de descanso corto y pregunta cuántos dados de golpe gasta.","Each phone recovers short-rest features and asks how many Hit Dice to spend.")}</p>
+  <div class="list">${CHAR_KEYS.map(k=>`<label class="ck"><input type="checkbox" data-rk="${k}" ${P.who[k]!==false?"checked":""}>${capN(k)}</label>`).join("")}${petGone()?"":`<label class="ck"><input type="checkbox" data-rk="pet" ${P.who.pet!==false?"checked":""}>Fluffy</label>`}</div>
+  <div class="row"><button class="btn primary big" data-pan="restgo">${tx("Confirmar","Confirm")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`};
+function restGo(){const P=PANEL,on=k=>{const i=document.querySelector(`[data-rk="${k}"]`);return!!i&&i.checked},pet=!petGone()&&on("pet");
+  if(!fb||!isDM){noDm();return}const id="r"+nid(),at=Date.now(),who=[];
+  for(const k of CHAR_KEYS){const me=on(k),pp=k==="sungsopp"&&pet;if(!me&&!pp)continue;if(progMerge(k,{rest:{id,kind:P.kind,at,me,pet:k==="sungsopp"?pet:false}}))who.push(k)}
+  S.lastRest={id,kind:P.kind,at,who};panClose();save();render();
+  dmToast("h",(P.kind==="long"?tx("Descanso largo enviado: ","Long rest sent: "):tx("Descanso corto enviado: ","Short rest sent: "))+who.map(capN).join(", "))}
+function restLine(){const R=S.lastRest;if(!R||Date.now()-R.at>432e5||!R.who.length)return"";
+  return`<div class="advt"><b>${R.kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest")}</b>${R.who.map(k=>{const ok=(LIVE.state[k]||{}).restAck===R.id;return`<span class="tag ${ok?"live":""}">${capN(k)} · ${ok?tx("Descansado ✓","Rested ✓"):tx("pendiente","pending")}</span>`}).join("")}</div>`}
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -550,6 +563,7 @@ function render(){navLater();
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
+   +`<button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
    +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
    +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
    +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`;
@@ -891,7 +905,7 @@ function panOpen(p){PANEL=p;let d=$("pan");
   if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
-function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml}[PANEL.k]()}</div>`)}
+function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml}[PANEL.k]()}</div>`)}
 const panTop=t=>`<div class="lk-top"><b>${t}</b><button class="btn" data-pan="close">${tx("Cerrar","Close")}</button></div>`;
 const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${DMG.map(t=>`<option value="${t}" ${t===v?"selected":""}>${tyT(t)[0].toUpperCase()+tyT(t).slice(1)}</option>`).join("")}</select>`;
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
@@ -1433,6 +1447,7 @@ function bestClick(d,find){
       bOpen=ED.id;saveBest();panClose();render();return true}
     if(a==="aoego"){aoeGo();return true}
     if(a==="petgo"){petGo();return true}
+    if(a==="restgo"){restGo();return true}
     if(a==="rqgo"){rqGo();return true}
     if(a==="akgo"){akGo();return true}
     if(a==="akadd"){const q=PANEL.q,l=q[q.length-1];q.push(akItem(l.cx,l.tid,l.rng));drawPan();return true}
@@ -1565,6 +1580,7 @@ document.addEventListener("click",e=>{
   if(act==="adv"){const m=+d.m,L=[];for(const c of S.list)for(const x of c.fx||[]){if(x.t==="r"){x.left-=10*m;if(x.left<=0)L.push([c,x])}else if(x.t==="start"||x.t==="end")L.push([c,x])}
     fxDrop(L);S.adv={id:Date.now(),min:m};if(!L.length)dmToast("h",tx(`Pasaron ${m===60?"1 hora":m+(m===1?" minuto":" minutos")}: los jugadores descuentan sus efectos`,`${m===60?"1 hour":m+(m===1?" minute":" minutes")} passed: players count down their effects`));save();render();return}
   if(act==="pet"){panOpen({k:"pet",title:tx("Fluffy","Fluffy"),z:true});return}
+  if(act==="restp"){panOpen({k:"rest",title:tx("Descanso","Rest"),kind:d.k==="long"?"long":"short",who:{}});return}
   if(act==="crew"){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase())&&!(s.owner&&petGone()));
     for(const s of add)S.list.push({...s,id:nid(),hp:s.max,temp:0,conds:[],init:null});
     dmToast("h",add.length?tx("Se agregaron: ","Added: ")+esc(add.map(s=>s.name).join(", ")):tx("La tripulación ya está en el combate","The crew is already in combat"));

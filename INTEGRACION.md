@@ -220,7 +220,7 @@ Ejemplo (recortado):
   - El DM, cuando abre una ficha desde Mesa con **Editar ficha real** (mismo formato; `by` = uid del DM).
   - `dm.html` **no** escribe `state`.
 - **Lee**: el jugador de ese personaje (escucha su documento y reemplaza su estado local si cambió) y el DM (escucha toda la colección: Mesa y `dm.html`).
-- Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño).
+- Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño). `hd` (dados de golpe gastados, 0 a nivel) y `restAck` (id del último descanso del DM aplicado; ver 4.17).
 
 ### 3.4 `progress/{personaje}`
 
@@ -251,6 +251,7 @@ Nivel, prestigio, Haki comprado, entregas del DM y el flujo de subida de nivel. 
 | `hit` con `kind: "react"` | objeto | DM (`dm.html`) | Aviso de reacción (ver 4.14): `{id, kind: "react", trigger, by, byN, pet, at}`. `trigger`: `"leave"` (un enemigo sale de su alcance) o `"cast"` (lanza un conjuro o técnica a 5 pies). `by` / `byN`: como en los ataques (oculto = `by: ""` y `byN` = número de enemigo). Un golpe de área puede llevar en `more` un aviso `"cast"` para el mismo jugador. |
 | `hit.energy` | boolean | DM (`dm.html`) | El golpe es de energía (haz, rayo, láser o fuego): el teléfono ofrece Bloqueo de energía antes del daño (ver 4.14). |
 | `pet` | `"gone"` o `""` | DM | Solo `progress/sungsopp`: Fluffy se fue con su dueño (ver 4.15). La app oculta la mascota (sus datos en `state.comp` se conservan). |
+| `rest` | `{id, kind, at, me, pet}` | DM (`dm.html`) | Descanso para todos (ver 4.17): `kind` `"short"` o `"long"`; `me` el personaje, `pet` su mascota (solo Sungsopp). |
 | `grants[].w` | string | DM | Entrega de un arma: la clave del arma del personaje (Fama: `"fama"`). El objeto queda enlazado y equipado; `q` negativo la quita. |
 
 Ejemplo:
@@ -341,6 +342,7 @@ El combate **completo** del DM (con enemigos, PV y CA). Sirve para que varios di
 | `fall` | `{clave: "down" \| "stable" \| "dead"}` | Caídos. Clave: `"kalgo"` o `"pet:sungsopp"`. |
 | `alerts` | objeto[] | Los mismos avisos que se publican. |
 | `adv` | `{id, min}` | Último Avanzar tiempo. |
+| `lastRest` | `{id, kind, at, who}` | Último descanso enviado (para la línea "Descansado"). |
 | `iniId` | string o `null` | Id del pedido de iniciativa en curso (`combat/live.ini.id`). Terminar combate lo borra junto con la iniciativa de los enlazados. |
 
 Criatura de `list`:
@@ -479,6 +481,11 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 - `dm.html` pide la iniciativa a los enlazados (jugadores y Fluffy) que no la tienen, mientras haya algún enemigo en pie: `S.iniId` y `combat/live.ini`. Línea "Iniciativa: 4/6 recibidas · faltan …" con **Pedir de nuevo** (id nuevo).
 - El teléfono muestra en Turno "Tira iniciativa: d20 + mod" (casilla del total; en digitales también **Tirar por mí**) y escribe `initRoll` en su `state`. `dm.html` la pone sola si el `cid` es el del pedido y el DM no la escribió a mano (`iniH`); reordena y avisa ("Udon: 17"). Un `initRoll` de otro pedido se ignora.
 - **Terminar combate** borra la iniciativa de los enlazados y el pedido; el próximo combate la vuelve a pedir.
+
+### 4.17 Descansos para todos (mejoras de la mesa)
+
+- `dm.html` (herramientas): **Descanso corto** / **Descanso largo** con casillas (los 5 y Fluffy, todos marcados). Escribe `progress/{p}.rest` con `merge`.
+- Cada teléfono lo aplica una vez (`restAck`, `mc:restseen`; si tiene más de 48 horas solo se marca) con la misma función que su propio botón (`restRun`) y muestra el resumen en segunda persona. El corto pregunta cuántos dados de golpe gastar (total anotado o tirada de la app). `dm.html` muestra "Descansado ✓" cuando `state/{p}.restAck` es el id.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -729,6 +736,7 @@ service cloud.firestore {
 | `mc:srch` | `index.html` | Búsquedas recientes (pestaña Buscar, las 6 últimas). |
 | `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
 | `mc:iniseen` | `index.html` | Último pedido de iniciativa avisado. |
+| `mc:restseen` | `index.html` | Ids de descansos del DM ya aplicados (los últimos 20). |
 
 Además, IndexedDB guarda la caché de Firestore (la crea el SDK, `persistentLocalCache` con varias pestañas) y Cache Storage guarda las páginas (`mesa-<versión>`, la crea `sw.js`).
 

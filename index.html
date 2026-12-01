@@ -382,7 +382,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:11";
+const APP_VERSION="2026-11-30 22:19";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1123,7 +1123,7 @@ function newTurn(c){return{a:1,b:1,r:1,sr:2,atk:apa(c),exec:false,attacked:false
   sneak:false,still:false,stillUsed:false,aim:false,far:false,focus:false,focusUsed:false,stage:false,vortex:false,xu:"",hurt:false,euHit:false,arco:false}}
 /* Iniciativa enviada al DM: {cid (id del pedido, combat/live.ini.id), v (total), m (modificador), at} */
 function iniClean(v){return v&&typeof v==="object"&&typeof v.cid==="string"&&isInt(v.v,-20,60)?{cid:v.cid.replace(/[^\w-]/g,"").slice(0,24),v:v.v,m:isInt(v.m,-10,20)?v.m:0,at:isInt(v.at,0,1e14)?v.at:0}:null}
-function fresh(c){return{initRoll:null,lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
+function fresh(c){return{initRoll:null,hd:0,restAck:"",lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
   sr:Object.fromEntries(SPECIALS.map(s=>[s.id,c.prof])),dream:c.level,
   conds:[],hard:0,turn:newTurn(c),ds:{ok:0,ko:0},dead:false,log:[],hurt:false,
   slots:c.caster?[...c.caster.slots]:[],spells:{c:[],p:[]},conc:{id:"",lvl:0},sea:false,mw:"",aided:[],temp:0,comp:c.companion?{hp:c.companion.hp,temp:0,heads:c.companion.heads||0,tf:false,turnDmg:0}:{},frenzy:false,muscle:"",trans:false,exh:0,form:"",formOpts:[],humanHp:c.maxHp,stageAC:false,
@@ -1147,6 +1147,7 @@ function merge(c,s){
     humanHp:pick(f.humanHp,s.humanHp),stageAC:pick(false,s.stageAC),swapHands:pick(false,s.swapHands),inv:colInv(c,s,invClean(c,s,f.inv)),
     ilog:Array.isArray(s.ilog)?s.ilog.slice(0,60).filter(x=>x&&typeof x==="object").map(x=>({at:pick(0,x.at),by:String(x.by||"").slice(0,30),t:String(x.t||"").slice(0,160),note:String(x.note||"").slice(0,80)})):[],
     gotG:Array.isArray(s.gotG)?s.gotG.filter(x=>typeof x==="string").slice(0,40):[],
+    hd:isInt(s.hd,0,30)?s.hd:0,restAck:typeof s.restAck==="string"?s.restAck.replace(/[^\w-]/g,"").slice(0,24):"",
     comp:Object.assign(obj(f.comp,s.comp),c.companion?{initRoll:iniClean(s.comp&&s.comp.initRoll)}:{}),initRoll:iniClean(s.initRoll),
     sea:pick(false,s.sea),frenzy:pick(false,s.frenzy),muscle:["def","atk"].includes(s.muscle)?s.muscle:"",trans:pick(false,s.trans),exh:Math.min(6,Math.max(0,pick(0,s.exh))),temp:Math.max(0,pick(0,s.temp)),used:obj(f.used,s.used),aided:Array.isArray(s.aided)?s.aided.slice(0,30).map(x=>String(x).slice(0,40)):[],mw:c.fruit&&Object.hasOwn(c.fruit.weapons,s.mw)?s.mw:"",
     fore:fo.map(x=>({v:Math.min(20,Math.max(0,Math.round(pick(10,x&&x.v)))),u:pick(false,x&&x.u)})),
@@ -2843,7 +2844,7 @@ function onProg(k,raw){if(!CHARS_SRC[k])return;
   if(W&&!W.test&&W.k===k&&(!P.event||P.event.id!==W.ev.id||P.pending)){W=null;lvDraw()}
   if(k===cur&&S&&!admin&&P.level>S.lvl)lvApplied(buildChar(k,progAt(P,S.lvl)),CHARS[k],P);
   if(k===cur&&S&&!admin)invGrants(P);
-  if(k===cur&&S&&!admin&&view==="char"){dmSea(raw&&raw.sea);dmHit(raw&&raw.hit)}
+  if(k===cur&&S&&!admin&&view==="char"){dmSea(raw&&raw.sea);dmHit(raw&&raw.hit);dmRest(raw&&raw.rest)}
   if(k===cur)lvCheck();
   render()}
 /* ===== Golpes y kairoseki que manda el DM (dm.html escribe progress/{personaje}.hit y .sea) =====
@@ -3623,19 +3624,58 @@ document.addEventListener("click",e=>{
   if(act==="dreams")dreamsRoll(d(20));
   if(act==="short"||act==="long"){
     if(armed!==act){armed=act;render();return}
-    armed=null;
-    if(act==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
-    if(act==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid},
+    armed=null;restShow(c,act,restRun(c,act))}
+  if(act==="hdgo"){hdGo(c);return}
+  save();render();
+});
+
+/* ===================== DESCANSOS (botones de Turno y descanso del DM, progress/{p}.rest) =====================
+   restRun hace exactamente lo mismo en los dos casos; o.me: tu personaje, o.pet: tu mascota (el DM puede dejar a uno fuera). Devuelve el resumen en segunda persona.
+   Dados de golpe (5e): tantos como tu nivel; S.hd = gastados; el descanso largo devuelve la mitad del nivel (mínimo 1) */
+function restRun(c,kind,o={me:true,pet:true}){const b=JSON.parse(JSON.stringify(S)),comp=S.comp;
+  if(o.me){
+    if(kind==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
+    if(kind==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid,
+        hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),restAck:S.restAck},
         manual=c.resources.filter(r=>r.rest==="none").map(r=>[r.id,S.res[r.id]]);
       S=Object.assign(fresh(c),keep);manual.forEach(([k,v])=>S.res[k]=v);foreArm=null;log(tx("<b>Descanso largo</b>: PV y usos recuperados","<b>Long rest</b>: HP and uses recovered"));
       if(S.fore.length&&phys()){S.fore.forEach(f=>{f.v=0;f.u=false});
         show({title:tx("Vistazo al futuro","Glimpse into the Future"),tip:tx("Tira 2d20 y anótalos como presagios.","Roll 2d20 and enter them as foretelling rolls."),apply:Object.fromEntries(S.fore.map((f,i)=>["f"+i,{label:tx(`Anotar presagio ${i+1}`,`Enter foretelling roll ${i+1}`),fn:n=>{S.fore[i].v=Math.min(20,Math.max(1,n));log(`${tx("Presagio","Foretelling roll")}: <b>${S.fore[i].v}</b>`)}}]))})}
       else if(S.fore.length)log(`${tx("Nuevos presagios","New foretelling rolls")}: <b>${S.fore.map(f=>f.v).join(tx("</b> y <b>","</b> and <b>"))}</b>`)}
     else{fxAdvance(c,60);FXN=[];c.resources.forEach(r=>{if(r.rest==="short")S.res[r.id]=r.max});SPECIALS.forEach(s=>S.sr[s.id]=c.prof);S.aided=[];c.actions.forEach(a=>{if(a.once&&!a.long)S.used[a.once]=false});log(tx("<b>Descanso corto</b>: recursos y reacciones especiales recuperados","<b>Short rest</b>: resources and special reactions recovered"))}
-  }
-  save();render();
-});
-
+    if(!o.pet&&c.companion)S.comp=comp}
+  else if(o.pet&&c.companion&&kind==="long"){S.comp={...fresh(c).comp,initRoll:null};log(tx(`<b>Descanso largo</b>: ${c.companion.name} recupera sus PV`,`<b>Long rest</b>: ${c.companion.name} recovers its HP`))}
+  return restSum(c,kind,b,o)}
+function restSum(c,kind,b,o){const L=[],sum=(x,y)=>Object.keys(x||{}).reduce((n,k)=>n+Math.max(0,(x[k]||0)-((y||{})[k]||0)),0);
+  if(o.me){if(S.hp>b.hp)L.push(S.hp>=mhp(c)?tx("todos tus PV","all your HP"):tx(`${S.hp-b.hp} PV`,`${S.hp-b.hp} HP`));
+    for(const r of c.resources){const d=(S.res[r.id]||0)-(b.res[r.id]||0);if(d>0)L.push(`${d} ${tl(r.name)}`)}
+    const sr=sum(S.sr,b.sr);if(sr)L.push(tx(`${sr} usos de reacciones especiales`,`${sr} special reaction uses`));
+    const sl=S.slots.reduce((n,x,i)=>n+Math.max(0,x-(b.slots[i]||0)),0);if(sl)L.push(tx(`${sl} espacios de conjuro`,`${sl} spell slots`));
+    if((b.hd||0)>(S.hd||0))L.push(tx(`${b.hd-S.hd} dados de golpe`,`${b.hd-S.hd} Hit Dice`))}
+  if(c.companion&&S.comp.hp>b.comp.hp)L.push(tx(`${c.companion.name}: todos sus PV`,`${c.companion.name}: all its HP`));
+  const ex=[];if(o.me&&S.exh<b.exh)ex.push(tx(`tu agotamiento baja a ${S.exh}`,`your exhaustion drops to ${S.exh}`));if(o.me&&b.eu>0&&!S.eu)ex.push(tx("tu euforia vuelve a 0","your euphoria goes back to 0"));
+  return(kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest"))+": "+(L.length?tx("recuperas ","you recover ")+L.join(", "):tx("ya tenías todo","you already had everything"))+(ex.length?"; "+ex.join("; "):"")+"."}
+const hdLeft=c=>Math.max(0,c.level-(S.hd||0)),hdDie=()=>(lvCl(cur)||{hd:8}).hd;
+function hdHtml(c){const l=hdLeft(c),die=hdDie(),con=c.abil.CON,full=S.hp>=mhp(c);
+  return`<h3>${tx("Dados de golpe","Hit Dice")}</h3><p class="note">${tx(`Tienes ${l} de ${c.level} (1d${die} ${sgnS(con)} cada uno). Gastarlos es opcional.`,`You have ${l} of ${c.level} (1d${die} ${sgnS(con)} each). Spending them is optional.`)}</p>
+    ${!l?`<p class="note">${tx("No te quedan: vuelven con un descanso largo.","You have none left: they come back on a long rest.")}</p>`:full?`<p class="note">${tx("Ya tienes todos tus PV.","You already have all your HP.")}</p>`:
+    `<div class="hp"><label class="tip" for="hdn">${tx("¿Cuántos gastas?","How many do you spend?")}</label><input class="hpin" id="hdn" type="number" inputmode="numeric" min="1" max="${l}" value="1" style="width:64px"></div>
+    ${phys()?`<div class="hp"><label class="tip" for="hdt">${tx(`Tira esos d${die} y suma ${sgnS(con)} por dado: total`,`Roll those d${die} and add ${sgnS(con)} per die: total`)}</label><input class="hpin" id="hdt" type="number" inputmode="numeric" min="0" style="width:76px"></div>`:""}
+    <div class="trayact"><button class="btn primary" data-do="hdgo">${phys()?tx("Curarme","Heal me"):tx("Tirar y curarme","Roll and heal me")}</button></div>`}`}
+function hdGo(c){const l=hdLeft(c),n=parseInt(($("hdn")||{}).value,10);if(!isInt(n,1,l))return $("hdn")&&$("hdn").focus();
+  let tot,why;if(phys()){tot=parseInt(($("hdt")||{}).value,10);if(!isInt(tot,0,999))return $("hdt").focus();why=""}
+  else{const r=roll(`${n}d${hdDie()}+${n*c.abil.CON}`);tot=Math.max(0,r.tot);why=` (${r.txt})`}
+  const h0=S.hp;S.hp=Math.min(mhp(c),S.hp+tot);S.hd=(S.hd||0)+n;if(S.hp>0){S.ds={ok:0,ko:0}}
+  log(tx(`<b>Dados de golpe</b>: gastaste ${n} y recuperas ${S.hp-h0} PV${why}`,`<b>Hit Dice</b>: you spent ${n} and recover ${S.hp-h0} HP${why}`));save();
+  show({title:tx("Dados de golpe","Hit Dice"),tip:tx(`Recuperas ${S.hp-h0} PV · tienes ${S.hp} / ${mhp(c)} · te quedan ${hdLeft(c)} dados de golpe`,`You recover ${S.hp-h0} HP · you have ${S.hp} / ${mhp(c)} · ${hdLeft(c)} Hit Dice left`)});render()}
+/* Resumen (y, en el descanso corto, los dados de golpe). Si se abrió Vistazo al futuro para anotar los presagios, el resumen va encima */
+function restShow(c,kind,txt,o={me:true}){const h=`<p class="csum">${txt}</p>`+(kind==="short"&&o.me?hdHtml(c):"");
+  if(trayOn()&&T&&T.apply){T.html=h+(T.html||"");drawTray()}else show({title:kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest"),sheet:kind==="short",html:h})}
+/* Descanso del DM: progress/{p}.rest = {id, kind, at, me, pet}; una vez por id (S.restAck, que también ve el DM, y mc:restseen) y solo si tiene menos de 48 horas */
+function dmRest(r){if(!r||typeof r!=="object"||typeof r.id!=="string"||!["short","long"].includes(r.kind)||!S||admin||view!=="char")return;const id=r.id.replace(/[^\w-]/g,"").slice(0,24);
+  if(S.restAck===id||!seenAdd("mc:restseen",id))return;const c=C(),o={me:r.me!==false,pet:r.pet!==false};
+  if(isInt(r.at,0,1e14)&&Date.now()-r.at<1728e5){buzz(120);const t=restRun(c,r.kind,o);S.restAck=id;save();if(fb&&user)push();render();restShow(c,r.kind,tx("El DM los hizo descansar. ","The DM called a rest. ")+t,o)}
+  else{S.restAck=id;save()}}
 /* Deshacer: después del toque, si cambió el estado (ver DESHACER) */
 document.addEventListener("click",e=>{const el=e.target.closest("button"),p=preU;preU=null;
   if(p&&el&&S&&p.cur===cur&&!Object.keys(el.dataset).some(k=>NO_UNDO.includes(k))&&JSON.stringify(S)!==p.s)offerUndo(p)});
