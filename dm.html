@@ -198,7 +198,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-01 00:26";
+const APP_VERSION="2026-12-01 00:41";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -336,7 +336,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   </section>
   <section><h2 data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
   </section>
-  <section><h2 data-en="Crew journal">Bitácora</h2><div id="jour"></div>
+  <section><h2 data-en="Who's who">Glosario de personajes</h2><div id="jour"></div>
   </section>
   <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
   </section>
@@ -344,6 +344,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 </div>
 
 <script src="explicaciones.js"></script>
+<script src="npcs.js"></script>
 <script src="entregas.js"></script>
 <script>
 /* Estados: el id (en español) es lo que se guarda; CONDS_EN da el nombre en inglés (mismos nombres que index.html) */
@@ -578,38 +579,8 @@ const JOLD={"jm-kayn":{title:J2("Recuperar el cuerpo de Kayn","Recover Kayn's bo
   "jn-dante":{name:"Dante",note:J2("Rey del continente del Sol. Unió a los piratas en 20 años","King of the Sun continent. United the pirates in 20 years"),attitude:"neutral"},
   "jn-zahir":{name:"Zahir",note:J2("Capitán de los Piratas Capa Verde, fiel a Dante","Captain of the Green Cloak Pirates, loyal to Dante"),attitude:"desconocido"},
   "jn-hammer":{name:"Hammer",note:J2("Comandante de Zephrael. Controla robots a distancia. Nadie lo ha visto en persona","Zephrael's commander. Controls robots remotely. No one has seen him in person"),attitude:"enemigo"}};
-const JG={rev:J2("Revolucionarios","Revolutionaries"),tie:J2("Continente de la Tierra","Earth Continent"),sol:J2("Continente del Sol","Sun Continent"),torre:J2("Torre del cielo","Sky Tower")};
-/* Los personajes de la tripulación (v2), en orden */
-const JNPC=()=>[
-  {id:"jn-fate",name:"Fate",full:"Shimotsuki D. Fate",group:JG.rev,attitude:"aliado",status:"vivo",note:J2("Comandante del lado norte de los revolucionarios, y uno de esos hombres que nunca rompen una promesa, cueste lo que cueste. A su espalda lleva Unmei, una espada cuyo nombre significa «destino» y que guarda en su interior la Uo Uo no Mi, modelo Seiryu, la fruta del dragón azul. Leal, valiente y temido por sus enemigos, subió a la torre del cielo buscando a Fausto. La última vez que se supo de él, estaba en el piso 80.",
-    "Commander of the revolutionaries' northern side, and one of those men who never break a promise, whatever it costs. On his back he carries Unmei, a sword whose name means “destiny” and which holds the Uo Uo no Mi, Model: Seiryu, the azure dragon fruit. Loyal, brave and feared by his enemies, he climbed the sky tower looking for Fausto. The last anyone heard of him, he was on floor 80.")},
-  {id:"jn-jojo",name:"Jojo",group:JG.rev,attitude:"aliado",status:"vivo",note:J2("Rockero de corazón y mano derecha de Fate. Pelea con una guitarra eléctrica que usa como espada, y dicen que antes de cada combate toca un riff para calentar los dedos. Detrás del ruido hay un combatiente excelente. Acompaña a Fate en la torre del cielo.",
-    "A rocker at heart and Fate's right hand. He fights with an electric guitar he wields like a sword, and they say he plays a riff before every fight to warm up his fingers. Behind the noise is an excellent fighter. He's with Fate in the sky tower.")},
-  {id:"jn-condor",name:"Condor",group:JG.rev,attitude:"aliado",status:"presuntamente muerto",note:J2("Líder del lado este de los revolucionarios y uno de los hombres más fuertes que la tripulación ha conocido. Una fruta Zoan mitológica, cuyo nombre nadie conoce, lo convierte en un ave alada gigante, y domina los tres tipos de Haki en su forma avanzada. Es hijo de Fiamma, el antiguo rey del continente de la Tierra, hermano mayor de Gale y padre de Ruri. Todos lo dan por muerto, pero nadie encontró su cuerpo.",
-    "Leader of the revolutionaries' eastern side and one of the strongest men the crew has ever met. A mythical Zoan fruit, whose name no one knows, turns him into a giant winged bird, and he masters all three types of Haki in their advanced form. He is the son of Fiamma, the former king of the Earth Continent, Gale's older brother and Ruri's father. Everyone believes he's dead, but no one found his body.")},
-  {id:"jn-ruri",name:"Ruri",full:"Ruriel",group:JG.tie,attitude:"aliado",status:"vivo",note:J2("El rey más joven del mundo: un niño de 9 años, de cabello anaranjado, con una corona que todavía le queda grande. Es simpático, llorón y, a ratos, insoportable, pero tiene un corazón enorme. Hijo de Condor y dueño de la Mera Mera no Mi, quiere devolverle la paz al continente de la Tierra y arreglar todo el daño que dejó su abuelo.",
-    "The youngest king in the world: a 9-year-old boy with orange hair and a crown that's still too big for him. He's friendly, a crybaby and, at times, unbearable, but he has a huge heart. Condor's son and the owner of the Mera Mera no Mi, he wants to bring peace back to the Earth Continent and fix all the damage his grandfather left behind.")},
-  {id:"jn-dante",name:"Dante",group:JG.sol,attitude:"neutral",status:"vivo",note:J2("El rey del continente del Sol. La tripulación lo conoció en la isla prisión, donde se había infiltrado para robar un objeto de uno de sus cofres. Su Haki del Rey es increíble, pero lo que lo hizo rey fue otra cosa: en apenas 20 años unió a los piratas de una tierra de nadie, creó rutas de comercio, llenó de riqueza su continente y firmó alianzas con islas de todo el mundo. Ahora está en el continente del cielo, y nadie sabe por qué.",
-    "The king of the Sun Continent. The crew met him on the prison island, where he had snuck in to steal an item from one of its chests. His Conqueror's Haki is incredible, but that's not what made him king: in just 20 years he united the pirates of a no man's land, created trade routes, filled his continent with wealth and signed alliances with islands all over the world. Now he's on the Sky Continent, and no one knows why.")},
-  {id:"jn-zahir",name:"Zahir",group:J2("Piratas Capa Verde","Green Cloak Pirates"),attitude:"neutral",status:"vivo",note:J2("Un Mink leopardo de movimientos imposibles y capitán de los Piratas Capa Verde. Lleva su capa con orgullo y le es fiel a Dante hasta el final. Pocos lo saben, pero tiene Haki del Rey.",
-    "A leopard Mink with impossible moves and captain of the Green Cloak Pirates. He wears his cloak with pride and is loyal to Dante to the end. Few know it, but he has Conqueror's Haki.")},
-  {id:"jn-baku",name:"Baku",group:J2("Ex tripulación Mono","Former Mono crew"),attitude:"aliado",status:"vivo",note:J2("La tripulación lo conoció tras las rejas de la isla prisión, y por un tiempo fue uno más de ellos. Después los traicionó: era de Coins. Pero la historia no terminó ahí. Baku era un doble agente, y cuando se reencontraron en el continente de la Tierra, peleó a su lado para derrotar al rey y a sus comandantes.",
-    "The crew met him behind bars on the prison island, and for a while he was one of them. Then he betrayed them: he was with Coins. But the story didn't end there. Baku was a double agent, and when they met again on the Earth Continent, he fought by their side to defeat the king and his commanders.")},
-  {id:"jn-fausto",name:"Fausto",group:J2("Desconocido","Unknown"),attitude:"desconocido",status:"vivo",note:J2("Científico, ingeniero, mecánico… y, según quien lo cuente, completamente loco. La tripulación oyó su nombre de boca de Hammer, que lo nombró con una mezcla de respeto y rabia: solo alguien como Fausto podría entender la tecnología de Kayn. Es el padre adoptivo de Kayn. Fate y Jojo lo buscan en la torre del cielo.",
-    "Scientist, engineer, mechanic… and, depending on who tells it, completely mad. The crew heard his name from Hammer, who spoke it with a mix of respect and rage: only someone like Fausto could understand Kayn's technology. He is Kayn's adoptive father. Fate and Jojo are looking for him in the sky tower.")},
-  {id:"jn-hammer",name:"Hammer",group:J2("Comandantes de Zephrael","Zephrael's Commanders"),attitude:"enemigo",status:"vivo",note:J2("Uno de los 4 comandantes de Zephrael y el único que la tripulación conoce… aunque nunca lo ha visto. Pelea a través de sus robots, controlados a distancia, y su voz llega por los altavoces de las máquinas. La tripulación ya chocó dos veces con ellas. Se dice que fue él quien mató a Kayn y se llevó su cuerpo y su tecnología.",
-    "One of Zephrael's 4 commanders and the only one the crew knows… though they've never seen him. He fights through his robots, controlled remotely, and his voice comes through the machines' speakers. The crew has already clashed with them twice. It's said he was the one who killed Kayn and took his body and his technology.")},
-  {id:"jn-gale",name:"Gale",group:J2("Coins","Coins"),attitude:"enemigo",status:"derrotado",note:J2("Líder de Coins, la banda de mercenarios más temida que la tripulación ha enfrentado. Hermano menor de Condor y dueño de un Haki del Rey avanzado. Les arrebató a Tungo y a Tetsu, y solo cayó tras una batalla a gran escala.",
-    "Leader of Coins, the most feared mercenary band the crew has faced. Condor's younger brother and the wielder of an advanced Conqueror's Haki. He took Tungo and Tetsu from them, and only fell after a large-scale battle.")},
-  {id:"jn-fiamma",name:J2("Rey Fiamma","King Fiamma"),group:JG.tie,attitude:"enemigo",status:"preso",note:J2("El antiguo rey del continente de la Tierra: un anciano tan poderoso como corrupto, con un Haki del Rey capaz de doblegar a cualquiera. Es padre de Condor y abuelo de Ruri. Hoy está encerrado en Fiambre, la prisión de su propio reino, aunque hay quienes dicen que desde su celda todavía mueve hilos.",
-    "The former king of the Earth Continent: an old man as powerful as he is corrupt, with a Conqueror's Haki that can bend anyone to his will. He is Condor's father and Ruri's grandfather. Today he's locked up in Fiambre, his own kingdom's prison, though some say he still pulls strings from his cell.")},
-  {id:"jn-tetsu",name:"Tetsu",group:J2("Mercenarios","Mercenaries"),attitude:"aliado",status:"muerto",note:J2("Mercenario de pocas palabras y antiguo dueño de la Mera Mera no Mi. Se infiltró como doble agente en Coins con un solo objetivo: acabar con Gale. Lo logró dando su vida en la gran batalla contra él, peleando junto a la tripulación Mono. Era hermano jurado de Baku.",
-    "A mercenary of few words and the former owner of the Mera Mera no Mi. He infiltrated Coins as a double agent with a single goal: to take down Gale. He did it, giving his life in the great battle against him, fighting alongside the Mono crew. He was Baku's sworn brother.")},
-  {id:"jn-tungo",name:"Tungo",group:J2("Mercaderes","Merchants"),attitude:"aliado",status:"muerto",note:J2("Mercader astuto y uno de los mejores navegantes que la tripulación ha conocido. Los ayudó a escapar de la isla prisión, y en la casa de subastas, durante su primer combate contra Gale, dio su vida para que la tripulación Mono saliera con vida. Era un padre cariñoso, un esposo respetuoso y el mayor de 7 hermanos. Nadie de la tripulación lo olvida.",
-    "A shrewd merchant and one of the best navigators the crew has ever met. He helped them escape the prison island, and at the auction house, during their first fight against Gale, he gave his life so the Mono crew could get out alive. He was a loving father, a respectful husband and the eldest of 7 siblings. No one in the crew forgets him.")},
-  {id:"jn-alice",name:"Lady Alice",group:JG.torre,status:"vivo",note:J2("Dueña de la biblioteca del piso 17","Owner of the library on floor 17"),attitude:"aliado"},
-  {id:"jn-vulcan",name:"Vulcan",group:JG.torre,status:"vivo",note:J2("Maestro de Haki del piso 21–30","Haki master of floors 21–30"),attitude:"neutral"},
-  {id:"jn-yeti",name:"Yeti",group:JG.torre,status:"vivo",note:J2("Quiere llegar a la cima por su perro","Wants to reach the top for his dog"),attitude:"neutral"}];
+/* Los personajes de la tripulación (v2), en orden: NPC_SEED de npcs.js */
+const JNPC=()=>JSON.parse(JSON.stringify(NPC_SEED));
 const JORD=JNPC().map(e=>e.id);
 const JSEED=()=>({sv:2,missions:[
     {id:"jm-cima",title:J2("Llegar a la cima de la torre","Reach the top of the tower"),note:"",status:"activa"},
@@ -637,7 +608,7 @@ function jourMig(J){if((J.sv||1)>=2)return false;const N=JNPC(),byId=Object.from
 {const J={missions:[{id:"jm-kayn",...JOLD["jm-kayn"]}],npcs:[{id:"jn-fate",...JOLD["jn-fate"]},{id:"jn-dante",...JOLD["jn-dante"],note:"Editado"},{id:"jn-x",name:"Otro"},{id:"jn-yeti",name:"Yeti",note:"",attitude:"neutral"}]};
   console.assert(jourMig(J)&&!jourMig(J)&&J.npcs[0].full==="Shimotsuki D. Fate"&&J.npcs.find(e=>e.id==="jn-dante").note==="Editado"&&J.npcs.find(e=>e.id==="jn-dante").status==="vivo"
     &&J.npcs.filter(e=>e.id==="jn-fate").length===1&&J.npcs.length===17&&J.npcs.at(-1).id==="jn-x"&&J.npcs.find(e=>e.id==="jn-yeti").group.es==="Torre del cielo"&&J.missions[0].show===false,"bitácora: migración v2")}
-let JT="missions",CHRJ=false,CHRJL=false,jourT=null;
+let JT="npcs",CHRJ=false,CHRJL=false,jourT=null;
 const JK={missions:{f:"title",st:"status",opts:["activa","completada","fallida"]},npcs:{f:"name",st:"attitude",opts:["aliado","neutral","enemigo","desconocido"]},places:{f:"name",st:"visited"}};
 const JSTAT=["vivo","muerto","presuntamente muerto","preso","derrotado","desconocido"];
 const JOPT={vivo:J2("Vivo","Alive"),muerto:J2("Muerto","Dead"),"presuntamente muerto":J2("Presuntamente muerto","Presumed dead"),preso:J2("Preso","Imprisoned"),derrotado:J2("Derrotado","Defeated"),activa:J2("Activa","Active"),completada:J2("Completada","Completed"),fallida:J2("Fallida","Failed"),aliado:J2("Aliado","Ally"),neutral:J2("Neutral","Neutral"),enemigo:J2("Enemigo","Enemy"),desconocido:J2("Desconocido","Unknown")};
@@ -645,20 +616,18 @@ let JMIGP=false;
 function jourEnsure(){if(!S.jour||typeof S.jour!=="object"||!Array.isArray(S.jour.missions))S.jour=JSEED(); // sin save: si llega el combate de la nube, gana ese
   if(jourMig(S.jour)){JMIGP=true;setTimeout(jourMigPub,0)}}
 function jourMigPub(){if(!JMIGP||!fb||!isDM||firstDm)return;JMIGP=false;save();jourPub()} // la migración se guarda y se publica cuando ya llegó el combate de la nube
-const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{missions:pub(J.missions),npcs:pub(J.npcs),places:pub(J.places),recap:J.recap||null}};
+const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{npcs:pub(J.npcs),recap:J.recap||null}}; // Glosario: misiones y lugares quedan solo en combat/dm
 function jourPub(){if(!fb||!isDM||firstDm)return;clearTimeout(jourT);jourT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{journal:jourPublic()},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo publicar la bitácora","Couldn't publish the journal"))})},300)}
 function jourSeedPub(){if(isDM&&!firstDm&&CHRJL&&!CHRJ){jourEnsure();CHRJ=true;jourPub()}jourMigPub()}
 const jFind=id=>{for(const k of Object.keys(JK)){const i=S.jour[k].findIndex(e=>e.id===id);if(i>=0)return{k,i,e:S.jour[k][i]}}return null};
 function jourChanged(){save();jourPub();render()}
 /* ===== La sesión pasada: borrador (S.jour.draft, solo el DM) y publicado (S.jour.recap = {text, at} → combat/chronicle.journal.recap) =====
-   Borrador de 3 a 5 líneas con las crónicas compartidas del último día de juego (títulos y el epílogo: quién cayó, golpes finales) y las misiones activas */
+   Borrador de 3 a 5 líneas con las crónicas compartidas del último día de juego (títulos y el epílogo: quién cayó, golpes finales) */
 const dayOf=at=>new Date(at).toDateString();
 function recapDraft(){const L=CHRL.filter(x=>x&&x.at).sort((a,b)=>b.at-a.at),d=L[0]&&dayOf(L[0].at),S1=L.filter(x=>dayOf(x.at)===d).slice(0,3).reverse(),out=[];
   if(S1.length)out.push(tx(`En la sesión pasada: ${S1.map(x=>x.title).join("; ")}.`,`Last session: ${S1.map(x=>x.title).join("; ")}.`));
   for(const x of S1){const T=String(x.text||"").split("\n"),i=Math.max(T.lastIndexOf("Epílogo"),T.lastIndexOf("Epilogue")),ep=i>=0?T.slice(i+1).join(" "):"";
     const s=ep.split(/(?<=[.!?…])\s+/).filter(Boolean).slice(0,2).join(" ");if(s&&out.length<4)out.push(s)}
-  const act=(S.jour.missions||[]).filter(m=>m.status==="activa"&&m.show!==false).map(m=>tl2(m.title)).slice(0,3);
-  if(act.length)out.push(tx(`Siguen pendientes: ${act.join(", ")}.`,`Still pending: ${act.join(", ")}.`));
   if(!out.length)out.push(tx("Todavía no hay crónicas compartidas: escribe aquí lo que pasó.","No shared chronicles yet: write what happened here."));
   return out.slice(0,5).join("\n")}
 function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx("Resumen de la sesión pasada","Last session recap")}</b>
@@ -666,7 +635,7 @@ function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx
   <div class="row"><button class="btn" data-jr="draft">${tx("Generar borrador","Generate draft")}</button><button class="btn primary" data-jr="pub">${tx("Publicar","Publish")}</button></div>
   <p class="note">${R?tx(`Publicado el ${new Date(R.at).toLocaleString()}: cada teléfono lo muestra una vez al abrir la app.`,`Published on ${new Date(R.at).toLocaleString()}: each phone shows it once when the app opens.`):tx("Sin publicar.","Not published.")}</p></div>`}
 function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
-  return recapHtml()+`<div class="adv three" role="group" aria-label="${tx("Bitácora","Journal")}">${[["missions",tx("Misiones","Missions")],["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]].map(([k,n])=>`<button data-jt="${k}" aria-pressed="${JT===k}">${n} (${S.jour[k].length})</button>`).join("")}</div>
+  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en el Glosario de la app (pestaña Buscar)`,`${L.length} characters · the visible ones appear in the app's Who's who (Search tab)`)}</p>
   <div class="list">${L.map((e,i)=>`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
     <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
     <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
@@ -682,7 +651,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr=
   const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:80);if(v===""&&["full","group","status"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
 function jourClick(d){if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
-    S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}if(d.jt){JT=["missions","npcs","places"].includes(d.jt)?d.jt:"missions";render();return true}
+    S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}
   if(d.jadd){jourEnsure();const k=d.jadd,K=JK[k];if(!K)return true;const e={id:"j"+nid(),[K.f]:"",note:""};if(K.opts)e[K.st]=K.opts[0];else e.visited=false;if(k==="npcs")e.status="vivo";S.jour[k].push(e);jourChanged();setTimeout(()=>$(`j-${e.id}-t`)?.focus(),0);return true}
   if(d.jmv){const f=jFind(d.jmv);if(!f)return true;const L=S.jour[f.k],j=f.i+(+d.d);if(j<0||j>=L.length)return true;[L[f.i],L[j]]=[L[j],L[f.i]];jourChanged();return true}
   if(d.jdel){if(armed!=="jdel:"+d.jdel){armed="jdel:"+d.jdel;render();return true}armed=null;const f=jFind(d.jdel);if(f)S.jour[f.k].splice(f.i,1);jourChanged();return true}
