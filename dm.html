@@ -198,7 +198,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-01 00:41";
+const APP_VERSION="2026-12-01 09:01";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -336,7 +336,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   </section>
   <section><h2 data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
   </section>
-  <section><h2 data-en="Who's who">Glosario de personajes</h2><div id="jour"></div>
+  <section><h2 data-en="Crew log">Bitácora</h2><div id="jour"></div>
   </section>
   <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
   </section>
@@ -582,7 +582,7 @@ const JOLD={"jm-kayn":{title:J2("Recuperar el cuerpo de Kayn","Recover Kayn's bo
 /* Los personajes de la tripulación (v2), en orden: NPC_SEED de npcs.js */
 const JNPC=()=>JSON.parse(JSON.stringify(NPC_SEED));
 const JORD=JNPC().map(e=>e.id);
-const JSEED=()=>({sv:2,missions:[
+const JSEED=()=>({sv:3,missions:[
     {id:"jm-cima",title:J2("Llegar a la cima de la torre","Reach the top of the tower"),note:"",status:"activa"},
     {id:"jm-fausto",title:J2("Encontrar a Fausto","Find Fausto"),note:"",status:"activa"},
     {id:"jm-kayn",title:J2("Recuperar el cuerpo de Kayn","Recover Kayn's body"),note:"",status:"activa",show:false}],
@@ -593,21 +593,28 @@ const JSEED=()=>({sv:2,missions:[
     {id:"jp-11-20",name:J2("Pisos 11–20","Floors 11–20"),note:"",visited:true},
     {id:"jp-21-30",name:J2("Pisos 21–30","Floors 21–30"),note:"",visited:true},
     {id:"jp-piso30",name:J2("Piso 30: combate contra los Piratas Capa Verde","Floor 30: fight against the Green Cloak Pirates"),note:"",visited:true}],recap:null});
-console.assert(!JSON.stringify(JSEED()).match(/vidente|Goldberg|Zephrael,|75\.5|Kayn (está|is) (vivo|alive)/i),"bitácora: sin secretos en la precarga");
-/* Migración v1 → v2 (una vez, S.jour.sv): los 6 personajes y la misión de Kayn solo si el DM no los editó; si los editó, solo se llenan los campos nuevos.
-   Agrega los que falten (nunca duplica), grupo y estado a los de la torre y ordena (los que agregó el DM, al final). Devuelve true si cambió algo */
+console.assert(!JSON.stringify(JSEED()).match(/Zephrael,|75\.5|Kayn (está|is) (vivo|alive)/i)&&!JSON.stringify(JNPC().filter(e=>["jn-goldberg","jn-vidente"].includes(e.id))).includes("Zephrael"),"bitácora: sin secretos en la precarga");
+/* Migración (una vez por versión, S.jour.sv). v1 → v2: los 6 personajes y la misión de Kayn solo si el DM no los editó; si los editó, solo se llenan los campos nuevos.
+   Agrega los que falten (nunca duplica), grupo y estado a los de la torre y ordena (los que agregó el DM, al final).
+   v2 → v3: Gale muerto (su nota solo si sigue siendo la de la precarga v2) y agrega Goldberg y La vidente al final. Devuelve true si cambió algo */
+const GALE2="Líder de Coins, la banda de mercenarios más temida que la tripulación ha enfrentado. Hermano menor de Condor y dueño de un Haki del Rey avanzado. Les arrebató a Tungo y a Tetsu, y solo cayó tras una batalla a gran escala.";
 const jSame=(e,o)=>Object.keys(o).every(k=>JSON.stringify(e[k]??"")===JSON.stringify(o[k]));
-function jourMig(J){if((J.sv||1)>=2)return false;const N=JNPC(),byId=Object.fromEntries(N.map(e=>[e.id,e]));J.npcs=Array.isArray(J.npcs)?J.npcs:[];
-  for(const e of J.npcs){const n=byId[e.id];if(!n)continue;
+function jourMig(J){const v=J.sv||1;if(v>=3)return false;const N=JNPC(),byId=Object.fromEntries(N.map(e=>[e.id,e]));J.npcs=Array.isArray(J.npcs)?J.npcs:[];
+  if(v<2){for(const e of J.npcs){const n=byId[e.id];if(!n)continue;
     if(JOLD[e.id]&&jSame(e,JOLD[e.id]))Object.assign(e,{name:n.name,note:n.note,attitude:n.attitude});
     for(const k of ["full","group","status"])if(n[k]!=null&&e[k]==null)e[k]=n[k]}
   for(const n of N)if(!J.npcs.some(e=>e.id===n.id))J.npcs.push(n);
   const r=id=>{const i=JORD.indexOf(id);return i<0?99:i};J.npcs=J.npcs.map((e,i)=>[e,i]).sort((a,b)=>r(a[0].id)-r(b[0].id)||a[1]-b[1]).map(x=>x[0]);
-  const k=(J.missions||[]).find(m=>m.id==="jm-kayn");if(k&&k.show!==false&&jSame(k,JOLD["jm-kayn"]))k.show=false;
-  J.sv=2;return true}
+  const k=(J.missions||[]).find(m=>m.id==="jm-kayn");if(k&&k.show!==false&&jSame(k,JOLD["jm-kayn"]))k.show=false}
+  const g=J.npcs.find(e=>e.id==="jn-gale");if(g){g.status="muerto";if((g.note&&g.note.es||g.note)===GALE2)g.note=byId["jn-gale"].note}
+  for(const id of ["jn-goldberg","jn-vidente"])if(!J.npcs.some(e=>e.id===id))J.npcs.push(byId[id]);
+  J.sv=3;return true}
 {const J={missions:[{id:"jm-kayn",...JOLD["jm-kayn"]}],npcs:[{id:"jn-fate",...JOLD["jn-fate"]},{id:"jn-dante",...JOLD["jn-dante"],note:"Editado"},{id:"jn-x",name:"Otro"},{id:"jn-yeti",name:"Yeti",note:"",attitude:"neutral"}]};
   console.assert(jourMig(J)&&!jourMig(J)&&J.npcs[0].full==="Shimotsuki D. Fate"&&J.npcs.find(e=>e.id==="jn-dante").note==="Editado"&&J.npcs.find(e=>e.id==="jn-dante").status==="vivo"
-    &&J.npcs.filter(e=>e.id==="jn-fate").length===1&&J.npcs.length===17&&J.npcs.at(-1).id==="jn-x"&&J.npcs.find(e=>e.id==="jn-yeti").group.es==="Torre del cielo"&&J.missions[0].show===false,"bitácora: migración v2")}
+    &&J.npcs.filter(e=>e.id==="jn-fate").length===1&&J.npcs.length===19&&J.npcs.at(-1).id==="jn-x"&&J.npcs.find(e=>e.id==="jn-gale").status==="muerto"&&J.npcs.find(e=>e.id==="jn-yeti").group.es==="Torre del cielo"&&J.missions[0].show===false,"bitácora: migración v2")}
+{const old={id:"jn-gale",name:"Gale",status:"derrotado",note:J2(GALE2,"x")},ed={id:"jn-gale",status:"derrotado",note:"Editado"},J={sv:2,npcs:[old,{id:"jn-x"}]},K={sv:2,npcs:[ed]};
+  console.assert(jourMig(J)&&!jourMig(J)&&old.status==="muerto"&&old.note.es.includes("murió en una batalla a gran escala contra la tripulación Mono")&&J.npcs.map(e=>e.id).join()==="jn-gale,jn-x,jn-goldberg,jn-vidente"
+    &&jourMig(K)&&ed.note==="Editado"&&ed.status==="muerto","bitácora: migración v3")}
 let JT="npcs",CHRJ=false,CHRJL=false,jourT=null;
 const JK={missions:{f:"title",st:"status",opts:["activa","completada","fallida"]},npcs:{f:"name",st:"attitude",opts:["aliado","neutral","enemigo","desconocido"]},places:{f:"name",st:"visited"}};
 const JSTAT=["vivo","muerto","presuntamente muerto","preso","derrotado","desconocido"];
@@ -616,7 +623,7 @@ let JMIGP=false;
 function jourEnsure(){if(!S.jour||typeof S.jour!=="object"||!Array.isArray(S.jour.missions))S.jour=JSEED(); // sin save: si llega el combate de la nube, gana ese
   if(jourMig(S.jour)){JMIGP=true;setTimeout(jourMigPub,0)}}
 function jourMigPub(){if(!JMIGP||!fb||!isDM||firstDm)return;JMIGP=false;save();jourPub()} // la migración se guarda y se publica cuando ya llegó el combate de la nube
-const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{npcs:pub(J.npcs),recap:J.recap||null}}; // Glosario: misiones y lugares quedan solo en combat/dm
+const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{npcs:pub(J.npcs),recap:J.recap||null}}; // Bitácora: solo personajes; misiones y lugares quedan solo en combat/dm
 function jourPub(){if(!fb||!isDM||firstDm)return;clearTimeout(jourT);jourT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{journal:jourPublic()},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo publicar la bitácora","Couldn't publish the journal"))})},300)}
 function jourSeedPub(){if(isDM&&!firstDm&&CHRJL&&!CHRJ){jourEnsure();CHRJ=true;jourPub()}jourMigPub()}
 const jFind=id=>{for(const k of Object.keys(JK)){const i=S.jour[k].findIndex(e=>e.id===id);if(i>=0)return{k,i,e:S.jour[k][i]}}return null};
@@ -635,20 +642,21 @@ function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx
   <div class="row"><button class="btn" data-jr="draft">${tx("Generar borrador","Generate draft")}</button><button class="btn primary" data-jr="pub">${tx("Publicar","Publish")}</button></div>
   <p class="note">${R?tx(`Publicado el ${new Date(R.at).toLocaleString()}: cada teléfono lo muestra una vez al abrir la app.`,`Published on ${new Date(R.at).toLocaleString()}: each phone shows it once when the app opens.`):tx("Sin publicar.","Not published.")}</p></div>`}
 function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
-  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en el Glosario de la app (pestaña Buscar)`,`${L.length} characters · the visible ones appear in the app's Who's who (Search tab)`)}</p>
+  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app (pestaña Buscar)`,`${L.length} characters · the visible ones appear in the app's Crew log (Search tab)`)}</p>
   <div class="list">${L.map((e,i)=>`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
     <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
     <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
     ${JT==="npcs"?`<label class="w4">${tx("Nombre completo","Full name")}<input id="j-${e.id}-f" data-jid="${e.id}" data-jf="full" maxlength="80" value="${esc(tl2(e.full))}"></label>
     <label class="w2">${tx("Situación","Status")}<select data-jid="${e.id}" data-jf="status"><option value="" ${e.status?"":"selected"}>—</option>${JSTAT.map(o=>`<option value="${o}" ${e.status===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select></label>
-    <label class="w6">${tx("Grupo","Group")}<input id="j-${e.id}-g" data-jid="${e.id}" data-jf="group" maxlength="40" value="${esc(tl2(e.group))}"></label>`:""}
+    <label class="w6">${tx("Grupo","Group")}<input id="j-${e.id}-g" data-jid="${e.id}" data-jf="group" maxlength="40" value="${esc(tl2(e.group))}"></label>
+    <label class="w6">${tx("Imagen (opcional)","Picture (optional)")}<input id="j-${e.id}-i" data-jid="${e.id}" data-jf="img" maxlength="120" placeholder="imagenes/npc/${esc(String(e.id).replace(/^jn-/,""))}.jpg" value="${esc(e.img||"")}"></label>`:""}
     <label class="w6">${tx("Nota","Note")}<textarea id="j-${e.id}-n" data-jid="${e.id}" data-jf="note" rows="3" maxlength="1000">${esc(tl2(e.note))}</textarea></label>
     <label class="ck w6"><input type="checkbox" data-jid="${e.id}" data-jf="show" ${e.show!==false?"checked":""}>${tx("Mostrar a los jugadores","Show to the players")}</label></div>
     <div class="row"><button class="btn" data-jmv="${e.id}" data-d="-1" ${i?"":"disabled"} aria-label="${tx("Subir","Move up")}">↑</button><button class="btn" data-jmv="${e.id}" data-d="1" ${i<L.length-1?"":"disabled"} aria-label="${tx("Bajar","Move down")}">↓</button>
       <button class="btn ${armed==="jdel:"+e.id?"arm":""}" data-jdel="${e.id}">${armed==="jdel:"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`).join("")||`<p class="note">${tx("Sin entradas.","No entries.")}</p>`}</div>
   <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr==="txt"&&S.jour){S.jour.draft=String(t.value).slice(0,3000);save();return}if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
-  const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:80);if(v===""&&["full","group","status"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
+  const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:d.jf==="img"?120:80);if(v===""&&["full","group","status","img"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
 function jourClick(d){if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
     S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}

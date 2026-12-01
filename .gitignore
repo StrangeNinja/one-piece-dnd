@@ -12,6 +12,8 @@
 !imagenes/*.jpg
 !imagenes/armas/
 !imagenes/armas/*.jpg
+!imagenes/npc/
+!imagenes/npc/*.jpg
 !imagenes/icono/
 !imagenes/icono/icono-*.png
 !INTEGRACION.md

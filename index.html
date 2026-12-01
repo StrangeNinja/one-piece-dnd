@@ -257,7 +257,7 @@ body.kb .tabbar{display:none}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
 .jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
 .jit .jfull,.jbig .jfull{color:var(--muted);font-size:calc(13px*var(--fs,1))}.jchips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.jbig .jchips{justify-content:center}
-.js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img{filter:grayscale(1)}
+.js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in}.jzoom:disabled{cursor:default}
 .jlet{margin:10px 0 2px;font-size:calc(14px*var(--fs,1));color:var(--muted);scroll-margin-top:var(--hdr,0)}#sec-jour{scroll-margin-top:var(--hdr,0)}.proftop{margin:10px 0}
 .jgf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jgf .btn{min-height:44px}.jgf .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
@@ -396,7 +396,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-01 00:41";
+const APP_VERSION="2026-12-01 09:01";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1093,7 +1093,8 @@ function wPre(s){if(WOK.has(s)||WNO.has(s)||WLD.has(s))return;WLD.add(s);const i
 function wBtn(k,w,small){const c=CHARS[k];if(!w||!c||!c.weapons||!c.weapons[w])return"";const s=wSrc(k,w);if(WNO.has(s))return"";wPre(s);const nm=c.weapons[w].name;
   return`<button class="btn wimg${small?" sm":""}" data-wview="${k}" data-w="${w}" data-wsrc="${s}" ${WOK.has(s)?"":"hidden"} aria-label="${tx(`Ver arma: ${esc(nm)}`,`See weapon: ${esc(nm)}`)}"><img src="${s}" width="40" height="40" alt="" loading="lazy">${small?"":`<span>${tx("Ver arma","See weapon")}</span>`}</button>`}
 let WV=null;
-function wView(k,w){const nm=CHARS[k].weapons[w].name,s=wSrc(k,w);let d=$("wv");
+function wView(k,w){imgView(wSrc(k,w),CHARS[k].weapons[w].name)}
+function imgView(s,nm){let d=$("wv");
   if(!d){d=document.createElement("div");d.id="wv";d.className="wv";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);wvInit(d)}
   d.setAttribute("aria-label",nm);d.innerHTML=`<button class="wvx" data-wvx aria-label="${tx("Cerrar","Close")}">✕</button><div class="wvs"><img src="${s}" alt="${esc(nm)}" draggable="false"></div><p class="wvc">${esc(nm)}</p>`;
   WV={z:1,x:0,y:0};d.hidden=false;d.querySelector(".wvx").focus();navLater()}
@@ -1474,7 +1475,7 @@ function searchTab(c){const R=store.get("mc:srch")||[],L=srchFind(c,SQ);
 function bagTab(c){const o=invOpen;invOpen=true;const h=wieldUi(c)+invSec(c)+(c.items?itemSec(c):"");invOpen=o;return h}
 /* Perfil: subida de nivel, prestigio y la tienda de Haki, Diario de a bordo, ajustes, recorrido, historial y cerrar sesión. El DM: la vista Mesa */
 function profTab(c){let h=lvBanner()+furyBanner();
-  h+=`<div class="trayact proftop">${JOUR&&JOUR.recap?`<button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button>`:""}<button class="btn" data-do="gloss">${tx("Glosario de personajes","Who's who")}</button></div>`;
+  h+=`<div class="trayact proftop">${JOUR&&JOUR.recap?`<button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button>`:""}<button class="btn" data-do="gloss">${tx("Bitácora","Crew log")}</button></div>`;
   {let h="";h+=`<section><h2>${tx("Sueños y prestigio","Dreams and Prestige")}</h2><div class="box2">
     <div class="resrow"><span><button class="linkbtn" data-x="dream">${tx("Puntos de sueño","Dream Points")}</button></span><div class="pips">${Array.from({length:c.level},(_,j)=>`<button class="pip gold ${j<S.dream?"":"used"}" data-dreamp="${j}" aria-label="${tx("Punto de sueño","Dream point")}"></button>`).join("")}</div></div>
     <p class="note">${tx("+1d6 a un ataque, prueba o salvación (tras tirar), o convierte una salvación de muerte fallida en éxito. Se renuevan al subir de nivel.","+1d6 to an attack roll, ability check or saving throw (after rolling), or turn a failed death saving throw into a success. They renew when you level up.")}</p>
@@ -3040,9 +3041,9 @@ const logClean=v=>Array.isArray(v)?v.slice(0,30).filter(x=>x&&typeof x==="object
 const dateT=at=>new Date(at).toLocaleDateString(look.lang==="en"?"en-US":"es",{day:"numeric",month:"short",year:"numeric"});
 function copyT(t){const ok=()=>cbToast(tx("Copiado","Copied")),old=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()};
   try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
-/* ===================== GLOSARIO DE PERSONAJES (combat/chronicle.journal.npcs, solo lo que el DM muestra) =====================
+/* ===================== BITÁCORA: SOLO PERSONAJES (combat/chronicle.journal.npcs, solo lo que el DM muestra) =====================
    JOUR: {npcs, recap, hasN} (misiones y lugares ya no se muestran). Sin lista publicada, la precarga de npcs.js (sin los show:false).
-   Vive en Buscar con la casilla vacía: orden alfabético (sin acentos ni "Rey"/"King"), letras, filtro por grupo. Punto rojo en Buscar con personajes nuevos (mc:jourseen) */
+   Vive en Buscar con la casilla vacía: orden alfabético (sin acentos ni "Rey"/"King"/"La"/"The"), letras, filtro por grupo. Punto rojo en Buscar con personajes nuevos (mc:jourseen) */
 let JOUR=null,JGRP="";
 /* Situación de un personaje: etiqueta y un ícono chico (muerto: cruz; presuntamente muerto: signo de pregunta; preso: barrotes; derrotado: espada rota) */
 const JSI=p=>`<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${p}</svg>`;
@@ -3053,27 +3054,30 @@ const jFirst=t=>{const m=String(t||"").match(/^.*?[.!?…](?=\s|$)/);return m?m[
 const jGrp=e=>e.group?tl(e.group):"";
 const jTxt=(v,n)=>v&&typeof v==="object"?{es:String(v.es||"").slice(0,n),en:String(v.en||v.es||"").slice(0,n)}:String(v||"").slice(0,n);
 const jId=v=>String(v||"").replace(/[^\w-]/g,"").slice(0,40);
+const jImg=v=>typeof v==="string"&&v.length<=120&&/^imagenes\/[\w\/-]+\.(jpe?g|png|webp)$/i.test(v); // solo rutas propias (img del DM)
+/* Retrato: imagenes/npc/<id sin "jn-">.jpg o la ruta que puso el DM (img). Si falta, queda la inicial (NOIMG, como pic) */
+const npcSrc=e=>e.img||`imagenes/npc/${e.id.replace(/^jn-/,"")}.jpg`;
+const npcPic=(e,w)=>{const s=npcSrc(e),n=tl(e.name)||"?";return`<span class="av npc" style="width:${w}px;height:${w}px">${esc(n[0])}${NOIMG.has(s)?"":`<img src="${s}" width="${w}" height="${w}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove();document.querySelectorAll('[data-npcz]').forEach(b=>b.disabled=NOIMG.has(b.dataset.npcz))">`}</span>`};
 function jourClean(v){if(!v||typeof v!=="object")return null;const arr=(L,f)=>(Array.isArray(L)?L:[]).slice(0,80).filter(x=>x&&typeof x==="object"&&jId(x.id)).map(f);
   return{hasN:Array.isArray(v.npcs),npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido",
-      ...(x.full?{full:jTxt(x.full,80)}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{})})),
+      ...(x.full?{full:jTxt(x.full,80)}:{}),...(jImg(x.img)?{img:x.img}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{})})),
     recap:v.recap&&typeof v.recap==="object"&&typeof v.recap.text==="string"&&isInt(v.recap.at,0,1e14)?{text:v.recap.text.slice(0,3000),at:v.recap.at}:null}}
 const NPCS0=jourClean({npcs:(typeof NPC_SEED!=="undefined"?NPC_SEED:[]).filter(e=>e.show!==false)}).npcs;
 const glNpcs=()=>JOUR&&JOUR.hasN?JOUR.npcs:NPCS0;
-const glKey=e=>norm(tl(e.name)).replace(/^(rey|king)\s+/,"");
+const glKey=e=>norm(tl(e.name)).replace(/^(rey|king|la|the)\s+/,"");
 const glSorted=()=>[...glNpcs()].sort((a,b)=>glKey(a).localeCompare(glKey(b)));
 const jIds=()=>glNpcs().map(e=>e.id);
 const JST={activa:["Activa","Active"],completada:["Completada","Completed"],fallida:["Fallida","Failed"],aliado:["Aliado","Ally"],neutral:["Neutral","Neutral"],enemigo:["Enemigo","Enemy"],desconocido:["Desconocido","Unknown"]};
 const jSt=k=>tx(...JST[k]);
-const jSlug=n=>norm(tl(n)).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function jourSeen(){store.set("mc:jourseen",jIds())}
 function jourNew(){const seen=store.get("mc:jourseen")||[];if(jIds().some(id=>!seen.includes(id))){if(TAB==="search"&&!SQ.trim())jourSeen();else BADGE.search=true}}
 function jourItem(k,e){const nm=esc(tl(e.name));
-  return`<button class="jit jnpc${e.status==="muerto"?" dead":""}" data-jour="${k}:${e.id}">${pic(jSlug(e.name),"mini",40,40,tl(e.name))}<span class="jt"><b>${nm}</b>${e.full?`<i class="jfull">${esc(tl(e.full))}</i>`:""}
+  return`<button class="jit jnpc${e.status==="muerto"?" dead":""}" data-jour="${k}:${e.id}">${npcPic(e,40)}<span class="jt"><b>${nm}</b>${e.full?`<i class="jfull">${esc(tl(e.full))}</i>`:""}
     <span class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</span>${tl(e.note)?`<small>${esc(jFirst(tl(e.note)))}</small>`:""}</span></button>`}
 function jourSec(){const A=glSorted(),G=[...new Set(A.map(jGrp).filter(Boolean))].sort((a,b)=>norm(a).localeCompare(norm(b)));if(!G.includes(JGRP))JGRP="";
   const L=JGRP?A.filter(e=>jGrp(e)===JGRP):A;let last="";
   const items=L.map(e=>{const l=(glKey(e)[0]||"#").toUpperCase(),h=l!==last?`<h3 class="jlet">${esc(l)}</h3>`:"";last=l;return h+jourItem("npcs",e)}).join("");
-  return`<section id="sec-jour"><h2>${tx("Glosario de personajes","Who's who")}</h2>
+  return`<section id="sec-jour"><h2>${tx("Bitácora","Crew log")}</h2>
     ${G.length>1?`<div class="jgf" role="group" aria-label="${tx("Filtrar por grupo","Filter by group")}">${[["",tx("Todos","All")],...G.map(g=>[g,g])].map(([g,n])=>`<button class="btn" data-jg="${esc(g)}" aria-pressed="${JGRP===g}">${esc(n)}</button>`).join("")}</div>`:""}
     <div class="list jl">${items||`<p class="note">${tx("Todavía no hay nada aquí.","Nothing here yet.")}</p>`}</div></section>`}
 /* La sesión pasada: tarjeta a pantalla completa la primera vez que se abre la app después de publicarse (mc:recapseen = recap.at); también desde la Bitácora */
@@ -3099,7 +3103,7 @@ function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","
   <div class="trayact"><button class="btn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></div>
   ${S.reports.length?`<div class="list">${S.reports.slice(0,5).map(r=>`<div class="repi ${repSt(r)}"><span>${esc(r.text.slice(0,80))}${r.text.length>80?"…":""}</span><span class="tag">${tx(...REP_T[repSt(r)])}</span></div>`).join("")}</div>`:""}</div></section>`}
 function jourOpen(v){const id=String(v).split(":")[1],e=glNpcs().find(x=>x.id===id);if(!e)return;
-  show({title:esc(tl(e.name)),sheet:true,html:`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}${e.full?`<p class="jfull">${esc(tl(e.full))}</p>`:""}
+  show({title:esc(tl(e.name)),sheet:true,html:`<div class="jbig${e.status==="muerto"?" dead":""}"><button class="jzoom" data-npcz="${esc(npcSrc(e))}" data-npcn="${esc(tl(e.name))}" ${NOIMG.has(npcSrc(e))?"disabled":""} aria-label="${tx(`Ampliar retrato de ${esc(tl(e.name))}`,`Zoom ${esc(tl(e.name))}'s portrait`)}">${npcPic(e,160)}</button>${e.full?`<p class="jfull">${esc(tl(e.full))}</p>`:""}
     <div class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</div></div><p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
 `})}
 /* ===================== PREMIOS DE LA SESIÓN (combat/chronicle.awards) =====================
@@ -3525,6 +3529,7 @@ document.addEventListener("click",e=>{
   if(ds.inved!==undefined){invForm(ds.inved);return}
   if(ds.give){invGive(ds.give,+ds.s);return}
   if(ds.wview){wView(ds.wview,ds.w);return}
+  if(ds.npcz){if(!NOIMG.has(ds.npcz))imgView(ds.npcz,ds.npcn);return}
   if(ds.tab){tabGo(ds.tab);return}
   if(ds.tour){tourShow(ds.tour==="next"?TOURI+1:-1);return}
   if(ds.sq!==undefined){SQ=ds.sq;render();const i=$("srch");if(i)i.focus();return}
