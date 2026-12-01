@@ -252,6 +252,8 @@ body.kb .tabbar{display:none}
 .recapc .rtx{white-space:pre-wrap;font-size:calc(18px*var(--fs,1));line-height:1.5}.recapc .btn{min-height:52px;font-size:calc(18px*var(--fs,1))}
 .rpt{width:100%;min-height:88px;font:inherit;resize:vertical}.replink{text-align:center;margin:10px 0 0}.replink .linkbtn{min-height:44px;color:var(--muted);font-size:calc(13px*var(--fs,1))}
 .repi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:calc(14px*var(--fs,1))}.repi span:first-child{min-width:0;overflow-wrap:anywhere}.repi.resuelto .tag{color:var(--good)}
+.awc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--chip)}.awc.me{outline:2px solid var(--gold)}.awc span:last-child{display:flex;flex-direction:column;min-width:0}.awc small{color:var(--muted)}.awpics{display:flex;gap:2px}.awpics img,.awpics .av{border-radius:50%}
+#awx{z-index:71}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
 .jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
@@ -390,7 +392,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:52";
+const APP_VERSION="2026-11-30 23:02";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1179,7 +1181,7 @@ function merge(c,s){
     eu:isInt(s.eu,0,6)?s.eu:0,wield:s.wield==="coloso"&&c.weapons&&c.weapons.coloso?"coloso":"kanabo",lit:pick(true,s.lit),bladeOff:isInt(s.bladeOff,0,2)?s.bladeOff:0,colInv:true};
 }
 console.assert(merge(CHARS.udon,{hp:"<i>",log:["<b>a</b><img src=x onerror=alert(1)"],conds:["Cegado","<x>"]}).log[0]==="<b>a</b>"&&merge(CHARS.udon,{hp:"<i>"}).hp===CHARS.udon.maxHp&&merge(CHARS.udon,{conds:["Cegado","<x>"]}).conds.join()==="Cegado","merge");
-function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;setTimeout(()=>recapShow(),0);const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
+function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;setTimeout(()=>{recapShow();awShow()},0);const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
 /* Buscar actualización (script de apariencia): en tu turno de combate pregunta antes de recargar; antes de recargar sube lo pendiente */
 function updBusy(){return !!(S&&!admin&&view==="char"&&CB&&cbMine(CB.cur)&&CB.cur.kind==="pc")}
 function updFlush(){if(S&&!SANDBOX&&cur)store.set("mc2:"+cur,S);if(pushT)push()}
@@ -1477,7 +1479,7 @@ function profTab(c){let h=lvBanner()+furyBanner();
 
 
 var drH=h}h+=drH;
-  h+=logSec()+jourSec()+repSec();
+  h+=awSec()+logSec()+jourSec()+repSec();
   if(CB)h+=cronSec(); // en combate, la última crónica queda aquí (sin combate está en Turno)
   h+=`<section><h2>${tx("Ajustes","Settings")}</h2><div class="box2"><p class="note">${tx("Idioma, paleta, día o noche, dados y avisos de reacciones.","Language, palette, day or night, dice and reaction reminders.")}</p>
     <div class="trayact"><button class="btn" data-do="look">${ICON} ${tx("Abrir ajustes","Open settings")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div></div></section>`;
@@ -3081,9 +3083,21 @@ function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","
 function jourOpen(v){const [k,id]=String(v).split(":"),e=JOUR&&JOUR[k]&&JOUR[k].find(x=>x.id===id);if(!e)return;
   show({title:esc(tl(k==="missions"?e.title:e.name)),sheet:true,html:`${k==="npcs"?`<div class="jbig">${pic(jSlug(e.name),"mini",96,96,tl(e.name))}</div>`:""}<p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
     <p class="note">${k==="places"?(e.visited?tx("Visitado","Visited"):tx("Sin visitar","Not visited yet")):jSt(k==="missions"?e.status:e.attitude)}</p>`})}
+/* ===================== PREMIOS DE LA SESIÓN (combat/chronicle.awards) =====================
+   Sección antes del Diario de a bordo y tarjeta de celebración una vez por premio compartido (mc:awseen) */
+let AWARDS=null;
+function awClean(v){if(!v||typeof v!=="object"||typeof v.id!=="string"||!isInt(v.at,0,1e14)||!Array.isArray(v.list))return null;const s=(x,n)=>String(x||"").replace(/<[^>]*>?/g,"").slice(0,n);
+  return{id:v.id.replace(/[^\w-]/g,"").slice(0,24),at:v.at,list:v.list.slice(0,10).filter(a=>a&&typeof a==="object"&&Array.isArray(a.who)).map(a=>({id:s(a.id,10),es:s(a.es,40),en:s(a.en||a.es,40),ues:s(a.ues,40),uen:s(a.uen||a.ues,40),who:a.who.slice(0,6).map(w=>s(w,30)),ch:(Array.isArray(a.ch)?a.ch:[]).filter(k=>CHARS_SRC[k]),v:isInt(a.v,0,1e6)?a.v:0}))}}
+const awCard=a=>`<div class="awc${a.ch.includes(cur)?" me":""}"><span class="awpics">${a.ch.length?a.ch.map(k=>pic(k,"mini",48,48)).join(""):`<span class="av">${esc((a.who[0]||"?")[0])}</span>`}</span><span><b>${esc(tx(a.es,a.en))}</b><small>${esc(a.who.join(", "))} · ${a.v} ${esc(tx(a.ues,a.uen))}</small></span></div>`;
+const awSec=()=>AWARDS&&AWARDS.list.length?`<section id="sec-aw"><h2>${tx("Premios de la sesión","Session awards")}</h2><div class="list">${AWARDS.list.map(awCard).join("")}</div></section>`:"";
+function awShow(){if(!AWARDS||!AWARDS.list.length||!S||admin||view!=="char"||store.get("mc:awseen")===AWARDS.id)return;
+  let d=$("awx");if(!d){d=document.createElement("div");d.id="awx";d.className="recapc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d)}
+  const mine=AWARDS.list.filter(a=>a.ch.includes(cur));
+  d.innerHTML=`<div class="rin"><small>${tx("¡Premios de la sesión!","Session awards!")}</small><h2>${mine.length?tx(`¡Ganaste ${mine.map(a=>a.es).join(" y ")}!`,`You won ${mine.map(a=>a.en).join(" and ")}!`):tx("La tripulación brilló","The crew shone")}</h2>
+    <div class="list">${AWARDS.list.map(awCard).join("")}</div><button class="btn primary big" data-do="awok">${tx("¡Genial!","Awesome!")}</button></div>`;d.setAttribute("aria-label",tx("Premios de la sesión","Session awards"));d.hidden=false;buzz([80,60,80])}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact"><button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"";
@@ -3542,6 +3556,7 @@ document.addEventListener("click",e=>{
   const act=ds.do;if(!act)return;
   if(act==="recap"){recapShow(true);return}
   if(act==="report"){repOpen();return}
+  if(act==="awok"){if(AWARDS)store.set("mc:awseen",AWARDS.id);$("awx").hidden=true;return}
   if(act==="repsend"){repSend();return}
   if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}
   if(act==="tall"){TALL=!TALL;render();return}

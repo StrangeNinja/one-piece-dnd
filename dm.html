@@ -145,6 +145,7 @@ h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-h
 section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:0 0 8px}
 .add{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
 .add .w3{grid-column:span 3} .add .w2{grid-column:span 2} .add .w1{grid-column:span 1} .add .w6{grid-column:span 6}
+.awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.aw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.aw small{color:var(--muted)}.awp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.aw .ck{font-size:calc(13px*var(--fs,1))}
 .rep p{margin:6px 0;white-space:pre-wrap}.rep.resuelto{opacity:.75}.recap textarea{width:100%;font:inherit}.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:calc(14px*var(--fs,1))}
 .initroll input{flex:1}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -197,7 +198,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:52";
+const APP_VERSION="2026-11-30 23:02";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -646,6 +647,52 @@ function repClick(d){if(d.repc){const r=REPS().find(x=>x.k===d.repc&&x.id===d.ri
     fb.F.setDoc(fb.F.doc(fb.db,"state",k),{rstat:{[id]:st}},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar","Couldn't save"))});
     const s=LIVE.state[k]||(LIVE.state[k]={});s.rstat={...(s.rstat||{}),[id]:st};render();return true}
   return false}
+/* ===================== PREMIOS DE LA SESIÓN =====================
+   awStats(cid): números de un combate a partir de su crónica (la del panel y la de cada teléfono). Al terminar un combate se guardan en S.sess ({cid, at, st}, los últimos 30).
+   La sesión = los combates del mismo día que el último (más el que está en curso). Empates: comparten el premio. Solo se muestran los premios que alguien ganó.
+   Compartir: combat/chronicle.awards (merge) → Diario y tarjeta en la app, y 15 s en grande en mesa.html. Casilla por premio: 1 de prestigio a cada ganador (prestPatch, "Premio: …") */
+const AWD=[{id:"dmg",n:J2("Más daño hecho","Most damage dealt"),u:J2("de daño","damage")},{id:"epic",n:J2("Golpe más épico","Most epic blow"),u:J2("de daño en un golpe","damage in one blow")},
+  {id:"wall",n:J2("Muro","The Wall"),u:J2("de daño recibido y en pie","damage taken and still standing")},{id:"floor",n:J2("Más veces en el suelo","Most times on the floor"),u:J2("veces a 0 PV","times at 0 HP")},
+  {id:"crit",n:J2("Rey del crítico","King of Crits"),u:J2("críticos","critical hits")},{id:"heal",n:J2("Salvavidas","Lifesaver"),u:J2("PV curados a otros","HP healed to others")},
+  {id:"rx",n:J2("Reacción del día","Reaction of the Day"),u:J2("reacciones","reactions")},{id:"dog",n:J2("Mejor perro","Best Dog"),u:J2("de daño","damage")}];
+function awStats(cid,E0){const E=E0||cronEvents(cid),st={},TA={},start=E.find(e=>e.k==="start"),who=start&&Array.isArray(start.who)?start.who:[];
+  const ty=n=>(who.find(w=>w.n===n)||{}).ty||(S.list.find(c=>c.name===n)||{}).type||"",crew=n=>!!n&&(ty(n)==="pc"||ty(n)==="ally"),isFoe=n=>ty(n)==="foe";
+  const g=n=>st[n]||(st[n]={dealt:0,best:0,taken:0,downs:0,crits:0,heal:0,rx:0,up:true,pc:ty(n)==="pc",pet:ty(n)==="ally"&&(n==="Fluffy"||S.list.some(c=>c.name===n&&c.owner))});
+  for(const e of E)if(e.o==="dm"&&!TA[e.tid])TA[e.tid]=e.a;
+  for(const e of E){const n=e.n>0?e.n:0,turn=TA[e.tid];
+    if(e.k==="dmg"){const pc=e.o!=="dm",t=pc?e.a:e.target,by=pc?turn:e.a;if(crew(t))g(t).taken+=n;if(crew(by)&&isFoe(t)){const s=g(by);s.dealt+=n;s.best=Math.max(s.best,n)}}
+    else if(e.k==="down"){const t=e.o==="dm"?e.target:e.a;if(crew(t)){g(t).downs++;g(t).up=false}}
+    else if(e.k==="up"){const t=e.o==="dm"?e.target:e.a;if(crew(t))g(t).up=true}
+    else if(e.k==="use"&&e.o!=="dm"&&crew(e.a)){if(e.crit)g(e.a).crits++;if(turn&&turn!==e.a)g(e.a).rx++} // fuera de su turno = reacción
+    else if(e.k==="heal"&&n){const t=e.o==="dm"?e.target:e.a;if(crew(turn)&&turn!==t&&crew(t))g(turn).heal+=n}}
+  return st}
+const dayOf2=at=>new Date(at).toDateString();
+function sessAll(){const L=[...(S.sess||[])];if(S.cid&&(S.clog||[]).length&&!L.some(x=>x.cid===S.cid))L.push({cid:S.cid,at:Date.now(),st:awStats(S.cid)});
+  if(!L.length)return[];const d=dayOf2(Math.max(...L.map(x=>x.at)));return L.filter(x=>dayOf2(x.at)===d).sort((a,b)=>a.at-b.at)}
+function awAgg(L){const A={};for(const x of L)for(const [n,s] of Object.entries(x.st||{})){const a=A[n]||(A[n]={dealt:0,best:0,taken:0,downs:0,crits:0,heal:0,rx:0,up:true,pc:false,pet:false});
+  for(const k of ["dealt","taken","downs","crits","heal","rx"])a[k]+=s[k]||0;a.best=Math.max(a.best,s.best||0);a.up=s.up!==false;a.pc=a.pc||!!s.pc;a.pet=a.pet||!!s.pet}return A}
+function awList(A){const out=[],val={dmg:s=>s.dealt,epic:s=>s.best,wall:s=>s.up?s.taken:0,floor:s=>s.downs,crit:s=>s.crits,heal:s=>s.heal,rx:s=>s.rx,dog:s=>s.dealt};
+  for(const a of AWD){const C=Object.entries(A).filter(([n,s])=>a.id==="dog"?s.pet:s.pc),max=Math.max(0,...C.map(([n,s])=>val[a.id](s)));if(!(max>0))continue;
+    const who=C.filter(([n,s])=>val[a.id](s)===max).map(([n])=>n);out.push({id:a.id,es:a.n.es,en:a.n.en,ues:a.u.es,uen:a.u.en,who,ch:who.map(n=>n.toLowerCase()).filter(k=>CHAR_KEYS.includes(k)),v:max})}return out}
+console.assert((()=>{const E=[{k:"start",o:"dm",tid:0,who:[{n:"Udon",ty:"pc"},{n:"Codel",ty:"pc"},{n:"Fluffy",ty:"ally"},{n:"Zahir",ty:"foe"}]},
+  {o:"dm",tid:1,a:"Udon",k:"turn"},{o:"dm",tid:1,a:"Udon",k:"dmg",target:"Zahir",n:20},{o:"udon",tid:1,a:"Udon",k:"use",crit:true},
+  {o:"dm",tid:2,a:"Codel",k:"turn"},{o:"dm",tid:2,a:"Codel",k:"dmg",target:"Zahir",n:20},{o:"udon",tid:2,a:"Udon",k:"heal",n:9},{o:"udon",tid:2,a:"Udon",k:"use",m:"Desvío"},
+  {o:"dm",tid:3,a:"Fluffy",k:"dmg",target:"Zahir",n:7},{o:"dm",tid:4,a:"Zahir",k:"dmg",target:"Codel",n:30},{o:"codel",tid:4,a:"Codel",k:"down"},{o:"udon",tid:4,a:"Udon",k:"dmg",n:12}],
+  L=awList(awStats("",E)),f=id=>L.find(x=>x.id===id);
+  return f("dmg").who.join()==="Udon,Codel"&&f("dmg").v===20&&f("wall").who.join()==="Udon"&&f("floor").who.join()==="Codel"&&f("crit").who.join()==="Udon"&&f("heal").who.join()==="Codel"&&f("rx").who.join()==="Udon"&&f("dog").who.join()==="Fluffy"})(),"premios de la sesión");
+const awPic=n=>{const k=n.toLowerCase();return CHAR_KEYS.includes(k)||n==="Fluffy"?pic(n):`<span class="av">${esc(n[0]||"?")}</span>`};
+function awHtml(P){const L=awList(awAgg(sessAll())),n=sessAll().length;P.awp=P.awp||{};
+  if(!L.length)return`<p class="note">${tx("Todavía no hay premios: nadie hizo daño, curó ni reaccionó en los combates de hoy.","No awards yet: no one dealt damage, healed or reacted in today's combats.")}</p>`;
+  return`<p class="note">${tx(`${n} ${n>1?"combates":"combate"} de la sesión. Empates: comparten el premio.`,`${n} ${n>1?"combats":"combat"} this session. Ties share the award.`)}</p><div class="awg">${L.map(a=>`<div class="card aw"><div class="awp">${a.who.map(awPic).join("")}</div><b>${esc(tx(a.es,a.en))}</b><span>${esc(a.who.join(", "))}</span><small>${a.v} ${esc(tx(a.ues,a.uen))}</small>
+    ${a.ch.length?`<label class="ck"><input type="checkbox" data-awp="${a.id}" ${P.awp[a.id]?"checked":""}>${tx("Dar 1 punto de prestigio","Give 1 Prestige Point")}</label>`:""}</div>`).join("")}</div>
+  <div class="row"><button class="btn primary" data-pan="awshare">${tx("Compartir con los jugadores","Share with the players")}</button></div>`}
+const awPanHtml=()=>panTop(tx("Premios de la sesión","Session awards"))+awHtml(PANEL);
+function awShare(){const P=PANEL;if(!fb||!isDM){noDm();return}const L=awList(awAgg(sessAll()));if(!L.length)return;
+  const aw={id:"a"+nid(),at:Date.now(),list:L.map(({id,es,en,ues,uen,who,ch,v})=>({id,es,en,ues,uen,who,ch,v}))};
+  fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{awards:aw},{merge:true}).then(()=>dmToast("h",tx("Premios compartidos","Awards shared")),e=>{console.warn(e);dmToast("d",tx("No se pudo compartir","Couldn't share"))});
+  const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`));if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch))}}
+  if(gave.length)dmToast("h",tx(`Prestigio por premio: ${gave.join(", ")}`,`Prestige for awards: ${gave.join(", ")}`));P.awp={};drawPan()}
+document.addEventListener("change",e=>{const d=e.target.dataset||{};if(d.awp&&PANEL){PANEL.awp=PANEL.awp||{};PANEL.awp[d.awp]=e.target.checked}});
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -660,7 +707,7 @@ function render(){navLater();
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
-   +`<button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
+   +`<button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button><button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
    +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
    +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
    +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`;
@@ -1002,7 +1049,7 @@ function panOpen(p){PANEL=p;let d=$("pan");
   if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
-function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml}[PANEL.k]()}</div>`)}
+function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml,aw:awPanHtml}[PANEL.k]()}</div>`)}
 const panTop=t=>`<div class="lk-top"><b>${t}</b><button class="btn" data-pan="close">${tx("Cerrar","Close")}</button></div>`;
 const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${DMG.map(t=>`<option value="${t}" ${t===v?"selected":""}>${tyT(t)[0].toUpperCase()+tyT(t).slice(1)}</option>`).join("")}</select>`;
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
@@ -1520,7 +1567,7 @@ function cronHtml(){const P=PANEL;return panTop(tx("Crónica del combate","Comba
   <textarea id="cr-txt" aria-label="${tx("Texto de la crónica","Chronicle text")}">${esc(P.text)}</textarea>
   <div class="row"><button class="btn" data-pan="crcopy">${tx("Copiar texto","Copy text")}</button><button class="btn primary" data-pan="crshare">${tx("Compartir con los jugadores","Share with the players")}</button><button class="btn" data-pan="crclaude">${tx("Copiar para Claude","Copy for Claude")}</button></div>
   <label class="ck"><input type="checkbox" id="cr-rev" ${P.reveal!==false?"checked":""}>${tx("Revelar todos los nombres en la crónica","Reveal all names in the chronicle")}</label>
-  <p class="note">${tx("Si lo desmarcas, al compartir, los enemigos cuyo nombre nunca mostraste en la mesa aparecen como «Enemigo N».","If you untick it, when sharing, enemies whose name you never showed on the table appear as “Enemy N”.")}</p>${P.rw?rwHtml(P):""}`}
+  <p class="note">${tx("Si lo desmarcas, al compartir, los enemigos cuyo nombre nunca mostraste en la mesa aparecen como «Enemigo N».","If you untick it, when sharing, enemies whose name you never showed on the table appear as “Enemy N”.")}</p>${P.rw?rwHtml(P):""}<h3>${tx("Premios de la sesión","Session awards")}</h3>${awHtml(P)}`}
 function copyTxt(t){const ok=()=>dmToast("h",tx("Copiado","Copied"));
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>copyOld(t,ok));else copyOld(t,ok)}
 function copyOld(t,ok){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";($("pan")||document.body).append(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
@@ -1545,6 +1592,7 @@ function bestClick(d,find){
     if(a==="aoego"){aoeGo();return true}
     if(a==="petgo"){petGo();return true}
     if(a==="restgo"){restGo();return true}
+    if(a==="awshare"){awShare();return true}
     if(a==="rqgo"){rqGo();return true}
     if(a==="akgo"){akGo();return true}
     if(a==="akadd"){const q=PANEL.q,l=q[q.length-1];q.push(akItem(l.cx,l.tid,l.rng));drawPan();return true}
@@ -1678,6 +1726,7 @@ document.addEventListener("click",e=>{
   if(act==="adv"){const m=+d.m,L=[];for(const c of S.list)for(const x of c.fx||[]){if(x.t==="r"){x.left-=10*m;if(x.left<=0)L.push([c,x])}else if(x.t==="start"||x.t==="end")L.push([c,x])}
     fxDrop(L);S.adv={id:Date.now(),min:m};if(!L.length)dmToast("h",tx(`Pasaron ${m===60?"1 hora":m+(m===1?" minuto":" minutos")}: los jugadores descuentan sus efectos`,`${m===60?"1 hour":m+(m===1?" minute":" minutes")} passed: players count down their effects`));save();render();return}
   if(act==="pet"){panOpen({k:"pet",title:tx("Fluffy","Fluffy"),z:true});return}
+  if(act==="awards"){panOpen({k:"aw",title:tx("Premios de la sesión","Session awards"),awp:{}});return}
   if(act==="restp"){panOpen({k:"rest",title:tx("Descanso","Rest"),kind:d.k==="long"?"long":"short",who:{}});return}
   if(act==="crew"){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase())&&!(s.owner&&petGone()));
     for(const s of add)S.list.push({...s,id:nid(),hp:s.max,temp:0,conds:[],init:null});
@@ -1687,9 +1736,9 @@ document.addEventListener("click",e=>{
     if(armed!==act){armed=act;render();return}armed=null;
     if(act==="heal")S.list.forEach(c=>{c.hp=c.max;c.temp=0;c.conds=[]});
     if(act==="foes"){S.list=S.list.filter(c=>c.type!=="foe");S.round=1;S.cur=sorted()[0]?.id||null}
-    if(act==="end"){tdurLog();clog({k:"end"});S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
+    if(act==="end"){tdurLog();clog({k:"end"});if(S.cid&&(S.clog||[]).length)S.sess=[...(S.sess||[]).filter(x=>x.cid!==S.cid),{cid:S.cid,at:Date.now(),st:awStats(S.cid)}].slice(-30);S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
       if(S.list.some(c=>(c.fx||[]).length)&&confirm(tx("¿Borrar también los efectos de enemigos y aliados? (Cancelar: se conservan)","Also clear the effects on enemies and allies? (Cancel: keep them)")))S.list.forEach(c=>{for(const x of c.fx||[])if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond);c.fx=[]})}
-    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour}} // v: que no vuelvan a correr las migraciones
+    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour,sess:S.sess}} // v: que no vuelvan a correr las migraciones
     save();render();if(act==="end"&&(S.clog||[]).length)cronOpen();return}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.initfor;if(!id)return;

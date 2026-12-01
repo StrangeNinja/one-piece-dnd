@@ -94,11 +94,14 @@ button{cursor:pointer;border:0;background:none}
 .big b{font-family:var(--f-display);font-size:calc(clamp(40px,8vw,140px)*var(--fs,1));color:var(--accent-ink);background:var(--accent);padding:.2em .6em;border-radius:24px;box-shadow:0 10px 40px var(--shadow);animation:pop 2.4s ease forwards}
 @keyframes pop{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.05);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.big b{animation:fade 2.4s linear forwards}.row.cur{transform:none}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
+.awbig{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px;text-align:center}
+.awbig h2{font-size:calc(clamp(32px,4vw,56px)*var(--fs,1));margin:0;color:var(--gold)}.awbig .awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:1200px}
+.awi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:2px solid var(--line)}.awi img{width:96px;height:96px;border-radius:50%}.awi b{font-size:calc(26px*var(--fs,1))}.awi span{font-size:calc(20px*var(--fs,1));color:var(--muted)}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-11-30 22:52";
+const APP_VERSION="2026-11-30 23:02";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -251,6 +254,12 @@ function render(){document.title=tx("Mesa","Table");const a=$("app");
     <div class="grid"><ol class="ord" aria-label="${tx("Orden de iniciativa","Initiative order")}">${L.order.map(rowHtml).join("")}</ol>
     <div class="side-col"><section class="card tick" aria-label="${tx("Lo último","Latest")}"><h2>${tx("Lo último","Latest")}</h2>${L.ticker.length?L.ticker.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="note">${tx("Todavía no pasa nada.","Nothing has happened yet.")}</p>`}</section></div></div>`}
 function bigTurn(o){const d=document.createElement("div");d.className="big";d.setAttribute("role","status");d.innerHTML=`<b>${o.kind==="foe"&&!o.name?tx("¡Turno de los enemigos!","Enemies' turn!"):tx(`¡Turno de ${esc(nameOf(o))}!`,`${esc(nameOf(o))}'s turn!`)}</b>`;document.body.append(d);setTimeout(()=>d.remove(),2500)}
+/* Premios de la sesión (combat/chronicle.awards): 15 segundos en grande, una vez por id y solo si son recientes */
+let AWSEEN=null;
+function awBig(v){if(!v||typeof v!=="object"||typeof v.id!=="string"||!Array.isArray(v.list)||v.id===AWSEEN)return;const first=AWSEEN===null;AWSEEN=v.id;if(first&&!(Date.now()-(+v.at||0)<6e5))return;
+  const s=(x,n)=>esc(String(x||"").slice(0,n));let d=$("awbig");if(!d){d=document.createElement("div");d.id="awbig";d.className="awbig";d.setAttribute("role","status");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
+  d.innerHTML=`<h2>${tx("¡Premios de la sesión!","Session awards!")}</h2><div class="awg">${v.list.slice(0,10).map(a=>`<div class="awi">${(Array.isArray(a.ch)?a.ch:[]).slice(0,3).map(k=>/^[a-z]+$/.test(k)?`<img src="imagenes/${k}-mini.jpg" alt="" width="96" height="96" onerror="this.remove()">`:"").join("")}<b>${s(tx(a.es,a.en||a.es),40)}</b><span>${(Array.isArray(a.who)?a.who:[]).map(w=>s(w,30)).join(", ")}</span></div>`).join("")}</div>`;
+  d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},15000)}
 function onLive(v){const L=cleanLive(v),was=LIVE;LIVE=L;if(L&&L.active&&was&&was.active&&L.turnId!==lastTid){const c=L.order.find(o=>o.cur);if(c)bigTurn(c)}lastTid=L&&L.turnId;render()}
 const gateHtml=()=>`<div class="gate"><h1>${tx("Mesa de Combate","Combat Table")}</h1><p class="note">${tx("Inicia sesión con tu cuenta de la app para ver la mesa.","Sign in with your app account to see the table.")}</p>
   <button class="btn primary" data-do="google">${tx("Iniciar sesión con Google","Sign in with Google")}</button>
@@ -265,7 +274,7 @@ async function cloudInit(){try{const [A,U,F]=await Promise.all(["app","auth","fi
   fb.U.onAuthStateChanged(fb.auth,u=>{unsubs.forEach(f=>f());unsubs=[];user=u;ERR="";LIVE=null;CRON=null;
     if(u){const {F,db}=fb,deny=e=>{ERR=tx("Esta cuenta no tiene acceso a la mesa. Pídele al DM que te asigne un personaje.","This account can't see the table. Ask the DM to assign you a character.");console.warn(e);render()};
       unsubs.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onLive(d.exists()?d.data():null),deny));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();CRON=v&&typeof v.text==="string"?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000)}:null;render()},()=>{}))}
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();awBig(v&&v.awards);CRON=v&&typeof v.text==="string"?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000)}:null;render()},()=>{}))}
     render()})}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.do;
   if(a==="look")openLook();
