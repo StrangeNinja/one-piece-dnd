@@ -408,7 +408,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 19:21";
+const APP_VERSION="2026-12-28 19:36";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1075,7 +1075,7 @@ function cleanProg(k,v){const b=CHARS_SRC[k];if(!b||!v||typeof v!=="object")retu
     hist:Array.isArray(v.hist)?v.hist.map(cleanStep).filter(Boolean).slice(-20).map(h=>({from:h.from,to:h.to,at:isInt(h.at,0,1e13)?h.at:0,die:isInt(h.die,0,20)?h.die:0,hp:isInt(h.hp,-20,40)?h.hp:0,
       asi:cleanAsi(h.asi),feat:cleanFeat(h.feat),picks:cleanPicks(h.picks),fury:cleanFury(h.fury),ok:cleanIds(h.ok,x=>x.length<40)})):[],
     prestige:isInt(v.prestige,0,9999)?v.prestige:0,
-    grants:Array.isArray(v.grants)?v.grants.filter(g=>g&&typeof g.id==="string"&&Number.isSafeInteger(g.m||0)&&Number.isInteger(g.q||0)).slice(0,30).map(g=>({id:g.id.slice(0,20),at:isInt(g.at,0,1e13)?g.at:0,m:Math.max(-1e12,Math.min(1e12,g.m||0)),n:typeof g.n==="string"?g.n.slice(0,60):"",...(typeof g.w==="string"?{w:g.w.slice(0,24)}:{}),q:Math.max(-999,Math.min(999,g.q||0)),note:typeof g.note==="string"?g.note.slice(0,80):""})):[],furyOpen:isInt(v.furyOpen,0,1e13)?v.furyOpen:0,
+    grants:Array.isArray(v.grants)?v.grants.filter(g=>g&&typeof g.id==="string"&&Number.isSafeInteger(g.m||0)&&Number.isInteger(g.q||0)).slice(0,30).map(g=>({id:g.id.slice(0,20),at:isInt(g.at,0,1e13)?g.at:0,m:Math.max(-1e12,Math.min(1e12,g.m||0)),n:typeof g.n==="string"?g.n.slice(0,60):"",...(typeof g.w==="string"?{w:g.w.slice(0,24)}:{}),...(Array.isArray(g.ab)?{ab:abClean(g.ab)}:{}),...(typeof g.ra==="boolean"?{ra:g.ra}:{}),q:Math.max(-999,Math.min(999,g.q||0)),note:typeof g.note==="string"?g.note.slice(0,80):""})):[],furyOpen:isInt(v.furyOpen,0,1e13)?v.furyOpen:0,
     pet:v.pet==="gone"?"gone":"",haki:cleanIds(v.haki,x=>HAKI.some(e=>e.id===x)),hakiN:Object.fromEntries(Object.entries(v.hakiN&&typeof v.hakiN==="object"?v.hakiN:{}).filter(([a,b])=>HAKI.some(e=>e.id===a)&&isInt(b,0,40))),king:v.king===true,
     buy:v.buy&&typeof v.buy==="object"&&HAKI.some(e=>e.id===v.buy.id)&&["pend","ok","no"].includes(v.buy.st)?{id:v.buy.id,st:v.buy.st,at:isInt(v.buy.at,0,1e13)?v.buy.at:0,note:typeof v.buy.note==="string"?v.buy.note.slice(0,120):""}:null,
     plog:Array.isArray(v.plog)?v.plog.filter(o=>o&&isInt(o.n,-99,99)).slice(0,30).map(o=>({at:isInt(o.at,0,1e13)?o.at:0,n:o.n,r:isInt(o.r,1,5)?o.r:0,note:typeof o.note==="string"?o.note.slice(0,80):""})):[],
@@ -1166,7 +1166,7 @@ function repClean(v){return(Array.isArray(v)?v:[]).slice(0,20).filter(r=>r&&type
   return{id:r.id.replace(/[^\w-]/g,"").slice(0,24),at:isInt(r.at,0,1e14)?r.at:0,text:s(r.text,1000),expected:s(r.expected,1000),status:REP_ST.includes(r.status)?r.status:"nuevo",
     ctx:{char:s(x.char,20),tab:s(x.tab,20),sheet:s(x.sheet,80),ver:s(x.ver,24),lang:x.lang==="en"?"en":"es",dice:x.dice==="dig"?"dig":"fis",combat:x.combat===true,log:(Array.isArray(x.log)?x.log:[]).slice(0,10).map(l=>s(l,200)),at:isInt(x.at,0,1e14)?x.at:0}}})}
 const rstClean=v=>v&&typeof v==="object"?Object.fromEntries(Object.entries(v).slice(0,40).filter(([k,x])=>/^[\w-]{1,24}$/.test(k)&&REP_ST.includes(x))):{};
-function fresh(c){return{initRoll:null,hd:0,restAck:"",reports:[],rstat:{},lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
+function fresh(c){return{iu:{},initRoll:null,hd:0,restAck:"",reports:[],rstat:{},lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
   sr:Object.fromEntries(SPECIALS.map(s=>[s.id,c.prof])),dream:c.level,
   conds:[],hard:0,turn:newTurn(c),ds:{ok:0,ko:0},dead:false,log:[],hurt:false,
   slots:c.caster?[...c.caster.slots]:[],spells:{c:[],p:[]},conc:{id:"",lvl:0},sea:false,mw:"",aided:[],temp:0,comp:c.companion?{hp:c.companion.hp,temp:0,heads:c.companion.heads||0,tf:false,turnDmg:0}:{},frenzy:false,muscle:"",trans:false,exh:0,form:"",formOpts:[],humanHp:c.maxHp,stageAC:false,
@@ -1190,7 +1190,7 @@ function merge(c,s){
     humanHp:pick(f.humanHp,s.humanHp),stageAC:pick(false,s.stageAC),swapHands:pick(false,s.swapHands),inv:colInv(c,s,invClean(c,s,f.inv)),
     ilog:Array.isArray(s.ilog)?s.ilog.slice(0,60).filter(x=>x&&typeof x==="object").map(x=>({at:pick(0,x.at),by:String(x.by||"").slice(0,30),t:String(x.t||"").slice(0,160),note:String(x.note||"").slice(0,80)})):[],
     gotG:Array.isArray(s.gotG)?s.gotG.filter(x=>typeof x==="string").slice(0,40):[],
-    reports:repClean(s.reports),rstat:rstClean(s.rstat),hd:isInt(s.hd,0,30)?s.hd:0,restAck:typeof s.restAck==="string"?s.restAck.replace(/[^\w-]/g,"").slice(0,24):"",
+    iu:s.iu&&typeof s.iu==="object"?Object.fromEntries(Object.entries(s.iu).filter(([k,v])=>/^[w-]{1,24}:[w-]{1,16}$/.test(k)&&isInt(v,0,20)).slice(0,40)):{},reports:repClean(s.reports),rstat:rstClean(s.rstat),hd:isInt(s.hd,0,30)?s.hd:0,restAck:typeof s.restAck==="string"?s.restAck.replace(/[^\w-]/g,"").slice(0,24):"",
     comp:Object.assign(obj(f.comp,s.comp),c.companion?{initRoll:iniClean(s.comp&&s.comp.initRoll)}:{}),initRoll:iniClean(s.initRoll),
     sea:pick(false,s.sea),frenzy:pick(false,s.frenzy),muscle:["def","atk"].includes(s.muscle)?s.muscle:"",trans:pick(false,s.trans),exh:Math.min(6,Math.max(0,pick(0,s.exh))),temp:Math.max(0,pick(0,s.temp)),used:obj(f.used,s.used),aided:Array.isArray(s.aided)?s.aided.slice(0,30).map(x=>String(x).slice(0,40)):[],mw:c.fruit&&Object.hasOwn(c.fruit.weapons,s.mw)?s.mw:"",
     fore:fo.map(x=>({v:Math.min(20,Math.max(0,Math.round(pick(10,x&&x.v)))),u:pick(false,x&&x.u)})),
@@ -1303,7 +1303,7 @@ function wOf(c,a){const k=wKey(c,a),w=c.weapons[k];return k==="coloso"?euWeapon(
 {const u=CHARS.udon,m=w=>wKey(u,{w},true);console.assert(m("main")==="sc"&&m("sc")==="main"&&m(m("main"))==="main"&&wKey(u,{w:"main"},false)==="main"
   &&wKey(u,u.actions.find(a=>a.kind==="deflect"),true)==="sc"&&!offKey(CHARS.kalgo)&&!offKey(CHARS.ryuga)&&!offKey(CHARS.codel)&&!offKey(CHARS.sungsopp),"cambiar de mano")}
 function handOf(c,k){const o=offKey(c),sw=c===C()&&S.swapHands;return!o?"":k===(sw?o:"main")?tx("Mano derecha","Right hand"):k===(sw?"main":o)?tx("Mano izquierda","Left hand"):""}
-const swapUi=c=>offKey(c)?`<div class="trayact"><button class="btn" data-swaphands="1">${tx("Cambiar de mano","Swap hands")}</button></div><p class="note">${tx("Cambiar de mano es una interacción con objeto","Swapping hands is an object interaction")}</p>`:"";
+const swapUi=c=>offKey(c)?`<div class="trayact"><button class="btn" data-swaphands="1">${tx("Cambiar de mano","Swap hands")}</button></div>${wNote()}`:"";
 function log(t,ev){S.log.unshift(t);S.log=S.log.slice(0,12);if(ev!==false)clogLine(String(t),ev)}
 /* ===== Crónica del combate: S.clog (máx. 200, solo con combate activo en combat/live, marcado con su cid) =====
    Lo lee dm.html desde state/{personaje} para narrar el combate. Eventos: use (carta usada: m nombre, tot, dmg, ty, crit, ph dados físicos),
@@ -1441,11 +1441,13 @@ function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine
   const empty=(id,t)=>`<section id="${id}"><h2>${t}</h2><p class="note">${ph==="other"&&(k==="accion"||k==="adicional")?tx("No es tu turno. Ver todo muestra estas acciones apagadas.","It's not your turn. See all shows these actions dimmed."):tx("Nada para esta parte del turno.","Nothing for this part of the turn.")}</p></section>`;
   if(k==="apt")return h+aptTab(c);
   if(k==="accion"){if(pt)h+=compSec(c).replace('id="sec-mascota"','class="pett"');
+    h+=ccardW(c);
     if(c.caster){h+=`<div class="adv two" role="group" aria-label="${tx("Vista","View")}">${[["combat",tx("Combate","Combat")],["prep",tx("Preparar conjuros","Prepare Spells")]].map(([v,n])=>`<button data-book="${v}" aria-pressed="${(book?"prep":"combat")===v}">${n}</button>`).join("")}</div>`;if(book)return h+prepView(c)}}
   if(k==="reaccion")h+=rxStrip();
   h+=tools();
   const g=nowGroup(c,k,"sec-"+k,COST[k],ph==="other"&&(k==="accion"||k==="adicional"));
   h+=g||empty("sec-"+k,COST[k]);
+  h+=objSec(c,k);
   if(k==="accion"&&c.caster)h+=spellSec(c);
   return h}
 /* Aptitudes: habilidades, salvaciones, pruebas de característica, iniciativa y salvaciones de muerte, con filtro y los 4 más usados en este teléfono (mc:aptuse) */
@@ -1519,7 +1521,7 @@ function searchTab(c){const R=store.get("mc:srch")||[],L=srchFind(c,SQ);
 /* Bitácora: el resumen de la sesión pasada y los personajes */
 function logTab(){return(JOUR&&JOUR.recap?`<div class="trayact"><button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button></div>`:"")+jourSec()}
 /* Mochila: inventario, dinero e historial, armas (Ver arma, Cambiar de mano o Empuñas), munición y Pop Greens */
-function bagTab(c){const o=invOpen;invOpen=true;const h=wieldUi(c)+invSec(c)+(c.items?itemSec(c):"");invOpen=o;return h}
+function bagTab(c){const o=invOpen;invOpen=true;const h=wieldUi(c)+invSec(c)+atnSec()+(c.items?itemSec(c):"");invOpen=o;return h}
 /* Perfil: subida de nivel, prestigio y la tienda de Haki, Diario de a bordo, ajustes, reportar, actualización, recorrido, historial y cerrar sesión. El DM: la vista Mesa */
 function profTab(c){let h=lvBanner()+furyBanner();
   {let h="";h+=`<section><h2>${tx("Sueños y prestigio","Dreams and Prestige")}</h2><div class="box2">
@@ -1653,7 +1655,7 @@ function invClean(c,s,def){const v=s.inv;
   const txt=(x,n)=>typeof x==="string"?x.slice(0,n):isTxt(x)?{es:x.es.slice(0,n),en:x.en.slice(0,n)}:"";
   return{money:Number.isSafeInteger(v.money)&&v.money>=0?v.money:0,items:v.items.filter(x=>x&&typeof x==="object").slice(0,100).map((x,i)=>({id:typeof x.id==="string"?x.id.slice(0,24):"x"+i,
     ...(typeof x.k==="string"?{k:x.k.slice(0,24)}:{}),...(c.weapons&&typeof x.w==="string"&&Object.hasOwn(c.weapons,x.w)?{w:x.w}:{}),
-    n:txt(x.n,60)||"?",q:Number.isInteger(x.q)?Math.min(9999,Math.max(0,x.q)):0,note:txt(x.note,80),eq:x.eq===true}))}}
+    n:txt(x.n,60)||"?",q:Number.isInteger(x.q)?Math.min(9999,Math.max(0,x.q)):0,note:txt(x.note,80),eq:x.eq===true,...(Array.isArray(x.ab)&&x.ab.length?{ab:abClean(x.ab)}:{}),...(x.ra===true?{ra:true}:{}),...(x.atn===true&&(x.ra===true||Array.isArray(x.ab)&&x.ab.some(a=>a&&a.needsAttune===true))?{atn:true}:{})}))}}
 const invItem=k=>S.inv.items.find(x=>x.k===k);
 const invQ=k=>S.inv.items.reduce((a,x)=>a+(x.k===k?x.q:0),0);
 const invName=k=>{const x=invItem(k);return x?nmOf(x):k};
@@ -1666,7 +1668,7 @@ const ilogRow=x=>`<p class="note">${x.at?new Date(x.at).toLocaleDateString(look.
 function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&&wKey(c,a)===w);
   return`<section id="sec-inv"><details class="skills inv" ${invOpen?"open":""}><summary><h2><span>${tx("Inventario","Inventory")}</span><small>฿${fmtB(I.money)} · ${I.items.length} ${tx("objetos","items")}</small></h2></summary>
    <div class="invit"><div><small class="tip">${tx("Dinero","Money")}</small><br><b class="money" data-x="money">฿${fmtB(I.money)}</b></div><div class="cnt"><button class="btn" data-do="money" data-s="1">${tx("Ganar","Earn")}</button><button class="btn" data-do="money" data-s="-1" ${I.money?"":"disabled"}>${tx("Gastar","Spend")}</button></div></div>
-   ${I.items.map(x=>{const i=x.w?ai(x.w):-1,n=esc(nmOf(x));return`<div class="invit"><div><b>${n}</b> ×${x.q}${x.eq?` <span class="tag">${tx("Equipado","Equipped")}</span>`:""}${x.w&&handOf(c,x.w)?` <span class="tag">${handOf(c,x.w)}</span>`:""}${x.k&&!x.q?` <span class="tag">${tx("Agotado","Out")}</span>`:""}${x.note?`<br><small class="tip">${esc(tl(x.note))}</small>`:""}</div>
+   ${I.items.map(x=>{const i=x.w?ai(x.w):-1,n=esc(nmOf(x));return`<div class="invit"><div><b>${n}</b> ×${x.q}${x.eq?` <span class="tag">${tx("Equipado","Equipped")}</span>`:""}${x.w&&handOf(c,x.w)?` <span class="tag">${handOf(c,x.w)}</span>`:""}${x.k&&!x.q?` <span class="tag">${tx("Agotado","Out")}</span>`:""}${x.ra?` <span class="tag">${x.atn?tx("Sintonizado","Attuned"):tx("Requiere sintonización","Requires attunement")}</span>`:""}${x.note?`<br><small class="tip">${esc(tl(x.note))}</small>`:""}${(x.ab||[]).length?`<br><small class="tip">${tx("Habilidades","Abilities")}: ${x.ab.map(a=>`${esc(a.name)} (${COST[a.cost]}${a.uses?` · ${iuLeft(x,a)}/${a.uses}`:""})`).join(" · ")}</small>`:""}</div>
      <div class="cnt"><button class="btn" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${n}">−</button><button class="btn" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${n}">+</button>${x.w?wBtn(cur,x.w,true):""}${i>=0?`<button class="btn" data-act="${i}" data-peek>${tx("Ataque","Attack")}</button>`:""}<button class="btn" data-inved="${x.id}">${tx("Editar","Edit")}</button></div></div>`}).join("")}
    ${swapUi(c)}<div class="trayact"><button class="btn" data-inved="">${tx("Agregar objeto","Add item")}</button></div>
    ${S.ilog.length?`<details class="lvhist"><summary>${tx("Historial","History")} (${S.ilog.length})</summary>${S.ilog.slice(0,20).map(ilogRow).join("")}</details>`:""}
@@ -1689,9 +1691,10 @@ function invGo(c){const o=T.inv,w=$("invw"),bad=m=>{w.textContent=m;w.hidden=fal
   else{const name=$("invname").value.trim().slice(0,60),q=parseInt($("invqty").value,10),note=$("invnote").value.trim().slice(0,80),eq=$("inveq").checked;
     if(!name)return bad(tx("Escribe el nombre.","Enter the name."));if(!(q>=0&&q<=9999))return bad(tx("La cantidad va de 0 a 9999.","The quantity goes from 0 to 9999."));
     if(o.op==="add"){S.inv.items.push({id:"u"+Date.now().toString(36),n:name,q,note,eq});ilogAdd(tx(`Agregaste ${name} ×${q}`,`You added ${name} ×${q}`),note)}
-    else{const x=S.inv.items.find(y=>y.id===o.id);if(!x)return;const old=`${nmOf(x)} ×${x.q}`;if(name!==nmOf(x))x.n=name;if(note!==tl(x.note))x.note=note;x.q=q;x.eq=eq;
+    else{const x=S.inv.items.find(y=>y.id===o.id);if(!x)return;const old=`${nmOf(x)} ×${x.q}`;if(name!==nmOf(x))x.n=name;if(note!==tl(x.note))x.note=note;x.q=q;if(x.w&&x.eq!==eq)WEQ=[x.id,eq];else x.eq=eq;
       ilogAdd(tx(`Editaste ${old} → ${name} ×${q}`,`You edited ${old} → ${name} ×${q}`),note)}}
-  trayDone();save();render()}
+  trayDone();save();render();if(WEQ){const w=WEQ;WEQ=null;wReq("eq",w)}}
+let WEQ=null; // un arma que se saca o se guarda desde Editar pasa por la regla de cambiar de arma
 /* Entregas del DM: se aplican una sola vez en el teléfono del jugador, con aviso en segunda persona */
 const grantTxt=g=>[g.m?`${g.m>0?"+":"−"}฿${fmtB(g.m)}`:"",g.n?`${g.q>0?"+":"−"}${esc(g.n)} x${Math.abs(g.q)}`:""].filter(Boolean).join(" · ");
 function invGrants(P){const gs=(P.grants||[]).filter(g=>!S.gotG.includes(g.id)).reverse();if(!gs.length)return;const L=[];
@@ -1700,6 +1703,8 @@ function invGrants(P){const gs=(P.grants||[]).filter(g=>!S.gotG.includes(g.id)).
     if(g.n&&g.q){const low=g.n.trim().toLowerCase(),w=g.w&&C().weapons&&C().weapons[g.w]?g.w:"",x=S.inv.items.find(y=>w?y.w===w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
       if(x){x.q=Math.max(0,x.q+g.q);if(!x.q&&!x.k&&g.q<0)S.inv.items=S.inv.items.filter(y=>y!==x)}else if(g.q>0)S.inv.items.push(w?{id:"g"+g.id,w,n:CHARS_SRC[cur].weapons[w].name,q:g.q,note:"",eq:true}:{id:"g"+g.id,n:g.n,q:g.q,note:"",eq:false});
       p.push(g.q>0?tx(`Recibiste: ${g.n} x${g.q}`,`You received: ${g.n} x${g.q}`):tx(`El DM se llevó: ${g.n} x${-g.q}`,`The DM took: ${g.n} x${-g.q}`))}
+    if(g.n&&(g.ab||g.ra!=null)){const low=g.n.trim().toLowerCase(),x=S.inv.items.find(y=>g.w?y.w===g.w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
+      if(x){if(g.ab)x.ab=abClean(g.ab);if(g.ra!=null){x.ra=g.ra;if(!g.ra)delete x.atn}if(!g.q)p.push(tx(`El DM cambió las habilidades de ${nmOf(x)}`,`The DM changed the abilities of ${nmOf(x)}`))}}
     S.gotG=[g.id,...S.gotG].slice(0,40);
     if(p.length){S.ilog=[{at:g.at||Date.now(),by:"DM",t:p.join(" · "),note:g.note},...S.ilog].slice(0,60);L.push(p.join(" · ")+(g.note?" · "+g.note:""))}}
   if(L.length){log(esc(L.join(" · ")));cbToast(`<b>${esc(L.join(" · "))}</b>`);buzz(120);if(TAB!=="bag")BADGE.bag=true}save()}
@@ -1707,7 +1712,7 @@ function invGrants(P){const gs=(P.grants||[]).filter(g=>!S.gotG.includes(g.id)).
 const invDmOpen={};
 function invDm(k,s){const P=PROG[k]||{},pend=(P.grants||[]).filter(g=>!s.gotG.includes(g.id)),I=s.inv;
   return`<details class="lvhist invdm" data-k="${k}" ${invDmOpen[k]?"open":""}><summary>${tx("Inventario","Inventory")} · ฿${fmtB(I.money)}${pend.length?" · "+tx(`${pend.length} por entregar`,`${pend.length} pending`):""}</summary>
-   <p class="note">${I.items.map(x=>`${esc(nmOf(x))} ×${x.q}${x.eq?" ("+tx("equipado","equipped")+")":""}`).join(" · ")||tx("Sin objetos","No items")}</p>
+   ${I.items.length?`<div class="list">${I.items.map(x=>`<div class="invit"><div><b>${esc(nmOf(x))}</b> ×${x.q}${x.eq?" ("+tx("equipado","equipped")+")":""}${x.ra?` · ${x.atn?tx("sintonizado","attuned"):tx("requiere sintonización","requires attunement")}`:""}${(x.ab||[]).length?`<br><small class="tip">${x.ab.map(a=>esc(a.name)).join(" · ")}</small>`:""}</div><div class="cnt"><button class="btn" data-iabed="${k}:${esc(x.id)}">${tx("Habilidades","Abilities")}</button></div></div>`).join("")}</div>`:`<p class="note">${tx("Sin objetos","No items")}</p>`}
    ${pend.length?`<p class="note">${tx("Por entregar (se aplica cuando el jugador abre la app)","Pending (applied when the player opens the app)")}: ${pend.map(grantTxt).join(" · ")}</p>`:""}
    <div class="hp" style="flex-wrap:wrap"><input class="hpin" id="gm-${k}" type="number" inputmode="numeric" min="0" placeholder="฿" aria-label="${tx("Berries","Berries")}" style="width:110px">
     <input class="hpin" id="gi-${k}" type="text" maxlength="60" placeholder="${tx("Objeto (opcional)","Item (optional)")}" aria-label="${tx("Objeto (opcional)","Item (optional)")}" style="flex:1;min-width:120px;width:auto;text-align:left;font-size:calc(15px*var(--fs,1))">
@@ -2390,6 +2395,121 @@ function spendAttack(){const t=S.turn,c=C();
   if(t.a<=0&&t.atk<=0)return tx("Ya no te quedan golpes de la acción de Atacar.","You have no attacks left from the Attack action.");
   t.atk--;t.attacked=true;if(t.atk<=0){t.a--;t.atk=t.a>0?apa(c):0}return""}
 
+/* ===================== ARMAS Y OBJETOS EN COMBATE =====================
+   Regla de nuestros libros (wRule): en tu turno de un combate activo, sacar, guardar o cambiar de arma (también Cambiar de mano y Empuñas) gasta tu acción;
+   en el turno de otra criatura no se puede; fuera de combate es gratis. Siempre se confirma antes de gastar la acción (wReq → wDo).
+   Objetos: sacarlos y guardarlos no cuesta; cuesta lo que haces con ellos: sus habilidades (x.ab, con su coste y usos en S.iu), lanzarlo (acción, 1d4 + FUE, 20/60 pies),
+   darlo a un aliado (gratis) o beberlo o aplicarlo (la acción). Sintonización: x.ra (Requiere sintonización) y x.atn (sintonizado), hasta 3, solo fuera de combate */
+/* Usos de habilidades de objetos tras un descanso: el corto devuelve los de descanso corto; el largo, todos salvo los que no se recuperan (none) */
+function iuRest(kind){const o={...(S.iu||{})};for(const x of S.inv.items)for(const a of x.ab||[]){const k=iuKey(x,a);if(a.rest==="short"||kind==="long"&&a.rest!=="none")delete o[k]}return o}
+const ABC=["accion","adicional","reaccion","gratis"],ABR=["short","long","day","none"];
+function abClean(v){return Array.isArray(v)?v.filter(a=>a&&typeof a==="object"&&typeof a.name==="string"&&a.name.trim()).slice(0,8).map((a,i)=>({id:typeof a.id==="string"&&/^[\w-]{1,16}$/.test(a.id)?a.id:"a"+i,name:a.name.trim().slice(0,40),
+  cost:ABC.includes(a.cost)?a.cost:"accion",uses:isInt(a.uses,0,20)?a.uses:0,rest:ABR.includes(a.rest)?a.rest:"long",...(isInt(a.dc,1,30)?{dc:a.dc}:{}),...(isInt(a.hit,-5,20)?{hit:a.hit}:{}),
+  ...(typeof a.dmg==="string"&&/^\d{0,2}d\d{1,3}([+-]\d{1,2})?$|^\d{1,3}$/.test(a.dmg.replace(/\s/g,""))?{dmg:a.dmg.replace(/\s/g,"")}:{}),...(DMG.includes(a.type)?{type:a.type}:{}),
+  note:typeof a.note==="string"?a.note.slice(0,160):"",...(a.needsAttune===true?{needsAttune:true}:{})})):[]}
+console.assert((L=>L.length===1&&L[0].cost==="adicional"&&L[0].dmg==="2d6+3"&&!L[0].dc&&L[0].rest==="long")(abClean([{name:"Rayo",cost:"adicional",dmg:"2d6 + 3",dc:99,rest:"x"},{name:""},null])),"habilidades de objetos");
+const iuKey=(x,a)=>x.id+":"+a.id;
+const iuLeft=(x,a)=>a.uses?Math.max(0,a.uses-((S.iu||{})[iuKey(x,a)]||0)):null;
+const atnN=()=>S.inv.items.filter(x=>x.atn).length;
+const itemRa=x=>!!x.ra||(x.ab||[]).some(a=>a.needsAttune);
+const abOn=(x,a)=>x.q>0&&(!(x.ra||a.needsAttune)||x.atn);
+/* Habilidades de objetos de esta parte del turno (las que no puedes usar por la sintonía no salen) */
+const iaList=(cost)=>S.inv.items.flatMap(x=>(x.ab||[]).filter(a=>a.cost===cost&&abOn(x,a)).map(a=>({x,a})));
+function iaWhy(x,a){return noActW(a.cost)||econWarn(a.cost)||(a.uses&&!iuLeft(x,a)?tx(`Sin usos (${{short:"descanso corto",long:"descanso largo",day:"cada día",none:"no se recuperan"}[a.rest]})`,`No uses left (${{short:"short rest",long:"long rest",day:"each day",none:"they don't come back"}[a.rest]})`):"")}
+const restT=r=>({short:tx("desc. corto","short rest"),long:tx("desc. largo","long rest"),day:tx("cada día","each day"),none:tx("a mano","manual")})[r];
+function iaCard(x,a){const w=iaWhy(x,a),l=iuLeft(x,a);
+  const big=a.hit!=null?`${sgn(a.hit)}<small>${a.dmg||""}${a.type?" "+dmgT(a.type):""}</small>`:a.dc?`${tx("CD","DC")} ${a.dc}<small>${a.dmg||""}</small>`:a.dmg?`${a.dmg}<small>${a.type?dmgT(a.type):""}</small>`:"";
+  return`<button class="act" data-iab="${esc(iuKey(x,a))}" ${w?'aria-disabled="true"':""}><span class="n">${esc(a.name)} <span class="tag">${esc(nmOf(x))}</span></span><span class="big">${big}</span><span class="d">${l!=null?`<b>${l}/${a.uses}</b> · ${restT(a.rest)} `:""}${w?`<b class="spent">${w}</b> `:""}${esc(a.note)}</span></button>`}
+/* Lo que se hace con cualquier objeto: lanzarlo y beberlo o aplicarlo (Acción), darlo (Gratis) */
+const itemsFor=k=>S.inv.items.filter(x=>x.q>0&&!x.w&&!(x.k&&x.k.startsWith("pg:"))&&(k!=="throw"||!x.k));
+function objSec(c,cost){const L=iaList(cost),gen=[];
+  if(cost==="accion"&&itemsFor("throw").length){gen.push(`<button class="act" data-do="iuse" data-k="throw" ${econWarn("accion")||noActW("accion")?'aria-disabled="true"':""}><span class="n">${tx("Lanzar un objeto","Throw an item")}</span><span class="big">${sgn(c.abil.FUE)}<small>1d4${sgnS(c.abil.FUE)} ${dmgT("contundente")}</small></span><span class="d">${tx("Ataque improvisado a distancia, 20/60 pies, salvo que el objeto diga otra cosa","Improvised ranged attack, 20/60 feet, unless the item says otherwise")}</span></button>`);
+    gen.push(`<button class="act" data-do="iuse" data-k="drink" ${econWarn("accion")||noActW("accion")?'aria-disabled="true"':""}><span class="n">${tx("Beber o aplicar un objeto","Drink or apply an item")}</span><span class="d">${tx("Gasta 1 del inventario","Uses 1 from your inventory")}</span></button>`)}
+  if(cost==="gratis"&&itemsFor("give").length)gen.push(`<button class="act" data-do="iuse" data-k="give"><span class="n">${tx("Dar un objeto a un aliado","Give an item to an ally")}</span><span class="d">${tx("Gratis: sale de tu inventario","Free: it leaves your inventory")}</span></button>`);
+  const cards=L.filter(o=>TALL||!iaWhy(o.x,o.a)).map(o=>iaCard(o.x,o.a)).join("")+gen.join("");
+  return cards?`<section><h2>${tx("Objetos","Items")}</h2><div class="list">${cards}</div></section>`:""}
+function iaFind(k){for(const x of S.inv.items)for(const a of x.ab||[])if(iuKey(x,a)===k)return{x,a};return null}
+function iaOpen(k){const o=iaFind(k);if(!o)return;const {x,a}=o,F=FORCE,w=F?"":iaWhy(x,a),l=iuLeft(x,a);
+  show({title:a.name,sheet:true,html:dl([["cost",COST[a.cost]],["uses",l!=null?`${l}/${a.uses} · ${restT(a.rest)}`:tx("Sin límite","Unlimited")],["roll",a.hit!=null?atkRoll(a.hit):a.dc?tx(`Salvación del objetivo contra CD ${a.dc}`,`Target's saving throw against DC ${a.dc}`):""],["dmg",a.dmg?recipe(a.dmg)+(a.type?" "+dmgT(a.type):""):""],["what",esc(a.note)]])
+    +`<p class="note">${tx("Del objeto","From the item")} <b>${esc(nmOf(x))}</b>${x.ra?tx(" · requiere sintonización"," · requires attunement"):""}</p>`
+    +(w?`<div class="warn">${w}</div>${econWarn(a.cost)||noActW(a.cost)?`<button class="btn" data-do="force" data-k="${esc(k)}">${tx("Usar de todas formas","Use it anyway")}</button>`:""}`:"")
+    +`<button class="btn primary use" data-do="iabuse" data-k="${esc(k)}" ${w?"disabled":""}>${tx("Usar","Use")}</button>`});T.iab=k;T.force=F;T.reopen=()=>iaOpen(k)}
+function rollShow(title,o){const B=[];let p=null;
+  if(o.hit!=null){const am=atkMods(),m=mixMode(mode,am.adv.length,am.dis.length);CNOTE=modsHtml(am);
+    if(phys()){B.push(d20Box(tx("Ataque","Attack"),o.hit,m));p={mod:o.hit,dmg:[],fmt:tot=>`${title}: ${tot}`}}
+    else{const m0=mode;mode=m;const r=d20();mode=m0;B.push({l:tx("Ataque","Attack"),v:r.v+o.hit,s:`d20 ${r.txt} ${sgn(o.hit)}`,cls:r.v===20?"crit":r.v===1?"fail":""})}}
+  if(o.dmg){if(phys())B.push({l:o.hit!=null?tx("Si impacta","If it hits"):tx("Daño","Damage"),v:recipe(o.dmg),s:o.type?dmgT(o.type):""});else{const r=roll(o.dmg);B.push({l:tx("Daño","Damage"),v:r.tot,s:r.txt+(o.type?" · "+dmgT(o.type):"")})}}
+  if(o.dc)B.push({l:tx("CD","DC"),v:o.dc,s:tx("salvación del objetivo","target's saving throw")});
+  show({title,...(o.hit!=null?{d20:0}:{}),boxes:B,tip:o.note||"",...(p?{p}:{})});if(p){T.logLine=S.log[0]}}
+function iaUse(k){const o=iaFind(k);if(!o)return;const {x,a}=o,F=T&&T.force;if(!F&&iaWhy(x,a))return iaOpen(k);
+  spend(a.cost);if(a.uses){S.iu=S.iu||{};S.iu[k]=(S.iu[k]||0)+1}
+  log(`<b>${esc(a.name)}</b> (${esc(nmOf(x))})`);save();render();rollShow(a.name,{hit:a.hit,dmg:a.dmg,type:a.type,dc:a.dc,note:a.note})}
+/* Lanzar, beber o aplicar, dar: primero eliges el objeto */
+function iuOpen(k){const L=itemsFor(k),c=C(),t={throw:tx("Lanzar un objeto","Throw an item"),drink:tx("Beber o aplicar un objeto","Drink or apply an item"),give:tx("Dar un objeto a un aliado","Give an item to an ally")}[k];
+  const F=FORCE,w=k==="give"||F?"":econWarn("accion")||noActW("accion");
+  show({title:t,sheet:true,html:`<p class="note">${{throw:tx("Gasta tu acción. Ataque improvisado a distancia (20/60 pies): 1d20 + FUE para impactar y 1d4 + FUE contundente, salvo que el objeto diga otra cosa. El objeto queda donde cae: si lo recoges, súmalo en la Mochila.","Costs your action. Improvised ranged attack (20/60 feet): 1d20 + STR to hit and 1d4 + STR bludgeoning, unless the item says otherwise. The item stays where it lands: if you pick it up, add it back in your Bag."),
+    drink:tx("Gasta tu acción y 1 del inventario. Lo que hace lo dice el objeto (o el DM).","Costs your action and 1 from your inventory. What it does is up to the item (or the DM)."),give:tx("Gratis. Sale de tu inventario: tu aliado lo suma en el suyo.","Free. It leaves your inventory: your ally adds it to theirs.")}[k]}</p>
+    ${w?`<div class="warn">${w}</div>`:""}${w&&k!=="give"?`<button class="btn" data-do="force">${tx("Usar de todas formas","Use it anyway")}</button>`:""}<div class="list">${L.map(x=>`<button class="act" data-ipick="${k}:${esc(x.id)}" ${w?'aria-disabled="true"':""}><span class="n">${esc(nmOf(x))}</span><span class="d">×${x.q}${x.note?" · "+esc(tl(x.note)):""}</span></button>`).join("")}</div>`});T.force=F;T.reopen=()=>iuOpen(k)}
+function iuGo(k,id){const x=S.inv.items.find(y=>y.id===id),c=C();if(!x||x.q<=0)return;if(k!=="give"&&(econWarn("accion")||noActW("accion"))&&!(T&&T.force))return;
+  const n=nmOf(x);x.q--;if(!x.q&&!x.k)S.inv.items=S.inv.items.filter(y=>y!==x);
+  if(k==="throw"){spend("accion");S.turn.attacked=true;ilogAdd(tx(`Lanzaste ${n}`,`You threw ${n}`));log(`<b>${tx("Lanzar","Throw")}</b>: ${esc(n)}`);save();render();rollShow(tx(`Lanzar: ${n}`,`Throw: ${n}`),{hit:c.abil.FUE,dmg:`1d4${sgnS(c.abil.FUE).replace(/\s/g,"")}`,type:"contundente",note:tx("Ataque improvisado a distancia, 20/60 pies.","Improvised ranged attack, 20/60 feet.")});return}
+  if(k==="drink"){spend("accion");ilogAdd(tx(`Usaste ${n}`,`You used ${n}`));log(`<b>${tx("Beber o aplicar","Drink or apply")}</b>: ${esc(n)}`);save();render();show({title:n,tip:tx("Gastaste tu acción y 1 del inventario. Aplica su efecto (o pregúntale al DM).","You spent your action and 1 from your inventory. Apply its effect (or ask the DM).")});return}
+  ilogAdd(tx(`Le diste ${n} a un aliado`,`You gave ${n} to an ally`));log(`<b>${tx("Dar","Give")}</b>: ${esc(n)}`,false);save();render();show({title:tx(`Diste: ${n}`,`You gave: ${n}`),tip:tx("Dile a tu aliado que lo sume en su Mochila.","Tell your ally to add it to their Bag.")})}
+/* Cambiar de arma: la regla, la confirmación y el cambio */
+function wRule(){const c=C();if(!CB)return{free:true};if(!cbMine(CB.cur)||CB.cur.kind!=="pc")return{why:tx("Solo en tu turno: en el turno de otra criatura no puedes cambiar de arma.","Only on your turn: you can't change weapons on another creature's turn.")};
+  const t=S.turn;if(t.a<=0||t.a===1&&t.atk<apa(c))return{why:tx("Cambiar de arma gasta tu acción y ya la usaste este turno","Changing weapons costs your action and you already used it this turn")};return{}}
+const wNote=()=>`<p class="note">${CB?tx("En combate gasta tu acción","In combat it costs your action"):tx("Fuera de combate es gratis","Outside combat it's free")}</p>`;
+function wReq(kind,arg){const r=wRule();if(r.why){show({title:tx("Cambiar de arma","Change weapon"),warn:r.why});return}
+  if(r.free){wDo(kind,arg,false);return}
+  WPEND={kind,arg};show({title:tx("Cambiar de arma","Change weapon"),html:`<p class="note">${tx("Cambiar de arma gasta tu acción. ¿Continuar?","Changing weapons costs your action. Continue?")}</p><div class="trayact"><button class="btn primary" data-do="wconf">${tx("Sí, gastar mi acción","Yes, spend my action")}</button><button class="btn" data-do="close">${tx("Cancelar","Cancel")}</button></div>`})}
+let WPEND=null;
+function wDo(kind,arg,paid){const c=C();let what="";
+  if(kind==="swap"){S.swapHands=!S.swapHands;const o=offKey(c);what=tx(`Mano derecha: ${wOf(c,{w:"main"}).name}`,`Right hand: ${wOf(c,{w:"main"}).name}`)+(o?" · "+tx(`Mano izquierda: ${wOf(c,{w:o}).name}`,`Left hand: ${wOf(c,{w:o}).name}`):"")}
+  else if(kind==="wield"){S.wield=arg==="coloso"?"coloso":"kanabo";what=tx(`Empuñas: ${arg==="coloso"?c.weapons.coloso.name:"Kanabo"}`,`Wielding: ${arg==="coloso"?c.weapons.coloso.name:"Kanabo"}`)}
+  else{const x=S.inv.items.find(y=>y.id===arg[0]);if(!x)return;x.eq=!!arg[1];what=(x.eq?tx("Sacas ","You draw "):tx("Guardas ","You stow "))+nmOf(x);ilogAdd(what)}
+  if(paid)spend("accion");
+  log(`<b>${tx("Cambiar de arma","Change weapon")}</b>: ${esc(what)}${paid?tx(" · gastas tu acción"," · you spend your action"):""}`,paid?undefined:false);save();render();
+  if(paid)show({title:tx("Cambiaste de arma","You changed weapons"),html:`<p class="note">${esc(what)} · ${tx("gastaste tu acción","you spent your action")}</p>${TAB!=="turn"?`<div class="trayact"><button class="btn primary" data-mgo="turn">${tx("Volver a Combate","Back to Combat")}</button></div>`:""}`});
+  else if(T&&T.reopen&&trayOn())T.reopen()}
+/* Tarjeta Cambiar de arma (Acción) y su ficha: qué hay en cada mano y las armas del inventario */
+const wCan=c=>!!offKey(c)||euHas(c)||S.inv.items.some(x=>x.w&&x.q>0);
+function ccardW(c){if(!wCan(c))return"";const r=wRule();return`<section><div class="list"><button class="act" data-do="wsheet" ${r.why?'aria-disabled="true"':""}><span class="n">${sico("weapon")}${tx("Cambiar de arma","Change weapon")}</span><span class="d">${r.why?`<b class="spent">${r.why}</b> `:""}${wNow(c)}</span></button></div></section>`}
+function wNow(c){const o=offKey(c);if(o)return esc(`${tx("Mano derecha","Right hand")}: ${wOf(c,{w:"main"}).name} · ${tx("Mano izquierda","Left hand")}: ${wOf(c,{w:o}).name}`);
+  if(euHas(c))return esc(tx(`Empuñas: ${S.wield==="coloso"?c.weapons.coloso.name:"Kanabo"}`,`Wielding: ${S.wield==="coloso"?c.weapons.coloso.name:"Kanabo"}`));
+  const L=S.inv.items.filter(x=>x.w&&x.eq&&x.q>0).map(nmOf);return esc(L.length?tx(`En la mano: ${L.join(", ")}`,`In hand: ${L.join(", ")}`):tx("Sin arma en la mano","No weapon in hand"))}
+function wSheet(){const c=C(),r=wRule();
+  show({title:tx("Cambiar de arma","Change weapon"),sheet:true,html:`<p class="note">${wNow(c)}</p>${r.why?`<div class="warn">${r.why}</div>`:""}${wNote()}
+    ${offKey(c)?`<div class="trayact"><button class="btn" data-swaphands="1">${tx("Cambiar de mano","Swap hands")}</button></div>`:""}
+    ${euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div>`:""}
+    ${S.inv.items.filter(x=>x.w&&x.q>0&&!(euHas(c)&&(x.w==="coloso"))).map(x=>`<div class="invit"><div><b>${esc(nmOf(x))}</b>${x.eq?` <span class="tag">${tx("En la mano","In hand")}</span>`:""}</div><div class="cnt"><button class="btn" data-weq="${esc(x.id)}">${x.eq?tx("Guardar","Stow"):tx("Sacar","Draw")}</button></div></div>`).join("")}`});T.reopen=wSheet}
+/* Mochila: sintonización (hasta 3; solo fuera de combate, durante un descanso corto) */
+function atnSec(){const L=S.inv.items.filter(itemRa);if(!L.length)return"";const n=atnN();
+  return`<section id="sec-atn"><h2>${tx("Sintonización","Attunement")} <small>${n}/3</small></h2><p class="note">${tx("Solo fuera de combate, durante un descanso corto. Hasta 3 objetos a la vez.","Only outside combat, during a short rest. Up to 3 items at a time.")}</p>${n>=3?`<div class="warn">${tx("Tienes 3 objetos sintonizados: es el máximo. Quita uno para sintonizar otro.","You have 3 attuned items: that's the maximum. Remove one to attune another.")}</div>`:""}
+   <div class="list">${L.map(x=>`<div class="invit"><div><b>${esc(nmOf(x))}</b>${x.atn?` <span class="tag">${tx("Sintonizado","Attuned")}</span>`:""}</div><div class="cnt"><button class="btn" data-atn="${esc(x.id)}" ${CB||!x.atn&&n>=3?'aria-disabled="true"':""}>${x.atn?tx("Quitar sintonía","End attunement"):tx("Sintonizar","Attune")}</button></div></div>`).join("")}</div></section>`}
+function atnGo(id){const x=S.inv.items.find(y=>y.id===id);if(!x||!itemRa(x))return;
+  if(CB)return show({title:tx("Sintonización","Attunement"),warn:tx("Solo fuera de combate, durante un descanso corto.","Only outside combat, during a short rest.")});
+  if(!x.atn&&atnN()>=3)return show({title:tx("Sintonización","Attunement"),warn:tx("Ya tienes 3 objetos sintonizados: quita uno primero.","You already have 3 attuned items: remove one first.")});
+  x.atn=!x.atn;const t=x.atn?tx(`Te sintonizaste con ${nmOf(x)}`,`You attuned to ${nmOf(x)}`):tx(`Quitaste la sintonía con ${nmOf(x)}`,`You ended your attunement to ${nmOf(x)}`);ilogAdd(t);log(esc(t),false);save();render()}
+/* Mesa (DM): habilidades de un objeto del inventario de un jugador; se envían como entrega (grants con ab y ra) */
+const AB_F=["name","cost","uses","rest","dc","hit","dmg","type","note"];
+function iabForm(k,id,rows){const s=merge(CHARS[k],mesa.state[k]),x=((s.inv||{}).items||[]).find(y=>y.id===id);if(!x)return;const L=rows||x.ab||[],ra=rows&&T&&T.ab?T.ab.ra:!!x.ra;
+  const sel=(i,f,opts,v)=>`<select class="hpin" id="ab-${i}-${f}" style="width:auto">${opts.map(([o,n])=>`<option value="${o}" ${o===v?"selected":""}>${n}</option>`).join("")}</select>`;
+  const row=(a,i)=>`<fieldset class="box2" style="margin:8px 0"><legend>${tx("Habilidad","Ability")} ${i+1}</legend>${txtIn(`ab-${i}-name`,tx("Nombre","Name"),esc(a.name||""),40)}
+    <div class="hp" style="flex-wrap:wrap">${sel(i,"cost",ABC.map(c=>[c,COST[c]]),a.cost||"accion")}<label class="tip">${tx("Usos (0 = sin límite)","Uses (0 = unlimited)")} <input class="hpin" id="ab-${i}-uses" type="number" min="0" max="20" value="${a.uses||0}" style="width:64px"></label>
+    ${sel(i,"rest",ABR.map(r=>[r,restT(r)]),a.rest||"long")}</div>
+    <div class="hp" style="flex-wrap:wrap"><label class="tip">${tx("CD","DC")} <input class="hpin" id="ab-${i}-dc" type="number" min="0" max="30" value="${a.dc||""}" style="width:64px"></label><label class="tip">${tx("Ataque","Attack")} <input class="hpin" id="ab-${i}-hit" type="number" min="-5" max="20" value="${a.hit??""}" style="width:64px"></label>
+    <label class="tip">${tx("Daño","Damage")} <input class="hpin" id="ab-${i}-dmg" type="text" maxlength="12" value="${esc(a.dmg||"")}" placeholder="2d6+3" style="width:90px"></label>${sel(i,"type",[["",tx("Tipo","Type")],...DMG.map(d=>[d,dmgT(d)])],a.type||"")}</div>
+    ${txtIn(`ab-${i}-note`,tx("Qué hace","What it does"),esc(a.note||""),160)}<label class="lvck"><input type="checkbox" id="ab-${i}-att" ${a.needsAttune?"checked":""}><span>${tx("Pide sintonización","Needs attunement")}</span></label>
+    <button class="btn" data-abdel="${i}">${tx("Borrar habilidad","Delete ability")}</button></fieldset>`;
+  show({title:tx(`Habilidades: ${nmOf(x)}`,`Abilities: ${nmOf(x)}`),sheet:true,html:`<p class="note">${tx(`De ${CHARS[k].name}. El jugador las ve sin poder cambiarlas; le llegan como una entrega.`,`${CHARS[k].name}'s. The player sees them without being able to change them; they arrive as a delivery.`)}</p>
+    <label class="lvck"><input type="checkbox" id="ab-ra" ${ra?"checked":""}><span>${tx("Requiere sintonización","Requires attunement")}</span></label>${L.map(row).join("")}
+    <div class="trayact"><button class="btn" data-do="abadd">${tx("Agregar habilidad","Add ability")}</button><button class="btn primary use" data-do="absave">${tx("Guardar y enviar","Save and send")}</button></div>`});T.ab={k,id,n:L.length,ra}}
+function abRead(){const t=T.ab,L=[];for(let i=0;i<t.n;i++){const v=f=>(($(`ab-${i}-${f}`)||{}).value||"").trim(),num=f=>v(f)===""?undefined:parseInt(v(f),10);
+  L.push({id:"a"+i,name:v("name"),cost:v("cost"),uses:num("uses")||0,rest:v("rest"),dc:num("dc"),hit:num("hit"),dmg:v("dmg"),type:v("type"),note:v("note"),needsAttune:!!($(`ab-${i}-att`)||{}).checked})}t.ra=!!($("ab-ra")||{}).checked;return L}
+function abSave(){const t=T.ab,s=merge(CHARS[t.k],mesa.state[t.k]),x=((s.inv||{}).items||[]).find(y=>y.id===t.id);if(!x)return;const ab=abClean(abRead());
+  const {g,patch}=grantPatch(PROG[t.k],0,isTxt(x.n)?x.n.es:x.n,0,tx("Habilidades del objeto","Item abilities"),x.w,{ab,ra:t.ra});
+  progWrite(t.k,patch);trayDone();cbToast(tx(`Enviado a ${CHARS[t.k].name}: ${nmOf(x)} con ${ab.length} habilidades`,`Sent to ${CHARS[t.k].name}: ${nmOf(x)} with ${ab.length} abilities`))}
+
 /* ===================== ACCIONES ===================== */
 /* o.dis: desventaja forzada (Vortex Strike) */
 /* Colmillo Cruzado (Sungsopp con Riqueza y Fama): 4d4 + la magia de las dos dagas, 2d4 de oscuridad y 2 × DES aparte; crítico con 19–20; Ataque furtivo automático con el doble de dados (o.sneakX) */
@@ -3058,7 +3178,7 @@ const listY=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+tx(" y "," and ")+
 function euPanel(c){if(!euHas(c))return"";const w=S.wield==="coloso",e=S.eu,st=euSt(e);
   const wb=(k,n)=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${n}</button>`;
   return`<div class="eu"><div class="trayact" role="group" aria-label="${tx("Arma que empuñas","Weapon you wield")}"><b>${tx("Empuñas","Wielding")}</b>${wb("kanabo","Kanabo")}${wb("coloso",tl(CHARS_SRC.ryuga.weapons.coloso.name))}</div>
-   <p class="note">${tx("Cambiar de arma es una interacción con objeto","Switching weapons is an object interaction")}</p>
+   ${wNote()}
    ${w||e>0?`<div class="eum"><b>${tx("Euforia","Euphoria")} ${e}/6</b><button class="btn lnk" data-do="euhelp">${tx("¿Cómo funciona?","How does it work?")}</button><span class="pips" aria-hidden="true">${[1,2,3,4,5,6].map(i=>`<i class="${i<=e?"on":""}"></i>`).join("")}</span>
      <button class="btn" data-do="eu" data-v="-1" aria-label="${tx("Euforia −1","Euphoria −1")}">−1</button><button class="btn" data-do="eu" data-v="1" aria-label="${tx("Euforia +1","Euphoria +1")}">+1</button></div>
    <p class="note"><b>${tl(st.n)}</b>: ${st.dice} + 5 ${dmgT("radiante")} · ${tl(st.fx)}${st.reach?tx(` · +${st.reach} pies de alcance`,` · +${st.reach} feet of reach`):""}${euBlocked()?tx(" · asustado o hechizado: no ganas euforia"," · frightened or charmed: you don't gain euphoria"):""}</p>
@@ -3079,7 +3199,7 @@ function euHelp(c){const e=S.eu,cur=euIx(e),fr=c.frenzy?c.frenzy.name:tx("Emoci�
     <h3>${tx("Niveles de la hoja","Blade stages")}</h3><table class="eut"><thead><tr><th>${tx("Nivel","Stage")}</th><th>${tx("Euforia","Euphoria")}</th><th>${tx("Daño","Damage")}</th><th>${tx("Alcance","Reach")}</th></tr></thead><tbody>
     ${EU.map((s,i)=>`<tr class="${i===cur?"now":""}"${i===cur?' aria-current="true"':""}><td><b>${tl(s.n)}</b>${i===3?tx(" · crítico 19–20"," · crit 19–20"):""}${ab(i).length?`<br><small>${tx("Desbloquea","Unlocks")}: ${ab(i).map(esc).join(", ")}</small>`:""}</td><td>${euMin[i]}${i<3?"–"+(euMin[i+1]-1):""}</td><td>${s.dice}</td><td>${s.reach?"+"+s.reach+tx(" pies"," ft"):"—"}</td></tr>`).join("")}</tbody></table>
     <p class="note">${tx("Las habilidades de la hoja nunca gastan euforia: solo piden un nivel mínimo.","The blade's abilities never spend euphoria: they only need a minimum stage.")}</p>`})}
-const wieldUi=c=>euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div><p class="note">${tx("Cambiar de arma es una interacción con objeto","Switching weapons is an object interaction")}</p>`:"";
+const wieldUi=c=>euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div>${wNote()}`:"";
 /* Alcance con la hoja: 5 + Alcance de gigante (en tu turno) + el del nivel de la hoja */
 const euReachTxt=e=>{const st=euSt(e),b=5+st.reach;return tx(`Alcance: ${b+5} pies en tu turno (5 + 5 de Alcance de gigante${st.reach?` + ${st.reach} de ${tl(st.n)}`:""}); ${b} fuera de tu turno.`,`Reach: ${b+5} feet on your turn (5 + 5 Giant's Reach${st.reach?` + ${st.reach} from ${tl(st.n)}`:""}); ${b} outside your turn.`)};
 /* Hoja colosal: 2d10 de fuego por el sobrecalentamiento (pasa por tus defensas: la resistencia al fuego lo deja en la mitad) y la hoja se apaga hasta el final de tu siguiente turno */
@@ -3613,7 +3733,13 @@ document.addEventListener("click",e=>{
   if(ds.sbview){sandboxOpen(ds.sbview);return}
   if(ds.hok){buyDecide(ds.hok,true);return}
   if(ds.hno){buyDecide(ds.hno,false);return}
-  if(ds.swaphands){S.swapHands=!S.swapHands;save();render();if(T&&T.reopen&&!$("tray").classList.contains("hide"))T.reopen();return}
+  if(ds.swaphands){wReq("swap");return}
+  if(ds.weq){const x=S.inv.items.find(y=>y.id===ds.weq);if(x)wReq("eq",[x.id,!x.eq]);return}
+  if(ds.iab){iaOpen(ds.iab);return}
+  if(ds.ipick){const [k,...id]=ds.ipick.split(":");if(el.getAttribute("aria-disabled")==="true")return;iuGo(k,id.join(":"));return}
+  if(ds.atn){atnGo(ds.atn);return}
+  if(ds.iabed){const [k,...id]=ds.iabed.split(":");iabForm(k,id.join(":"));return}
+  if(ds.abdel!=null&&T&&T.ab){const L=abRead();L.splice(+ds.abdel,1);iabForm(T.ab.k,T.ab.id,L);return}
   if(ds.usedfix){S.used[ds.usedfix]=!S.used[ds.usedfix];save();render();if(T&&T.reopen)T.reopen();return}
   if(ds.srfix){const j=+ds.j;S.sr[ds.srfix]=j<S.sr[ds.srfix]?j:j+1;save();render();if(T&&T.reopen)T.reopen();return}
   if(ds.unhide){S.hid=S.hid.filter(x=>x!==ds.unhide);save();render();return}
@@ -3661,7 +3787,13 @@ document.addEventListener("click",e=>{
   if(act!=="short"&&act!=="long")armed=null;
   if(act==="close"){$("tray").classList.add("hide");return}
   /* Hoja del Coloso */
-  if(act==="wield"&&euHas(c)){S.wield=ds.w==="coloso"?"coloso":"kanabo";log(tx(`Empuñas: ${ds.w==="coloso"?c.weapons.coloso.name:"Kanabo"}`,`Wielding: ${ds.w==="coloso"?c.weapons.coloso.name:"Kanabo"}`),false);save();render();if(T&&T.reopen&&trayOn())T.reopen();return}
+  if(act==="wield"&&euHas(c)){if((ds.w==="coloso"?"coloso":"kanabo")!==S.wield)wReq("wield",ds.w);return}
+  if(act==="wconf"){const p=WPEND;WPEND=null;if(!p)return;const r=wRule();if(r.why){show({title:tx("Cambiar de arma","Change weapon"),warn:r.why});return}wDo(p.kind,p.arg,!r.free);return}
+  if(act==="wsheet"){wSheet();return}
+  if(act==="iabuse"){iaUse(ds.k);return}
+  if(act==="iuse"){iuOpen(ds.k);return}
+  if(act==="abadd"&&T&&T.ab){const L=abRead();if(L.length<8)L.push({name:"",cost:"accion",uses:0,rest:"long"});iabForm(T.ab.k,T.ab.id,L);return}
+  if(act==="absave"&&T&&T.ab){abSave();return}
   if(act==="eu"&&euHas(c)){euSet(S.eu+ +ds.v);save();render();return}
   if(act==="euhype"){euAdd(1,tx("te arengaron","you were rallied"));save();render();return}
   if(act==="euko"&&T){T.euKo=true;euAdd(1,tx("dejaste a alguien en 0 PV","you dropped someone to 0 HP"));drawTray();save();render();return}
@@ -3823,13 +3955,13 @@ function restRun(c,kind,o={me:true,pet:true}){const b=JSON.parse(JSON.stringify(
   if(o.me){
     if(kind==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
     if(kind==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid,
-        hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),restAck:S.restAck,reports:S.reports,rstat:S.rstat},
+        hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),iu:iuRest("long"),restAck:S.restAck,reports:S.reports,rstat:S.rstat},
         manual=c.resources.filter(r=>r.rest==="none").map(r=>[r.id,S.res[r.id]]);
       S=Object.assign(fresh(c),keep);manual.forEach(([k,v])=>S.res[k]=v);foreArm=null;log(tx("<b>Descanso largo</b>: PV y usos recuperados","<b>Long rest</b>: HP and uses recovered"));
       if(S.fore.length&&phys()){S.fore.forEach(f=>{f.v=0;f.u=false});
         show({title:tx("Vistazo al futuro","Glimpse into the Future"),tip:tx("Tira 2d20 y anótalos como presagios.","Roll 2d20 and enter them as foretelling rolls."),apply:Object.fromEntries(S.fore.map((f,i)=>["f"+i,{label:tx(`Anotar presagio ${i+1}`,`Enter foretelling roll ${i+1}`),fn:n=>{S.fore[i].v=Math.min(20,Math.max(1,n));log(`${tx("Presagio","Foretelling roll")}: <b>${S.fore[i].v}</b>`)}}]))})}
       else if(S.fore.length)log(`${tx("Nuevos presagios","New foretelling rolls")}: <b>${S.fore.map(f=>f.v).join(tx("</b> y <b>","</b> and <b>"))}</b>`)}
-    else{fxAdvance(c,60);FXN=[];c.resources.forEach(r=>{if(r.rest==="short")S.res[r.id]=r.max});SPECIALS.forEach(s=>S.sr[s.id]=c.prof);S.aided=[];c.actions.forEach(a=>{if(a.once&&!a.long)S.used[a.once]=false});log(tx("<b>Descanso corto</b>: recursos y reacciones especiales recuperados","<b>Short rest</b>: resources and special reactions recovered"))}
+    else{fxAdvance(c,60);FXN=[];c.resources.forEach(r=>{if(r.rest==="short")S.res[r.id]=r.max});SPECIALS.forEach(s=>S.sr[s.id]=c.prof);S.aided=[];c.actions.forEach(a=>{if(a.once&&!a.long)S.used[a.once]=false});S.iu=iuRest("short");log(tx("<b>Descanso corto</b>: recursos y reacciones especiales recuperados","<b>Short rest</b>: resources and special reactions recovered"))}
     if(!o.pet&&c.companion)S.comp=comp}
   else if(o.pet&&c.companion&&kind==="long"){S.comp={...fresh(c).comp,initRoll:null};log(tx(`<b>Descanso largo</b>: ${c.companion.name} recupera sus PV`,`<b>Long rest</b>: ${c.companion.name} recovers its HP`))}
   return restSum(c,kind,b,o)}
