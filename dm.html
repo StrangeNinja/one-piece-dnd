@@ -28,7 +28,8 @@ body{margin:0}
 [data-pal="grand"][data-theme="dark"]{--bg:#0b1622;--surface:#13233a;--ink:#e6eef6;--muted:#93a6ba;--line:#22364f;--chip:#1b2d47;--accent:#5fa8e6;--accent-ink:#0b1622;--gold:#e8c15a;--temp:#4fd3dc}
 [data-pal="bandera"][data-theme="dark"]{--bg:#0e0e10;--surface:#1a1a1d;--ink:#ededed;--muted:#a3a3a8;--line:#2c2c31;--chip:#242428;--accent:#ff5a5f;--accent-ink:#0e0e10;--gold:#d9b45a;--bad:#ff8fc4}
 [data-pal="paja"][data-theme="dark"]{--bg:#1b160c;--surface:#262012;--ink:#f3ead6;--muted:#b5a88a;--line:#3a3120;--chip:#322a19;--accent:#ee7466;--accent-ink:#1b160c;--gold:#f0c24b;--bad:#ff8fc4}
-.lk{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 12px 32px var(--shadow)}
+.lk{border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--surface);color:var(--ink);padding:0;margin:auto auto 0;width:min(560px,100vw);max-width:100vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -8px 24px var(--shadow)}
+.lk::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
 .lk::backdrop{background:var(--shadow)}
 .lk-in{padding:14px;display:flex;flex-direction:column}
 .lk-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -154,7 +155,7 @@ section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:
 .note{font-size:calc(13px*var(--fs,1));color:var(--muted);margin:0;line-height:1.5}
 .empty{padding:20px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:12px}
 /* Bestiario, cartas de criaturas, daño en área, editor y crónica (diálogo .pan) */
-.pan{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.pan{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 .pan .lk-in{gap:10px}
 .pan h3{margin:8px 0 0}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -169,7 +170,7 @@ section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:
 .bcd{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .bcd b{font-size:calc(15px*var(--fs,1))}
 .cnt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px var(--shadow);padding:12px 18px;font-size:calc(15px*var(--fs,1))}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;border-radius:12px;min-height:48px;animation:snack .25s ease-out;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px var(--shadow);padding:12px 18px;font-size:calc(15px*var(--fs,1))}
 body{padding-bottom:90px}
 .cron-t{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;font-size:calc(14px*var(--fs,1))}
 .dclk{font-size:calc(14px*var(--fs,1));font-weight:700;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--ink)}.dclk.over{background:var(--bad);color:var(--bg)}
@@ -193,12 +194,14 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
   .edit{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tools{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}.btn.danger.arm{background:var(--bad);color:var(--bg)}
+@keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 19:49";
+const APP_VERSION="2026-12-28 20:07";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -307,6 +310,9 @@ function netChip(){let c=document.getElementById("offc");if(navigator.onLine){if
   if(!c){c=document.createElement("div");c.id="offc";c.setAttribute("role","status");c.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:5px 12px;border-radius:999px;background:var(--warn);color:var(--bg);font:700 calc(12px*var(--fs,1)) var(--f-body,system-ui);pointer-events:none";document.body.append(c)}
   c.textContent=tx("Sin conexión: se guardará al volver","Offline: it will be saved when you're back");c.hidden=false}
 addEventListener("load",()=>{swInit();netChip();document.querySelectorAll("[data-updbox]").forEach(e=>e.innerHTML=updHtml())});addEventListener("online",netChip);addEventListener("offline",netChip);
+/* Las hojas (dialog.lk) se cierran deslizando hacia abajo desde su parte de arriba, como la bandeja */
+{let y0=null,dl=null;addEventListener("touchstart",e=>{dl=e.target.closest&&e.target.closest("dialog.lk");y0=dl&&dl.scrollTop<=0&&e.touches[0].clientY-dl.getBoundingClientRect().top<64?e.touches[0].clientY:null},{passive:true});
+  addEventListener("touchend",e=>{if(y0!=null&&dl&&e.changedTouches[0].clientY-y0>80&&dl.open)dl.close();y0=null;dl=null},{passive:true})}
 addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){look=v;applyLook();if(typeof onLook==="function")onLook()}}});
 </script>
 </head>
@@ -392,7 +398,7 @@ function put(el,html){
   if(scrollY!==y)scrollTo(0,y)}
 
 const ROLES={Codel:{es:"Doctor",en:"Doctor"},Udon:{es:"Primer oficial",en:"First Mate"},Kalgo:{es:"Navegante",en:"Navigator"},Sungsopp:{es:"Capitán",en:"Captain"}};
-const FRUIT_ICON=`<svg class="fr-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9.5" r="5.3"/><path d="M8 9.5c0-1.4 2.2-1.4 2.2 0s-1.5 2.6-3.3 2.2S4.6 9.6 5.8 7.8"/><path d="M8 4.2C8 2.6 9 1.6 10.8 1.4"/></svg>`;
+const FRUIT_ICON=`<svg class="fr-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9.5" r="5.3"/><path d="M8 9.5c0-1.4 2.2-1.4 2.2 0s-1.5 2.6-3.3 2.2S4.6 9.6 5.8 7.8"/><path d="M8 4.2C8 2.6 9 1.6 10.8 1.4"/></svg>`;
 let S=store.get("dm:combat2")||JSON.parse(JSON.stringify(SEED));
 if(!S.cur&&S.list.length)S.cur=sorted()[0].id;
 let open=null,armed=null;
@@ -654,7 +660,7 @@ function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
     <label class="w6">${tx("Nota","Note")}<textarea id="j-${e.id}-n" data-jid="${e.id}" data-jf="note" rows="3" maxlength="1000">${esc(tl2(e.note))}</textarea></label>
     <label class="ck w6"><input type="checkbox" data-jid="${e.id}" data-jf="show" ${e.show!==false?"checked":""}>${tx("Mostrar a los jugadores","Show to the players")}</label></div>
     <div class="row"><button class="btn" data-jmv="${e.id}" data-d="-1" ${i?"":"disabled"} aria-label="${tx("Subir","Move up")}">↑</button><button class="btn" data-jmv="${e.id}" data-d="1" ${i<L.length-1?"":"disabled"} aria-label="${tx("Bajar","Move down")}">↓</button>
-      <button class="btn ${armed==="jdel:"+e.id?"arm":""}" data-jdel="${e.id}">${armed==="jdel:"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`).join("")||`<p class="note">${tx("Sin entradas.","No entries.")}</p>`}</div>
+      <button class="btn danger ${armed==="jdel:"+e.id?"arm":""}" data-jdel="${e.id}">${armed==="jdel:"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`).join("")||`<p class="note">${tx("Sin entradas.","No entries.")}</p>`}</div>
   <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr==="txt"&&S.jour){S.jour.draft=String(t.value).slice(0,3000);save();return}if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
   const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:d.jf==="img"?120:80);if(v===""&&["full","group","status","img"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
@@ -737,7 +743,7 @@ function booksHtml(){if(!isDM)return`<p class="note">${tx("Inicia sesión como D
   if(!BKSI){BKSI=true;bkList()}
   return`<p class="note">${tx("Genera los archivos en esta PC con <code>node scripts/books-split.mjs</code> (quedan en libros/paginas/) y súbelos aquí. Solo los leen las cuentas de jugadores; nunca se publican.","Generate the files on this PC with <code>node scripts/books-split.mjs</code> (they go to libros/paginas/) and upload them here. Only player accounts can read them; they're never published.")}</p>
    ${(BKS||[]).map(b=>`<div class="card"><b>${esc(BK_IDS[b.id]||b.id)}</b><span class="note">${b.pageCount||0} ${tx("páginas","pages")} · ${tx("versión","version")} ${new Date(b.version||0).toLocaleString(look.lang)}</span>
-     <button class="btn ${armed==="bkdel:"+b.id?"arm":""}" data-bkdel="${b.id}">${armed==="bkdel:"+b.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div>`).join("")||(BKS?`<p class="note">${tx("Todavía no hay libros subidos.","No books uploaded yet.")}</p>`:`<p class="note">${tx("Cargando…","Loading…")}</p>`)}
+     <button class="btn danger ${armed==="bkdel:"+b.id?"arm":""}" data-bkdel="${b.id}">${armed==="bkdel:"+b.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div>`).join("")||(BKS?`<p class="note">${tx("Todavía no hay libros subidos.","No books uploaded yet.")}</p>`:`<p class="note">${tx("Cargando…","Loading…")}</p>`)}
    <label class="btn" style="display:inline-flex;align-items:center;min-height:44px">${tx("Elegir archivos JSON (subir o volver a subir)","Choose JSON files (upload or re-upload)")}<input type="file" id="bkfile" accept=".json,application/json" multiple hidden></label>
    <p class="note" id="bkup" role="status">${BKUP}</p>`}
 const bkMsg=t=>{BKUP=t;const e=$("bkup");if(e)e.innerHTML=t};
@@ -1896,8 +1902,9 @@ function undoLabel(pre){const n=pre.cid===S.cid?(pre.clog||[]).length:0,E=(S.clo
       flee:()=>tx(`${t} sale del combate`,`${t} leaves combat`),conc:()=>tx(`concentración de ${t}`,`${t}'s concentration`),end:()=>tx("fin del combate","end of combat"),start:()=>tx("inicio del combate","start of combat"),turn:()=>tx("cambio de turno","turn change"),sea:()=>tx(`kairoseki de ${t}`,`${t}'s seastone`),phase:()=>tx(`fase 2: ${esc(e.to||"")}`,`phase 2: ${esc(e.to||"")}`),pw:()=>tx(`enlace de ${t}`,`${t}'s link`)}[e.k];
     if(L&&(e.k!=="turn"||E.length===1||!E.some(x=>x.k!=="turn"&&x.k!=="start")))return L()}
   const a=pre.list.length,b=S.list.length;return b>a?tx("agregar criaturas","adding creatures"):b<a?tx("quitar criaturas","removing creatures"):pre.cur!==S.cur?tx("cambio de turno","turn change"):tx("el último cambio","the last change")}
-function undoDraw(){let b=$("undo");if(!b){b=document.createElement("button");b.id="undo";b.className="btn undo";b.dataset.undo="1";document.body.append(b)}
-  const u=UNDO[UNDO.length-1];b.hidden=!u;if(u)b.innerHTML=tx(`Deshacer: ${u.label}`,`Undo: ${u.label}`)}
+/* Aviso de deshacer abajo durante 5 segundos después de cada cambio (la pila de 30 sigue guardada) */
+function undoDraw(fresh){let b=$("undo");if(!b){b=document.createElement("button");b.id="undo";b.className="btn undo";b.dataset.undo="1";document.body.append(b)}
+  const u=UNDO[UNDO.length-1];b.hidden=!u;if(u)b.innerHTML=`<span>${u.label}</span> · <b>${tx("Deshacer","Undo")}</b>`;clearTimeout(b._t);if(u&&fresh!==false)b._t=setTimeout(()=>b.hidden=true,5000)}
 function undoNote(){if(UPRE==null)return;const pre=UPRE,sent=USENT;UPRE=null;USENT=[];if(ustr()===pre)return;
   const p=JSON.parse(pre);UNDO.push({s:pre,label:undoLabel(p),sent:[...new Set(sent)]});if(UNDO.length>30)UNDO.shift();undoDraw()}
 function undoDo(){const u=UNDO.pop();if(!u)return;const was=S,p=JSON.parse(u.s);
