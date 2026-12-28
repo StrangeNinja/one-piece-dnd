@@ -440,7 +440,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 20:07";
+const APP_VERSION="2026-12-28 20:33";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -569,6 +569,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <script src="explicaciones.js"></script>
 <script src="haki.js"></script>
 <script src="entregas.js"></script>
+<script src="prestigio.js"></script>
 <script src="npcs.js"></script>
 <script>
 /* ===================== PERSONAJES ===================== */
@@ -1584,7 +1585,7 @@ function cbState(){if(!CB)return tx("Sin combate","No combat");const r=tx(`Ronda
   return r+" · "+(cbMine(CB.cur)?(CB.cur.kind==="pet"?tx(`turno de ${esc(CB.cur.name)}`,`${esc(CB.cur.name)}'s turn`):tx("tu turno","your turn")):cbMine(CB.next)?tx("luego tú","you're next"):tx(`turno de ${cbName(CB.cur)}`,`${cbName(CB.cur)}'s turn`))}
 function homeTab(c){const sub={turn:cbState(),sheet:tx("Características, rasgos, fruta y Haki","Abilities, features, fruit and Haki"),bag:tx(`฿${fmtB(S.inv.money)} · ${S.inv.items.length} objetos`,`฿${fmtB(S.inv.money)} · ${S.inv.items.length} items`),
     log:tx("Personajes y la sesión pasada","Characters and last session"),books:tx("Busca en los libros","Search the books"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
-  return storyRow()+(CBLOAD?skel(1,40):cbBar())+`<nav class="modes" aria-label="${tx("Modos","Modes")}">${MLIST().map(([k,l],i,A)=>`<button class="mode${k==="turn"||A.length%2&&i===A.length-1?" wide":""}" data-mgo="${k}" id="mb-${k}">${svgI(k,28)}<span>${tl(l)}<small>${sub[k]}</small></span>${BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:""}</button>`).join("")}</nav>`}
+  return storyRow()+chCard()+(CBLOAD?skel(1,40):cbBar())+`<nav class="modes" aria-label="${tx("Modos","Modes")}">${MLIST().map(([k,l],i,A)=>`<button class="mode${k==="turn"||A.length%2&&i===A.length-1?" wide":""}" data-mgo="${k}" id="mb-${k}">${svgI(k,28)}<span>${tl(l)}<small>${sub[k]}</small></span>${BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:""}</button>`).join("")}</nav>`}
 function homeHdr(c){const pct=Math.max(0,S.hp/mhp(c)*100);return`<div class="hdr sm hh"><button class="portrait" data-do="poster" aria-label="${tx(`Ver el cartel de ${c.name}`,`See ${c.name}'s poster`)}">${pic(cur,"retrato",44)}</button>
     <div class="hdrt"><h1 title="${c.name}">${c.name}</h1><small>${tx(`Nivel ${c.level}`,`Level ${c.level}`)}${c.bounty?` · ฿ ${esc(c.bounty)}`:""}</small></div>
     <button class="stat" data-x="ac" style="grid-column:3;grid-row:1"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
@@ -2480,7 +2481,7 @@ function bkSearch(q,f){const W=[...new Set(bkToks(q))];if(!W.length||!BK.idx)ret
     else sc=3;return{k,p,sc:sc+(sc===2?1/(1+sp):0)+Math.min(0.5,T.filter(t=>t===W[0]).length/100)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,60)}
 /* Resalta las palabras sin importar acentos ni mayúsculas */
 const ACC={a:"aáàäâã",e:"eéèëê",i:"iíìïî",o:"oóòöôõ",u:"uúùüû",n:"nñ",c:"cç"};
-const bkRe=q=>{const W=[...new Set(bkToks(q))].sort((a,b)=>b.length-a.length);return W.length?new RegExp("("+W.map(w=>[...w].map(ch=>ACC[ch]?`[${ACC[ch]}]`:ch.replace(/[.*+?^${}()|[\]\\]/g,"\\/* ===================== ARMAS Y OBJETOS EN COMBATE =====================")).join("")).join("|")+")","gi"):null};
+const bkRe=q=>{const W=[...new Set(bkToks(q))].sort((a,b)=>b.length-a.length);return W.length?new RegExp("("+W.map(w=>[...w].map(ch=>ACC[ch]?`[${ACC[ch]}]`:ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("")).join("|")+")","gi"):null};
 const bkMark=(t,q)=>{const r=bkRe(q),e=esc(t);return r?e.replace(r,"<mark>$1</mark>"):e};
 function bkSnip(p,q){const t=p.text.replace(/\s+/g," "),r=bkRe(q),m=r&&r.exec(t),i=m?m.index:0,a=Math.max(0,i-90),b=Math.min(t.length,i+160);return(a?"…":"")+bkMark(t.slice(a,b),q)+(b<t.length?"…":"")}
 const bmk=()=>store.get("mc:bmk")||[];
@@ -2508,6 +2509,45 @@ function bkView(k,q){const p=bkPage(k);if(!p)return;const [b,n]=k.split(":"),L=B
 /* Estados vacíos (Parte 4 los dibuja); aquí, al menos el texto */
 bkOpen().then(()=>{if(S&&view==="char"&&booksOn())render()});
 if(typeof emptyState!=="function")var emptyState=k=>`<p class="note">${{bmk:tx("Sin marcadores todavía.","No bookmarks yet.")}[k]||""}</p>`;
+
+/* ===================== PRESTIGIO: CELEBRACIÓN Y MENSAJES (prestigio.js) =====================
+   PRX le dice a prestigio.js quién eres, si puedes dejar mensajes, cuándo esperar (un aviso del DM abierto) y qué hacer al mostrar o cerrar.
+   CHEERS: los mensajes de tus premios de los últimos 2 días (los escucha en vivo); MYMSG: tu último mensaje, editable 5 minutos */
+var PRESTS=[];let CHEERS={},CHU={},MYMSG=null;
+const PRX={get me(){return!admin&&view==="char"&&S?cur:""},get canMsg(){return!!(fb&&user)&&!SANDBOX},secs:5,
+  busy:()=>trayOn()&&!!T&&!!(T.hp||T.atk||T.resp||T.ini)||!!$("lvc")&&!$("lvc").hidden,
+  pic:(k,kind)=>kind==="mini"?pic(k,"mini",32,32):pic(k,"retrato",160,160),name:k=>CHARS[k]?CHARS[k].name:k,
+  onShow:e=>{for(const m of CHEERS[e.id]||[])prBubble(m)},onClose:()=>{if(view==="char")render()}};
+function prCron(raw){prOnCron(raw);PRESTS=PRL.filter(e=>Date.now()-e.at<2*864e5);prWatch()}
+/* Tus premios: escucha sus mensajes; cada mensaje nuevo va al centro de avisos (una vez por teléfono) y, si la celebración ya se cerró, a la tarjeta dorada de Inicio */
+function prWatch(){if(!fb||!user||admin)return;const {F,db}=fb;
+  for(const e of PRESTS)if(e.char===cur&&!CHU[e.id]){CHU[e.id]=F.onSnapshot(F.collection(db,"cheers",e.id,"msgs"),q=>{const L=q.docs.map(d=>msgClean(d.id,d.data())).filter(Boolean);CHEERS[e.id]=L;
+      const seen=store.get("mc:chseen")||[];for(const m of L){const k=e.id+":"+m.uid+":"+m.at;if(seen.includes(k))continue;store.set("mc:chseen",[k,...(store.get("mc:chseen")||[])].slice(0,80));
+        notify("msg",tx(`${PRX.name(m.char)} te dejó un mensaje: ${m.text}`,`${PRX.name(m.char)} left you a message: ${m.text}`),"home");if(PRON&&PRON.id===e.id)prBubble(m)}
+      if(view==="char")render()},()=>{})}}
+const chNew=()=>{const r=store.get("mc:chread")||[];return PRESTS.filter(e=>e.char===cur).flatMap(e=>(CHEERS[e.id]||[]).map(m=>({...m,aid:e.id}))).filter(m=>!r.includes(m.aid+":"+m.uid+":"+m.at))};
+function chCard(){if(admin||!S)return"";const N=chNew(),me=MYMSG&&Date.now()-MYMSG.at<PR_EDIT?MYMSG:null;let h="";
+  if(N.length)h+=`<button class="mode wide chc" data-do="cheers">${svgI("gratis",28)}<span>${tx(N.length===1?"Tus compañeros te dejaron 1 mensaje":`Tus compañeros te dejaron ${N.length} mensajes`,N.length===1?"Your crewmates left you 1 message":`Your crewmates left you ${N.length} messages`)}<small>${tx("Toca para leerlos","Tap to read them")}</small></span></button>`;
+  if(me)h+=`<button class="mode wide" data-prmsg="${esc(me.id)}">${svgI("gratis",28)}<span>${tx(`Tu mensaje para ${esc(me.name)}`,`Your message for ${esc(me.name)}`)}<small>${tx(`Puedes corregirlo ${Math.ceil((PR_EDIT-(Date.now()-me.at))/60000)} min más`,`You can edit it for ${Math.ceil((PR_EDIT-(Date.now()-me.at))/60000)} more min`)}</small></span></button>`;
+  return h?`<div class="modes" style="margin-bottom:0">${h}</div>`:""}
+function chOpen(){const N=PRESTS.filter(e=>e.char===cur).flatMap(e=>(CHEERS[e.id]||[]).map(m=>({...m,e})));store.set("mc:chread",[...new Set([...N.map(m=>m.e.id+":"+m.uid+":"+m.at),...(store.get("mc:chread")||[])])].slice(0,80));
+  show({title:tx("Mensajes de tus compañeros","Messages from your crewmates"),sheet:true,html:N.length?`<div class="list">${N.map(m=>`<div class="prb" style="animation:none">${pic(m.char,"mini",32,32)}<span><b>${esc(PRX.name(m.char))} · +${m.e.n} ${tx("de prestigio","prestige")}</b>${esc(m.text)}</span></div>`).join("")}</div>`:emptyState("bell")});render()}
+/* Dejar o corregir un mensaje (solo si no es tu premio; 120 caracteres; 5 minutos para corregirlo) */
+async function prMsgOpen(id){const e=PRL.find(x=>x.id===id);if(!e||!fb||!user||e.char===cur)return;if(PRON)prClose();
+  let prev=MYMSG&&MYMSG.id===id?MYMSG:null;if(!prev){try{const d=await fb.F.getDoc(fb.F.doc(fb.db,"cheers",id,"msgs",user.uid));if(d.exists()){const v=d.data();prev={id,name:e.name,text:v.text,at:prMs(v.at),ts:v.at}}}catch(err){}}
+  const lock=prev&&Date.now()-prev.at>PR_EDIT;
+  show({title:tx(`Mensaje para ${e.name}`,`Message for ${e.name}`),sheet:true,html:`<p class="note">${tx(`+${e.n} de prestigio`,`+${e.n} prestige`)}${e.reason?" · "+esc(e.reason):""}</p>
+    <textarea class="hpin" id="prmt" maxlength="120" rows="3" style="width:100%;text-align:left;font-size:calc(16px*var(--fs,1))" ${lock?"disabled":""} placeholder="${tx("Escribe algo para tu compañero (máx. 120)","Write something for your crewmate (max. 120)")}">${esc(prev?prev.text:"")}</textarea>
+    <p class="note" id="prmc">${(prev?prev.text.length:0)}/120${lock?" · "+tx("Ya pasaron 5 minutos: quedó fijo.","5 minutes have passed: it's locked."):prev?" · "+tx("Puedes corregirlo durante 5 minutos.","You can edit it for 5 minutes."):""}</p><div class="warn" id="prmw" hidden></div>
+    <button class="btn primary use" data-do="prmsend" data-k="${esc(id)}" ${lock?"disabled":""}>${prev?tx("Guardar cambios","Save changes"):tx("Enviar","Send")}</button>`});T.prm={id,prev}}
+async function prMsgSend(){const t=T&&T.prm;if(!t)return;const e=PRL.find(x=>x.id===t.id);if(!e)return;const txt=($("prmt")||{}).value||"";
+  if(txt.trim().length>120)return;const r=await prMsgSave(fb.F,fb.db,user.uid,t.id,cur,txt,t.prev);
+  if(r.err){const w=$("prmw");if(w){w.textContent=r.err;w.hidden=false}return}
+  MYMSG={id:t.id,name:e.name,text:txt.trim().slice(0,120),at:t.prev?t.prev.at:Date.now(),ts:t.prev?t.prev.ts:null};if(!t.prev){try{const d=await fb.F.getDoc(fb.F.doc(fb.db,"cheers",t.id,"msgs",user.uid));if(d.exists()){MYMSG.at=prMs(d.data().at)||MYMSG.at;MYMSG.ts=d.data().at}}catch(err){}}
+  trayDone();cbToast(tx(`Mensaje enviado a ${esc(e.name)}`,`Message sent to ${esc(e.name)}`));render()}
+/* Diapositiva de la historia del prestigio (con los mensajes si es tuyo) */
+function prSlide(p){const M=p.char===cur?CHEERS[p.id]||[]:[];return`<div class="prring" style="animation:none">${pic(p.char,"retrato",128,128)}</div><h2>${esc(p.name)}</h2><p class="stbig" style="font-size:calc(32px*var(--fs,1))">+${p.n} ${tx("de prestigio","prestige")}</p>${p.reason?`<p class="stt">${esc(p.reason)}</p>`:""}
+  ${M.map(m=>`<div class="prb" style="animation:none">${pic(m.char,"mini",32,32)}<span><b>${esc(PRX.name(m.char))}</b>${esc(m.text)}</span></div>`).join("")}`}
 /* ===================== ARMAS Y OBJETOS EN COMBATE =====================
    Regla de nuestros libros (wRule): en tu turno de un combate activo, sacar, guardar o cambiar de arma (también Cambiar de mano y Empuñas) gasta tu acción;
    en el turno de otra criatura no se puede; fuera de combate es gratis. Siempre se confirma antes de gastar la acción (wReq → wDo).
@@ -3007,7 +3047,7 @@ function gate(){
       <select data-assign="${esc(p.id)}" aria-label="${tx("Personaje de","Character for")} ${esc(p.name||p.email)}">${opts(p.char)}</select></div>`).join(""):`<p class="note">${tx("Todavía no ha entrado ningún jugador. Pídeles que abran la app y entren con Google.","No player has signed in yet. Ask them to open the app and sign in with Google.")}</p>`}</div></section>
     <p class="note">${tx("Conectado como DM","Signed in as DM")}: ${esc(user.email)}</p>${outBtn()}`;
 }
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="in-d20")setD20(parseInt(t.value,10));if(t.id==="hpn")hpCalc();if(t.id==="srch"){SQ=t.value.slice(0,40);render()}if(t.id==="aptq"){APTQ=t.value.slice(0,30);render()}if(t.id==="bkq"){BKQ=t.value.slice(0,60);render()}if(t.id==="henn"&&T&&T.hp&&T.hp.en){T.hp.en.n=parseInt(t.value,10);hitN();hpCalc()}
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="in-d20")setD20(parseInt(t.value,10));if(t.id==="hpn")hpCalc();if(t.id==="srch"){SQ=t.value.slice(0,40);render()}if(t.id==="aptq"){APTQ=t.value.slice(0,30);render()}if(t.id==="bkq"){BKQ=t.value.slice(0,60);render()}if(t.id==="prmt"){const c=$("prmc");if(c)c.textContent=t.value.length+"/120"}if(t.id==="henn"&&T&&T.hp&&T.hp.en){T.hp.en.n=parseInt(t.value,10);hitN();hpCalc()}
   if(t.id==="rin"&&T&&T.resp){const c=C(),R=T.resp,v=R.rv[R.sel];v.n=parseInt(t.value,10);$("rprev").innerHTML=respPrev(c,R);document.querySelector('#trayin [data-do="rconf"]').disabled=!!respNeed(c,respOf(c,R.sel).a,v)}
   /* Dado de PV del asistente: se actualiza en el lugar (sin redibujar, para no perder el foco) */
   if(t.id==="lv-die"&&W){const hd=lvCl(W.k).hd,n=parseInt(t.value,10),con=CHARS[W.k].abil.CON;W.die=n>=1&&n<=hd?n:null;W.mode="roll";
@@ -3490,7 +3530,7 @@ function awShow(){if(!AWARDS||!AWARDS.list.length||!S||admin||view!=="char"||sto
     <div class="list">${AWARDS.list.map(awCard).join("")}</div><button class="btn primary big" data-do="awok">${tx("¡Genial!","Awesome!")}</button></div>`;d.setAttribute("aria-label",tx("Premios de la sesión","Session awards"));d.hidden=false;buzz([80,60,80])}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact"><button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+function onCron(v){prCron(v&&v.prestige);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)notify("cron",tx(`Nueva crónica: ${CRON.title}`,`New chronicle: ${CRON.title}`),"profile");if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"";
@@ -3665,7 +3705,7 @@ function plogT(o){const s=o.n>0?"+"+o.n:"−"+(-o.n);
   return(o.at?new Date(o.at).toLocaleDateString(tx("es","en"))+" · ":"")+(o.r?tx(`Avance ${rarN(o.r).toLowerCase()}`,`${rarN(o.r)} advancement`)+" "+s:s)+(o.note?" · "+esc(o.note):"")}
 const plogHtml=(k,n)=>{const L=(PROG[k]||{}).plog||[];return L.length?`<div class="log">${L.slice(0,n).map(o=>`<div>${plogT(o)}</div>`).join("")}</div>`:""};
 /* n: +1, −1 o −coste del avance (r = rareza 1–4); se anota con la fecha */
-function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note);if(p)progWrite(k,p)} // entregas.js
+function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note);if(p){progWrite(k,p);if(n>0&&!r&&fb)prAnnounce(fb.F,fb.db,k,CHARS[k].name,n,note,PRMAP)}} // entregas.js; el anuncio público: prestigio.js
 function prestDm(k){const p=prestOf(k);
   return`<div class="prest"><span class="num">${p}</span><span class="lbl">${tx("Puntos de prestigio","Prestige Points")}</span>
     <button class="btn gold" data-pr="${k}" data-n="1">+1</button><button class="btn" data-pr="${k}" data-n="-1" ${p?"":"disabled"}>−1</button><button class="btn" data-prbuy="${k}" aria-expanded="${prOpen===k}">${tx("Comprar avance","Buy advancement")}</button></div>
@@ -3853,6 +3893,7 @@ document.addEventListener("click",e=>{
   const c=C(),ds=el.dataset;
   if(ds.apt){if(el.getAttribute("aria-disabled")==="true")return;aptUse(ds.apt)}
   if(ds.mgo){tabGo(ds.mgo);return}
+  if(ds.prmsg){prMsgOpen(ds.prmsg);return}if(ds.do==="prmsend"){prMsgSend();return}if(ds.do==="cheers"){chOpen();return}
   if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}
   if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,T&&T.bk?T.bk.q:"");return}
   if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));bkView(k,T&&T.bk?T.bk.q:"");render();return}

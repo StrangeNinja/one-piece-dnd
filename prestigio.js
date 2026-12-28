@@ -1,0 +1,85 @@
+/* Celebración del prestigio (index.html, dm.html y mesa.html) y mensajes al que lo recibe.
+   Cuando el DM da prestigio (+N), también publica un anuncio corto en combat/chronicle.prestige (mapa id → {id, char, name, n, reason, at}; solo nombre, cantidad y motivo)
+   y cheers/{id} con el personaje (lo usan las reglas de los mensajes). Cada página lo lee y muestra la misma celebración, una vez por anuncio y teléfono (mc:prseen), en cola.
+   Mensajes: cheers/{id}/msgs/{uid} = {char, text (1 a 120), at (hora del servidor)}; uno por cuenta y premio, editable 5 minutos (también en las reglas); solo el DM los borra.
+   La página que lo usa define PRX = {me: personaje propio o "", canMsg, busy(), big (mesa.html), secs, pic(k,"retrato"|"mini"), name(k), onMsg(...)} */
+const PR_CH=["udon","codel","kalgo","sungsopp","ryuga"];
+const PR_EDIT=5*60*1000;
+const prEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const prMs=v=>typeof v==="number"?v:v&&typeof v.toMillis==="function"?v.toMillis():0;
+/* Lo que escribe el DM (dm.html y la vista Mesa). old: el mapa que ya hay (borra los de más de 2 días). Devuelve el anuncio o null */
+function prAnnounce(F,db,char,name,n,reason,old){if(!(n>0)||!PR_CH.includes(char)||!F||!db)return null;const at=Date.now(),id=char+"-"+at.toString(36),
+  e={id,char,name:String(name||"").slice(0,40),n:Math.min(99,n),reason:String(reason||"").replace(/<[^>]*>?/g,"").slice(0,80),at};
+  const m={[id]:e};for(const [k,v] of Object.entries(old||{}))if(!v||!(v.at>at-2*864e5))m[k]=F.deleteField();
+  F.setDoc(F.doc(db,"cheers",id),{char:e.char,name:e.name,n:e.n,reason:e.reason,at}).catch(err=>console.warn("cheers",err));
+  F.setDoc(F.doc(db,"combat","chronicle"),{prestige:m},{merge:true}).catch(err=>console.warn("prestigio",err));return e}
+/* Lo que se lee: solo los campos conocidos y valores válidos, del más nuevo al más viejo */
+function prClean(v){if(!v||typeof v!=="object")return[];return Object.values(v).filter(e=>e&&typeof e.id==="string"&&/^[a-z]+-[a-z0-9]{1,12}$/.test(e.id)&&PR_CH.includes(e.char)&&Number.isInteger(e.n)&&e.n>0&&e.n<100&&Number.isInteger(e.at))
+  .map(e=>({id:e.id,char:e.char,name:String(e.name||"").slice(0,40),n:e.n,reason:String(e.reason||"").replace(/<[^>]*>?/g,"").slice(0,80),at:e.at})).sort((a,b)=>b.at-a.at).slice(0,20)}
+const msgClean=(uid,d)=>d&&typeof d.text==="string"&&PR_CH.includes(d.char)?{uid:String(uid).slice(0,40),char:d.char,text:d.text.replace(/<[^>]*>?/g,"").slice(0,120),at:prMs(d.at)}:null;
+let PRL=[],PRMAP={},PRQ=[],PRON=null,PRT=null,PRW=null;
+const prSeen=()=>{try{return JSON.parse(localStorage.getItem("mc:prseen"))||[]}catch(e){return[]}};
+const prSeenAdd=id=>{try{localStorage.setItem("mc:prseen",JSON.stringify([id,...prSeen().filter(x=>x!==id)].slice(0,60)))}catch(e){}};
+/* combat/chronicle.prestige llegó: los nuevos (menos de 10 minutos) a la cola; los viejos se marcan vistos sin mostrarse */
+function prOnCron(raw){PRMAP=raw&&typeof raw==="object"?raw:{};PRL=prClean(raw);const seen=prSeen();
+  for(const e of PRL.slice().reverse()){if(seen.includes(e.id)||PRQ.some(x=>x.id===e.id)||PRON&&PRON.id===e.id)continue;
+    if(Date.now()-e.at>10*60*1000){prSeenAdd(e.id);continue}PRQ.push(e)}prNext()}
+/* La cola: nunca encima de un aviso de combate que espera respuesta (lo dice PRX.busy); una después de otra */
+function prNext(){if(PRON||!PRQ.length)return;if(typeof PRX!=="undefined"&&PRX.busy&&PRX.busy()){if(!PRW)PRW=setInterval(()=>{if(!PRX.busy()){clearInterval(PRW);PRW=null;prNext()}},700);return}prShow(PRQ.shift())}
+const prRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prTx=(es,en)=>typeof tx==="function"?tx(es,en):es;
+function prShow(e){PRON=e;prSeenAdd(e.id);const X=typeof PRX!=="undefined"?PRX:{},mine=X.me===e.char,rm=prRM();
+  let d=document.getElementById("prc");if(!d){d=document.createElement("div");d.id="prc";d.className="prc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);
+    d.addEventListener("click",ev=>{if(ev.target.closest("[data-prmsg],.prbox"))return;prClose()})}
+  const img=X.pic?X.pic(e.char,"retrato"):`<span class="prini">${prEsc((e.name||"?")[0])}</span>`;
+  d.className="prc"+(X.big?" big":"")+(rm?" rm":"");d.setAttribute("aria-label",prTx(`${e.name}: +${e.n} de prestigio`,`${e.name}: +${e.n} prestige`));
+  d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="prin"><div class="prring">${img}</div><b class="prname">${prEsc(e.name)}</b>
+    <span class="prn">${prTx(e.n===1?"+1 punto de prestigio":`+${e.n} puntos de prestigio`,e.n===1?"+1 prestige point":`+${e.n} prestige points`)}</span>
+    ${e.reason?`<span class="prwhy">${prEsc(e.reason)}</span>`:""}${mine?`<span class="prcon">${prTx("¡Felicidades!","Congratulations!")}</span>`:""}
+    ${X.canMsg&&!mine&&X.me?`<button class="btn prbtn" data-prmsg="${e.id}">${prTx("Dejar un mensaje","Leave a message")}</button>`:""}</div><div class="prbub" aria-live="polite"></div>`;
+  d.hidden=false;try{navigator.vibrate&&navigator.vibrate([90,60,90,60,220])}catch(err){}
+  if(!rm)prParticles(d.querySelector("canvas"));
+  clearTimeout(PRT);PRT=setTimeout(prClose,(X.secs||5)*1000);if(X.onShow)X.onShow(e)}
+function prClose(){const d=document.getElementById("prc");if(d)d.hidden=true;const e=PRON;PRON=null;clearTimeout(PRT);if(typeof PRX!=="undefined"&&PRX.onClose)PRX.onClose(e);setTimeout(prNext,250)}
+/* Chispas: estrellas doradas y blancas y destellos que salen de detrás del retrato, flotan y se apagan (unos 2,5 s) */
+function prParticles(cv){const ctx=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,cx=W/2,cy=H*0.38,P=[],t0=performance.now();
+  cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+  for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,s=(2+Math.random()*6)*dpr,side=i%2?1:-1;P.push({x:cx,y:cy,vx:Math.cos(a)*s+side*dpr,vy:Math.sin(a)*s-2*dpr,r:(1.5+Math.random()*3.5)*dpr,g:Math.random()<.6,st:Math.random()<.45,d:Math.random()*400})}
+  const star=(x,y,r)=>{ctx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
+  const f=n=>{const t=Math.max(0,n-t0);ctx.clearRect(0,0,W,H);if(t>2600||!cv.isConnected||cv.closest("[hidden]"))return;
+    if(t<500){const g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,W*0.45*(t/500)));g.addColorStop(0,"rgba(255,230,140,.35)");g.addColorStop(1,"rgba(255,230,140,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+    for(const p of P){if(t<p.d)continue;p.x+=p.vx;p.y+=p.vy;p.vy+=0.05*dpr;p.vx*=0.99;const life=1-(t-p.d)/2200;if(life<=0)continue;ctx.globalAlpha=Math.max(0,life);ctx.fillStyle=p.g?"#f2c94c":"#ffffff";
+      if(p.st)star(p.x,p.y,p.r*1.6);else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;requestAnimationFrame(f)};requestAnimationFrame(f)}
+/* Globos con los mensajes encima de la celebración (el ganador y mesa.html) */
+function prBubble(m){const d=document.getElementById("prc");if(!d||d.hidden)return;const b=d.querySelector(".prbub");if(!b||b.querySelector(`[data-u="${CSS.escape(m.uid)}"]`))return;const X=typeof PRX!=="undefined"?PRX:{};
+  b.insertAdjacentHTML("beforeend",`<div class="prb" data-u="${prEsc(m.uid)}">${X.pic?X.pic(m.char,"mini"):""}<span><b>${prEsc(X.name?X.name(m.char):m.char)}</b>${prEsc(m.text)}</span></div>`);clearTimeout(PRT);PRT=setTimeout(prClose,(X.secs||5)*1000)}
+/* Escribir el mensaje (jugador que no ganó): la primera vez con la hora del servidor; después, durante 5 minutos, con la misma hora */
+async function prMsgSave(F,db,uid,id,char,text,prev){text=String(text||"").trim();if(!text)return{err:prTx("Escribe algo.","Write something.")};if(text.length>120)return{err:prTx("Máximo 120 caracteres.","120 characters at most.")};
+  if(prev&&Date.now()-prev.at>PR_EDIT)return{err:prTx("Ya pasaron 5 minutos: el mensaje quedó fijo.","5 minutes have passed: the message is locked.")};
+  const ref=F.doc(db,"cheers",id,"msgs",uid);
+  try{if(prev&&prev.ts)await F.setDoc(ref,{char,text,at:prev.ts});else await F.setDoc(ref,{char,text,at:F.serverTimestamp()});return{ok:true}}
+  catch(e){console.warn(e);return{err:prTx("No se pudo enviar. Revisa tu conexión.","Couldn't send it. Check your connection.")}}}
+console.assert((()=>{const L=prClean({a:{id:"udon-abc",char:"udon",name:"Udon",n:1,reason:"<b>épico</b>",at:5},b:{id:"x",char:"udon",n:1,at:1},c:{id:"kalgo-z",char:"kalgo",name:"K",n:0,at:9}});
+  return L.length===1&&L[0].reason==="épico"&&msgClean("u",{char:"codel",text:"x".repeat(200),at:3}).text.length===120&&!msgClean("u",{char:"zz",text:"a"})})(),"prestigio");
+/* Retrato o inicial y nombre por omisión (cada página puede dar los suyos en PRX) */
+const prPic=(k,kind)=>{const s=kind==="mini"?32:160;return`<span class="prav" style="width:${s}px;height:${s}px"><i>${prEsc((k||"?")[0].toUpperCase())}</i><img src="imagenes/${encodeURIComponent(k)}-${kind==="mini"?"mini":"retrato"}.jpg" width="${s}" height="${s}" alt="" onerror="this.remove()"></span>`};
+const prName=k=>k?k[0].toUpperCase()+k.slice(1):"";
+/* Estilos (los mismos en las tres páginas; usan los tokens de la paleta con el dorado como acento) */
+document.head.insertAdjacentHTML("beforeend",`<style>
+.prc{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,#000);color:var(--ink);cursor:pointer;animation:prfade .25s ease-out}
+.prc[hidden]{display:none}.prc canvas{position:absolute;inset:0;pointer-events:none}
+.prin{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px;max-width:min(92vw,560px)}
+.prring{border-radius:50%;padding:6px;background:conic-gradient(from 0deg,var(--gold),#fff6c8,var(--gold),#b8860b,var(--gold));box-shadow:0 0 28px color-mix(in srgb,var(--gold) 70%,transparent),0 0 70px color-mix(in srgb,var(--gold) 40%,transparent);animation:prpulse .9s ease-out}
+.prav{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--surface);flex:none}.prav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.prav i{font-style:normal;font-weight:800;font-size:calc(48px*var(--fs,1));color:var(--gold)}
+.prname{font-family:var(--f-display,serif);font-size:calc(40px*var(--fs,1));line-height:1.1;background:linear-gradient(100deg,var(--ink) 40%,#fff6c8 50%,var(--ink) 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:prsweep 1.6s ease-out .3s both}
+.prn{font-size:calc(22px*var(--fs,1));font-weight:800;color:var(--gold)}.prwhy{font-size:calc(16px*var(--fs,1));color:var(--muted);max-width:28em}.prcon{font-size:calc(20px*var(--fs,1));font-weight:800;color:var(--gold)}
+.prbtn{margin-top:8px;min-height:48px;border:1.5px solid var(--gold)}
+.prbub{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none}
+.prb{display:flex;align-items:center;gap:8px;max-width:min(92vw,460px);padding:8px 14px 8px 8px;border-radius:18px;background:var(--surface);border:1.5px solid var(--gold);box-shadow:0 6px 18px var(--shadow);text-align:left;animation:prpop .3s ease-out}
+.prb span{display:flex;flex-direction:column;font-size:calc(14px*var(--fs,1))}.prb b{font-size:calc(12px*var(--fs,1));color:var(--gold)}
+.prc.big .prname{font-size:calc(72px*var(--fs,1))}.prc.big .prn{font-size:calc(36px*var(--fs,1))}.prc.big .prwhy{font-size:calc(24px*var(--fs,1))}.prc.big .prb span{font-size:calc(20px*var(--fs,1))}
+.prc.rm,.prc.rm *{animation:none!important}.prc.rm{animation:prfade .4s ease-out!important}.prc.rm .prname{color:var(--ink);background:none}
+@keyframes prfade{from{opacity:0}to{opacity:1}}@keyframes prpulse{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes prsweep{from{background-position:100% 0}to{background-position:0 0}}@keyframes prpop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.prc,.prc *{animation:none!important}.prc{animation:prfade .4s ease-out!important}.prname{color:var(--ink)!important;background:none!important}}
+</style>`);

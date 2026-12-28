@@ -201,7 +201,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 20:07";
+const APP_VERSION="2026-12-28 20:33";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -346,6 +346,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   </section>
   <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
   </section>
+  <section><h2 data-en="Prestige messages">Mensajes del prestigio</h2><div id="prmsgs"></div></section>
   <section><h2 data-en="Books">Libros</h2><div id="books"></div></section>
   <div data-updbox></div>
 </div>
@@ -353,6 +354,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <script src="explicaciones.js"></script>
 <script src="npcs.js"></script>
 <script src="entregas.js"></script>
+<script src="prestigio.js"></script>
 <script>
 /* Estados: el id (en español) es lo que se guarda; CONDS_EN da el nombre en inglés (mismos nombres que index.html) */
 const CONDS=["Agarrado","Apresado","Asustado","Aturdido","Cegado","Derribado","Ensordecido","Envenenado","Hechizado","Incapacitado","Invisible","Paralizado","Concentrado"];
@@ -507,7 +509,7 @@ async function cloudInit(){
       unsubs.push(F.onSnapshot(F.doc(db,"combat","dm"),d=>{const v=d.exists()&&d.data();
         if(v&&v.S&&Array.isArray(v.S.list)&&(v.at||0)>(S.at||0)&&!d.metadata.hasPendingWrites){S=v.S;store.set("dm:combat2",S);render()}
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
         if(v&&v.B&&Array.isArray(v.B.list)&&(v.at||0)>(BEST.at||0)&&!d.metadata.hasPendingWrites){BEST={...v.B,pre:1};if(bestMig())saveBest();else store.set("dm:best",BEST);render()}
         if(firstBest){firstBest=false;if(!v||(BEST.at||0)>(v.at||0))bestOut()}}));
@@ -664,7 +666,8 @@ function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
   <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr==="txt"&&S.jour){S.jour.draft=String(t.value).slice(0,3000);save();return}if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
   const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:d.jf==="img"?120:80);if(v===""&&["full","group","status","img"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
-function jourClick(d){if(d.bkdel){if(armed!=="bkdel:"+d.bkdel){armed="bkdel:"+d.bkdel;render();return true}armed=null;bkDelete(d.bkdel);return true}
+function jourClick(d){if(d.prdel){prDel(d.prdel);return true}
+  if(d.bkdel){if(armed!=="bkdel:"+d.bkdel){armed="bkdel:"+d.bkdel;render();return true}armed=null;bkDelete(d.bkdel);return true}
   if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
     S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}
@@ -730,7 +733,7 @@ const awPanHtml=()=>panTop(tx("Premios de la sesión","Session awards"))+awHtml(
 function awShare(){const P=PANEL;if(!fb||!isDM){noDm();return}const L=awList(awAgg(sessAll()));if(!L.length)return;
   const aw={id:"a"+nid(),at:Date.now(),list:L.map(({id,es,en,ues,uen,who,ch,v})=>({id,es,en,ues,uen,who,ch,v}))};
   fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{awards:aw},{merge:true}).then(()=>dmToast("h",tx("Premios compartidos","Awards shared")),e=>{console.warn(e);dmToast("d",tx("No se pudo compartir","Couldn't share"))});
-  const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`));if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch))}}
+  const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`));if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch));prAnnounce(fb.F,fb.db,ch,capN(ch),1,tx(`Premio: ${a.es}`,`Award: ${a.en}`),PRMAP)}}
   if(gave.length)dmToast("h",tx(`Prestigio por premio: ${gave.join(", ")}`,`Prestige for awards: ${gave.join(", ")}`));P.awp={};drawPan()}
 document.addEventListener("change",e=>{const d=e.target.dataset||{};if(d.awp&&PANEL){PANEL.awp=PANEL.awp||{};PANEL.awp[d.awp]=e.target.checked}});
 /* ===== Libros (búsqueda en la app de los jugadores) =====
@@ -763,6 +766,17 @@ async function bkDelete(id){if(!fb||!isDM)return;const {F,db}=fb,b=(BKS||[]).fin
   try{await F.deleteDoc(F.doc(db,"books",id));for(let i=0;i<((b&&b.chunks)||0);i++)await F.deleteDoc(F.doc(db,"books",id,"chunks",String(i)));bkMsg(tx("Libro borrado","Book deleted"))}catch(e){console.warn(e);bkMsg(tx("No se pudo borrar","Couldn't delete"))}bkList()}
 document.addEventListener("change",e=>{if(e.target.id==="bkfile"&&e.target.files.length)bkUpload([...e.target.files])});
 console.assert((C=>C.length===3&&C[0].length===20&&C[2].length===5)(bkChunks(Array.from({length:45},(_,i)=>({n:i+1,text:"x"})))),"libros en trozos");
+/* ===== Prestigio: la misma celebración que los teléfonos (prestigio.js) y los mensajes de cada premio, que el DM puede borrar ===== */
+const PRX={me:"",canMsg:false,secs:5,busy:()=>!!PANEL,pic:prPic,name:capN,onShow:e=>{for(const m of PRM[e.id]||[])prBubble(m)}};
+let PRM={},PRU={};
+function prDmWatch(){if(!fb||!isDM)return;const {F,db}=fb;for(const e of PRL)if(!PRU[e.id]&&Date.now()-e.at<2*864e5)PRU[e.id]=F.onSnapshot(F.collection(db,"cheers",e.id,"msgs"),q=>{PRM[e.id]=q.docs.map(d=>msgClean(d.id,d.data())).filter(Boolean);
+  if(PRON&&PRON.id===e.id)PRM[e.id].forEach(prBubble);render()},()=>{})}
+function prHtml(){const L=PRL.filter(e=>Date.now()-e.at<2*864e5);if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para ver los mensajes.","Sign in as the DM to see the messages.")}</p>`;
+  if(!L.length)return`<p class="note">${tx("Cuando des prestigio, aquí verás los mensajes que le dejan sus compañeros.","When you give prestige, the messages from their crewmates show up here.")}</p>`;
+  return L.map(e=>`<div class="card"><b>${esc(e.name)} · +${e.n}</b>${e.reason?`<span class="note">${esc(e.reason)}</span>`:""}
+    ${(PRM[e.id]||[]).map(m=>`<div class="fxadd"><span class="note"><b>${esc(capN(m.char))}</b>: ${esc(m.text)}</span><button class="btn danger ${armed==="prdel:"+e.id+":"+m.uid?"arm":""}" data-prdel="${esc(e.id)}:${esc(m.uid)}">${armed==="prdel:"+e.id+":"+m.uid?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div>`).join("")||`<p class="note">${tx("Sin mensajes todavía.","No messages yet.")}</p>`}</div>`).join("")}
+function prDel(k){const [id,uid]=k.split(":");if(armed!=="prdel:"+k){armed="prdel:"+k;render();return}armed=null;if(!fb||!isDM)return;
+  fb.F.deleteDoc(fb.F.doc(fb.db,"cheers",id,"msgs",uid)).then(()=>dmToast("h",tx("Mensaje borrado","Message deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -773,7 +787,7 @@ function render(){navLater();
     <div class="sync">${S.active?`<b>${tx("Combate en curso","Combat in progress")}</b>`:tx("Sin combate: «Siguiente» lo empieza","No combat: “Next” starts it")} · ${!fb?tx("solo en este teléfono","this phone only")
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
-  put($("jour"),jourHtml());put($("books"),booksHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
+  put($("jour"),jourHtml());put($("books"),booksHtml());put($("prmsgs"),prHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
@@ -1884,7 +1898,7 @@ function rwGo(){const P=PANEL;if(!fb||!isDM){noDm();return}const pl=rwPlan(P),xp
   for(const ch of pl.crew){const x=pl.o[ch];let Q={...(LIVE.prog[ch]||{})},w={};
     const gs=[];if(x.m>0||x.items.length)gs.push([x.m,x.items[0]]);for(const it of x.items.slice(1))gs.push([0,it]);
     for(const [m,it] of gs){const {patch}=grantPatch(Q,m,it?it.n:"",it?it.q:0,note);Q={...Q,...patch};w={...w,...patch}}
-    if(x.pn){const p=prestPatch(Q,x.pn,0,x.pnote||note);if(p){Q={...Q,...p};w={...w,...p}}}
+    if(x.pn){const p=prestPatch(Q,x.pn,0,x.pnote||note);if(p){Q={...Q,...p};w={...w,...p};if(x.pn>0&&fb)prAnnounce(fb.F,fb.db,ch,chN(ch),x.pn,x.pnote||note,PRMAP)}}
     if(Object.keys(w).length){if(progMerge(ch,w)){LIVE.prog[ch]=Q;any=true}else bad.push(chN(ch))}}
   if(!any){dmToast("d",tx("No hay recompensas para enviar","There are no rewards to send"));return}
   const par=rwPara(pl,xp),t=$("cr-txt");if(par&&t){t.value=t.value.replace(/\s+$/,"")+"\n\n"+par;P.text=t.value}
@@ -1921,9 +1935,9 @@ for(const ev of["click","submit","change"])document.addEventListener(ev,e=>{if(e
   S.cid="ctest";S.clog=[{k:"dmg",target:"Kaido",n:5}];
   S.clog=[{t:1,r:2,tid:3,k:"turn",a:"Kaido"},{t:2,r:2,tid:3,k:"use",a:"Kaido",m:"Garrote"},{t:3,r:2,tid:3,k:"dmg",a:"Kaido",target:"Udon",n:5}];
   const lv=liveOf(),p=JSON.stringify(lv),fo=lv.order.find(o=>o.kind==="foe");
-  console.assert(!/Kaido|"ac"|500|clog/.test(p)&&/"char":"udon"/.test(p)&&/"cid":"ctest"/.test(p)&&fo&&!("hp" in fo)&&!("max" in fo)&&fo.n===1&&fo.band==="ok"&&lv.ticker.length>0&&lv.order.find(o=>o.char==="udon").hp===66,"dm-live: "+p);
+  console.assert(!/Kaido|"ac"|:500|clog/.test(p)&&/"char":"udon"/.test(p)&&/"cid":"ctest"/.test(p)&&fo&&!("hp" in fo)&&!("max" in fo)&&fo.n===1&&fo.band==="ok"&&lv.ticker.length>0&&lv.order.find(o=>o.char==="udon").hp===66,"dm-live: "+p);
   S.showBand=false;console.assert(liveOf().order.find(o=>o.kind==="foe").band==="","dm-live: sin franja");S.showBand=true;
-  S.list[0].show=true;const rv=liveOf();console.assert(rv.order.find(o=>o.kind==="foe").name==="Kaido"&&!/"ac"|500/.test(JSON.stringify(rv)),"dm-live: nombre revelado");delete S.list[0].show;
+  S.list[0].show=true;const rv=liveOf();console.assert(rv.order.find(o=>o.kind==="foe").name==="Kaido"&&!/"ac"|:500/.test(JSON.stringify(rv)),"dm-live: nombre revelado");delete S.list[0].show;
   /* Fluffy con iniciativa entra en orden y se publica como mascota de Sungsopp */
   S.list.push({id:"f",name:"Fluffy",type:"ally",owner:"Sungsopp",init:15,hp:68,max:68,temp:0,conds:[]});S.cur="f";const q=liveOf();
   console.assert(sorted().map(c=>c.id).join()==="e,f,u"&&JSON.stringify(q.cur)==='{"kind":"pet","char":"sungsopp","name":"Fluffy"}',"dm-pet: "+JSON.stringify(q));

@@ -24,3 +24,4 @@ libros/
 !sw.js
 !scripts/
 !scripts/books-split.mjs
+!prestigio.js
