@@ -1,5 +1,6 @@
-# Solo se publican estos archivos. libros/ tiene texto con derechos de autor: nunca subirlo.
+# Solo se publican estos archivos. libros/ tiene texto con derechos de autor: nunca subirlo (tampoco libros/paginas/, lo que genera scripts/books-split.mjs).
 *
+libros/
 !.gitignore
 !index.html
 !dm.html
@@ -21,3 +22,5 @@
 !entregas.js
 !npcs.js
 !sw.js
+!scripts/
+!scripts/books-split.mjs

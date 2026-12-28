@@ -198,7 +198,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 19:36";
+const APP_VERSION="2026-12-28 19:49";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -340,6 +340,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   </section>
   <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
   </section>
+  <section><h2 data-en="Books">Libros</h2><div id="books"></div></section>
   <div data-updbox></div>
 </div>
 
@@ -657,7 +658,8 @@ function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
   <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr==="txt"&&S.jour){S.jour.draft=String(t.value).slice(0,3000);save();return}if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
   const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:d.jf==="img"?120:80);if(v===""&&["full","group","status","img"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
-function jourClick(d){if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
+function jourClick(d){if(d.bkdel){if(armed!=="bkdel:"+d.bkdel){armed="bkdel:"+d.bkdel;render();return true}armed=null;bkDelete(d.bkdel);return true}
+  if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
     S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}
   if(d.jadd){jourEnsure();const k=d.jadd,K=JK[k];if(!K)return true;const e={id:"j"+nid(),[K.f]:"",note:""};if(K.opts)e[K.st]=K.opts[0];else e.visited=false;if(k==="npcs")e.status="vivo";S.jour[k].push(e);jourChanged();setTimeout(()=>$(`j-${e.id}-t`)?.focus(),0);return true}
@@ -725,6 +727,36 @@ function awShare(){const P=PANEL;if(!fb||!isDM){noDm();return}const L=awList(awA
   const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`));if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch))}}
   if(gave.length)dmToast("h",tx(`Prestigio por premio: ${gave.join(", ")}`,`Prestige for awards: ${gave.join(", ")}`));P.awp={};drawPan()}
 document.addEventListener("change",e=>{const d=e.target.dataset||{};if(d.awp&&PANEL){PANEL.awp=PANEL.awp||{};PANEL.awp[d.awp]=e.target.checked}});
+/* ===== Libros (búsqueda en la app de los jugadores) =====
+   El DM elige los JSON que genera scripts/books-split.mjs (libros/paginas/*.json, nunca en el repositorio) y los sube a Firestore:
+   books/{libro}/chunks/{n} con unas 20 páginas (cada uno bajo 900 KB) y al final books/{libro} (title, version, pageCount, chunks, bytes),
+   así los teléfonos ven la versión nueva solo cuando ya están todas sus páginas. Solo el DM (reglas de Firestore). */
+let BKS=null,BKUP="",BKSI=false;const BK_IDS={eh:"Expanded Handbook",old:"Player's Handbook (antiguo)",dmg:tx("Guía del DM","DM's Guide")};
+async function bkList(){if(!fb||!isDM)return;try{const q=await fb.F.getDocs(fb.F.collection(fb.db,"books"));BKS=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.warn(e);BKS=[]}render()}
+function booksHtml(){if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para subir los libros.","Sign in as the DM to upload the books.")}</p>`;
+  if(!BKSI){BKSI=true;bkList()}
+  return`<p class="note">${tx("Genera los archivos en esta PC con <code>node scripts/books-split.mjs</code> (quedan en libros/paginas/) y súbelos aquí. Solo los leen las cuentas de jugadores; nunca se publican.","Generate the files on this PC with <code>node scripts/books-split.mjs</code> (they go to libros/paginas/) and upload them here. Only player accounts can read them; they're never published.")}</p>
+   ${(BKS||[]).map(b=>`<div class="card"><b>${esc(BK_IDS[b.id]||b.id)}</b><span class="note">${b.pageCount||0} ${tx("páginas","pages")} · ${tx("versión","version")} ${new Date(b.version||0).toLocaleString(look.lang)}</span>
+     <button class="btn ${armed==="bkdel:"+b.id?"arm":""}" data-bkdel="${b.id}">${armed==="bkdel:"+b.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div>`).join("")||(BKS?`<p class="note">${tx("Todavía no hay libros subidos.","No books uploaded yet.")}</p>`:`<p class="note">${tx("Cargando…","Loading…")}</p>`)}
+   <label class="btn" style="display:inline-flex;align-items:center;min-height:44px">${tx("Elegir archivos JSON (subir o volver a subir)","Choose JSON files (upload or re-upload)")}<input type="file" id="bkfile" accept=".json,application/json" multiple hidden></label>
+   <p class="note" id="bkup" role="status">${BKUP}</p>`}
+const bkMsg=t=>{BKUP=t;const e=$("bkup");if(e)e.innerHTML=t};
+/* Parte en trozos de hasta 20 páginas y menos de 900 KB */
+function bkChunks(P){const out=[];let cur=[];for(const p of P){cur.push(p);if(cur.length>=20||JSON.stringify(cur).length>850000){if(cur.length>1&&JSON.stringify(cur).length>900000){cur.pop();out.push(cur);cur=[p]}else{out.push(cur);cur=[]}}}if(cur.length)out.push(cur);return out}
+async function bkUpload(files){if(!fb||!isDM)return;const {F,db}=fb;
+  for(const f of files){let d;try{d=JSON.parse(await f.text())}catch(e){bkMsg(tx(`${esc(f.name)}: no es un JSON válido`,`${esc(f.name)}: not a valid JSON`));continue}
+    if(!d||!BK_IDS[d.book]||!Array.isArray(d.pages)||!d.pages.length){bkMsg(tx(`${esc(f.name)}: no es un archivo de libros/paginas/`,`${esc(f.name)}: not a libros/paginas/ file`));continue}
+    const P=d.pages.filter(p=>p&&Number.isInteger(p.n)&&typeof p.text==="string").map(p=>({n:p.n,page:p.page|0,chapter:String(p.chapter||"").slice(0,80),text:p.text})),C=bkChunks(P),old=(BKS||[]).find(b=>b.id===d.book);
+    try{for(let i=0;i<C.length;i++){bkMsg(`${esc(BK_IDS[d.book])}: ${tx("subiendo","uploading")} ${i+1}/${C.length} <progress max="${C.length}" value="${i+1}"></progress>`);await F.setDoc(F.doc(db,"books",d.book,"chunks",String(i)),{pages:C[i]})}
+      for(let i=C.length;i<((old&&old.chunks)||0);i++)await F.deleteDoc(F.doc(db,"books",d.book,"chunks",String(i)));
+      await F.setDoc(F.doc(db,"books",d.book),{title:String(d.title||BK_IDS[d.book]).slice(0,60),version:Date.now(),pageCount:P.length,chunks:C.length,bytes:new Blob([JSON.stringify(P)]).size});
+      bkMsg(tx(`${esc(BK_IDS[d.book])}: listo (${P.length} páginas)`,`${esc(BK_IDS[d.book])}: done (${P.length} pages)`))}
+    catch(e){console.warn(e);bkMsg(tx(`No se pudo subir ${esc(BK_IDS[d.book])}`,`Couldn't upload ${esc(BK_IDS[d.book])}`))}}
+  bkList()}
+async function bkDelete(id){if(!fb||!isDM)return;const {F,db}=fb,b=(BKS||[]).find(x=>x.id===id);
+  try{await F.deleteDoc(F.doc(db,"books",id));for(let i=0;i<((b&&b.chunks)||0);i++)await F.deleteDoc(F.doc(db,"books",id,"chunks",String(i)));bkMsg(tx("Libro borrado","Book deleted"))}catch(e){console.warn(e);bkMsg(tx("No se pudo borrar","Couldn't delete"))}bkList()}
+document.addEventListener("change",e=>{if(e.target.id==="bkfile"&&e.target.files.length)bkUpload([...e.target.files])});
+console.assert((C=>C.length===3&&C[0].length===20&&C[2].length===5)(bkChunks(Array.from({length:45},(_,i)=>({n:i+1,text:"x"})))),"libros en trozos");
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
@@ -735,7 +767,7 @@ function render(){navLater();
     <div class="sync">${S.active?`<b>${tx("Combate en curso","Combat in progress")}</b>`:tx("Sin combate: «Siguiente» lo empieza","No combat: “Next” starts it")} · ${!fb?tx("solo en este teléfono","this phone only")
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
-  put($("jour"),jourHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
+  put($("jour"),jourHtml());put($("books"),booksHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
