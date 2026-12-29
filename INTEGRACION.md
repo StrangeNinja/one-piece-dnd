@@ -28,6 +28,9 @@ No hay servidor propio, build ni dependencias: son páginas estáticas en GitHub
 | `explicaciones.js` | Objeto global `EXPL`: explicaciones largas de estadísticas, estados y rasgos, en los dos idiomas. También `CONDITION_RULES` (cada estado: `sum`, `dm`, `end`, `act` y sus efectos `fx` como datos) y `CONDITION_EXH` (agotamiento por nivel); lo cargan `index.html` y `dm.html`. | Sí |
 | `mesa.html` | Pantalla de mesa (solo lectura, para una tele o tableta en horizontal): orden de iniciativa, PV de los jugadores, franjas de estado de los enemigos, lo último del combate, reloj de turno y la crónica al terminar. Lee `combat/live` y `combat/chronicle`. | Sí |
 | `entregas.js` | `grantPatch`, `prestPatch`, `petPatch` y `petBest` (Fluffy se va o vuelve): arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usan `index.html` (Mesa) y `dm.html` (Recompensas). | Sí |
+| `prestigio.js` | Celebración del prestigio (`prAnnounce`, `prOnCron`, `prShow`, mensajes `prMsgSave`), insignia del récord de daño (`thClean`, `thHtml`) y resultados del combate (`rkClean`, `rkOpen`). Lo cargan `index.html`, `dm.html` y `mesa.html`; trae sus propios estilos. | Sí |
+| `scripts/books-split.mjs` | Script de Node que corre a mano en la PC del DM: divide `libros/*.txt` en páginas y escribe `libros/paginas/<libro>.json` (que el DM sube desde `dm.html`). No contiene texto de los libros. | Sí |
+| `libros/` y `libros/paginas/` | Texto de los libros y las páginas generadas. **Nunca** se publican (ni en git, ni en `sw.js`, ni en una URL pública); solo llegan a Firestore (`books`), que leen las cuentas de jugadores y el DM. | **No** |
 | `sw.js` | Service worker: guarda las páginas para abrirlas sin conexión (ver 7, Despliegue). | Sí |
 | `manifest.json`, `imagenes/icono/` | Ícono e información de la app instalable ("Mesa de Combate", nombre corto "Mesa"). | Sí |
 | `imagenes/` | Por personaje: `<id>-retrato.jpg` (384 px), `<id>-mini.jpg` (96 px) y `<id>-cartel.jpg` (756×1008). `<id>` es la clave del personaje (`udon`, `codel`, `kalgo`, `sungsopp`, `ryuga`). | Sí |
@@ -222,6 +225,8 @@ Ejemplo (recortado):
 - **Lee**: el jugador de ese personaje (escucha su documento y reemplaza su estado local si cambió) y el DM (escucha toda la colección: Mesa y `dm.html`).
 - Campos nuevos (mejoras de la mesa, 30-11-2026): `initRoll` `{cid, v, m, at}` (iniciativa enviada al DM: `cid` = `combat/live.ini.id`, `v` total, `m` modificador; ver 4.16) y `comp.initRoll` (la de la mascota, desde el teléfono del dueño). `reports` (máx. 20, el más nuevo primero: `{id, at, text, expected, ctx: {char, tab, sheet, ver, lang, dice, combat, log (10 líneas sin HTML), at}, status: "nuevo"}`) y `rstat` (`{id: "visto" | "resuelto"}`: lo escribe el DM con `setDoc` y `merge`, ver 4.18). `hd` (dados de golpe gastados, 0 a nivel) y `restAck` (id del último descanso del DM aplicado; ver 4.17).
 
+- Campos nuevos (28-12-2026): `notes` (centro de avisos: los últimos 100 `{id, at, k: "hit" | "save" | "atk" | "react" | "grant" | "level" | "shop" | "rep" | "cron" | "prest" | "msg", t (texto, 160), go (dónde llevar: "turn:reaccion", "bag", "profile", "log", "home")}`), `ntAt` (hora de la última lectura de los avisos), `iu` (usos gastados de habilidades de objetos: `{"<idObjeto>:<idHabilidad>": n}`), `turn.mv` (pies movidos este turno) y `turn.dash` (Correr). En `inv.items[]`: `ab` (habilidades del objeto: `[{id, name, cost: "accion" | "adicional" | "reaccion" | "gratis", uses (0 = sin límite), rest: "short" | "long" | "day" | "none", dc?, hit?, dmg? ("2d6+3"), type? (tipo de daño en español), note, needsAttune?}]`, hasta 8), `ra` (requiere sintonización) y `atn` (sintonizado; hasta 3 a la vez). Evento nuevo de `clog`: `mv` (`n` pies).
+
 ### 3.4 `progress/{personaje}`
 
 Nivel, prestigio, Haki comprado, entregas del DM y el flujo de subida de nivel. **Lo controla el DM**; el jugador solo puede escribir dos campos (`pending` y `buy`).
@@ -276,6 +281,8 @@ Ejemplo:
   - El jugador: `pending` al enviar su subida y `buy` al pedir o cancelar una compra.
 - **Lee**: el jugador de ese personaje (escucha su documento) y el DM (escucha toda la colección, en Mesa y en `dm.html`). La app guarda una copia en el teléfono (`mc:prog`) y valida cada campo al leer (tipos, rangos, ids que existan en `HAKI`, `FEATS`, `SPELLS`).
 
+- Campo nuevo de las entregas (28-12-2026): `grants[].ab` y `grants[].ra` llevan las habilidades del objeto y si requiere sintonización (el DM las edita en Mesa). Con `q: 0` solo cambian las del objeto que ya tiene el jugador (se busca por nombre o por `w`).
+
 ### 3.5 `combat/live`
 
 Lo que **todos los jugadores con cuenta** ven del combate. Lo publica `dm.html` (con sesión de DM) en cada cambio, con unos 250 ms de espera. **No lleva nombres, PV ni CA de enemigos.**
@@ -319,6 +326,8 @@ Ejemplo:
 - Campos nuevos (30-11-2026): `kind` también puede ser `"env"` (el entorno, como La arena de escombros: en `cur`, `next` y `order`, siempre con `name: ""` y sin `band`; los teléfonos y la pantalla de mesa lo muestran como "El cielo" / "The sky"; **nunca es un enemigo**). `intro`: `{id, es, en}` o `null`, el aviso de apertura del encuentro para los teléfonos (solo en la ronda 1; cada teléfono lo muestra una vez, `mc:introseen`).
 - Campo nuevo (mejoras de la mesa): `ini` `{id, who}` o `null`: pedido de iniciativa (también con `active: false`). `who`: claves de los que faltan (`"udon"`, `"pet:sungsopp"`). Ver 4.16.
 - **Lee**: cualquier usuario con sesión **y** con documento en `players` (todos los jugadores), y el DM.
+
+- Campo nuevo (28-12-2026): `topHit` = `{char, name, n, src, at}` o `null`: el récord de daño del combate (el golpe más grande de un jugador o de Fluffy a un enemigo, atribuido como en la crónica; `char` vacío para Fluffy). `src` es el nombre de la jugada del jugador; **nunca** lleva el objetivo ni datos de enemigos.
 
 ### 3.6 `combat/dm`
 
@@ -385,6 +394,16 @@ Crónica del último combate que el DM comparte: `{cid, title, text, at, list}`;
 - Campo nuevo (mejoras de la mesa): `journal` = (desde el 01-12-2026 `dm.html` solo publica `npcs` y `recap`: es la **Bitácora** (*Crew log*; solo personajes), que la app muestra en Buscar; sin `journal.npcs`, la app usa la precarga de `npcs.js` sin los `show:false`. `missions` y `places` quedan solo en `combat/dm` y la app ya no los lee) `{missions: [{id, title, note, status: "activa" | "completada" | "fallida"}], npcs: [{id, name, note, attitude: "aliado" | "neutral" | "enemigo" | "desconocido", full?, group?, status?: "vivo" | "muerto" | "presuntamente muerto" | "preso" | "derrotado" | "desconocido", img?}], places: [{id, name, note, visited}], recap: {text, at} | null}` (la Bitácora; `recap` es La sesión pasada: cada teléfono la muestra a pantalla completa una vez por `at`; textos como texto o `{es, en}`). Solo lleva lo que el DM muestra: lo oculto queda en `combat/dm` (`S.jour`, cada entrada con `show`). `dm.html` escribe siempre con `merge` (compartir una crónica ya no borra la bitácora). Campo nuevo `awards` = `{id, at, list: [{id, es, en, ues, uen, who: [nombres], ch: [claves de personaje], v}]}`: los Premios de la sesión que el DM compartió (la app los muestra antes del Diario y en una tarjeta una vez por `id`; `mesa.html`, 15 s en grande). `full` es el nombre completo y `group` el grupo (texto o `{es, en}`; la app filtra por grupo). En `combat/dm`, `S.jour.sv` es la versión de la precarga (2: personajes reales de la tripulación; 3: Gale muerto, Goldberg y La vidente; `jourMig` migra una vez por versión sin pisar lo que editó el DM). Retrato de un personaje: `img` si el DM lo puso (solo rutas `imagenes/…` con `.jpg`, `.jpeg`, `.png` o `.webp`, hasta 120 caracteres; la app ignora otras) o `imagenes/npc/<id sin "jn-">.jpg`; si no existe, la inicial.
 
 ---
+
+- Campos nuevos (28-12-2026): `prestige` = mapa `{"<char>-<id>": {id, char, name, n, reason, at}}` (el anuncio público cuando el DM da prestigio: solo nombre, cantidad y motivo; `dm.html` y Mesa borran con `deleteField` los de más de 2 días) y `ranking` = `{cid, at, cats: [{id: "dealt" | "taken" | "heal" | "steps" | "finals" | "crits" | "acc" | "rx" | "downs", es, en, u, ue, pct, rows: [{name, char, v, place (1 a 3; los empates comparten)}]}], top (como topHit), totals: [{name, char, dealt, taken, heal, steps, finals, crits, acc (0 a 1), rx, downs}]}` (los resultados del último combate, al confirmar Terminar combate). Cada entrada de `list` puede llevar su `ranking`.
+
+### 3.9 `books/{libro}` y `books/{libro}/chunks/{n}` (28-12-2026)
+
+Libros para la búsqueda de la app (`libro`: `eh` Expanded Handbook, `old` Player's Handbook antiguo, `dmg` Guía del DM). `books/{libro}` = `{title, version (hora de la subida), pageCount, chunks, bytes}`; `chunks/{n}` (`n` desde 0) = `{pages: [{n, page (número impreso), chapter, text}]}`, unas 20 páginas y menos de 900 KB cada uno. Solo el DM los escribe (desde `dm.html`, sección Libros, con los JSON de `scripts/books-split.mjs`); los trozos se suben primero y `books/{libro}` al final. Los leen las cuentas con documento en `players` y el DM. La app los baja una vez a IndexedDB (`mc-books`) y vuelve a bajarlos solo si cambia `version`.
+
+### 3.10 `cheers/{premio}` y `cheers/{premio}/msgs/{uid}` (28-12-2026)
+
+`cheers/{premio}` = `{char, name, n, reason, at}`: lo escribe el DM al dar prestigio (el mismo `id` que en `combat/chronicle.prestige`); lo usan las reglas para que el ganador no se escriba. `msgs/{uid}` = `{char (personaje del que escribe), text (1 a 120 caracteres), at (hora del servidor, `serverTimestamp()`)}`: un mensaje por cuenta y premio; se puede corregir durante 5 minutos con el mismo `at`. Los leen los jugadores y el DM; solo el DM los borra.
 
 ## 4. Flujos en tiempo real
 
@@ -495,6 +514,18 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 
 - En la app: Perfil y el enlace **Reportar un problema** al final de cada ficha. "¿Qué pasó?" (obligatorio) y "¿Qué esperabas que pasara?"; el contexto se adjunta solo. Se guarda en `state/{p}.reports`.
 - `dm.html`: sección **Reportes** con los nuevos de todos (contador), su contexto y **Visto**, **Resuelto** (escribe `rstat`) y **Copiar para Claude**. El jugador ve Enviado, Visto por el DM o Resuelto ✓.
+
+### 4.19 Prestigio celebrado y mensajes (28-12-2026)
+
+El DM da prestigio (Mesa o `dm.html`): además de `progress`, `prAnnounce` escribe `cheers/{id}` y `combat/chronicle.prestige`. Cada teléfono, `dm.html` y `mesa.html` muestran la celebración una vez por anuncio (`mc:prseen`; solo si tiene menos de 10 minutos), en cola y nunca encima de un aviso de combate. Los demás jugadores pueden dejar un mensaje (`cheers/{id}/msgs/{uid}`); el ganador lo ve en globos, en Inicio, en el centro de avisos y en las historias; el DM lo puede borrar.
+
+### 4.20 Récord de daño y resultados del combate (28-12-2026)
+
+`dm.html` recalcula `combat/live.topHit` en cada publicación. Al confirmar Terminar combate escribe `combat/chronicle.ranking`; cada teléfono abre los resultados una vez por `cid` (`mc:rkseen`), `dm.html` también y `mesa.html` los pasa solos (6 s por tarjeta).
+
+### 4.21 Habilidades de objetos (28-12-2026)
+
+El DM edita en Mesa las habilidades de un objeto que ya tiene el jugador; se envían como entrega (`grants[]` con `ab`, `ra` y `q: 0`). El jugador las ve sin poder editarlas; sus usos van en `state.iu` y los descansos los devuelven.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -617,11 +648,15 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isDM() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function myChar() { return get(/databases/$(database)/documents/players/$(request.auth.uid)).data.char; }
+    function isPlayer() { return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)); }
 
+    // El DM crea su documento a mano en la consola. Nadie puede escribirlo desde la app.
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
     }
 
+    // Una cuenta por jugador. El jugador la crea sin personaje; solo el DM asigna el personaje.
+    // Cada uno puede cambiar su propia apariencia (campo "look": paleta y modo).
     match /players/{uid} {
       allow get: if isDM() || (signedIn() && request.auth.uid == uid);
       allow list: if isDM();
@@ -633,6 +668,10 @@ service cloud.firestore {
         && request.resource.data.get("char", null) == null;
     }
 
+    // Nivel y prestigio de cada personaje. Solo el DM crea el documento, la subida (campo "event"), aprueba (level, hist…)
+    // y cambia el prestigio (campos "prestige" y "plog").
+    // El jugador de ese personaje solo puede escribir su propuesta ("pending"), y solo para la subida en curso.
+    // También puede escribir "buy": su solicitud de compra de Haki (pendiente) o cancelarla. Solo el DM la aprueba, descuenta el prestigio y agrega el avance.
     match /progress/{charId} {
       function mine() { return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)) && myChar() == charId; }
       allow read: if isDM() || mine();
@@ -649,17 +688,52 @@ service cloud.firestore {
             && (request.resource.data.get("buy", null) == null || request.resource.data.buy.st == "pend"));
     }
 
+    // Combate del panel del DM (dm.html). Solo el DM escribe.
+    // combat/live: ronda, turno actual y siguiente, sin datos de enemigos; lo leen los jugadores con cuenta.
+    // combat/dm: el combate completo (PV y CA de enemigos); solo el DM.
+    // combat/chronicle: la crónica del último combate que comparte el DM; la leen los jugadores con cuenta. combat/bestiary: hojas de criaturas; solo el DM.
     match /combat/{docId} {
       allow read: if isDM()
         || ((docId == "live" || docId == "chronicle") && signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)));
       allow write: if isDM();
     }
 
+    // Estado de cada personaje: solo lo leen y escriben su jugador y el DM.
+    // Incluye el inventario y el dinero (inv, ilog): solo los cambian su jugador y el DM. Lo que da el DM llega por progress (grants).
+    // El prestigio no va aquí (está en progress): el jugador no puede escribir "prestige" ni "plog".
     match /state/{charId} {
       function mine() { return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)) && myChar() == charId; }
       allow read, delete: if isDM() || mine();
       allow create, update: if isDM()
         || (mine() && !request.resource.data.keys().hasAny(["prestige", "plog"]));
+    }
+
+    // Libros (búsqueda en la app): books/{libro} con su versión y books/{libro}/chunks/{n} con unas 20 páginas cada uno.
+    // Solo los leen las cuentas con documento de jugador y el DM; solo el DM los sube o los borra. Nunca son públicos.
+    match /books/{bookId}/{document=**} {
+      allow read: if isDM() || isPlayer();
+      allow write: if isDM();
+    }
+
+    // Mensajes al que recibe prestigio. cheers/{premio}: lo escribe el DM al dar prestigio (char: el que lo recibió).
+    // cheers/{premio}/msgs/{uid}: un mensaje por cuenta y premio, solo con char (el personaje del que escribe), text (1 a 120 caracteres) y at (la hora del servidor).
+    // Se puede corregir durante 5 minutos (at no cambia); el que recibió el premio no puede escribirse. Lo leen los jugadores y el DM; solo el DM lo borra.
+    match /cheers/{awardId} {
+      function okMsg() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(["char", "text", "at"]) && d.keys().hasAll(["char", "text", "at"])
+          && d.text is string && d.text.size() >= 1 && d.text.size() <= 120
+          && d.char == myChar() && get(/databases/$(database)/documents/cheers/$(awardId)).data.char != myChar();
+      }
+      allow read: if isDM() || isPlayer();
+      allow write: if isDM();
+      match /msgs/{uid} {
+        allow read: if isDM() || isPlayer();
+        allow delete: if isDM();
+        allow create: if isPlayer() && request.auth.uid == uid && okMsg() && request.resource.data.at == request.time;
+        allow update: if isPlayer() && request.auth.uid == uid && okMsg()
+          && request.resource.data.at == resource.data.at && request.time < resource.data.at + duration.value(5, "m");
+      }
     }
   }
 }
@@ -728,6 +802,14 @@ service cloud.firestore {
 |---|---|---|
 | `mc:look` | `index.html`, `dm.html` y `mesa.html` (compartida) | Apariencia `{pal, mode, dice, lang, quick}`. |
 | `dm:combat2` | `dm.html` | Combate completo (igual que `combat/dm.S`). |
+| `mc:ct` | `index.html` | Última pestaña de Combate (`accion`, `adicional`, `reaccion`, `gratis`, `apt`). |
+| `mc:aptuse` | `index.html` | Cuántas veces se tiró cada aptitud (las 4 más usadas van arriba). |
+| `mc:bmk` | `index.html` | Marcadores de los libros (`"<libro>:<n>"`). |
+| `mc:stseen` | `index.html` | Historias de la sesión ya vistas. |
+| `mc:prseen` | `index.html`, `dm.html`, `mesa.html` | Anuncios de prestigio ya celebrados. |
+| `mc:chseen`, `mc:chread` | `index.html` | Mensajes de prestigio avisados y leídos. |
+| `mc:rkseen` | `index.html`, `mesa.html` | Último combate cuyos resultados ya se abrieron. |
+| IndexedDB `mc-books` | `index.html` | Páginas de los libros (`pages`), el índice (`idx`) y su versión (`ver`). |
 | `mc2:<personaje>` | `index.html` | Estado del personaje en este teléfono (igual que `state/<personaje>`). |
 | `mc:cur` | `index.html` | Último personaje abierto. |
 | `mc:acct` | `index.html` | Personaje del último jugador que entró (para abrir sin conexión). Se borra al cerrar sesión. |
