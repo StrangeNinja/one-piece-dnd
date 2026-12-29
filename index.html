@@ -393,6 +393,17 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .crs p{position:relative;margin:0;padding:4px 10px;background:var(--bg);color:var(--muted);font-size:calc(15px*var(--fs,1));text-align:center}.crb{display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.crz{display:flex;justify-content:space-between;font-size:calc(13px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.crz b{color:var(--gold)}
 .crl{display:flex;align-items:center;gap:12px}.crl button{width:44px;height:44px;flex:none;background:var(--surface-2);font-size:22px;font-weight:700}.crl input{flex:1;min-width:0;height:44px;margin:0;appearance:none;background:linear-gradient(90deg,var(--gold) var(--p,0%),var(--surface-2) 0) center/100% 4px no-repeat}.crl input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:var(--gold);transform:rotate(45deg)}.crl input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:0;background:var(--gold);transform:rotate(45deg)}
 .crf{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.crf button{min-height:52px;background:var(--surface-2);font-size:calc(17px*var(--fs,1));font-weight:700}.crf .go{background:var(--gold);color:var(--bg);font-family:var(--f-display)}
+/* Notas de los jugadores: lista y editor a pantalla completa */
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.logs{margin:12px 0}.logs .dot{display:inline-block;position:static;margin-left:6px}.pnf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pnf .chip{min-height:44px;padding:4px 12px;background:var(--surface);color:var(--muted)}.pnf .chip[aria-pressed="true"]{background:var(--gold);color:var(--bg)}
+.pnc{display:flex;flex-direction:column;gap:6px;width:100%;margin:0 0 10px;padding:12px 14px;background:var(--surface);color:var(--ink);text-align:left}.pnc.pin{border-left:3px solid var(--gold)}.pnc .top{display:flex;align-items:baseline;gap:10px}.pnc .top b{flex:1;min-width:0;font-size:calc(18px*var(--fs,1));overflow-wrap:anywhere}.vis{flex:none;font-size:calc(14px*var(--fs,1));font-weight:600;color:var(--muted)}.vis.pub{color:var(--heal-ink)}
+.pnc .pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(16px*var(--fs,1));line-height:1.35;color:var(--muted);overflow-wrap:anywhere}.pnc .tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pnc .tg i{font-style:normal;padding:2px 8px;background:var(--surface-2);font-size:calc(13px*var(--fs,1));font-weight:600}.pnc .tg i.ko{color:var(--bad)}.pnc .tg small{color:var(--muted);font-size:calc(13px*var(--fs,1))}.pnz{text-align:center}#tab-log .pnz:last-of-type{margin-bottom:84px}
+.pnadd{position:fixed;right:max(16px,calc(50vw - 344px));bottom:calc(24px + env(safe-area-inset-bottom));z-index:14;height:56px;padding:0 22px;display:flex;align-items:center;gap:8px;background:var(--gold);color:var(--bg);font-family:var(--f-display);font-size:calc(18px*var(--fs,1));font-weight:700}
+.pne{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:60;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}.pne[hidden]{display:none}.pnh{display:grid;grid-template-columns:minmax(80px,auto) 1fr minmax(44px,auto);align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}.pnh button{min-height:44px;min-width:44px;text-align:left;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.pnh #pnmb{text-align:center;font-size:22px}#pnst{text-align:center;font-size:calc(14px*var(--fs,1));color:var(--heal-ink)}#pnst.ko{color:var(--bad)}#pnst.wait,#pnst.off{color:var(--muted)}
+.pnm{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}.pnm p{flex:1 1 100%;margin:0;font-size:calc(16px*var(--fs,1))}.pnb{flex:1;min-height:0;overflow-y:auto;padding:14px 18px;width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}.pnb>*{flex:none}.pnb hr{width:100%;height:1px;margin:4px 0;border:0;background:var(--line)}
+.pnt{width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:700 calc(24px*var(--fs,1))/1.25 var(--f-display);border-radius:0}.pna{margin:-6px 0 0;font-size:calc(14px*var(--fs,1));color:var(--muted)}.pntg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pntg .chip{min-height:44px}.pntg .pnta{border:1.5px dashed var(--line);background:none;color:var(--muted)}.pntg .fin{width:auto;flex:1 1 150px}
+#pnx{display:block;width:100%;min-height:200px;padding:0;border:0;background:none;color:var(--ink);resize:none;overflow:hidden}#pnx,.pntx{font:400 calc(18px*var(--fs,1))/1.45 var(--f-body)}#pnx:focus,.pnt:focus{outline:none}.pntx{min-height:120px;overflow-wrap:anywhere}.pntx p{margin:0}.pnk{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;color:var(--ink);font:inherit}button.pnk{min-height:44px;padding:9px 0}.pnk .ck{flex:none;width:16px;height:16px;margin-top:.3em;border:1.5px solid var(--muted)}.pnk.done{color:var(--muted)}.pnk.done .ck{background:var(--gold);border-color:var(--gold)}.pned{min-height:44px}
+.pnt2{display:flex;align-items:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}.pnt2 button{min-height:44px;min-width:44px;padding:0 14px;background:var(--surface-2);color:var(--ink);font-size:calc(15px*var(--fs,1));font-weight:600}.pnt2 button[aria-pressed="true"]{color:var(--gold)}.pnt2>span:not(.vis){flex:1}
 /* Agregar un objeto por tipo: la hoja de tipos y los formularios a pantalla completa */
 .ity{width:100%;text-align:left;background:var(--surface-2);min-height:60px}.ity b{font-size:calc(18px*var(--fs,1))}.ity>i{color:var(--gold)}.srow>.tic{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--sunken);color:var(--gold)}
 .tray.full{max-height:none;height:100vh;height:100dvh;border-top:0;background:var(--bg);padding-bottom:0}.tray.full .grab{display:none}.tray.full .in{min-height:100%}.tray.full .top{padding-top:env(safe-area-inset-top)}
@@ -539,7 +550,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:19";
+const APP_VERSION="2026-12-29 20:25";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1501,7 +1512,7 @@ function tabGo(t,keepTray){if(t==="search"){srchOpen();return}if(t!=="home"&&!ML
   if(t===TAB){if(!keepTray)scrollTo({top:0,behavior:reduceM()?"auto":"smooth"});if(BADGE[t])BADGE[t]=false;render();navLater();return}
   TABY[TAB]=scrollY;if(!keepTray&&trayOn()&&T){TABSTK[TAB]={stk:STK.slice(),snap:navSnap()};$("tray").classList.add("hide")}
   if(t==="turn"&&!CB&&!keepTray)CT="apt"; // fuera de combate, Combate abre en Aptitudes
-  TAB=t;if(BADGE[t])BADGE[t]=false;if(t==="log")jourSeen();render();scrollTo(0,TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}navLater()}
+  TAB=t;if(BADGE[t])BADGE[t]=false;if(t==="log"){jourSeen();if(LOGV==="pn")pnSeen()}render();scrollTo(0,TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}navLater()}
 /* Buscar: hoja a pantalla completa encima del modo actual (Atrás o ‹ la cierra) */
 function srchOpen(){if(SRCH)return;TABY["s:"+TAB]=scrollY;SRCH=true;render();scrollTo(0,0);navLater();setTimeout(()=>{const i=$("srch");if(i&&!SQ)i.focus()},0)}
 function srchClose(){if(!SRCH)return;SRCH=false;render();scrollTo(0,TABY["s:"+TAB]||0);navLater()}
@@ -1649,6 +1660,7 @@ function srchIdx(c){const L=[],ex=k=>tl(EXPL[k]||{es:""});
   if(c.fruit)for(const x of c.fruit.tech||[])L.push({n:x.n,s:tx("Técnica de fruta","Fruit technique"),a:`data-tech="${x.id}" data-peek`,t:x.sum});
   for(const x of c.items||[])L.push({n:x.n,s:"Pop Green",a:`data-item="${x.id}" data-peek`,t:x.sum});
   for(const x of S.inv.items)L.push({n:nmOf(x),s:tx("Mochila","Bag"),a:`data-inved="${x.id}"`});
+  for(const n of pnAll())L.push({n:pnTitle(n),n2:n.tags.join(" "),s:tx("Nota","Note")+" · "+(n.pub?tx("Pública","Public"):tx("Privada","Private")),a:`data-pn="${esc(n.id)}"`,t:pnPlain(n.body)});
   for(const e of glNpcs())L.push({npc:1,n:tl(e.name),n2:[e.full,e.group].filter(Boolean).map(v=>typeof v==="object"?v.es+" "+v.en:v).join(" "),s:tx("Personaje","Character"),a:`data-jour="npcs:${e.id}"`,t:tl(e.note)});
   for(const k of CONDS)L.push({n:condT(k),n2:k+" "+(CONDS_EN[k]||""),s:tx("Estado","Condition"),a:`data-x="cond:${k}"`,t:ex("cond:"+k)});
   for(const [k,n] of RULES())L.push({n,n2:k==="sea"?"kairoseki seastone piedra marina":"",s:tx("Regla","Rule"),a:`data-x="${k}"`,t:ex("stat:"+k)});
@@ -1662,7 +1674,7 @@ function searchTab(c){const R=store.get("mc:srch")||[],bk=booksOn()&&SSCOPE==="b
   ${booksOn()?`<div class="adv two" role="group" aria-label="${tx("Dónde buscar","Where to search")}"><button data-sscope="me" aria-pressed="${!bk}">${tx("Tu personaje","Your character")}</button><button data-sscope="books" aria-pressed="${bk}">${tx("Libros","Books")}</button></div>`:""}
   ${bk?(bkHave()?bkFilt()+(q?bkResHtml(SQ):""):bkGate()):me()}</section>`}
 /* Bitácora: el resumen de la sesión pasada y los personajes */
-function logTab(){return(JOUR&&JOUR.recap?`<div class="trayact"><button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button></div>`:"")+jourSec()}
+function logTab(){return(JOUR&&JOUR.recap?`<div class="trayact"><button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button></div>`:"")+`<div class="seg logs" role="group" aria-label="${tx("Bitácora","Crew log")}"><button data-logv="npc" aria-pressed="${LOGV!=="pn"}">${tx("Personajes","Characters")}</button><button data-logv="pn" aria-pressed="${LOGV==="pn"}">${tx("Notas","Notes")} · ${pnAll().length}${LOGV!=="pn"&&pnNew()?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:""}</button></div>`+(LOGV==="pn"?pnView():jourSec())}
 /* Mochila: inventario, dinero e historial, armas (Ver arma, Cambiar de mano o Empuñas), munición y Pop Greens */
 function bagTab(c){return invSec(c)+atnSec()+(c.items?itemSec(c):"")}
 /* Perfil: subida de nivel, prestigio y la tienda de Haki, Diario de a bordo, ajustes, reportar, actualización, recorrido, historial y cerrar sesión. El DM: la vista Mesa */
@@ -1745,7 +1757,7 @@ const condChips=()=>S.conds.map(x=>`<button class="chb" data-x="cond:${x}"><span
 const fallChips=()=>FALL.map(f=>`<span class="chip bev fb ${f.st}">${esc(f.name)} · ${{down:tx("a 0 PV","at 0 HP"),stable:tx("estable","stable"),dead:tx("sin vida","dead")}[f.st]}</span>`).join("");
 function homeTab(c){const sn=store.get("mc:jourseen")||[],nn=BADGE.log?jIds().filter(id=>!sn.includes(id)).length:0,n=S.inv.items.length,p=prestOf(cur),fall=fallChips();
   const sub={sheet:c.fruit?tx("Rasgos, haki y fruta","Features, haki and fruit"):tx("Rasgos y haki","Features and haki"),bag:n===1?tx("1 objeto","1 item"):tx(`${n} objetos`,`${n} items`),
-    log:nn?(nn===1?tx("1 personaje nuevo","1 new character"):tx(`${nn} personajes nuevos`,`${nn} new characters`)):tx("Personajes y notas","Characters and notes"),books:tx("Buscar reglas","Search the rules"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
+    log:nn?(nn===1?tx("1 personaje nuevo","1 new character"):tx(`${nn} personajes nuevos`,`${nn} new characters`)):BADGE.log&&pnNew()?tx("Notas nuevas","New notes"):tx("Personajes y notas","Characters and notes"),books:tx("Buscar reglas","Search the rules"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
   const dot=k=>BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:"",star=p?`<b class="star">${p} ★</b>`:"",grid=MLIST().filter(([k])=>k!=="turn"&&(k!=="profile"||!booksOn()));
   return`<section class="hhp bev">${shieldB(c)}<div class="hhpr">${hpNum(c)}<div class="crow">${condChips()||`<button class="note nost" data-do="conds">${tx("Sin estados","No conditions")}</button>`}</div></div></section>`
     +(fall?`<div class="crow" role="status">${fall}</div>`:"")+storyRow()+chCard()+(CBLOAD?skel(1,40):"")
@@ -2165,8 +2177,8 @@ function navRestore(f){T=f.t;$("tray").classList.toggle("full",!!T.full);RESTORE
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(CROP?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
-function navPop(){if(CROP)cropClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
+function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
+function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -3340,6 +3352,7 @@ async function signedIn(u){
   CBLOAD=true;unsub.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onCombat(d.exists()?d.data():null),()=>onCombat(null)));
   unsub.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>onCron(d.exists()?d.data():null),()=>{}));
   unsub.push(avListen(F,db,render));
+  pnListen(F,db,admin);
   unsub.push(F.onSnapshot(F.collection(db,"books"),q=>onBooks(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}));
   if(admin){
     unsub.push(F.onSnapshot(F.collection(db,"state"),q=>{q.forEach(d=>mesa.state[d.id]=d.data());if(view==="mesa")render()}));
@@ -3880,6 +3893,109 @@ function jourSec(){const A=glSorted(),G=[...new Set(A.map(jGrp).filter(Boolean))
   return`<section id="sec-jour"><h2>${tx("Bitácora","Crew log")}</h2>
     ${G.length>1?`<div class="jgf" role="group" aria-label="${tx("Filtrar por grupo","Filter by group")}">${[["",tx("Todos","All")],...G.map(g=>[g,g])].map(([g,n])=>`<button class="btn" data-jg="${esc(g)}" aria-pressed="${JGRP===g}">${esc(n)}</button>`).join("")}</div>`:""}
     <div class="list jl">${items||emptyState("crew")}</div></section>`}
+/* ===================== NOTAS DE LOS JUGADORES (maquetas Bitacora y NotaEditar) =====================
+   pnotes/{id} = {uid, char, title, body, tags, pub, pin, sess?, at, up}. No tienen relación con los personajes de la Bitácora ni con S.notes (los avisos).
+   Dos escuchas (públicas y propias) que se juntan por id; el DM lee todas. Solo su autor edita; la borran el autor o el DM.
+   Si la nube rechaza un cambio, el texto queda en el teléfono (mc:pnfail) y se vuelve a enviar al abrir y cerrar la nota */
+let PNS={},LOGV="npc",PNF="all",PNERR=false,PNE=null,pnT=null; // PNS: {escucha: {id: nota}} · PNE: nota abierta
+const pnMe=()=>user?user.uid:"",pnCan=()=>!!(fb&&user&&!admin&&!SANDBOX&&CHARS[cur]),pnFail=()=>{const v=store.get("mc:pnfail");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}};
+const pnMs=v=>v&&typeof v.toMillis==="function"?v.toMillis():typeof v==="number"?v:0;
+const pnTags=v=>[...new Set((Array.isArray(v)?v:[]).filter(t=>typeof t==="string").map(t=>t.trim().slice(0,20)).filter(Boolean))].slice(0,6);
+function pnClean(id,d){if(!d||typeof d.uid!=="string")return null;const s=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+  return{id,uid:d.uid,char:s(d.char,20),title:s(d.title,80),body:s(d.body,4000),tags:pnTags(d.tags),pub:d.pub===true,pin:d.pin===true,...(isInt(d.sess,1,999)?{sess:d.sess}:{}),at:pnMs(d.at),up:pnMs(d.up)}}
+function pnListen(F,db,dm){PNS={};PNERR=false;const col=F.collection(db,"pnotes"),on=(k,q)=>unsub.push(F.onSnapshot(q,s=>{PNS[k]={};s.docs.forEach(d=>{const n=pnClean(d.id,d.data({serverTimestamps:"estimate"}));if(n)PNS[k][n.id]=n});pnBadge();if(view==="char")render()},e=>{console.warn("notas",e);PNERR=true;if(view==="char")render()}));
+  if(dm)on("all",col);else{on("pub",F.query(col,F.where("pub","==",true)));on("me",F.query(col,F.where("uid","==",user.uid)))}}
+/* Las que puedes ver, sin repetir: mis fijadas primero y después la más nueva */
+function pnAll(){const me=pnMe(),M={};for(const L of Object.values(PNS))for(const n of Object.values(L))if(!M[n.id]||n.up>=M[n.id].up)M[n.id]=n;
+  if(me&&!admin&&!SANDBOX)for(const [id,d] of Object.entries(pnFail()))if(d&&d.uid===me)M[id]={...pnClean(id,d),fail:true,isNew:!M[id]}; // sin copia en la nube: hay que crearla
+  const mp=n=>n.pin&&n.uid===me?1:0;return Object.values(M).filter(n=>n.pub||n.uid===me||admin||SANDBOX&&n.char===cur).sort((a,b)=>mp(b)-mp(a)||b.up-a.up)}
+const pnNew=()=>{const s=+store.get("mc:pnseen")||0,me=pnMe();return admin||SANDBOX?0:pnAll().filter(n=>n.pub&&n.uid!==me&&n.at>s).length};
+function pnSeen(){if(admin||SANDBOX)return;const m=Math.max(+store.get("mc:pnseen")||0,...pnAll().filter(n=>n.pub).map(n=>n.at));store.set("mc:pnseen",m)}
+function pnBadge(){if(view!=="char")return;if(TAB==="log"&&LOGV==="pn"&&!SRCH)pnSeen();else if(pnNew()&&TAB!=="log")BADGE.log=true}
+const pnName=n=>CHARS[n.char]?CHARS[n.char].name:n.char||tx("otro jugador","another player");
+function pnDate(t){const d=new Date(t||Date.now()),k=x=>x.toDateString();return k(d)===k(new Date())?tx("hoy","today"):d.toLocaleDateString(look.lang==="en"?"en-US":"es",{day:"numeric",month:"short",...(d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{})})}
+const pnMeta=(n,who)=>[who?tx("por ","by ")+esc(pnName(n)):"",n.sess?tx(`Sesión ${n.sess}`,`Session ${n.sess}`):"",pnDate(n.at||n.up)].filter(Boolean).join(" · ");
+const pnVis=p=>`<span class="vis${p?" pub":""}">${p?tx("Pública","Public"):tx("Privada","Private")}</span>`;
+const pnTitle=n=>n.title.trim()||tx("Sin título","Untitled");
+/* Texto → HTML: **negrita** y casillas; todo escapado antes */
+const pnB=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+const pnPlain=b=>b.replace(/^\[[ x]\] /gm,"").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/\s*\n+\s*/g," ").trim();
+function pnBody(b,own){return b.split("\n").map((l,i)=>{const m=/^\[([ x])\] ?(.*)$/.exec(l);if(!m)return`<p>${pnB(l)||"<br>"}</p>`;const d=m[1]==="x",t=`<i class="ck" aria-hidden="true"></i><span>${pnB(m[2])}</span>`;
+  return own?`<button class="pnk${d?" done":""}" role="checkbox" aria-checked="${d}" data-pnk="${i}">${t}</button>`:`<p class="pnk${d?" done":""}">${t}<span class="sro">${d?tx("(hecho)","(done)"):""}</span></p>`}).join("")}
+console.assert(pnPlain("[x] a **b**\n\n[ ] c")==="a b c"&&!pnB("<img>**<i>**").includes("<i")&&pnTags([" a ","a",1,"b"]).length===2,"notas");
+function pnView(){const me=pnMe(),A=pnAll(),ss=Math.max(0,...A.map(n=>n.sess||0)),F=[["all",tx("Todas","All")],["priv",tx("Mis privadas","My private")],["pub",tx("Públicas","Public")],...(ss?[["sess",tx(`Sesión ${ss}`,`Session ${ss}`)]]:[])];if(!F.some(f=>f[0]===PNF))PNF="all";
+  const L=A.filter(n=>PNF==="priv"?!n.pub&&(n.uid===me||SANDBOX):PNF==="pub"?n.pub:PNF==="sess"?n.sess===ss:true);
+  return`<div class="pnf" role="group" aria-label="${tx("Filtrar notas","Filter notes")}">${F.map(([k,n])=>`<button class="chip bev" data-pnf="${k}" aria-pressed="${PNF===k}">${n}</button>`).join("")}</div>
+  ${PNERR?`<p class="warn">${tx("No se pudieron cargar las notas de la nube.","The notes couldn't be loaded from the cloud.")}</p>`:""}
+  ${L.map(n=>{const mine=n.uid===me,pin=n.pin&&mine;return`<button class="pnc bev${pin?" pin":""}" data-pn="${esc(n.id)}"><span class="top"><b>${esc(pnTitle(n))}</b>${pnVis(n.pub)}</span>${pnPlain(n.body)?`<span class="pv">${esc(pnPlain(n.body).slice(0,220))}</span>`:""}
+    <span class="tg">${pin?`<i>${tx("Fijada","Pinned")}</i>`:""}${n.fail?`<i class="ko">${tx("Sin guardar","Not saved")}</i>`:""}${n.tags.map(t=>`<i>${esc(t)}</i>`).join("")}<small>${pnMeta(n,n.pub||!mine)}</small></span></button>`}).join("")||`<p class="note pnz">${PNF==="all"?tx("Todavía no hay notas.","There are no notes yet."):tx("No hay notas con este filtro.","No notes match this filter.")}</p>`}
+  <p class="note pnz">${tx("Privada: solo tú y el DM · Pública: todos los jugadores","Private: only you and the DM · Public: all players")}</p>
+  ${pnCan()?`<button class="pnadd bev" data-do="pnnew"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${tx("Nueva nota","New note")}</button>`:`<p class="note pnz">${admin||SANDBOX?tx("Solo los jugadores escriben notas.","Only players write notes."):tx("Para escribir notas necesitas conexión y tu sesión iniciada.","To write notes you need a connection and to be signed in.")}</p>`}`}
+/* ---- Editor a pantalla completa. ed: se ve el cuadro de texto; si no, el texto con sus casillas ---- */
+function pnOpen(id){const n=id?pnAll().find(x=>x.id===id):{id:fb.F.doc(fb.F.collection(fb.db,"pnotes")).id,uid:pnMe(),char:cur,title:"",body:"",tags:[],pub:false,pin:false,at:0,up:0,isNew:true};if(!n)return;
+  PNE={...n,tags:n.tags.slice(),own:n.uid===pnMe()&&pnCan(),ed:!id,dirty:!!n.fail,saved:!!id&&!n.fail,st:n.fail?"ko":""};let d=$("pne");
+  if(!d){d=document.createElement("div");d.id="pne";d.className="pne";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);pnInit(d)}
+  $("tray").classList.add("hide");d.hidden=false;pnDraw();pnFit();navLater();if(!id)$("pnt").focus()}
+function pnDraw(){const n=PNE,d=$("pne");if(!n||!d)return;const own=n.own,ro=own?"":"readonly";d.setAttribute("aria-label",pnTitle(n));
+  d.innerHTML=`<div class="pnh"><button data-do="pnx">‹ ${tx("Notas","Notes")}</button><span id="pnst" role="status"></span>${own||admin?`<button id="pnmb" data-do="pnmenu" aria-label="${tx("Más opciones","More options")}" aria-expanded="${!!n.menu}">⋯</button>`:"<span></span>"}</div>
+  ${n.menu?`<div class="pnm">${n.menu===2?`<p>${tx("¿Borrar esta nota? No se puede recuperar.","Delete this note? It can't be recovered.")}</p><button class="btn" data-do="pnmenu">${tx("Cancelar","Cancel")}</button><button class="btn danger" data-do="pndelok">${tx("Sí, borrar","Yes, delete")}</button>`:`<button class="btn danger" data-do="pndel">${tx("Borrar","Delete")}</button>`}</div>`:""}
+  <div class="pnb"><input id="pnt" class="pnt" maxlength="80" value="${esc(n.title)}" placeholder="${tx("Título","Title")}" aria-label="${tx("Título","Title")}" ${ro}><p class="pna">${pnMeta(n,true)}</p>
+  <div class="pntg">${[...(n.sess?[[tx(`Sesión ${n.sess}`,`Session ${n.sess}`),"s"]]:[]),...n.tags.map((t,i)=>[t,i])].map(([t,i])=>own?`<button class="chip bev" data-pntd="${i}" aria-label="${tx("Quitar etiqueta","Remove tag")} ${esc(t)}">${esc(t)} ×</button>`:`<span class="chip bev">${esc(t)}</span>`).join("")}${own?n.tagIn?`<input id="pntag" class="fin" maxlength="20" enterkeyhint="done" aria-label="${tx("Nueva etiqueta","New tag")}" placeholder="${tx("Pistas, Sesión 12…","Clues, Session 12…")}">`:n.tags.length<6||!n.sess?`<button class="chip pnta" data-do="pntagin">+ ${tx("Etiqueta","Tag")}</button>`:"":""}</div>
+  ${own?`<div class="seg" role="group" aria-label="${tx("Quién la ve","Who can see it")}"><button data-pnp="0" aria-pressed="${!n.pub}">${tx("Privada","Private")}</button><button data-pnp="1" aria-pressed="${n.pub}">${tx("Pública","Public")}</button></div>`:""}<hr>
+  <div id="pnw">${pnWrite()}</div></div>
+  ${own?`<div class="pnt2"><button class="bev" data-do="pnbold" aria-label="${tx("Negrita","Bold")}"><b>B</b></button><button class="bev" data-do="pnlist">${tx("Lista","List")}</button><button class="bev" data-do="pnpin" aria-pressed="${n.pin}">${n.pin?tx("Quitar fijada","Unpin"):tx("Fijar","Pin")}</button><span></span>${pnVis(n.pub)}</div>`:""}`;pnSt();pnGrow();const t=$("pntag");if(t)t.focus()}
+const pnWrite=()=>PNE.own&&(PNE.ed||!PNE.body)?`<textarea id="pnx" maxlength="4000" aria-label="${tx("Texto de la nota","Note text")}" placeholder="${tx("Escribe aquí…","Write here…")}">${esc(PNE.body)}</textarea>`:`<div class="pntx" ${PNE.own?'data-do="pnedit"':""}>${pnBody(PNE.body,PNE.own)}</div>${PNE.own?`<button class="linkbtn pned" data-do="pnedit">${tx("Editar texto","Edit text")}</button>`:""}`;
+function pnGrow(){const x=$("pnx");if(x){x.style.height="auto";x.style.height=Math.max(200,x.scrollHeight)+"px"}}
+function pnSt(){const e=$("pnst");if(!e||!PNE)return;const s=PNE.own?PNE.st:"";e.className=s;e.textContent=!PNE.own?"":s==="ko"?tx("No se guardó en la nube: queda en este teléfono","Not saved to the cloud: it stays on this phone"):s==="off"?tx("Sin conexión: se guardará al volver","Offline: it'll save when you're back"):s==="wait"||PNE.dirty?tx("Guardando…","Saving…"):PNE.saved?tx("Guardado","Saved"):""}
+/* El editor ocupa lo que deja libre el teclado, así la barra queda justo encima */
+function pnFit(){const d=$("pne"),v=window.visualViewport;if(!d||d.hidden||!v)return;d.style.height=v.height+"px";d.style.top=v.offsetTop+"px"}
+if(window.visualViewport)for(const e of ["resize","scroll"])visualViewport.addEventListener(e,pnFit);
+function pnTouch(){if(!PNE||!PNE.own)return;PNE.dirty=true;PNE.st="wait";pnSt();clearTimeout(pnT);pnT=setTimeout(pnSave,800)}
+/* Campos exactos de las reglas: at solo al crear (hora del servidor), up siempre */
+function pnSave(){clearTimeout(pnT);pnT=null;const n=PNE;if(!n||!n.own||!n.dirty||!pnCan())return;if(n.isNew&&!n.title.trim()&&!n.body.trim()){n.dirty=false;n.st="";pnSt();return}
+  const {F,db}=fb,ref=F.doc(db,"pnotes",n.id),f={uid:pnMe(),char:cur,title:n.title.slice(0,80),body:n.body.slice(0,4000),tags:n.tags.slice(0,6),pub:n.pub,pin:n.pin},isNew=n.isNew,ver=n.ver=(n.ver||0)+1;
+  /* isNew sigue en true hasta que el servidor confirme: si lo rechaza, el próximo intento vuelve a crear la nota */
+  const go=isNew&&!n.sent?F.setDoc(ref,{...f,...(n.sess?{sess:n.sess}:{}),at:F.serverTimestamp(),up:F.serverTimestamp()}):F.updateDoc(ref,{...f,sess:n.sess||F.deleteField(),up:F.serverTimestamp()});
+  n.sent=true;n.dirty=false;n.st=navigator.onLine===false?"off":"wait";pnSt();
+  go.then(()=>{n.isNew=false;n.saved=true;const P=pnFail();if(P[n.id]){delete P[n.id];store.set("mc:pnfail",P)}if(ver===n.ver&&!n.dirty){n.st="ok";if(PNE===n)pnSt()}if(view==="char"&&TAB==="log")render()},
+    e=>{console.warn("nota",e);if(isNew)n.sent=false;if(ver!==n.ver)return;const P=pnFail();P[n.id]={...f,...(n.sess?{sess:n.sess}:{}),up:Date.now(),at:n.at||Date.now()};store.set("mc:pnfail",P);n.dirty=true;n.st="ko";if(PNE===n)pnSt();if(view==="char")render()})}
+function pnTagAdd(){const i=$("pntag");if(!i||!PNE)return;const v=i.value.trim().slice(0,20),m=/^(?:sesi[oó]n|session)\s*(\d{1,3})$/i.exec(v);PNE.tagIn=false;if(m&&+m[1]>0){PNE.sess=+m[1];pnTouch()}else if(v){const t=pnTags([...PNE.tags,v]);if(t.length!==PNE.tags.length){PNE.tags=t;pnTouch()}}pnDraw()}
+function pnClose(){if(!PNE)return;if($("pntag"))pnTagAdd();pnSave();const d=$("pne");d.hidden=true;d.innerHTML="";PNE=null;document.body.classList.remove("kb");render();navLater()}
+function pnDel(){const n=PNE;if(!n)return;clearTimeout(pnT);const P=pnFail();delete P[n.id];store.set("mc:pnfail",P);if(!n.isNew||n.sent)fb.F.deleteDoc(fb.F.doc(fb.db,"pnotes",n.id)).catch(e=>{console.warn("nota",e);show({title:pnTitle(n),warn:tx("No se pudo borrar la nota.","The note couldn't be deleted.")})});n.dirty=false;n.own=false;pnClose()}
+/* Cambia el texto desde la barra y deja el cursor donde estaba */
+function pnEditor(fn){const n=PNE;if(!$("pnx")){n.ed=true;$("pnw").innerHTML=pnWrite();pnGrow();const x=$("pnx");x.focus();x.setSelectionRange(x.value.length,x.value.length)}const x=$("pnx");if(!fn)return;const [v,a,b]=fn(x.value,x.selectionStart,x.selectionEnd);if(v.length>4000)return;x.value=v;n.body=v;x.focus();x.setSelectionRange(a,b);pnGrow();pnTouch()}
+const pnBold=(v,a,b)=>[v.slice(0,a)+"**"+v.slice(a,b)+"**"+v.slice(b),a+2,b+2];
+function pnList(v,a,b){const s=v.lastIndexOf("\n",a-1)+1,e0=v.indexOf("\n",b),e=e0<0?v.length:e0,L=v.slice(s,e).split("\n"),off=L.every(l=>/^\[[ x]\] /.test(l)),t=L.map(l=>off?l.slice(4):/^\[[ x]\] /.test(l)?l:"[ ] "+l).join("\n"),d=t.length-(e-s);return[v.slice(0,s)+t+v.slice(e),Math.max(s,a+(off?-4:L[0].startsWith("[")?0:4)),Math.max(s,b+d)]}
+console.assert(pnList("a\nb",2,3)[0]==="a\n[ ] b"&&pnList("[x] b",5,5)[0]==="b"&&pnBold("hola",0,4)[0]==="**hola**","barra de notas");
+function pnInit(d){
+  d.addEventListener("pointerdown",e=>{if(e.target.closest(".pnt2"))e.preventDefault()}); // la barra no cierra el teclado
+  d.addEventListener("click",e=>{if(!e.target.closest("button")&&e.target.closest(".pntx[data-do]"))pnEditor()}); // tocar el texto lo edita
+  d.addEventListener("input",e=>{const t=e.target;if(t.id==="pnt"){PNE.title=t.value;pnTouch()}if(t.id==="pnx"){PNE.body=t.value;pnGrow();pnTouch()}});
+  d.addEventListener("keydown",e=>{if(e.target.id==="pntag"&&e.key==="Enter"){e.preventDefault();pnTagAdd()}else if(e.key==="Escape"){e.stopPropagation();pnClose()}
+    /* Enter en una casilla sigue la lista */
+    else if(e.target.id==="pnx"&&e.key==="Enter"&&!e.isComposing){const x=e.target,p=x.selectionStart,s=x.value.lastIndexOf("\n",p-1)+1,m=/^\[[ x]\] (.*)$/.exec(x.value.slice(s,p));if(m){e.preventDefault();pnEditor((v,a,b)=>m[1]?[v.slice(0,a)+"\n[ ] "+v.slice(b),a+5,a+5]:[v.slice(0,s)+v.slice(b),s,s])}}});
+  d.addEventListener("focusout",e=>{const id=e.target.id;setTimeout(()=>{if(!PNE||d.contains(document.activeElement)&&document.activeElement!==document.body)return;if(id==="pntag"&&$("pntag"))pnTagAdd();if(id==="pnx"&&$("pnx")&&PNE.body.trim()&&document.hasFocus()){PNE.ed=false;$("pnw").innerHTML=pnWrite()}},150)})}
+addEventListener("pagehide",()=>pnSave());document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pnSave()});
+function pnClick(ds,act,el){
+  if(ds.logv){LOGV=ds.logv;if(LOGV==="pn")pnSeen();render();scrollTo(0,0);return true}
+  if(ds.pnf){PNF=ds.pnf;render();return true}
+  if(ds.pn){pnOpen(ds.pn);return true}
+  if(act==="pnnew"){if(pnCan())pnOpen("");return true}
+  if(!PNE)return false;
+  if(ds.pnk!==undefined){const L=PNE.body.split("\n"),i=+ds.pnk;L[i]=/^\[x\]/.test(L[i])?"[ ]"+L[i].slice(3):"[x]"+L[i].slice(3);PNE.body=L.join("\n");pnTouch();$("pnw").innerHTML=pnWrite();const b=$("pnw").querySelector(`[data-pnk="${i}"]`);if(b)b.focus();return true}
+  if(ds.pnp){PNE.pub=ds.pnp==="1";pnTouch();pnDraw();return true}
+  if(ds.pntd){if(ds.pntd==="s")delete PNE.sess;else PNE.tags.splice(+ds.pntd,1);pnTouch();pnDraw();return true}
+  if(act==="pnx"){pnClose();return true}
+  if(act==="pnmenu"){PNE.menu=PNE.menu?0:1;pnDraw();return true}
+  if(act==="pndel"){PNE.menu=2;pnDraw();return true}
+  if(act==="pndelok"){pnDel();return true}
+  if(act==="pntagin"){PNE.tagIn=true;pnDraw();return true}
+  if(act==="pnedit"){pnEditor();return true}
+  if(act==="pnbold"){pnEditor(pnBold);return true}
+  if(act==="pnlist"){pnEditor(pnList);return true}
+  if(act==="pnpin"){PNE.pin=!PNE.pin;pnTouch();el.setAttribute("aria-pressed",PNE.pin);el.textContent=PNE.pin?tx("Quitar fijada","Unpin"):tx("Fijar","Pin");return true}
+  return false}
+
 /* La sesión pasada: tarjeta a pantalla completa la primera vez que se abre la app después de publicarse (mc:recapseen = recap.at); también desde la Bitácora */
 function recapShow(force){const R=JOUR&&JOUR.recap;if(!R||!S||admin||view!=="char")return;if(!force&&store.get("mc:recapseen")===R.at)return;
   let d=$("recap");if(!d){d=document.createElement("div");d.id="recap";d.className="recapc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d)}
@@ -4359,6 +4475,7 @@ document.addEventListener("click",e=>{
   if(ds.sq!==undefined){SQ=ds.sq;render();const i=$("srch");if(i)i.focus();return}
   if(ds.petgo){const k=ds.petgo;if(PETARM!==k){PETARM=k;render();return}PETARM=null;petGo(k,(PROG[k]||{}).pet!=="gone",!!($("petz-"+k)||{}).checked);render();return}
   if(ds.jg!=null){JGRP=ds.jg;render();return}
+  if(pnClick(ds,ds.do,el))return;
   if(ds.jour){jourOpen(ds.jour);return}
   if(ds.x&&(ds.x==="exh"||ds.x.startsWith("cond:")&&CR_[ds.x.slice(5)])){condSheet(ds.x==="exh"?"exh":ds.x.slice(5));return}
   if(ds.x){explainStat(ds.x);return}
