@@ -217,7 +217,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:12";
+const APP_VERSION="2026-12-29 20:13";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -401,7 +401,7 @@ const FRUITS={Codel:["Mochi Mochi no Mi",{es:"el kairoseki anula sus poderes",en
 /* Rol en la tripulación de cada personaje (etiqueta junto al nombre) */
 /* Mini retrato de los jugadores (imagenes/<nombre>-mini.jpg); si falta, queda la inicial y NOIMG evita volver a pedirlo */
 const NOIMG=new Set();
-const pic=n=>{const src=`imagenes/${encodeURIComponent(n.toLowerCase())}-mini.jpg`;return`<span class="av">${esc(n[0]||"?")}${NOIMG.has(src)?"":`<img src="${src}" width="32" height="32" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`}</span>`};
+const pic=n=>{const src=avSrc(n.toLowerCase())||`imagenes/${encodeURIComponent(n.toLowerCase())}-mini.jpg`;return`<span class="av">${esc(n[0]||"?")}${NOIMG.has(src)?"":`<img src="${src}" width="32" height="32" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`}</span>`};
 /* Cambia el contenido sin parpadeo: vuelve a usar las <img> ya cargadas (misma src) y conserva lo escrito sin confirmar,
    el foco y el cursor de las casillas con id, y la posición de la página. Quien usa una casilla la vacía antes de render */
 function put(el,html){
@@ -562,6 +562,7 @@ async function cloudInit(){
         if(v&&v.S&&Array.isArray(v.S.list)&&(v.at||0)>(S.at||0)&&!d.metadata.hasPendingWrites){S=v.S;store.set("dm:combat2",S);render()}
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
+      unsubs.push(avListen(F,db,render));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
         if(v&&v.B&&Array.isArray(v.B.list)&&(v.at||0)>(BEST.at||0)&&!d.metadata.hasPendingWrites){BEST={...v.B,pre:1};if(bestMig())saveBest();else store.set("dm:best",BEST);render()}
         if(firstBest){firstBest=false;if(!v||(BEST.at||0)>(v.at||0))bestOut()}}));
@@ -858,7 +859,7 @@ const FALL_ST={down:{es:"A 0 PV",en:"At 0 HP"},stable:{es:"Estable",en:"Stable"}
 const FALL_T=a=>{const n=esc(a.name);return{down:a.kind==="pet"?tx(`¡${n} cayó!`,`${n} is down!`):tx(`¡${n} cayó inconsciente!`,`${n} is down!`),stable:tx(`${n} está estable`,`${n} is stable`),
   up:tx(`¡${n} volvió a levantarse!`,`${n} is back up!`),dead:tx(`${n} ha caído para siempre…`,`${n} has fallen for good…`)}[a.ev]};
 function fallBanner(a){let d=$("fa");if(!d){d=document.createElement("div");d.id="fa";d.setAttribute("role","alert");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
-  const src=`imagenes/${a.char}-retrato.jpg`;d.className="fa "+a.ev;
+  const src=avSrc(a.char)||`imagenes/${a.char}-retrato.jpg`;d.className="fa "+a.ev;
   d.innerHTML=`<span class="av">${esc(a.name[0]||"?")}${a.kind==="pc"&&!NOIMG.has(src)?`<img src="${src}" width="64" height="64" alt="" onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`:""}</span><span><b>${FALL_T(a)}</b><small>${tx("Toca para cerrar","Tap to close")}</small></span>`;
   d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,7000);try{navigator.vibrate&&navigator.vibrate(a.ev==="up"||a.ev==="stable"?160:[300,100,300])}catch(e){}}
 function addAlert(c,l,ev){const a={id:Date.now(),char:l.char,kind:l.kind,name:c.name,ev,at:Date.now()};S.alerts=[a,...(S.alerts||[])].slice(0,5);fallBanner(a)}

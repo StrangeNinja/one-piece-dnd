@@ -119,7 +119,7 @@ button{cursor:pointer;border:0;background:none}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:12";
+const APP_VERSION="2026-12-29 20:13";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -256,7 +256,7 @@ function cleanLive(v){if(!v||typeof v!=="object")return null;const O=Array.isArr
       conds:Array.isArray(o.conds)?o.conds.filter(x=>typeof x==="string"&&CONDS_EN[x]).slice(0,8):[],cur:o.cur===true,hp:isInt(o.hp,0,9999)?o.hp:null,max:isInt(o.max,1,9999)?o.max:null})),
     ticker:Array.isArray(v.ticker)?v.ticker.filter(x=>typeof x==="string").slice(-5).map(x=>x.slice(0,240)):[]}}
 const nameOf=o=>o.kind==="env"?tx("El cielo","The sky"):o.name||tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
-const pic=o=>o.char&&o.kind==="pc"?`<span class="av">${esc(nameOf(o)[0]||"?")}<img src="imagenes/${o.char}-mini.jpg" alt="" width="96" height="96" onerror="this.remove()"></span>`:`<span class="av ${o.kind==="foe"?"foe":""}">${esc(nameOf(o)[0]||"?")}</span>`;
+const pic=o=>o.char&&o.kind==="pc"?`<span class="av">${esc(nameOf(o)[0]||"?")}<img src="${avSrc(o.char)||`imagenes/${o.char}-mini.jpg`}" alt="" width="96" height="96" onerror="this.remove()"></span>`:`<span class="av ${o.kind==="foe"?"foe":""}">${esc(nameOf(o)[0]||"?")}</span>`;
 function rowHtml(o){const p=o.hp!=null&&o.max?Math.max(0,Math.min(100,o.hp/o.max*100)):null;
   return`<li class="row ${o.cur?"cur":""} ${o.band==="ko"||o.hp===0?"ko":""}" ${o.cur?'aria-current="true"':""}>${pic(o)}<span class="nm">${esc(nameOf(o))}</span>
     <span class="side">${p!=null?`<span class="hp"><span>${o.hp} / ${o.max}</span><span class="bar"><i class="${p<=25?"low":p<=50?"mid":""}" style="width:${p}%"></i></span></span>`:o.band?`<span class="band ${o.band}">${tl(BANDS[o.band])}</span>`:""}</span>
@@ -285,7 +285,7 @@ let PRU0=null;const PRX={me:"",canMsg:false,big:true,secs:6,busy:()=>false,pic:p
 let AWSEEN=null;
 function awBig(v){if(!v||typeof v!=="object"||typeof v.id!=="string"||!Array.isArray(v.list)||v.id===AWSEEN)return;const first=AWSEEN===null;AWSEEN=v.id;if(first&&!(Date.now()-(+v.at||0)<6e5))return;
   const s=(x,n)=>esc(String(x||"").slice(0,n));let d=$("awbig");if(!d){d=document.createElement("div");d.id="awbig";d.className="awbig";d.setAttribute("role","status");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
-  d.innerHTML=`<h2>${tx("¡Premios de la sesión!","Session awards!")}</h2><div class="awg">${v.list.slice(0,10).map(a=>`<div class="awi">${(Array.isArray(a.ch)?a.ch:[]).slice(0,3).map(k=>/^[a-z]+$/.test(k)?`<img src="imagenes/${k}-mini.jpg" alt="" width="96" height="96" onerror="this.remove()">`:"").join("")}<b>${s(tx(a.es,a.en||a.es),40)}</b><span>${(Array.isArray(a.who)?a.who:[]).map(w=>s(w,30)).join(", ")}</span></div>`).join("")}</div>`;
+  d.innerHTML=`<h2>${tx("¡Premios de la sesión!","Session awards!")}</h2><div class="awg">${v.list.slice(0,10).map(a=>`<div class="awi">${(Array.isArray(a.ch)?a.ch:[]).slice(0,3).map(k=>/^[a-z]+$/.test(k)?`<img src="${avSrc(k)||`imagenes/${k}-mini.jpg`}" alt="" width="96" height="96" onerror="this.remove()">`:"").join("")}<b>${s(tx(a.es,a.en||a.es),40)}</b><span>${(Array.isArray(a.who)?a.who:[]).map(w=>s(w,30)).join(", ")}</span></div>`).join("")}</div>`;
   d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},15000)}
 function onLive(v){const L=cleanLive(v),was=LIVE;LIVE=L;if(L&&L.active&&was&&was.active&&L.turnId!==lastTid){const c=L.order.find(o=>o.cur);if(c)bigTurn(c)}lastTid=L&&L.turnId;render()}
 const gateHtml=()=>`<div class="gate"><h1>${tx("Mesa de Combate","Combat Table")}</h1><p class="note">${tx("Inicia sesión con tu cuenta de la app para ver la mesa.","Sign in with your app account to see the table.")}</p>
@@ -300,6 +300,7 @@ async function cloudInit(){try{const [A,U,F]=await Promise.all(["app","auth","fi
   render();
   fb.U.onAuthStateChanged(fb.auth,u=>{unsubs.forEach(f=>f());unsubs=[];user=u;ERR="";LIVE=null;CRON=null;
     if(u){const {F,db}=fb,deny=e=>{ERR=tx("Esta cuenta no tiene acceso a la mesa. Pídele al DM que te asigne un personaje.","This account can't see the table. Ask the DM to assign you a character.");console.warn(e);render()};
+      unsubs.push(avListen(F,db,render));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onLive(d.exists()?d.data():null),deny));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();prOnCron(v&&v.prestige);{const R=rkClean(v&&v.ranking);if(R){let s=null;try{s=localStorage.getItem("mc:rkseen")}catch(e){}if(s!==R.cid&&Date.now()-R.at<15*60*1000){try{localStorage.setItem("mc:rkseen",R.cid)}catch(e){}rkOpen(R,{auto:6,onClose:()=>render()})}}}awBig(v&&v.awards);CRON=v&&typeof v.text==="string"?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000)}:null;render()},()=>{}))}
     render()})}

@@ -383,6 +383,16 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .srow{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;background:var(--surface)}.srow>span{flex:1;min-width:0}.srow h2{margin:0;font-family:var(--f-body);font-size:calc(18px*var(--fs,1));font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}#tab-sheet .srow h2::after{content:none}.srow small{display:block;color:var(--muted);font-size:calc(14px*var(--fs,1));font-weight:500;line-height:1.25}.srow>i{color:var(--muted);font-style:normal;font-size:calc(20px*var(--fs,1));transition:transform .15s}.fsec[open]>.srow>i{transform:rotate(90deg)}
 .fsub{margin:0;text-align:center;color:var(--muted);font-size:calc(16px*var(--fs,1));line-height:1.35}
 .abg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.abg button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-top:2px solid var(--gold)}.abg small{font-size:min(calc(13px*var(--fs,1)),3.2vw);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.abg b{font-size:calc(32px*var(--fs,1));line-height:1}.abg span{font-size:calc(14px*var(--fs,1));color:var(--gold)}
+/* Perfil y Ajustar foto */
+#tab-profile>section{margin-top:16px}.phs{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.phf{position:relative;margin-bottom:10px}.phb,.phi{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);display:grid;place-items:center}.phb{width:148px;height:148px;background:var(--gold)}.phi{width:140px;height:140px;background:var(--surface);color:var(--gold);font:700 72px/1 var(--f-display)}.phi img{width:140px;height:140px;object-fit:cover}
+.phc{position:absolute;right:-10px;bottom:-6px;width:48px;height:48px;display:grid;place-items:center;background:var(--gold);color:var(--bg)}.phs strong{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));line-height:1.1}.phs p{margin:0;color:var(--muted);font-size:calc(16px*var(--fs,1))}.phs p span{color:var(--gold)}
+.avl{display:flex;flex-direction:column;gap:8px}.avrow{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);font-size:calc(17px*var(--fs,1))}.avrow i{width:18px;font:700 calc(15px*var(--fs,1))/1 var(--f-display);color:var(--gold)}.avrow b{flex:1;font-weight:600}.avrow small{color:var(--muted);font-size:calc(15px*var(--fs,1))}.avrow .av{border-radius:0;border:1.5px solid var(--gold)}.avrow.ot .av{border-color:var(--line)}.avrow.ot i{color:var(--muted)}
+.avl .srow{width:100%;min-height:48px;text-align:left}.avl .srow b{flex:1;font-weight:600;font-size:calc(17px*var(--fs,1))}.avl .srow small{font-size:calc(17px*var(--fs,1))}.srow>.swt{flex:none;width:44px;height:24px;background:var(--surface-2);position:relative}.swt::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:var(--muted);transition:transform .15s}[aria-checked="true"]>.swt{background:var(--gold)}[aria-checked="true"]>.swt::after{transform:translateX(20px);background:var(--bg)}
+.crop{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--sunken);color:var(--ink)}.crop[hidden]{display:none}.crh,.crb{position:relative;z-index:2;background:var(--bg)}.crh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}.crh button{justify-self:start;min-height:44px;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.crh h2{margin:0;font-family:var(--f-display);font-size:calc(20px*var(--fs,1))}
+.crs{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}.crw{position:relative;width:300px;height:300px;flex:none}.crw img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}.crg{position:absolute;inset:0;border:2px solid var(--gold);box-shadow:0 0 0 999px var(--dim);--g:color-mix(in srgb,var(--ink) 30%,transparent);background:linear-gradient(var(--g),var(--g)) 33.3% 0/1px 100% no-repeat,linear-gradient(var(--g),var(--g)) 66.6% 0/1px 100% no-repeat,linear-gradient(var(--g),var(--g)) 0 33.3%/100% 1px no-repeat,linear-gradient(var(--g),var(--g)) 0 66.6%/100% 1px no-repeat}
+.crs p{position:relative;margin:0;padding:4px 10px;background:var(--bg);color:var(--muted);font-size:calc(15px*var(--fs,1));text-align:center}.crb{display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.crz{display:flex;justify-content:space-between;font-size:calc(13px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.crz b{color:var(--gold)}
+.crl{display:flex;align-items:center;gap:12px}.crl button{width:44px;height:44px;flex:none;background:var(--surface-2);font-size:22px;font-weight:700}.crl input{flex:1;min-width:0;height:44px;margin:0;appearance:none;background:linear-gradient(90deg,var(--gold) var(--p,0%),var(--surface-2) 0) center/100% 4px no-repeat}.crl input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:var(--gold);transform:rotate(45deg)}.crl input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:0;background:var(--gold);transform:rotate(45deg)}
+.crf{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.crf button{min-height:52px;background:var(--surface-2);font-size:calc(17px*var(--fs,1));font-weight:700}.crf .go{background:var(--gold);color:var(--bg);font-family:var(--f-display)}
 /* Mochila */
 #sec-inv h2,#tab-sheet>.sec{margin:16px 0 8px}#sec-abil{margin-top:12px}#tab-sheet section:has(>.fsec){margin-top:8px}
 #tab-sheet section{margin-top:12px}#sec-inv>.note{margin:8px 0 0}#sec-inv>.trayact{margin-top:8px}
@@ -523,7 +533,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:12";
+const APP_VERSION="2026-12-29 20:13";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1213,7 +1223,7 @@ const C=()=>CHARS[cur];
 /* Imágenes de personaje: imagenes/<id>-retrato.jpg (384 px), -mini.jpg (96 px) y -cartel.jpg (cartel completo).
    Si falta una, onerror la quita (queda la inicial) y NOIMG la recuerda para no volver a pedirla */
 const NOIMG=new Set();
-function pic(k,kind,w,h=w,name){const n=name||(CHARS[k]&&CHARS[k].name)||k,src=`imagenes/${k}-${kind}.jpg`;
+function pic(k,kind,w,h=w,name){const n=name||(CHARS[k]&&CHARS[k].name)||k,src=avSrc(k)||`imagenes/${k}-${kind}.jpg`;
   return`<span class="av" style="width:${w}px;height:${h}px">${esc(n[0])}${NOIMG.has(src)?"":`<img src="${src}" width="${w}" height="${h}" alt=""${kind==="retrato"?"":` loading="lazy"`} onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`}</span>`}
 /* ===== Fotos de armas: imagenes/armas/<personaje>-<arma>.jpg (ver su README). El botón Ver arma solo aparece si la imagen existe:
    se precarga con Image() y las que faltan quedan en WNO hasta recargar (como NOIMG). Visor a pantalla completa con zoom (pellizco y doble toque) ===== */
@@ -1650,7 +1660,54 @@ function logTab(){return(JOUR&&JOUR.recap?`<div class="trayact"><button class="b
 /* Mochila: inventario, dinero e historial, armas (Ver arma, Cambiar de mano o Empuñas), munición y Pop Greens */
 function bagTab(c){return invSec(c)+atnSec()+(c.items?itemSec(c):"")}
 /* Perfil: subida de nivel, prestigio y la tienda de Haki, Diario de a bordo, ajustes, reportar, actualización, recorrido, historial y cerrar sesión. El DM: la vista Mesa */
-function profTab(c){let h=lvBanner()+furyBanner();
+/* ===== Foto de perfil (maquetas Perfil y AjustarFoto): se elige, se recorta en un cuadro de 300 px y se guarda en avatars/{personaje} como JPEG de 256 px ===== */
+let CROP=null; // {img, url, z (1 a 4), x, y (centro de la foto respecto del cuadro)}
+const CROPB=300,AVMAX=120000;
+/* La foto siempre cubre el cuadro: el desplazamiento no pasa de lo que sobra a cada lado */
+function cropClamp(o){const s=Math.max(CROPB/o.w,CROPB/o.h)*o.z,mx=Math.max(0,(o.w*s-CROPB)/2),my=Math.max(0,(o.h*s-CROPB)/2);return{...o,s,x:Math.min(mx,Math.max(-mx,o.x)),y:Math.min(my,Math.max(-my,o.y))}}
+console.assert((a=>a.s===.5&&a.x===150&&a.y===0)(cropClamp({w:1200,h:600,z:1,x:999,y:-50}))&&cropClamp({w:300,h:300,z:4,x:-999,y:0}).x===-450,"recorte de la foto");
+const avCan=()=>fb&&user&&!SANDBOX;
+const avNo=()=>show({title:tx("Tu foto","Your photo"),warn:SANDBOX?tx("Modo prueba: la foto no se guarda.","Test mode: the photo isn't saved."):tx("Necesitas internet y tu sesión iniciada para cambiar la foto.","You need internet and to be signed in to change the photo.")});
+function avPick(){if(!avCan()){avNo();return}let f=$("avfile");if(!f){f=document.createElement("input");f.type="file";f.id="avfile";f.accept="image/*";f.hidden=true;document.body.append(f);f.addEventListener("change",()=>{if(f.files[0])avLoad(f.files[0]);f.value=""})}f.click()}
+function avLoad(file){const url=URL.createObjectURL(file),i=new Image();i.onerror=()=>{URL.revokeObjectURL(url);cropClose();show({title:tx("Tu foto","Your photo"),warn:tx("No se pudo abrir esa imagen. Prueba con otra (JPG o PNG).","That image couldn't be opened. Try another one (JPG or PNG).")})};
+  i.onload=()=>{if(!i.naturalWidth)return i.onerror();if(CROP)URL.revokeObjectURL(CROP.url);CROP=cropClamp({img:i,url,w:i.naturalWidth,h:i.naturalHeight,z:1,x:0,y:0});cropOpen()};i.src=url}
+function cropOpen(){let d=$("crop");if(!d){d=document.createElement("div");d.id="crop";d.className="crop";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);cropInit(d)}
+  $("tray").classList.add("hide");d.setAttribute("aria-label",tx("Ajustar foto","Adjust photo"));
+  d.innerHTML=`<div class="crh"><button data-do="cropx">${tx("Cancelar","Cancel")}</button><h2>${tx("Ajustar foto","Adjust photo")}</h2><span></span></div>
+    <div class="crs"><div class="crw"><img alt="" src="${CROP.url}"><div class="crg" role="img" aria-label="${tx("Vista previa del recorte","Crop preview")}"></div></div><p>${tx("Arrastra para mover · lo que queda dentro del cuadro es tu foto","Drag to move · what's inside the square is your photo")}</p></div>
+    <div class="crb"><div class="crz"><label for="crz">Zoom</label><b id="crzn"></b></div><div class="crl"><button class="bev" data-do="cropz" data-n="-10" aria-label="${tx("Alejar","Zoom out")}">−</button><input id="crz" type="range" min="100" max="400" step="1"><button class="bev" data-do="cropz" data-n="10" aria-label="${tx("Acercar","Zoom in")}">+</button></div>
+      <div class="crf"><button class="bev" data-do="avother">${tx("Elegir otra","Choose another")}</button><button class="bev go" data-do="avuse">${tx("Usar foto","Use photo")}</button></div></div>`;
+  d.hidden=false;cropDraw();navLater()}
+function cropDraw(){const o=CROP=cropClamp(CROP),i=$("crop").querySelector("img");i.style.width=o.w*o.s+"px";i.style.height=o.h*o.s+"px";i.style.transform=`translate(calc(-50% + ${o.x}px),calc(-50% + ${o.y}px))`;
+  const p=Math.round(o.z*100),r=$("crz");r.value=p;r.style.setProperty("--p",(p-100)/3+"%");$("crzn").textContent=p+" %"}
+/* Zoom alrededor de un punto (mx, my: desde el centro del cuadro) */
+function cropZoom(z,mx=0,my=0){z=Math.min(4,Math.max(1,z));const r=z/CROP.z;CROP={...CROP,z,x:mx+(CROP.x-mx)*r,y:my+(CROP.y-my)*r};cropDraw()}
+function cropInit(d){const P=new Map();
+  d.addEventListener("input",e=>{if(e.target.id==="crz")cropZoom(e.target.value/100)});
+  d.addEventListener("pointerdown",e=>{if(!CROP||!e.target.closest(".crs"))return;P.set(e.pointerId,[e.clientX,e.clientY]);e.target.closest(".crs").setPointerCapture(e.pointerId)});
+  d.addEventListener("pointermove",e=>{if(!CROP||!P.has(e.pointerId))return;const mid=()=>{const L=[...P.values()].slice(0,2),n=L.length;return[L.reduce((a,p)=>a+p[0],0)/n,L.reduce((a,p)=>a+p[1],0)/n,n>1?Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1]):0]};
+    const a=mid();P.set(e.pointerId,[e.clientX,e.clientY]);const b=mid(),q=d.querySelector(".crw").getBoundingClientRect();CROP={...CROP,x:CROP.x+b[0]-a[0],y:CROP.y+b[1]-a[1]};
+    if(a[2]&&b[2])cropZoom(CROP.z*b[2]/a[2],b[0]-q.left-CROPB/2,b[1]-q.top-CROPB/2);else cropDraw()});
+  for(const k of ["pointerup","pointercancel"])d.addEventListener(k,e=>P.delete(e.pointerId))}
+function cropClose(){const d=$("crop");if(d){d.hidden=true;d.innerHTML=""}if(CROP)URL.revokeObjectURL(CROP.url);CROP=null;navLater()}
+/* 256×256, JPEG 0,82; si pesa más de lo permitido, baja la calidad de a poco */
+function cropImg(o){const c=document.createElement("canvas"),k=256/CROPB,g=c.getContext("2d");c.width=c.height=256;g.fillStyle="#000";g.fillRect(0,0,256,256);g.imageSmoothingQuality="high";
+  g.drawImage(o.img,(CROPB/2+o.x-o.w*o.s/2)*k,(CROPB/2+o.y-o.h*o.s/2)*k,o.w*o.s*k,o.h*o.s*k);let q=.82,u=c.toDataURL("image/jpeg",q);while(u.length>AVMAX&&q>.2){q-=.1;u=c.toDataURL("image/jpeg",q)}return u}
+const avRef=k=>fb.F.doc(fb.db,"avatars",k),avErr=e=>{console.warn("foto",e);show({title:tx("Tu foto","Your photo"),warn:tx("No se pudo guardar el cambio. Revisa tu conexión y vuelve a intentarlo.","The change couldn't be saved. Check your connection and try again.")})};
+function cropUse(){if(!CROP)return;const img=cropImg(CROP);cropClose();if(!avCan()){avNo();return}
+  fb.F.setDoc(avRef(cur),{img,at:fb.F.serverTimestamp(),by:user.uid}).catch(avErr)} // la escucha la muestra al instante y, sin conexión, sube al volver
+function avDel(yes){if(!avCan()){avNo();return}if(!yes){show({title:tx("Quitar foto","Remove photo"),sheet:true,html:`<p class="note">${tx("Se volverá a mostrar el retrato de siempre.","The usual portrait will be shown again.")}</p><button class="btn danger" data-do="avdel" data-y="1">${tx("Quitar foto","Remove photo")}</button><button class="btn" data-do="close">${tx("Cancelar","Cancel")}</button>`});return}
+  trayDone();fb.F.deleteDoc(avRef(cur)).catch(avErr)}
+function photoSec(c){const has=!!avSrc(cur),o=Object.keys(CHARS).find(k=>k!==cur),row=(k,n,s)=>`<div class="avrow bev${k===cur?"":" ot"}"><i>${n}</i>${pic(k,"mini",36)}<b>${esc(CHARS[k].name)}</b><small>${s}</small></div>`;
+  return`<section class="phs"><div class="phf"><div class="phb"><div class="phi">${has?`<img src="${avSrc(cur)}" width="140" height="140" alt="${tx(`Foto de ${c.name}`,`${c.name}'s photo`)}">`:`<span role="img" aria-label="${tx(`${c.name}, sin foto`,`${c.name}, no photo`)}">${esc(c.name[0])}</span>`}</div></div>
+     <button class="bev phc" data-do="avup" aria-label="${tx("Subir foto","Upload photo")}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+    <strong>${esc(c.name)}</strong><p>${whoSub(c)} · <span>${prestOf(cur)} ★ ${tx("de prestigio","prestige")}</span></p></section>
+   <section><h2>${tx("Tu foto","Your photo")}</h2><div class="row2"><button class="btn primary" data-do="avup">${tx("Subir foto","Upload photo")}</button><button class="btn" data-do="avdel" ${has?"":"disabled"}>${tx("Quitar foto","Remove photo")}</button></div>
+    <p class="note" style="margin-top:8px">${tx("Se ve en tu turno, en la iniciativa, en la pantalla de la mesa y cuando ganas prestigio. Mientras no subas una, se muestra la inicial de tu personaje.","It appears on your turn, in the initiative order, on the table screen and when you earn prestige. Until you upload one, your character's initial is shown.")}</p></section>
+   <section><h2>${tx("Así te ven los demás","How others see you")}</h2><div class="avl">${row(cur,1,`${tx("Inic.","Init")} ${sgn(c.init)}`)}${o?row(o,2,avSrc(o)?tx("con foto","with photo"):tx("sin foto","no photo")):""}</div></section>
+   <section><h2>${tx("Ajustes","Settings")}</h2><div class="avl"><button class="srow bev" data-do="nightsw" role="switch" aria-checked="${isDark()}"><b>${tx("Modo noche","Night mode")}</b><span class="swt"></span></button><button class="srow bev" data-do="look"><b>${tx("Paleta","Palette")}</b><small>${tl(PALS[look.pal])} ›</small></button></div>
+    <div class="trayact" style="margin-top:8px"><button class="btn" data-do="look">${tx("Idioma, letra, dados y avisos","Language, text size, dice and alerts")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div>${updHtml()}</section>`}
+function profTab(c){let h=lvBanner()+furyBanner()+photoSec(c);
   {let h="";h+=`<section><h2>${tx("Sueños y prestigio","Dreams and Prestige")}</h2><div class="box2">
     <div class="resrow"><span><button class="linkbtn" data-x="dream">${tx("Puntos de sueño","Dream Points")}</button></span><div class="pips">${Array.from({length:c.level},(_,j)=>`<button class="pip gold ${j<S.dream?"":"used"}" data-dreamp="${j}" aria-label="${tx("Punto de sueño","Dream point")}"></button>`).join("")}</div></div>
     <p class="note">${tx("+1d6 a un ataque, prueba o salvación (tras tirar), o convierte una salvación de muerte fallida en éxito. Se renuevan al subir de nivel.","+1d6 to an attack roll, ability check or saving throw (after rolling), or turn a failed death saving throw into a success. They renew when you level up.")}</p>
@@ -1660,8 +1717,6 @@ function profTab(c){let h=lvBanner()+furyBanner();
   </div></section>`;
 var drH=h}h+=drH;
   h+=awSec()+logSec()+cronSec()+(!LOGB.length&&!CRON?`<section><h2>${tx("Diario de a bordo","Logbook")}</h2>${emptyState("cron")}</section>`:"")+repSec();
-  h+=`<section><h2>${tx("Ajustes","Settings")}</h2><div class="box2"><p class="note">${tx("Idioma, paleta, día o noche, dados y avisos de reacciones.","Language, palette, day or night, dice and reaction reminders.")}</p>
-    <div class="trayact"><button class="btn" data-do="look">${ICON} ${tx("Abrir ajustes","Open settings")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div>${updHtml()}</div></section>`;
   if(admin)h+=`<section><h2>${tx("Mesa del DM","DM Table")}</h2><div class="trayact"><button class="btn primary" data-pick="mesa">${tx("Abrir Mesa","Open Table")}</button></div></section>`;
   {let h="";h+=`<section><h2>${tx("Historial","Log")}</h2><div class="log">${S.log.length?S.log.map(l=>`<div>${l}</div>`).join(""):emptyState("log")}</div></section>`;
 var lgH=h}h+=lgH;
@@ -2102,8 +2157,8 @@ function navRestore(f){T=f.t;RESTORED=T;setTimeout(()=>RESTORED=null);$("scrim")
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
-function navPop(){if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
+function navDepth(){return(CROP?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
+function navPop(){if(CROP)cropClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -3160,6 +3215,7 @@ async function signedIn(u){
   try{admin=(await F.getDoc(F.doc(db,"admins",u.uid))).exists()}catch(e){}
   CBLOAD=true;unsub.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onCombat(d.exists()?d.data():null),()=>onCombat(null)));
   unsub.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>onCron(d.exists()?d.data():null),()=>{}));
+  unsub.push(avListen(F,db,render));
   unsub.push(F.onSnapshot(F.collection(db,"books"),q=>onBooks(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}));
   if(admin){
     unsub.push(F.onSnapshot(F.collection(db,"state"),q=>{q.forEach(d=>mesa.state[d.id]=d.data());if(view==="mesa")render()}));
@@ -4230,6 +4286,12 @@ document.addEventListener("click",e=>{
   if(act==="repsend"){repSend();return}
   if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}
   if(act==="ordo"){ORDO=!ORDO;render();return}
+  if(act==="avup"||act==="avother"){avPick();return}
+  if(act==="avdel"){avDel(ds.y);return}
+  if(act==="avuse"){cropUse();return}
+  if(act==="cropx"){cropClose();return}
+  if(act==="cropz"){cropZoom(CROP.z+(+ds.n)/100);return}
+  if(act==="nightsw"){setLook({...look,mode:isDark()?"day":"night"});render();return}
   if(act==="tall"){TALL=!TALL;render();return}
   if(act==="inisend"||act==="iniroll"){if(!INI)return;const k=ds.k==="pet"?"pet":"pc";
     if(act==="iniroll"){const n=d(20),m=iniMod(C(),k);iniSend(k,n+m,` (d20 ${n} ${m<0?"−":"+"} ${Math.abs(m)})`);return}

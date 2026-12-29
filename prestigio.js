@@ -61,8 +61,18 @@ async function prMsgSave(F,db,uid,id,char,text,prev){text=String(text||"").trim(
   catch(e){console.warn(e);return{err:prTx("No se pudo enviar. Revisa tu conexión.","Couldn't send it. Check your connection.")}}}
 console.assert((()=>{const L=prClean({a:{id:"udon-abc",char:"udon",name:"Udon",n:1,reason:"<b>épico</b>",at:5},b:{id:"x",char:"udon",n:1,at:1},c:{id:"kalgo-z",char:"kalgo",name:"K",n:0,at:9}});
   return L.length===1&&L[0].reason==="épico"&&msgClean("u",{char:"codel",text:"x".repeat(200),at:3}).text.length===120&&!msgClean("u",{char:"zz",text:"a"})})(),"prestigio");
+/* ===== Fotos de perfil (avatars/{personaje} = {img, at, by}; img: data URL JPEG de 256 px) =====
+   Una sola escucha por página (avListen) y una copia en memoria como blob:, así el HTML no repite la foto entera. Prioridad: foto subida → retrato oficial → inicial */
+const AVS={};
+const avSrc=k=>AVS[k]?AVS[k].u:"";
+const avOk=s=>typeof s==="string"&&s.length<=150000&&/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(s);
+function avTake(L){let ch=false;const seen={};for(const [k,d] of L){if(!/^[a-z]{1,20}$/.test(k)||!avOk(d&&d.img))continue;seen[k]=1;if(AVS[k]&&AVS[k].d===d.img)continue;
+    try{const [h,b]=d.img.split(","),B=Uint8Array.from(atob(b),c=>c.charCodeAt(0));if(AVS[k])URL.revokeObjectURL(AVS[k].u);AVS[k]={d:d.img,u:URL.createObjectURL(new Blob([B],{type:h.slice(5,-7)}))};ch=true}catch(e){}}
+  for(const k in AVS)if(!seen[k]){URL.revokeObjectURL(AVS[k].u);delete AVS[k];ch=true}return ch}
+const avListen=(F,db,onCh)=>F.onSnapshot(F.collection(db,"avatars"),q=>{if(avTake(q.docs.map(d=>[d.id,d.data()])))onCh()},()=>{});
+console.assert(avOk("data:image/jpeg;base64,/9j/4AA=")&&!avOk('data:image/jpeg;base64,x" onerror="1')&&!avOk("data:text/html;base64,AAAA"),"fotos de perfil");
 /* Retrato o inicial y nombre por omisión (cada página puede dar los suyos en PRX) */
-const prPic=(k,kind)=>{const s=kind==="mini"?32:160;return`<span class="prav" style="width:${s}px;height:${s}px"><i>${prEsc((k||"?")[0].toUpperCase())}</i><img src="imagenes/${encodeURIComponent(k)}-${kind==="mini"?"mini":"retrato"}.jpg" width="${s}" height="${s}" alt="" onerror="this.remove()"></span>`};
+const prPic=(k,kind)=>{const s=kind==="mini"?32:160;return`<span class="prav" style="width:${s}px;height:${s}px"><i>${prEsc((k||"?")[0].toUpperCase())}</i><img src="${avSrc(k)||`imagenes/${encodeURIComponent(k)}-${kind==="mini"?"mini":"retrato"}.jpg`}" width="${s}" height="${s}" alt="" onerror="this.remove()"></span>`};
 const prName=k=>k?k[0].toUpperCase()+k.slice(1):"";
 /* Estilos (los mismos en las tres páginas; usan los tokens de la paleta con el dorado como acento) */
 document.head.insertAdjacentHTML("beforeend",`<style>
