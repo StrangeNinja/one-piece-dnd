@@ -169,10 +169,9 @@ section h2 small{font-family:var(--f-body);font-size:calc(11.5px*var(--fs,1));co
 .tag.h{background:var(--haki);color:var(--bg)}
 .act[disabled],.act[aria-disabled="true"]{opacity:.45}
 
-.saves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.saves button{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line);font-weight:700}
-.saves button span{color:var(--muted);font-size:calc(13px*var(--fs,1))}
-.saves button.pro{border-color:var(--accent)}
+.saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.saves button{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:8px 10px;background:var(--surface);font-size:calc(16px*var(--fs,1));font-weight:600}
+.saves button span{color:var(--muted)}.saves i{font-style:normal;color:var(--gold)}
 
 .box2{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
 .resrow{display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--fs,1))}
@@ -380,7 +379,18 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
-.fsec{margin-top:6px}.fsec>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary h2{margin:12px 0 6px;flex:1}.fsec>summary h2::after{content:"▸";margin-left:8px;color:var(--muted)}.fsec[open]>summary h2::after{content:"▾"}
+.fsec>summary{list-style:none;cursor:pointer}.fsec>summary::-webkit-details-marker{display:none}.fsec[open]>summary{margin-bottom:8px}
+.srow{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;background:var(--surface)}.srow>span{flex:1;min-width:0}.srow h2{margin:0;font-family:var(--f-body);font-size:calc(18px*var(--fs,1));font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}#tab-sheet .srow h2::after{content:none}.srow small{display:block;color:var(--muted);font-size:calc(14px*var(--fs,1));font-weight:500;line-height:1.25}.srow>i{color:var(--muted);font-style:normal;font-size:calc(20px*var(--fs,1));transition:transform .15s}.fsec[open]>.srow>i{transform:rotate(90deg)}
+.fsub{margin:0;text-align:center;color:var(--muted);font-size:calc(16px*var(--fs,1));line-height:1.35}
+.abg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.abg button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-top:2px solid var(--gold)}.abg small{font-size:min(calc(13px*var(--fs,1)),3.2vw);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.abg b{font-size:calc(32px*var(--fs,1));line-height:1}.abg span{font-size:calc(14px*var(--fs,1));color:var(--gold)}
+/* Mochila */
+#sec-inv h2,#tab-sheet>.sec{margin:16px 0 8px}#sec-abil{margin-top:12px}#tab-sheet section:has(>.fsec){margin-top:8px}
+#tab-sheet section{margin-top:12px}#sec-inv>.note{margin:8px 0 0}#sec-inv>.trayact{margin-top:8px}
+.brs{display:flex;align-items:center;gap:12px;padding:12px 14px}.coin{width:40px;height:40px;flex:none;display:grid;place-items:center;background:var(--gold);color:var(--bg);font-family:var(--f-display);font-size:22px;font-weight:700;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.brs .money{font-size:calc(26px*var(--fs,1));line-height:1.1}.brs .money small{display:inline;font-size:calc(15px*var(--fs,1))}.brs .btn{background:var(--surface-2)}
+.hnds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hnds>div{display:flex;flex-direction:column;padding:10px 12px;background:var(--surface);border-left:3px solid var(--gold);overflow-wrap:anywhere}.hnds b{font-size:calc(18px*var(--fs,1));line-height:1.2}.hnds small,.itn small{color:var(--muted);font-size:calc(14px*var(--fs,1));font-weight:500}
+.itl{display:flex;flex-direction:column;gap:8px}.itr{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface)}.itn{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;text-align:left;overflow-wrap:break-word}.itn b{font-size:calc(18px*var(--fs,1));line-height:1.2}.itc{display:flex;flex-direction:column;align-items:stretch;padding:0}.adv:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}.itc .itr{padding:4px 14px}.itc .itr+.itr{border-top:1px solid var(--surface-2)}.itc .itn b{font-size:calc(17px*var(--fs,1));font-weight:600}.qty{color:var(--muted);font-weight:600}
+.ita{display:flex;align-items:center;gap:2px}.lk2{min-height:44px;min-width:44px;padding:0 6px;color:var(--gold);font-size:calc(15px*var(--fs,1));font-weight:600}.stp{display:flex;align-items:center}.stp button{width:44px;height:44px;background:var(--surface-2);font-size:calc(20px*var(--fs,1));font-weight:700}.stp button:disabled{opacity:.45}.stp b{min-width:36px;text-align:center;font-size:calc(20px*var(--fs,1))}
+.addb{width:100%;min-height:50px;margin-top:12px;border:1.5px dashed var(--gold);color:var(--gold);font-size:calc(17px*var(--fs,1));font-weight:700}
 .srch{width:100%!important;text-align:left!important;font-size:calc(17px*var(--fs,1))!important;margin:6px 0 10px}.srl .act{text-align:left}
 .tour{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}.tour[hidden]{display:none}
 .tourc{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.tourc svg{width:72px;height:72px;color:var(--accent)}.tourc b{font-family:var(--f-display);font-size:calc(30px*var(--fs,1))}.tourc p{font-size:calc(18px*var(--fs,1));margin:0;line-height:1.4}
@@ -508,12 +518,12 @@ section h2 .h2t{display:inline-flex;align-items:center}
 .undo button{padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;flex-shrink:0}
 @keyframes pop{from{transform:scale(.7);opacity:.3}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:380px){.resrow > span:first-child{flex-basis:96px}.saves{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:380px){.resrow > span:first-child{flex-basis:96px}}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:06";
+const APP_VERSION="2026-12-29 20:12";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1198,7 +1208,7 @@ localize();
 /* ===================== ESTADO ===================== */
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cur=store.get("mc:cur"); if(!CHARS[cur]) cur=Object.keys(CHARS)[0];
-let mode="normal", armed=null, prOpen=null, book=false, skillsOpen=false, invOpen=false, S, T=null;
+let mode="normal", armed=null, prOpen=null, book=false, S, T=null;
 const C=()=>CHARS[cur];
 /* Imágenes de personaje: imagenes/<id>-retrato.jpg (384 px), -mini.jpg (96 px) y -cartel.jpg (cartel completo).
    Si falta una, onerror la quita (queda la inicial) y NOIMG la recuerda para no volver a pedirla */
@@ -1412,7 +1422,7 @@ function wOf(c,a){const k=wKey(c,a),w=c.weapons[k];return k==="coloso"?euWeapon(
 {const u=CHARS.udon,m=w=>wKey(u,{w},true);console.assert(m("main")==="sc"&&m("sc")==="main"&&m(m("main"))==="main"&&wKey(u,{w:"main"},false)==="main"
   &&wKey(u,u.actions.find(a=>a.kind==="deflect"),true)==="sc"&&!offKey(CHARS.kalgo)&&!offKey(CHARS.ryuga)&&!offKey(CHARS.codel)&&!offKey(CHARS.sungsopp),"cambiar de mano")}
 function handOf(c,k){const o=offKey(c),sw=c===C()&&S.swapHands;return!o?"":k===(sw?o:"main")?tx("Mano derecha","Right hand"):k===(sw?"main":o)?tx("Mano izquierda","Left hand"):""}
-const swapUi=c=>offKey(c)?`<div class="trayact"><button class="btn" data-swaphands="1">${tx("Cambiar de mano","Swap hands")}</button></div>${wNote()}`:"";
+const swapUi=c=>offKey(c)?`<div class="trayact"><button class="btn" data-swaphands="1">${tx("Cambiar de mano","Swap hands")}</button></div>`:"";
 function log(t,ev){S.log.unshift(t);S.log=S.log.slice(0,12);if(ev!==false)clogLine(String(t),ev)}
 /* ===== Crónica del combate: S.clog (máx. 200, solo con combate activo en combat/live, marcado con su cid) =====
    Lo lee dm.html desde state/{personaje} para narrar el combate. Eventos: use (carta usada: m nombre, tot, dmg, ty, crit, ph dados físicos),
@@ -1450,7 +1460,7 @@ function chip(k,off,label){const c=C(),has=!(c.caster&&book)&&(k==="especial"||c
    Cada modo guarda su desplazamiento (TABY) y su pila de paneles (TABSTK).
    Combate tiene su barra de abajo (CT: accion · adicional · reaccion · gratis · apt), recordada por teléfono (mc:ct).
    Ayuda automática: tu turno lleva a Combate en Acción; el turno enemigo y los avisos del DM, a Reacción (con una ficha abierta, al cerrarla: TABPEND) */
-let TAB="home",TALL=false,SQ="",TABPEND=null,SRCH=false,APTQ="";const TABY={},TABSTK={},BADGE={turn:false,log:false,bag:false,profile:false},FSO=new Set(["abil"]);
+let TAB="home",TALL=false,SQ="",TABPEND=null,SRCH=false,APTQ="";const TABY={},TABSTK={},BADGE={turn:false,log:false,bag:false,profile:false},FSO=new Set();
 const CTS=["accion","adicional","reaccion","gratis","apt"];let CT=CTS.includes(store.get("mc:ct"))?store.get("mc:ct"):"accion";
 const ICO_={turn:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',sheet:'<path d="M6 3h12v18H6z"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',
   search:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',bag:'<path d="M4 9h16v11H4zM8 9V6a4 4 0 0 1 8 0v3"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
@@ -1483,8 +1493,9 @@ function srchClose(){if(!SRCH)return;SRCH=false;render();scrollTo(0,TABY["s:"+TA
 function tabAuto(req,ct){ct=ct||(req?"reaccion":"accion");if(TAB==="turn"&&!SRCH){if(CT!==ct)ctGo(ct,true);return}BADGE.turn=true;CT=ct;store.set("mc:ct",ct);if(!req&&trayOn()&&T&&T.sheet){TABPEND="turn";return}SRCH=false;tabGo("turn",true)}
 new MutationObserver(()=>{if(!trayOn()&&TABPEND){const t=TABPEND;TABPEND=null;setTimeout(()=>tabGo(t),0)}}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 /* Ficha: secciones plegables (todas cerradas salvo la primera); el título de la sección pasa al resumen */
-function fsec(k,html){if(!html)return"";const m=/<h2([^>]*)>([\s\S]*?)<\/h2>/.exec(html);if(!m)return html;const b=html.replace(m[0],""),o=/^\s*<section([^>]*)>/.exec(b),inner=o?b.slice(o[0].length).replace(/<\/section>\s*$/,""):b;
-  return`<section${o?o[1]:""}><details class="fsec" data-fs="${k}" ${FSO.has(k)?"open":""}><summary><h2${m[1]}>${m[2]}</h2></summary>${inner}</details></section>`}
+/* Sección de la Ficha: una fila con su nombre y una línea de resumen (pv; si falta, el texto chico del título) que abre lo de siempre */
+function fsec(k,html,pv,title){if(!html)return"";const m=/<h2([^>]*)>([\s\S]*?)<\/h2>/.exec(html);if(!m)return html;const b=html.replace(m[0],""),o=/^\s*<section([^>]*)>/.exec(b),inner=o?b.slice(o[0].length).replace(/<\/section>\s*$/,""):b,sm=/<small>([\s\S]*?)<\/small>/.exec(m[2]);
+  return`<section${o?o[1]:""}><details class="fsec" data-fs="${k}" ${FSO.has(k)?"open":""}><summary class="srow bev"><span><h2${m[1]}>${title||m[2].replace(/<small>[\s\S]*<\/small>/,"")}</h2>${pv||sm?`<small>${pv||sm[1]}</small>`:""}</span><i aria-hidden="true">›</i></summary>${inner}</details></section>`}
 /* Turno: ¿qué puedo hacer ahora? Solo lo que se puede usar (acción que queda, usos, forma, frenesí, hoja, fruta sin kairoseki); Ver todo muestra el resto apagado con el motivo */
 function nowWhy(c,a){const st=actState(a);return st.eco||euWhy(c,a)||(a.res&&S.res[a.res]<=0?tx("No te quedan usos","No uses left"):"")||(a.inv&&invQ(a.inv)<=0?tx("No te quedan en el inventario","None left in your inventory"):"")
   ||(a.once&&S.used[a.once]?tx("Ya la usaste","Already used"):"")||(a.perTurn&&S.turn[a.perTurn]?tx("Ya la usaste este turno","Already used this turn"):"")||(a.needs&&!S.turn[a.needs]?tx("Te falta un requisito de este turno","A requirement for this turn is missing"):"")
@@ -1589,26 +1600,26 @@ function aptTab(c){const L=aptItems(c),q=norm(APTQ).trim(),F=q?L.filter(x=>norm(
      <button class="btn ${armed==="long"?"arm":""}" data-do="long">${armed==="long"?tx("Toca para confirmar","Tap to confirm"):tx("Descanso largo","Long Rest")}</button></div></section>`;
   return h}
 /* Ficha: características, salvaciones, habilidades, rasgos, fruta, Haki, rol y mascota */
-function sheetTab(c){let h="";
-  const ab=c.abil?`<section id="sec-abil"><h2>${tx("Características","Ability Scores")}</h2><div class="saves">${ABS.map(a=>`<button data-x="abil:${a}">${abT(a)}<span>${sgn(abilOf(c)[a])}</span>${c.scores?`<small>${c.scores[a]}</small>`:""}</button>`).join("")}</div></section>`:"";
-  h+=fsec("abil",ab);
-  {let h="";h+=`<section><h2>${tx("Salvaciones","Saving Throws")}</h2><div class="saves">${Object.entries(c.saves).map(([k,[,p]])=>`<button class="${p?"pro":""}" data-save="${k}">${abT(k)}<span>${sgn(sv(c,k))}</span></button>`).join("")}</div>${c.passive?`<p class="note" style="margin-top:8px">${c.passive}</p>`:""}</section>`;
-var svH=h}h+=fsec("saves",svH);
-  {let h="";if(c.abil)h+=`<section><details class="skills" ${skillsOpen?"open":""}><summary><h2><span>${tx("Habilidades","Skills")}</span><small>${tx("Percepción pasiva","Passive Perception")} ${10+skillBonus(c,"percepcion")+(c.ppB||0)} · ${tx("Perspicacia pasiva","Passive Insight")} ${10+skillBonus(c,"perspicacia")}</small></h2></summary>
+function sheetTab(c){const p=String(c.sub||"").split(" · "),nm=L=>L.slice(0,3).join(", ")+(L.length>3?"…":"");
+  let h=`<p class="fsub">${[p[3],`${p[0]} ${c.level}`,p[1],p[4]].filter(Boolean).join(" · ")}<br>${c.speed?`${tx("Velocidad","Speed")} ${c.speed} · `:""}${tx("competencia","proficiency")} ${sgn(c.prof)}</p>`;
+  if(c.abil)h+=`<section id="sec-abil"><div class="abg">${ABS.map(a=>`<button class="bev" data-x="abil:${a}"><small>${ABFULL[a].split(" ")[look.lang==="en"?1:0]}</small><b>${sgn(abilOf(c)[a])}</b>${c.scores?`<span>${c.scores[a]}</span>`:""}</button>`).join("")}</div></section>`;
+  h+=`<section><h2>${tx("Salvaciones","Saving Throws")}</h2><div class="saves">${Object.entries(c.saves).map(([k,[,p]])=>`<button class="bev" data-save="${k}"><span>${p?`<i role="img" aria-label="${tx("competente","proficient")}">◆</i> `:""}${abT(k)}</span><b>${sgn(sv(c,k))}</b></button>`).join("")}</div>${c.passive?`<p class="note" style="margin-top:8px">${c.passive}</p>`:""}</section><h2 class="sec">${tx("Secciones","Sections")}</h2>`;
+  if(c.abil){const top=SKILLS.filter(s=>(c.skills||{})[s[0]]).sort((a,b)=>skillBonus(c,b[0])-skillBonus(c,a[0])).slice(0,3).map(s=>`${tx(s[1],s[2])} ${sgn(skillBonus(c,s[0]))}`).join(" · ");
+    h+=fsec("skills",`<section><h2>${tx("Habilidades","Skills")}</h2><p class="note">${tx("Percepción pasiva","Passive Perception")} ${10+skillBonus(c,"percepcion")+(c.ppB||0)} · ${tx("Perspicacia pasiva","Passive Insight")} ${10+skillBonus(c,"perspicacia")}</p>
     ${["FUE","DES","INT","SAB","CAR"].map(ab=>`<div class="lvlhead" data-x="abil:${ab}"><b>${abT(ab)}</b><span class="tip">${sgn(abilOf(c)[ab])}</span></div><div class="sk">${SKILLS.filter(s=>s[3]===ab).map(([id,n,en])=>{const p=(c.skills||{})[id]||0;
       return`<button data-skill="${id}"><span>${tx(n,en)}${hint(en)}</span><b>${p?`<i class="dot" aria-label="${p>1?tx("pericia","expertise"):tx("competente","proficient")}">${p>1?"●●":"●"}</i>`:""}${sgn(skillBonus(c,id))}</b></button>`}).join("")}</div>`).join("")}
-    <p class="note" style="margin-top:8px">${tx("● competente · ●● pericia (competencia doble)","● proficient · ●● expertise (double proficiency)")}</p></details></section>`;
-
-var skH=h}h+=skH;
-  h+=fsec("feat",lvSheet(c));
-  if(c.fruit)h+=fsec("fruit",fruitSec(c));
-  h+=fsec("haki",hakiSec(c));
-  if(c.role)h+=fsec("role",roleSec(c));
+    <p class="note" style="margin-top:8px">${tx("● competente · ●● pericia (competencia doble)","● proficient · ●● expertise (double proficiency)")}</p></section>`,top)}
+  /* Rasgos: todo lo del personaje que no es un ataque, una técnica, Haki ni del rol (las mismas tarjetas de Combate) */
+  {const L=c.actions.map((a,i)=>[a,i]).filter(([a])=>a.kind!=="attack"&&a.cost!=="fuera"&&!a.role&&!a.fruitAct&&!a.haki&&a.kind!=="haki"&&a.kind!=="form"&&known(a)&&!hid("a:"+a.xid));
+  if(L.length)h+=fsec("traits",`<section><h2>${tx(`Rasgos de ${p[0]} y ${p[3]}`,`${p[0]} and ${p[3]} features`)}</h2><div class="list">${boxes(L.map(([a,i])=>actBtn(a,i)).join(""))}</div></section>`,nm(L.map(([a])=>a.name)))}
+  h+=fsec("feat",lvSheet(c),nm((c.gained||[]).map(x=>x.n)));
+  if(c.fruit)h+=fsec("fruit",fruitSec(c),[tx("Fruta del diablo","Devil Fruit"),c.fruit.noCharges?"":`${S.res.cargas} ${tx("cargas","charges")}`,`${tx("CD","DC")} ${c.fruit.dc}`,c.fruit.tech&&c.fruit.tech.length?`${c.fruit.tech.length} ${tx("técnicas","techniques")}`:""].filter(Boolean).join(" · "),c.fruit.name);
+  {const L=[["arm",tx("Armadura","Armament")],["obs",tx("Observación","Observation")],["king",tx("Rey Supremo","Conqueror's")]].map(([k,n])=>[hakiCount(cur,k),n]).filter(x=>x[0]);h+=fsec("haki",hakiSec(c),(c.hakiDc?`${tx("CD","DC")} ${c.hakiDc} · `:"")+(L.length?L.map(([n,x])=>`${x} ${n}`).join(" · "):tx("Sin rasgos todavía","No traits yet")))}
+  if(c.role)h+=fsec("role",roleSec(c),[c.role.name,c.role.passive].filter(Boolean).join(" · "));
   if(c.companion&&!(CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"))h+=fsec("comp",compSec(c));
-  {let h="";const out=c.actions.map((a,i)=>[a,i]).filter(([a])=>a.cost==="fuera"&&!a.role&&!hid("a:"+a.xid));
-  if(out.length)h+=`<section><h2>${COST.fuera}</h2><div class="list">${out.map(([a,i])=>actBtn(a,i)).join("")}</div></section>`;
-var otH=h}h+=fsec("out",otH);
-  h+=hiddenSec(c);return h}
+  const out=c.actions.map((a,i)=>[a,i]).filter(([a])=>a.cost==="fuera"&&!a.role&&!hid("a:"+a.xid));
+  if(out.length)h+=fsec("out",`<section><h2>${COST.fuera}</h2><div class="list">${out.map(([a,i])=>actBtn(a,i)).join("")}</div></section>`,nm(out.map(([a])=>a.name)));
+  return h+hiddenSec(c)}
 /* Buscar: todo lo del personaje (acciones, conjuros, técnicas, Haki, objetos, reacciones especiales, estados y reglas), sin acentos ni mayúsculas */
 const norm=x=>String(x||"").replace(/<[^>]*>/g,"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const RULES=()=>[["ac",tx("Clase de Armadura","Armor Class")],["init",tx("Iniciativa","Initiative")],["hp",tx("Puntos de golpe","Hit Points")],["temp",tx("PV temporales","Temporary HP")],["saves",tx("Salvaciones","Saving Throws")],
@@ -1637,7 +1648,7 @@ function searchTab(c){const R=store.get("mc:srch")||[],bk=booksOn()&&SSCOPE==="b
 /* Bitácora: el resumen de la sesión pasada y los personajes */
 function logTab(){return(JOUR&&JOUR.recap?`<div class="trayact"><button class="btn" data-do="recap">${tx("La sesión pasada","Last session")}</button></div>`:"")+jourSec()}
 /* Mochila: inventario, dinero e historial, armas (Ver arma, Cambiar de mano o Empuñas), munición y Pop Greens */
-function bagTab(c){const o=invOpen;invOpen=true;const h=wieldUi(c)+invSec(c)+atnSec()+(c.items?itemSec(c):"");invOpen=o;return h}
+function bagTab(c){return invSec(c)+atnSec()+(c.items?itemSec(c):"")}
 /* Perfil: subida de nivel, prestigio y la tienda de Haki, Diario de a bordo, ajustes, reportar, actualización, recorrido, historial y cerrar sesión. El DM: la vista Mesa */
 function profTab(c){let h=lvBanner()+furyBanner();
   {let h="";h+=`<section><h2>${tx("Sueños y prestigio","Dreams and Prestige")}</h2><div class="box2">
@@ -1794,18 +1805,36 @@ function invUse(k){const x=S.inv.items.find(y=>y.k===k&&y.q>0);if(!x)return;x.q-
   if(!invQ(k)){const n=k.startsWith("pg:")?nmOf(x):nmOf(x).toLowerCase();cbToast(`<b>${tx(`Te quedaste sin ${esc(n)}`,`You ran out of ${esc(n)}`)}</b>`)}}
 function ilogAdd(t,note=""){S.ilog=[{at:Date.now(),by:admin?"DM":C().name,t,note},...S.ilog].slice(0,60)}
 const ilogRow=x=>`<p class="note">${x.at?new Date(x.at).toLocaleDateString(look.lang)+" · ":""}<b>${esc(x.by)}</b>: ${esc(x.t)}${x.note?` · <i>${esc(x.note)}</i>`:""}</p>`;
-function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&&wKey(c,a)===w);
-  return`<section id="sec-inv"><details class="skills inv" ${invOpen?"open":""}><summary><h2><span>${tx("Inventario","Inventory")}</span><small>฿${fmtB(I.money)} · ${I.items.length} ${tx("objetos","items")}</small></h2></summary>
-   <div class="invit"><div><small class="tip">${tx("Dinero","Money")}</small><br><b class="money" data-x="money">฿${fmtB(I.money)}</b></div><div class="cnt"><button class="btn" data-do="money" data-s="1">${tx("Ganar","Earn")}</button><button class="btn" data-do="money" data-s="-1" ${I.money?"":"disabled"}>${tx("Gastar","Spend")}</button></div></div>
-   ${I.items.map(x=>{const i=x.w?ai(x.w):-1,n=esc(nmOf(x));return`<div class="invit"><div><b>${n}</b> ×${x.q}${x.eq?` <span class="tag">${tx("Equipado","Equipped")}</span>`:""}${x.w&&handOf(c,x.w)?` <span class="tag">${handOf(c,x.w)}</span>`:""}${x.k&&!x.q?` <span class="tag">${tx("Agotado","Out")}</span>`:""}${x.ra?` <span class="tag">${x.atn?tx("Sintonizado","Attuned"):tx("Requiere sintonización","Requires attunement")}</span>`:""}${x.note?`<br><small class="tip">${esc(tl(x.note))}</small>`:""}${(x.ab||[]).length?`<br><small class="tip">${tx("Habilidades","Abilities")}: ${x.ab.map(a=>`${esc(a.name)} (${COST[a.cost]}${a.uses?` · ${iuLeft(x,a)}/${a.uses}`:""})`).join(" · ")}</small>`:""}</div>
-     <div class="cnt"><button class="btn" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${n}">−</button><button class="btn" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${n}">+</button>${x.w?wBtn(cur,x.w,true):""}${i>=0?`<button class="btn" data-act="${i}" data-peek>${tx("Ataque","Attack")}</button>`:""}<button class="btn" data-inved="${x.id}">${tx("Editar","Edit")}</button></div></div>`}).join("")}
-   ${I.items.length?"":emptyState("bag")}${swapUi(c)}<div class="trayact"><button class="btn" data-inved="">${tx("Agregar objeto","Add item")}</button></div>
-   ${S.ilog.length?`<details class="lvhist"><summary>${tx("Historial","History")} (${S.ilog.length})</summary>${S.ilog.slice(0,20).map(ilogRow).join("")}</details>`:""}
-  </details></section>`}
+/* Armas a dos manos (o que ocupan las dos, como los guanteletes): solo para mostrarlas en la Mochila */
+const TWOH={kalgo:["main"],ryuga:["main","coloso","axe","bow"]};
+/* Qué hay en cada mano: [derecha, izquierda], cada una {n, d} o null (libre) */
+function handsOf(c){const wn=k=>{const x=S.inv.items.find(y=>y.w===k);return!x||x.eq&&x.q>0?{n:c.weapons[k].name}:null},m=wKey(c,{w:"main"}),o=offKey(c),two=(TWOH[cur]||[]).includes(m),R=wn(m);
+  if(o)return[R,wn(wKey(c,{w:o,offhand:true}))];
+  if(two)return R?[{...R,d:tx("Ambas manos","Both hands")},{...R,d:tx("Ambas manos","Both hands")}]:[null,null];
+  const sh=S.inv.items.find(x=>x.eq&&x.q>0&&/^(escudo|shield)/i.test(nmOf(x)));return[R,sh?{n:nmOf(sh)}:null]}
+/* Datos de un arma para su fila: manos · alcance · daño */
+function wLine(c,k){const w=c.weapons[k],a=c.actions.find(x=>x.kind==="attack"&&x.w===k),r=/(\d+)\/(\d+) ?(?:pies|feet)?/.exec(a&&a.note||"");
+  return[(TWOH[cur]||[]).includes(k)?tx("2 manos","2 hands"):tx("1 mano","1 hand"),r?`${r[1]}/${r[2]} ${tx("pies","feet")}`:tx("cuerpo a cuerpo","melee"),`${wOf(c,{w:k,fixedW:true}).dice||w.dice} ${w.type}`].join(" · ")}
+function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&&wKey(c,a)===w),isW=x=>!!x.w,isC=x=>!isW(x)&&(!!x.k||x.q>1),none=!I.money&&!S.ilog.length;
+  const nm=x=>esc(nmOf(x)),tags=x=>[x.eq&&!x.w?tx("Equipado","Equipped"):"",x.w?handOf(c,x.w):"",x.k&&!x.q?tx("Agotado","Out"):"",x.ra?(x.atn?tx("Sintonizado","Attuned"):tx("Requiere sintonización","Requires attunement")):""].filter(Boolean),
+    ab=x=>(x.ab||[]).length?`<small>${tx("Habilidades","Abilities")}: ${x.ab.map(a=>`${esc(a.name)} (${COST[a.cost]}${a.uses?` · ${iuLeft(x,a)}/${a.uses}`:""})`).join(" · ")}</small>`:"",
+    who=(x,d)=>`<button class="itn" data-inved="${esc(x.id)}" aria-label="${tx("Editar","Edit")}: ${nm(x)}"><b>${nm(x)}${x.w&&x.q!==1?` ×${x.q}`:""}</b>${[d,tags(x).join(" · "),x.note?esc(tl(x.note)):""].filter(Boolean).map(y=>`<small>${y}</small>`).join("")}${ab(x)}</button>`,
+    step=x=>`<span class="stp"><button class="bev" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${nm(x)}">−</button><b>${x.q}</b><button class="bev" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${nm(x)}">+</button></span>`;
+  const W=I.items.filter(isW),K=I.items.filter(isC),O=I.items.filter(x=>!isW(x)&&!isC(x)),hs=handsOf(c);
+  return`<section id="sec-inv"><div class="card brs"><span class="coin" aria-hidden="true">฿</span><button class="itn" data-x="money"><span class="lab">Berries</span><b class="money">${none?`— <small>${tx("sin anotar","not recorded")}</small>`:fmtB(I.money)}</b></button><button class="btn" data-do="money" data-s="1">${tx("Editar","Edit")}</button></div>
+   <h2>${tx("En las manos","In hand")}</h2><div class="hnds">${[tx("Mano derecha","Right hand"),tx("Mano izquierda","Left hand")].map((l,i)=>`<div class="bev"><span class="lab">${l}</span><b>${hs[i]?esc(hs[i].n):tx("Libre","Empty")}</b>${hs[i]&&hs[i].d?`<small>${hs[i].d}</small>`:""}</div>`).join("")}</div>
+   ${wCan(c)?`<p class="note">${CB?tx("Cambiar cuesta la Acción","Changing costs your Action"):tx("Cambiar cuesta la Acción en combate; fuera de combate es gratis","Changing costs your Action in combat; outside combat it's free")}</p>`:""}${swapUi(c)}${wieldUi(c)}
+   ${W.length?`<h2>${tx("Armas","Weapons")}</h2><div class="itl">${W.map(x=>{const i=ai(x.w),bl=euHas(c)&&x.w==="coloso";return`<div class="itr bev">${who(x,wLine(c,x.w))}<span class="ita">${wBtn(cur,x.w,true)}${i>=0?`<button class="lk2" data-act="${i}" data-peek>${tx("Ataque","Attack")}</button>`:""}${bl||!x.q?"":`<button class="lk2" data-weq="${esc(x.id)}">${x.eq?tx("Guardar","Stow"):tx("Equipar","Equip")}</button>`}</span></div>`}).join("")}</div>`:""}
+   ${K.length?`<h2>${tx("Consumibles","Consumables")}</h2><div class="itl">${K.map(x=>`<div class="itr bev">${who(x,"")}${step(x)}</div>`).join("")}</div>`:""}
+   ${O.length?`<h2>${tx("Objetos","Items")}</h2><div class="card itc">${O.map(x=>`<div class="itr">${who(x,"")}<b class="qty">${x.q}</b></div>`).join("")}</div>`:""}
+   ${I.items.length?"":emptyState("bag")}<button class="addb" data-inved="">+ ${tx("Agregar objeto","Add item")}</button>
+   ${S.ilog.length?`<details class="lvhist"><summary>${tx("Historial","History")} (${S.ilog.length})</summary>${S.ilog.slice(0,20).map(ilogRow).join("")}</details>`:""}</section>`}
 const txtIn=(id,label,v,n)=>`<label class="tip" for="${id}">${label}</label><input class="hpin" id="${id}" type="text" maxlength="${n}" value="${v}" style="width:100%;text-align:left;font-size:calc(15px*var(--fs,1))">`;
-function moneyForm(s){show({title:s>0?tx("Ganar dinero","Earn money"):tx("Gastar dinero","Spend money"),sheet:true,inv:{op:"money",s},
-  html:`<p class="note">${tx("Tienes","You have")} ฿${fmtB(S.inv.money)}</p><div class="hp"><label class="tip" for="invm" style="flex:1">${tx("Cantidad (฿)","Amount (฿)")}</label><input class="hpin" id="invm" type="number" inputmode="numeric" min="1" placeholder="฿" style="width:130px"></div>
-   ${txtIn("invn",tx("Nota (opcional)","Note (optional)"),"",80)}<div class="warn" id="invw" hidden></div>
+function moneyForm(s){const v=$("invm"),v0=v&&T&&T.inv&&T.inv.op==="money"?v.value:"",n0=v0||v&&T&&T.inv?($("invn")||{}).value||"":"";
+  show({title:"Berries",key:"money",sheet:true,inv:{op:"money",s},
+  html:`<div class="adv" role="group" aria-label="${tx("Ganar o gastar","Earn or spend")}"><button data-do="money" data-s="1" aria-pressed="${s>0}">${tx("Ganar","Earn")}</button><button data-do="money" data-s="-1" aria-pressed="${s<0}">${tx("Gastar","Spend")}</button></div>
+   <p class="note">${tx("Tienes","You have")} ฿${fmtB(S.inv.money)}</p><div class="hp"><label class="tip" for="invm" style="flex:1">${tx("Cantidad (฿)","Amount (฿)")}</label><input class="hpin" id="invm" type="number" inputmode="numeric" min="1" placeholder="฿" style="width:130px" value="${esc(v0)}"></div>
+   ${txtIn("invn",tx("Nota (opcional)","Note (optional)"),esc(n0),80)}<div class="warn" id="invw" hidden></div>
    <button class="btn primary use" data-do="invgo">${s>0?tx("Ganar","Earn"):tx("Gastar","Spend")}</button><button class="btn" data-do="close">${tx("Cancelar","Cancel")}</button>`});$("invm").focus()}
 function invForm(id){const x=id?S.inv.items.find(y=>y.id===id):null;if(id&&!x)return;
   show({title:x?tx("Editar objeto","Edit item"):tx("Agregar objeto","Add item"),sheet:true,inv:{op:x?"edit":"add",id},
@@ -3238,7 +3267,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="in-d20")setD20
 let lastLang=look.lang;
 function onLook(){if(look.lang!==lastLang){lastLang=look.lang;localize();$("tray").classList.add("hide")}if(S)render()}
 addEventListener("resize",()=>{if(view==="char")document.documentElement.style.setProperty("--hdr",$("hero").offsetHeight+"px")});
-document.addEventListener("toggle",e=>{const l=e.target.classList;if(!l)return;if(e.target.dataset&&e.target.dataset.fs){if(e.target.open)FSO.add(e.target.dataset.fs);else FSO.delete(e.target.dataset.fs)}if(l.contains("inv"))invOpen=e.target.open;else if(l.contains("cron"))cronOpen=e.target.open;else if(l.contains("diario"))logOpen=e.target.open;else if(l.contains("lbe")){const x=LOGB[+e.target.dataset.i];if(x){if(e.target.open)LOGO.add(x.at);else LOGO.delete(x.at)}}else if(l.contains("hidsec"))hidOpen=e.target.open;else if(l.contains("skills"))skillsOpen=e.target.open;if(l.contains("invdm"))invDmOpen[e.target.dataset.k]=e.target.open},true);
+document.addEventListener("toggle",e=>{const l=e.target.classList;if(!l)return;if(e.target.dataset&&e.target.dataset.fs){if(e.target.open)FSO.add(e.target.dataset.fs);else FSO.delete(e.target.dataset.fs)}if(l.contains("cron"))cronOpen=e.target.open;else if(l.contains("diario"))logOpen=e.target.open;else if(l.contains("lbe")){const x=LOGB[+e.target.dataset.i];if(x){if(e.target.open)LOGO.add(x.at);else LOGO.delete(x.at)}}else if(l.contains("hidsec"))hidOpen=e.target.open;if(l.contains("invdm"))invDmOpen[e.target.dataset.k]=e.target.open},true);
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="lvtarget")lvTarget=t.value;if(t.dataset.rvdie)render();
   if(t.dataset.rvck){const e2=RV[t.dataset.rvck],f=t.dataset.f;if(e2){if(f==="ok")e2.ok=t.checked?[...e2.ok,t.dataset.id]:e2.ok.filter(x=>x!==t.dataset.id);else e2[f]=t.checked}render()}});
 document.addEventListener("change",e=>{const id=e.target.dataset.assign;
@@ -3609,7 +3638,7 @@ function euHelp(c){const e=S.eu,cur=euIx(e),fr=c.frenzy?c.frenzy.name:tx("Emoci�
     <h3>${tx("Niveles de la hoja","Blade stages")}</h3><table class="eut"><thead><tr><th>${tx("Nivel","Stage")}</th><th>${tx("Euforia","Euphoria")}</th><th>${tx("Daño","Damage")}</th><th>${tx("Alcance","Reach")}</th></tr></thead><tbody>
     ${EU.map((s,i)=>`<tr class="${i===cur?"now":""}"${i===cur?' aria-current="true"':""}><td><b>${tl(s.n)}</b>${i===3?tx(" · crítico 19–20"," · crit 19–20"):""}${ab(i).length?`<br><small>${tx("Desbloquea","Unlocks")}: ${ab(i).map(esc).join(", ")}</small>`:""}</td><td>${euMin[i]}${i<3?"–"+(euMin[i+1]-1):""}</td><td>${s.dice}</td><td>${s.reach?"+"+s.reach+tx(" pies"," ft"):"—"}</td></tr>`).join("")}</tbody></table>
     <p class="note">${tx("Las habilidades de la hoja nunca gastan euforia: solo piden un nivel mínimo.","The blade's abilities never spend euphoria: they only need a minimum stage.")}</p>`})}
-const wieldUi=c=>euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div>${wNote()}`:"";
+const wieldUi=c=>euHas(c)?`<div class="trayact">${["kanabo","coloso"].map(k=>`<button class="btn ${S.wield===k?"primary":""}" data-do="wield" data-w="${k}" aria-pressed="${S.wield===k}">${k==="kanabo"?"Kanabo":tl(CHARS_SRC.ryuga.weapons.coloso.name)}</button>`).join("")}</div>`:"";
 /* Alcance con la hoja: 5 + Alcance de gigante (en tu turno) + el del nivel de la hoja */
 const euReachTxt=e=>{const st=euSt(e),b=5+st.reach;return tx(`Alcance: ${b+5} pies en tu turno (5 + 5 de Alcance de gigante${st.reach?` + ${st.reach} de ${tl(st.n)}`:""}); ${b} fuera de tu turno.`,`Reach: ${b+5} feet on your turn (5 + 5 Giant's Reach${st.reach?` + ${st.reach} from ${tl(st.n)}`:""}); ${b} outside your turn.`)};
 /* Hoja colosal: 2d10 de fuego por el sobrecalentamiento (pasa por tus defensas: la resistencia al fuego lo deja en la mitad) y la hoja se apaga hasta el final de tu siguiente turno */
