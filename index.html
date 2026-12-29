@@ -126,10 +126,7 @@ button.stat:active{transform:scale(.96)}
 .fill{height:100%;background:var(--heal);transition:width .25s}
 .fill.mid{background:var(--gold)} .fill.low{background:repeating-linear-gradient(135deg,var(--bad) 0 6px,transparent 6px 9px)}
 .hpin{width:60px;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:calc(18px*var(--fs,1));text-align:center}
-.hpbtn{padding:9px 10px;border-radius:8px;font-weight:700;font-size:calc(14px*var(--fs,1))}
-.hpbtn.dmg{background:var(--bad);color:var(--bg)} .hpbtn.heal{background:var(--good);color:var(--bg)} .hpbtn.tmp{background:var(--temp);color:var(--bg)}
-/* Símbolo además del color: en las paletas rojas el daño no depende solo del tono */
-.hpbtn.dmg::before{content:"− "} .hpbtn.heal::before{content:"+ "}
+.hpbtn{min-height:44px;padding:4px 10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:calc(15px*var(--fs,1))}
 
 .turn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .econ{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-size:calc(12.5px*var(--fs,1));font-weight:700}
@@ -144,24 +141,30 @@ button.econ[data-jump]:active{transform:scale(.96)}
 #main section{scroll-margin-top:calc(var(--hdr,180px) + env(safe-area-inset-top,0px) + 8px)}
 section h2{border-radius:8px;transition:background-color .5s,box-shadow .5s}
 .hkc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}.hkc+.hkc{border-top:1px solid var(--line)}.hkc .btn{flex:none}
-.act.flash{box-shadow:0 0 0 3px var(--accent)}
+.act.flash{box-shadow:inset 0 0 0 3px var(--accent)}
 section h2.flash{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent)}
-.newturn{margin-left:auto;padding:7px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:calc(13px*var(--fs,1))}
 
-.adv{display:grid;grid-template-columns:repeat(3,1fr);background:var(--chip);border-radius:10px;padding:3px}
-.adv button{padding:8px 4px;border-radius:8px;font-size:calc(14px*var(--fs,1));font-weight:700;color:var(--muted)}
-.adv button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
+.adv{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunken);padding:4px;gap:4px}
+.adv button{min-height:44px;padding:6px 4px;font-size:calc(15px*var(--fs,1));font-weight:700;color:var(--muted)}
+.adv button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
 
-section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+section h2{font-family:var(--f-display);font-size:calc(17px*var(--fs,1));font-weight:700;color:var(--gold);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#main section h2::after{content:"";flex:1;min-width:12px;height:1px;background:var(--line);order:1}section h2 small{order:2}
 section h2 small{font-family:var(--f-body);font-size:calc(11.5px*var(--fs,1));color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:700;text-align:right}
 .list{display:flex;flex-direction:column;gap:8px}
-.act{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;width:100%;padding:12px 14px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;transition:transform .08s}
-.act:active{transform:scale(.985);border-color:var(--accent)}
-.act .n{font-weight:700;font-size:calc(17px*var(--fs,1));min-width:0}
-.act .d{grid-column:1;color:var(--muted);font-size:calc(13px*var(--fs,1));min-width:0}
-.act .big{grid-row:1 / span 2;grid-column:2;text-align:right;font-weight:700;font-size:calc(18px*var(--fs,1));color:var(--accent);line-height:1.15}
-.act .big small{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);font-weight:400}
-.act.on{border-color:var(--haki);box-shadow:inset 0 0 0 1.5px var(--haki)}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;width:100%;min-height:52px;padding:8px 12px;background:var(--surface);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);transition:transform .08s}
+.tray .act,.box2 .act{background:var(--surface-2)}.act:active{transform:scale(.985)}
+/* El recorte de las esquinas también corta el contorno del foco: va por dentro */
+.bev:focus-visible,.act:focus-visible,.card:focus-visible{outline-offset:-3px}
+.act .n{font-weight:700;font-size:calc(18px*var(--fs,1));line-height:1.2;min-width:0}
+.act .d{grid-column:1;color:var(--muted);font-size:calc(14px*var(--fs,1));line-height:1.3;min-width:0}
+.act .big{grid-row:1 / span 2;grid-column:2;text-align:right;font-weight:700;font-size:calc(18px*var(--fs,1));color:var(--gold);line-height:1.15;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.act .big small{font-size:calc(15px*var(--fs,1));color:var(--ink);font-weight:600;max-width:92px}
+.act .bx{padding:2px 8px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font-size:calc(18px*var(--fs,1));white-space:nowrap}
+/* En Combate, el subtítulo va en una línea (el texto completo está en la ficha); el motivo de una tarjeta apagada se lee entero */
+#tab-turn .act:not(.prep):not([aria-disabled="true"]) .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tab-turn .act[aria-disabled="true"] .d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#tab-turn .act .ctr{color:var(--gold);margin-right:4px}#tab-turn .act .ctr small{margin-left:0;font-size:inherit}#tab-turn .act .ctr i{display:none}#tab-turn .act .ctr small{color:inherit}
+.act.on{box-shadow:inset 0 0 0 1.5px var(--haki)}
 .tag{display:inline-block;font-size:calc(10.5px*var(--fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--chip);color:var(--muted);margin-left:6px;vertical-align:2px}
 .tag.h{background:var(--haki);color:var(--bg)}
 .act[disabled],.act[aria-disabled="true"]{opacity:.45}
@@ -272,15 +275,16 @@ button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);colo
 .eum .pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);display:inline-block}.eum .pips i.on{background:var(--gold)}
 /* Fotos de armas: miniatura con Ver arma y visor a pantalla completa (fondo oscuro aparte de las paletas, como un visor de fotos) */
 /* ===== Barra de pestañas (abajo, como una app): 56 px más la zona segura del iPhone; nunca tapa contenido, casillas con teclado, avisos ni la bandeja ===== */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 10px var(--shadow)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);min-height:calc(68px + env(safe-area-inset-bottom,0px));padding:0 2px env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--gold);--tf:11px;--tc:3vw}:root[data-pal="tomo"] .tabbar{--tf:14px;--tc:4vw}
 .tabbar[hidden]{display:none}
-.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:44px;border:0;background:none;color:var(--muted);font:700 calc(11px*var(--fs,1)) var(--f-body,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:44px;min-width:0;padding:9px 0 5px;border:0;background:none;color:var(--muted);font:600 min(calc(var(--tf)*var(--fs,1)),var(--tc)) / 1.05 var(--f-body,system-ui);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tabbar button svg{width:24px;height:24px}
-.tabbar button[aria-selected="true"]{color:var(--accent)}
-.tabbar button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabbar button[aria-selected="true"]{color:var(--dmg-ink);font-weight:700}
+.tabbar button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--dmg)}
+.tabbar .cbd{position:absolute;top:5px;left:calc(50% + 11px);padding:1px 4px;background:var(--gold);color:var(--bg);font-size:11px;font-style:normal;font-weight:700;line-height:1.1;white-space:nowrap}.tabbar .used .cbd{display:none}
 .tabbar .dot{position:absolute;top:6px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--surface)}
-body.tabs #main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
-body.tabs #offc{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
+body.tabs #main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body.tabs #offc{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 body.kb .tabbar{display:none}
 /* ===== Inicio con modos: botones grandes (≥ 64 px) y barra de arriba de cada modo (‹ Inicio · nombre · lupa) ===== */
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
@@ -290,6 +294,19 @@ body.kb .tabbar{display:none}
 .mode.wide{grid-column:1 / -1}.mode .dot,.ibtn .dot{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--dmg)}.mode .star{color:var(--gold);font-size:calc(15px*var(--fs,1))}.mode.sq .star{position:absolute;top:14px;right:30px}
 #mb-turn b{font-family:var(--f-display);font-size:calc(21px*var(--fs,1))}#mb-turn small{font-size:calc(15px*var(--fs,1))}#mb-turn.glass-dmg svg,#mb-turn.glass-dmg small{color:inherit}#mb-turn.off b{color:var(--muted)}#mb-turn.off svg{color:var(--muted)}.mode .go{font-size:calc(26px*var(--fs,1));font-style:normal;line-height:1}#mb-turn .dot{right:40px}
 #tab-home:not([hidden]){display:flex;flex-direction:column;gap:16px}#tab-home .skel{margin:0}
+/* Cajas y botones de siempre con las esquinas biseladas */
+.btn,.box2,.mvc,.aops,.eu,.jit,.apt,.inic,.death,.conc,.awc,.repi,.lvrv{border-radius:0;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.box2,.mvc,.aops,.eu,.jit,.apt{border:0}.inic,.death,.lvrv{border:0;box-shadow:inset 0 0 0 2px var(--gold)}.death{box-shadow:inset 0 0 0 2px var(--dmg)}.btn{min-height:44px}.btn.danger{box-shadow:inset 0 0 0 1.5px var(--bad)}.btn:focus-visible,.jit:focus-visible,.apt:focus-visible{outline-offset:-3px}
+/* Combate: parte fija (de borde a borde, con la línea dorada) */
+#hero.cbt{align-self:stretch;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));max-width:none;border-bottom-color:var(--gold);background:color-mix(in srgb,var(--surface) 40%,var(--bg));gap:8px;padding-block:10px 4px}
+.cbt .idr{gap:10px}.cbt .idt h1{font-size:calc(22px*var(--fs,1))}.cbt .pfr{border-width:1.5px}.cbt .bk{font-size:calc(26px*var(--fs,1));line-height:1;margin-top:-4px}
+.strow{display:flex;align-items:center;gap:10px}.statl small{font-size:calc(11px*var(--fs,1))}.hpc{flex:1;min-width:0;background:var(--sunken);padding:7px 12px 9px;display:flex;flex-direction:column;gap:4px}.hpc .hptxt{flex-direction:column;gap:0}
+.tban{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface);color:var(--muted);font-size:calc(15px*var(--fs,1));font-weight:600}.tban.glass-turn{background:linear-gradient(90deg,var(--turn-tint),var(--turn-tint-2) 50%,var(--turn-tint));color:var(--turn-ink)}.tbt{flex:1;text-align:center;line-height:1.2}.tbt b{font-family:var(--f-display);font-size:calc(17px*var(--fs,1));margin-right:4px;white-space:nowrap}.tban i{font-style:normal}.tban .pclk{font-weight:700}.tban .pclk.over{color:var(--dmg-ink)}
+.tordx{margin-top:6px;padding:8px 12px;background:var(--sunken);max-height:38vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}.newturn{align-self:flex-end;min-height:44px}
+.ordl>div{display:flex;align-items:center;gap:10px;min-height:36px;padding:2px 6px}.ordl .now{box-shadow:inset 3px 0 0 var(--gold);background:var(--surface)}.ordl .mine b{color:var(--gold)}.ordl .ko{opacity:.45}.ordl small{margin-left:auto;color:var(--muted);text-align:right}
+.petr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:10px}.petn>span{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.petn .hpn,.petn .hpn b{font-size:calc(15px*var(--fs,1))}.petr .hpctl.big{gap:6px}.petr .hpctl.big .hpbtn{font-size:calc(14px*var(--fs,1));letter-spacing:.02em}
+.crow.st{max-height:132px;overflow-y:auto;scrollbar-width:thin}.crow.st .note{font-size:calc(15px*var(--fs,1))}.chip b{color:var(--gold)}.chip.off{opacity:.45}.chip.add{background:var(--surface);color:var(--muted)}.chb{max-width:100%}.chb .chip{text-align:left;line-height:1.15}
+#tab-turn:not([hidden]){display:flex;flex-direction:column;gap:14px;padding-top:4px}.ctools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ctools .adv{flex:1 1 220px}.ctools .linkbtn{min-height:44px}
 /* Identidad (Inicio y Combate): marco del retrato, nombre y línea de clase; botones de 44 px */
 .idr{display:flex;align-items:center;gap:12px}.idt{flex:1;min-width:0;display:flex;flex-direction:column}.idt h1{font-size:calc(26px*var(--fs,1));line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.idt small{color:var(--muted);font-size:calc(15px*var(--fs,1));font-weight:500;line-height:1.25}
 .pfr{flex:none;display:flex;padding:0;border:2px solid var(--gold);background:var(--surface-2)}.pfr .av{border-radius:0;background:var(--surface-2);color:var(--gold);font-family:var(--f-display);font-size:calc(28px*var(--fs,1))}
@@ -299,14 +316,13 @@ body.kb .tabbar{display:none}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.chb{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0}.chip.cond,.chip.fb{background:var(--dmg-tint-2);color:var(--dmg-ink);font-weight:700;letter-spacing:.03em;text-transform:uppercase}.chip.fb.stable{background:var(--turn-tint-2);color:var(--turn-ink)}.nost{min-height:30px;padding:0;text-align:left;font-size:calc(14px*var(--fs,1))}
 .mtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.mtop h1{margin:0;font-size:calc(20px*var(--fs,1));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtop .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.mtop .btn svg{width:22px;height:22px}
-.tabbar button small{font-size:calc(10px*var(--fs,1));opacity:.8}
 .bktext{font-size:calc(16px*var(--fs,1));line-height:1.55;white-space:normal;margin:8px 0 12px;overflow-wrap:anywhere}mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
 /* ===== Parte 4: una sola hoja de abajo, aviso de deshacer abajo, animaciones cortas, historias, avisos, vacíos y esqueletos ===== */
 .tray{border-radius:16px 16px 0 0;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
 .undo{border-radius:12px;padding:8px 8px 8px 16px;min-height:48px}
-body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .undo.in{animation:snack .25s ease-out}@keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .track.fdmg{animation:fdmg .3s ease-out}.track.fheal{animation:fheal .3s ease-out}
 @keyframes fdmg{0%{box-shadow:0 0 0 3px var(--bad)}100%{box-shadow:0 0 0 0 transparent}}@keyframes fheal{0%{box-shadow:0 0 0 3px var(--good)}100%{box-shadow:0 0 0 0 transparent}}
@@ -317,7 +333,7 @@ body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .skel{display:flex;flex-direction:column;gap:8px;margin:8px 0}.skel i{display:block;border-radius:12px;background:linear-gradient(90deg,var(--chip),var(--line),var(--chip));background-size:200% 100%;animation:skel 1.2s ease-in-out infinite}@keyframes skel{to{background-position:-200% 0}}
 .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;text-align:center;color:var(--muted)}.empty svg{color:var(--accent);opacity:.8}.empty p{margin:0;font-size:calc(15px*var(--fs,1))}
 .bell{position:relative}.bell .dot{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--bad);color:var(--bg);font:700 calc(11px*var(--fs,1)) var(--f-body,system-ui);font-style:normal;display:flex;align-items:center;justify-content:center}
-.act.nt.new{border-color:var(--accent)}.act.nt .n{display:flex;gap:8px;align-items:center}
+.act.nt.new{box-shadow:inset 3px 0 0 var(--gold)}.act.nt .n{display:flex;gap:8px;align-items:center}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:8px 6px 4px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
 .story-b{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0}
 .story-b .ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface);color:var(--accent);box-shadow:0 0 0 2px var(--line)}
@@ -341,7 +357,7 @@ body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .hdr.sm .portrait{grid-row:auto}.hdrt{min-width:0;grid-column:2 / 4}.hdrt h1{font-size:calc(21px*var(--fs,1));margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hdrt small{color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs,1))}
 .tstat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.tstat .stat{min-width:56px;min-height:48px;justify-content:center}.tstat .tsub{flex:1 1 160px;font-size:calc(13px*var(--fs,1));color:var(--muted)}
 .cchips,.rrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.econ.cond{border-color:var(--bad)}
-.hpctl.big{margin-left:0;width:100%}.hpctl.big .hpbtn{flex:1;min-height:52px;font-size:calc(16px*var(--fs,1))}
+.hpctl.big{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.hpctl.big .hpbtn{padding:4px 2px;font-size:calc(17px*var(--fs,1))}
 .inic{margin:10px 0;padding:12px;border-radius:14px;border:2px solid var(--accent);background:var(--surface)}.inic h2{margin:0 0 4px;font-size:calc(18px*var(--fs,1))}.inir{display:flex;gap:8px;margin:8px 0}.inir input{flex:1;min-height:44px;min-width:0}.inic .btn{min-height:44px}
 .cmods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cm{font-size:calc(13px*var(--fs,1));font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.cm.adv{color:var(--good)}.cm.dis{color:var(--bad)}.csum{font-size:calc(16px*var(--fs,1));margin:4px 0 8px}li.on{font-weight:700}
 .recapc{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
@@ -493,7 +509,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 19:58";
+const APP_VERSION="2026-12-29 20:05";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1439,15 +1455,16 @@ const ICO_={turn:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',sheet:'
 const svgI=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_[k]}</svg>`;
 const MLIST=()=>[["turn",{es:"Combate",en:"Combat"}],["sheet",{es:"Ficha",en:"Sheet"}],["bag",{es:"Mochila",en:"Bag"}],["log",{es:"Bitácora",en:"Crew log"}],...(booksOn()?[["books",{es:"Libros",en:"Books"}]]:[]),["profile",{es:"Perfil",en:"Profile"}]];
 const booksOn=()=>typeof BOOKS!=="undefined"&&(!!BOOKS||typeof BK!=="undefined"&&!!BK.idx);
-const CTL={accion:{es:"Acción",en:"Action"},adicional:{es:"Adicional",en:"Bonus"},reaccion:{es:"Reacción",en:"Reaction"},gratis:{es:"Gratis",en:"Free"},apt:{es:"Aptitudes",en:"Aptitudes"}};
+const CTL={accion:{es:"Acción",en:"Action"},adicional:{es:"Acción<br>adicional",en:"Bonus<br>action"},reaccion:{es:"Reacciones",en:"Reactions"},gratis:{es:"Interacciones",en:"Interactions"},apt:{es:"Aptitudes",en:"Aptitudes"}};
 /* Con el teclado abierto (una casilla con foco) la barra se esconde */
 addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select"))document.body.classList.add("kb")});
 addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches("input,textarea,select")))document.body.classList.remove("kb")},0));
-/* Barra de abajo: solo en Combate (sus 5 pestañas). Una pestaña se apaga si ya gastaste esa parte del turno; Reacción muestra las especiales n/2 */
+/* Barra de abajo: solo en Combate (sus 5 pestañas). Una pestaña se atenúa con ✓ si ya gastaste esa parte del turno (se puede abrir igual); contadores: golpes que quedan y la reacción */
 function tabBar(){let n=$("tabs");if(!n){n=document.createElement("nav");n.id="tabs";n.className="tabbar";n.setAttribute("role","tablist");document.body.append(n)}
   const on=view==="char"&&!!S&&TAB==="turn"&&!SRCH;document.body.classList.toggle("tabs",on);n.hidden=!on;if(!on)return;n.setAttribute("aria-label",tx("Combate","Combat"));const t=S.turn;
-  const sp={accion:t.a<=0&&t.atk<=0,adicional:t.b<=0,reaccion:t.r<=0};
-  n.innerHTML=CTS.map(k=>`<button role="tab" id="ct-${k}" aria-controls="sec-${k==="apt"?"apt":k==="gratis"?"gratis":k}" aria-selected="${CT===k}" data-ct="${k}" class="${sp[k]?"used":""}">${svgI(k)}<span>${tl(CTL[k])}</span>${sp[k]?`<i class="okb" role="img" aria-label="${tx("usada","used")}">✓</i>`:""}${k==="reaccion"?`<small>${tx("Esp.","Sp.")} ${t.sr}/2</small>`:""}</button>`).join("")}
+  const sp={accion:t.a<=0&&t.atk<=0,adicional:t.b<=0,reaccion:t.r<=0},ap=apa(C());
+  const bd={accion:!sp.accion&&(ap>1||t.a>1)?`${t.atk}/${ap}${t.a>1?" ×"+t.a:""}`:"",reaccion:`${Math.max(0,t.r)}/1`}; // golpes que quedan y la reacción
+  n.innerHTML=CTS.map(k=>`<button role="tab" id="ct-${k}" aria-controls="sec-${k==="apt"?"apt":k==="gratis"?"gratis":k}" aria-selected="${CT===k}" data-ct="${k}" class="${sp[k]?"used":""}">${svgI(k)}<span>${tl(CTL[k])}</span>${sp[k]?`<i class="okb" role="img" aria-label="${tx("usada","used")}">✓</i>`:""}${bd[k]?`<i class="cbd">${bd[k]}</i>`:""}</button>`).join("")}
 function ctGo(k,keep){if(!CTS.includes(k))return;CT=k;store.set("mc:ct",k);if(TAB==="turn"&&!keep){render();scrollTo(0,0)}}
 /* keepTray: el panel abierto se queda encima (un aviso del DM); si no, el de este modo se guarda y vuelve al regresar */
 function tabGo(t,keepTray){if(t==="search"){srchOpen();return}if(t!=="home"&&!MLIST().some(x=>x[0]===t))return;if(SRCH){SRCH=false}
@@ -1483,31 +1500,40 @@ function nowGroup(c,cost,id,title,nt){const L=nowL(c,cost);
     if(sp)sp=`<div id="sec-especial" class="nowsp"><h3>${tx("Reacciones especiales","Special Reactions")} <small>${tx(`2 por ronda · ${c.prof} usos c/u por descanso corto`,`2 per round · ${c.prof} uses each per short rest`)}</small></h3><div class="list">${sp}</div></div>`}
   const cards=ok.map(([a,i])=>actBtn(a,i)).join("")+(TALL?off.map(([a,i])=>`<div class="nowoff">${actBtn(a,i)}<small class="why">${nowWhy(c,a)}</small></div>`).join(""):"");
   if(!cards&&!sp&&!(TALL&&L.length))return off.length?`<section ${id?`id="${id}"`:""}><h2>${title}</h2><p class="note">${tx(`Nada disponible ahora (${off.length} con Ver todo)`,`Nothing available right now (${off.length} with See all)`)}</p></section>`:"";
-  return`<section ${id?`id="${id}"`:""}><h2>${title}${cost==="accion"?` <small>${tx("Crítico con","Critical on")} ${c.critMin}–20</small>`:""}</h2>${cards?`<div class="list">${cards}</div>`:""}${sp}</section>`}
-function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"&&c.companion;
-  let h=iniCard(c)+(CBLOAD?skel(1,40):cbBar())+(CB&&CB.topHit?thHtml(CB.topHit,{attr:'data-do="thshow"'}):"")+mvCtl(c)+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
-      <button class="stat" data-do="init"><b>${sgn(ini(c))}</b><small>${tx("Inic.","Init.")}</small></button>
-      <button class="stat${S.conds.length||S.exh?" condon":""}" data-do="conds" aria-label="${tx(`Estados: ${S.conds.length+(S.exh?1:0)} activos`,`Conditions: ${S.conds.length+(S.exh?1:0)} active`)}"><b>${S.conds.length+(S.exh?1:0)}</b><small>${tx("Estados","Cond.")}</small></button>
-      <span class="tsub">${c.sub} · ${c.speed}</span></div>
-    ${S.conds.length||S.exh?`<div class="cchips">${S.conds.map(x=>`<button class="econ cond" data-x="cond:${x}">${condT(x)}</button>`).join("")}${S.exh?`<button class="econ cond" data-x="exh">${tx("Agotamiento","Exhaustion")} ${S.exh}</button>`:""}</div>`:""}
-   <div class="hp"><div class="hpbar"><div class="hptxt"><span data-x="hp"><b>${S.hp}</b>${S.temp?` <span class="t">+${S.temp}</span>`:""} / ${mhp(c)} ${tx("PV","HP")}</span></div>
-     <div class="track"><div class="fill ${pct<25?"low":pct<50?"mid":""}" style="width:${Math.max(0,S.hp)/(mhp(c)+S.temp)*100}%"></div>${S.temp?`<div class="fill tp" style="width:${S.temp/(mhp(c)+S.temp)*100}%"></div>`:""}</div></div>
-     ${hpBtns("me",c.name,true)}</div>
-   <div class="turn">
-     ${chip("accion",t.a<=0,tx("Acción","Action")+(t.a>0&&apa(c)>1?` · ${t.atk} ${t.atk===1?tx("golpe","attack"):tx("golpes","attacks")}`:"")+(t.a>1?` ×${t.a}`:""))}
-     ${chip("adicional",t.b<=0,tx("Acción adicional","Bonus Action"))}
-     ${chip("reaccion",t.r<=0,tx("Reacción","Reaction"))}<span class="brk" aria-hidden="true"></span>${cbBadge()}
-     ${chip("especial",t.sr<=0,`${tx("Especial","Special")} ${t.sr}/2`)}
-     ${fxChips(c)}
-     ${S.fore.map((f,i)=>`<button class="econ${f.u?" spent":""}" data-fore="${i}" ${f.u?"disabled":""} aria-label="${tx("Presagio","Foretelling roll")} ${f.v||tx("sin anotar","not entered")}"><i></i>${tx("Presagio","Foretelling")} ${f.v||"?"}${foreArm===i?tx(" · próxima tirada"," · next roll"):""}</button>`).join("")}
-     <button class="newturn" data-do="turn">${tx("Nuevo turno","New Turn")}</button></div>
-   ${S.form?`<div class="conc"><span><b>${formOf(c).name}</b> · ${formOf(c).bar}${S.formOpts.length?" · "+S.formOpts.map(o=>formOf(c).opts.find(x=>x.id===o).n).join(" · "):""}${formOf(c).hp?` · ${tx("PV humanos guardados","Saved human HP")}: ${S.humanHp}`:""}</span><button class="btn" data-act="${c.actions.findIndex(x=>x.kind==="form"&&x.form===S.form)}">${tx("Terminar","End")}</button></div>`:""}
-   ${S.turn.still?`<div class="conc"><span>${tx("<b>No me he movido</b> · Puntería firme disponible · Impacto calculado en el primer disparo con la resortera","<b>I Haven't Moved</b> · Steady Aim available · Calculated Shot on the first slingshot shot")}</span></div>`:""}
-   ${S.float||S.advNext?`<div class="conc"><span><b>${(c.actions.find(a=>a.kind==="float")||{}).name||""}</b>${S.float?" · "+(S.float>1?tx("flotas hasta el final de tu siguiente turno","you hover until the end of your next turn"):tx("flotas hasta el final de este turno","you hover until the end of this turn")):""}${S.advNext?" · "+tx("ventaja en tu siguiente ataque","advantage on your next attack"):""}</span></div>`:""}
-   ${S.frenzy?`<div class="conc"><span><b>${c.frenzy.label}</b> · ${c.frenzy.bar}${S.muscle?` · ${S.muscle==="def"?c.frenzy.defTxt:c.frenzy.atkTxt}`:""} · ${S.turn.hurt?tx("recibiste daño","you took damage"):S.turn.attacked?tx("atacaste","you attacked"):tx("sin atacar ni recibir daño termina al final del turno","ends at the end of your turn if you neither attack nor take damage")}</span><button class="btn" data-act="${c.actions.findIndex(x=>x.kind==="frenzy")}">${tx("Terminar","End")}</button></div>`:""}
-   ${S.trans?`<div class="conc"><span><b>${c.transform.name}</b> · ${c.transform.bar}</span><button class="btn" data-act="${c.actions.findIndex(x=>x.kind==="transform")}">${tx("Terminar","End")}</button></div>`:""}
-   ${S.turn.rampage?`<div class="conc"><span>${tx("<b>Ataque temerario</b> · ventaja en tus ataques cuerpo a cuerpo este turno; los ataques contra ti tienen ventaja hasta tu siguiente turno","<b>Rampage</b> · advantage on your melee attacks this turn; attacks against you have advantage until your next turn")}</span></div>`:""}
-   ${S.conc.id?`<div class="conc"><span>${tx("Concentrado en","Concentrating on")} <b>${concOf(c,S.conc.id).n}</b></span>${concOf(c,S.conc.id).rep?`<button class="btn" data-do="rep">${concOf(c,S.conc.id).rep.l}</button>`:""}<button class="btn" data-do="endconc">${tx("Terminar","End")}</button></div>`:""}`;
+  return`<section ${id?`id="${id}"`:""}><h2>${title}${cost==="accion"?` <small>${tx("Crítico con","Critical on")} ${c.critMin<20?c.critMin+"–":""}20</small>`:cost==="reaccion"?` <small>${tx("Especiales","Specials")} ${S.turn.sr}/2</small>`:""}</h2>${cards?`<div class="list">${cards}</div>`:""}${sp}</section>`}
+/* ===== Combate (maqueta Combate.dc.html): parte fija (combatTop, en el encabezado: igual en todas las pestañas) y panel que cambia con la barra de abajo (turnTab) ===== */
+let ORDO=false; // orden de iniciativa desplegado
+/* Orden de iniciativa completo, desde el turno actual */
+function ordList(){const O=CB&&CB.order;if(!O||!O.length)return"";const i=O.findIndex(o=>o.cur),R=i>0?[...O.slice(i),...O.slice(0,i)]:O;
+  return`<div class="ordl" role="list" aria-label="${tx("Orden de iniciativa","Initiative order")}">${R.map(o=>`<div role="listitem" class="${o.cur?"now":""}${o.kind==="pc"&&o.char===cur?" mine":""}${o.band==="ko"?" ko":""}">${ordPic(o)}<b>${ordName(o)}</b><small>${[o.cur?tx("ahora","now"):"",o.band==="ko"?tx("derrotado","defeated"):"",...(o.conds||[]).map(condT)].filter(Boolean).join(" · ")}</small></div>`).join("")}</div>`}
+const ordPic=o=>o.char&&CHARS[o.char]&&o.kind==="pc"?pic(o.char,"mini",28):`<span class="av" style="width:28px;height:28px">${esc((ordName(o)||"?")[0])}</span>`;
+/* Franja del turno: al tocarla muestra el orden completo, el récord de daño y Nuevo turno */
+function turnBan(){const me=CB&&cbMine(CB.cur),pet=me&&CB.cur.kind==="pet";
+  return`<div class="tbw"><button class="tban bev${me?" glass-turn":""}" data-do="ordo" aria-expanded="${ORDO}"><span class="tbt" role="status">${!CB?tx("Sin combate","No combat"):me?`<b>${pet?tx(`Turno de ${esc(CB.cur.name)}`,`${esc(CB.cur.name)}'s turn`):tx("¡Es tu turno!","It's your turn!")}</b> <span>${[tx(`Ronda ${CB.round}`,`Round ${CB.round}`),cbNext()].filter(Boolean).join(" · ")}</span>`:cbState()}</span>${CB&&CB.turnAt?`<span class="pclk" id="pclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(CB.turnAt)}</span>`:""}<i aria-hidden="true">${ORDO?"▴":"▾"}</i></button>
+   ${ORDO?`<div class="tordx bev">${CBLOAD?skel(1,40):ordList()}${CB&&CB.topHit?thHtml(CB.topHit,{attr:'data-do="thshow"'}):""}<button class="linkbtn newturn" data-do="turn">${tx("Nuevo turno","New Turn")}</button></div>`:""}</div>`}
+/* Una pista corta de lo que hacen tus estados */
+function condHint(){if(!S.conds.length&&!S.exh)return"";const n=noActBy(),m=atkMods(),a=m.adv.length,d=m.dis.length;
+  const h=n?tx("No puedes actuar","You can't act"):d&&!a?tx("Atacas con desventaja","You attack with disadvantage"):a&&!d?tx("Atacas con ventaja","You attack with advantage"):cfN(f=>f.speed0).length?tx("Tu velocidad es 0","Your speed is 0"):cfN(f=>f.chkDis).length?tx("Pruebas con desventaja","Checks with disadvantage"):"";
+  return h?`<span class="note">${h}</span>`:""}
+/* Una sola fila: estados, efectos con su duración y recursos con contador */
+function stateRow(c){const ch=(attr,t,cls="")=>`<button class="chb" ${attr}><span class="chip bev ${cls}">${t}</span></button>`,cg=c.resources.find(r=>r.id==="cargas"),fu=c.frenzy&&c.frenzy.fury&&c.resources.find(r=>r.id===c.frenzy.fury);
+  return`<div class="crow st" role="group" aria-label="${tx("Estados, efectos y recursos","Conditions, effects and resources")}">${condChips()}${condHint()}${S.sea&&c.fruit?ch('data-x="sea"',tx("Kairoseki","Seastone"),"cond"):""}${fallChips()}${fxChips(c)}
+   ${S.turn.still?ch('data-ct="gratis"',tx("No me he movido","I haven't moved")):""}${S.advNext?ch('data-ct="accion"',tx("Ventaja en tu siguiente ataque","Advantage on your next attack")):""}
+   ${S.fore.map((f,i)=>`<button class="chb" data-fore="${i}" ${f.u?"disabled":""} aria-label="${tx("Presagio","Foretelling roll")} ${f.v||tx("sin anotar","not entered")}"><span class="chip bev${f.u?" off":""}">${tx("Presagio","Foretelling")} ${f.v||"?"}${foreArm===i?tx(" · próxima tirada"," · next roll"):""}</span></button>`).join("")}
+   ${cg?ch('data-x="charges"',`${tx("Cargas","Charges")} <b>${S.res.cargas}/${cg.max}</b>`):""}${fu?ch('data-x="fury"',`${tx("Furia","Fury")} <b>${S.res[fu.id]}/${fu.max}</b>`):""}${euHas(c)?ch('data-do="euhelp"',`${tx("Euforia","Euphoria")} <b>${S.eu}/6</b>`):""}${ch('data-x="special"',`${tx("Especiales","Specials")} <b>${S.turn.sr}/2</b>`)}
+   ${ch('data-do="conds"',tx("+ Estado","+ Condition"),"add")}</div>`}
+/* Mascota en una fila: PV y sus propios botones (su sección completa sale en su turno y en la Ficha) */
+function petRow(c){const cp=c.companion,k=S.comp;if(!cp)return"";
+  return`<div class="petr"><div class="petn"><span><b>${cp.name}</b> <span class="hpn"><b>${k.hp}</b>/${cp.hp}${k.temp?` <span class="t">+${k.temp}</span>`:""}</span></span><div class="track"><div class="fill${k.hp/cp.hp<.25?" low":k.hp/cp.hp<.5?" mid":""}" style="width:${Math.max(0,k.hp)/(cp.hp+k.temp)*100}%"></div>${k.temp?`<div class="fill tp" style="width:${k.temp/(cp.hp+k.temp)*100}%"></div>`:""}</div></div>${hpBtns("comp",cp.name,true)}</div>`}
+function combatTop(c){return`<div class="idr"><button class="ibtn bev" data-do="home" aria-label="${tx("Volver a Inicio","Back to Home")}"><span class="bk" aria-hidden="true">‹</span></button><button class="pfr" data-do="poster" aria-label="${tx(`Ver el cartel de ${c.name}`,`See ${c.name}'s poster`)}">${pic(cur,"retrato",42)}</button>
+    <div class="idt"><h1 title="${c.name}">${c.name}</h1><small>${whoSub(c,true)}</small></div><button class="ibtn bev" data-do="srch" aria-label="${tx("Buscar","Search")}">${svgI("search",22)}</button></div>
+   <div class="strow">${shieldB(c)}<button class="statl" data-do="init" aria-label="${INIT_()} ${sgn(ini(c))}"><span class="hex">${sgn(ini(c))}</span><small aria-hidden="true">${tx("Iniciativa","Initiative")}</small></button><div class="hpc bev">${hpNum(c)}</div></div>
+   ${turnBan()}${hpBtns("me",c.name,true)}${petRow(c)}${stateRow(c)}`}
+const CTT=()=>({accion:tx("Acción","Action"),adicional:tx("Acción adicional","Bonus Action"),reaccion:tx("Reacciones","Reactions"),gratis:tx("Interacciones","Interactions"),apt:tx("Aptitudes","Aptitudes")});
+/* Tarjetas: el ataque (+8) o la CD (DES 15) en su recuadro y el daño a la derecha. Se aplica al HTML ya armado: todas las tarjetas usan .big */
+const boxes=h=>h.replace(/<span class="big">(CD|DC) (\d+)<small>(?:salv\. )?([A-Z]{3}(?: (?:o|or) [A-Z]{3})?)(?: save)?(?: · ([^<]*))?<\/small>/g,(m,d,n,s,x)=>`<span class="big"><span class="bx">${s} ${n}</span>${x?`<small>${x}</small>`:""}`).replace(/<span class="big">([+−]\d+)(?=<small>(?:\d|<|$))/g,'<span class="big"><span class="bx">$1</span>');
+console.assert(boxes('<span class="big">CD 15<small>salv. DES · 2d8+5</small></span>')==='<span class="big"><span class="bx">DES 15</span><small>2d8+5</small></span>'&&boxes('<span class="big">+8<small>1d8+5 cortante</small></span>').includes('<span class="bx">+8</span>')&&!boxes('<span class="big">+7<small>PV temporales</small></span>').includes("bx"),"recuadros de las tarjetas");
+function turnTab(c){const pt=CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"&&c.companion;let h=iniCard(c);
   if(S.hp<=0){
     if(S.ds.ko>=3&&!S.dead){h+=`<div class="death"><b>${tx("Tres fallos","Three failures")}</b><p class="note">${tx("No abandonaré mis sueños: tira un d20; con 12 o más te levantas con 1 PV.","I Won't Abandon My Dreams: roll a d20; on 12 or higher you get back up with 1 HP.")}</p>
       <button class="btn primary" data-do="dreams">${tx('Tirar "No abandonaré mis sueños"','Roll "I Won\'t Abandon My Dreams"')}</button></div>`}
@@ -1517,28 +1543,23 @@ function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine
     <span class="ko">${tx("Fallos","Failures")} ${[0,1,2].map(i=>`<i class="ds ${i<S.ds.ko?"on":""}"></i>`).join("")}</span></div>
     <button class="btn primary" data-do="death">${tx("Tirar salvación de muerte","Roll death saving throw")}</button></div>`}
   }
-
-  const rr=[];const cg=c.resources.find(r=>r.id==="cargas"),fu=c.frenzy&&c.frenzy.fury&&c.resources.find(r=>r.id===c.frenzy.fury);
-  if(cg)rr.push(`<button class="econ" data-x="charges"><b>${S.res.cargas}/${cg.max}</b> ${tx("Cargas","Charges")}</button>`);
-  if(fu)rr.push(`<button class="econ" data-x="fury"><b>${S.res[fu.id]}/${fu.max}</b> ${tx("Furia","Fury")}</button>`);
-  if(euHas(c))rr.push(`<button class="econ" data-do="euhelp"><b>${S.eu}/6</b> ${tx("Euforia","Euphoria")}</button>`);
-  rr.push(`<button class="econ" data-x="special"><b>${S.turn.sr}/2</b> ${tx("Especiales","Specials")}</button>`);
-  h+=`<div class="rrow" role="group" aria-label="${tx("Recursos","Resources")}">${rr.join("")}</div>`+euPanel(c);
-  /* Pestaña de abajo (CT). Según de quién es el turno (combat/live): en el de otro, Acción y Acción adicional solo con Ver todo ("No es tu turno") */
-  const ph=!CB?"":cbMine(CB.cur)?"mine":"other",k=CT,tools=()=>`<div class="adv" role="group" aria-label="${tx("Modo de tirada","Roll mode")}">${["normal","ventaja","desventaja"].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${{normal:"Normal",ventaja:tx("Ventaja","Advantage"),desventaja:tx("Desventaja","Disadvantage")}[m]}</button>`).join("")}</div>
-    <div class="nowh"><button class="btn tgl" data-do="tall" aria-pressed="${TALL}">${tx("Ver todo","See all")}</button></div>`;
+  if(S.conc.id){const o=concOf(c,S.conc.id);h+=`<div class="conc"><span>${tx("Concentrado en","Concentrating on")} <b>${o.n}</b></span>${o.rep?`<button class="btn" data-do="rep">${o.rep.l}</button>`:""}<button class="btn" data-do="endconc">${tx("Terminar","End")}</button></div>`}
+  /* Según de quién es el turno (combat/live): en el de otro, Acción y Acción adicional solo con Ver todo ("No es tu turno") */
+  const ph=!CB?"":cbMine(CB.cur)?"mine":"other",k=CT,tools=`<div class="ctools"><div class="adv" role="group" aria-label="${tx("Modo de tirada","Roll mode")}">${["normal","ventaja","desventaja"].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${{normal:"Normal",ventaja:tx("Ventaja","Advantage"),desventaja:tx("Desventaja","Disadvantage")}[m]}</button>`).join("")}</div>
+    <button class="linkbtn" data-do="tall" aria-pressed="${TALL}">${TALL?tx("Ver menos","See less"):tx("Ver todo","See all")}</button></div>`;
   const empty=(id,t)=>`<section id="${id}"><h2>${t}</h2><p class="note">${ph==="other"&&(k==="accion"||k==="adicional")?tx("No es tu turno. Ver todo muestra estas acciones apagadas.","It's not your turn. See all shows these actions dimmed."):tx("Nada para esta parte del turno.","Nothing for this part of the turn.")}</p></section>`;
   if(k==="apt")return h+aptTab(c);
   if(k==="accion"){if(pt)h+=compSec(c).replace('id="sec-mascota"','class="pett"');
-    h+=ccardW(c);
     if(c.caster){h+=`<div class="adv two" role="group" aria-label="${tx("Vista","View")}">${[["combat",tx("Combate","Combat")],["prep",tx("Preparar conjuros","Prepare Spells")]].map(([v,n])=>`<button data-book="${v}" aria-pressed="${(book?"prep":"combat")===v}">${n}</button>`).join("")}</div>`;if(book)return h+prepView(c)}}
+  const ti=CTT()[k],g=nowGroup(c,k,"sec-"+k,ti,ph==="other"&&(k==="accion"||k==="adicional"));
+  h+=g||empty("sec-"+k,ti);
+  if(k==="gratis"&&S.conds.includes("Derribado"))h+=`<div class="list"><button class="act" data-x="cond:Derribado"><span class="n">${tx("Levantarme","Stand up")}</span><span class="d">${tx("Quita Derribado · gasta la mitad de tu movimiento","Removes Prone · costs half your movement")}</span></button></div>`;
   if(k==="reaccion")h+=rxStrip();
-  h+=tools();
-  const g=nowGroup(c,k,"sec-"+k,COST[k],ph==="other"&&(k==="accion"||k==="adicional"));
-  h+=g||empty("sec-"+k,COST[k]);
-  h+=objSec(c,k);
+  if(k==="accion")h+=ccardW(c);
+  h+=objSec(c,k)+tools;
+  if(k==="accion"||k==="gratis")h+=mvCtl(c);
   if(k==="accion"&&c.caster)h+=spellSec(c);
-  return h}
+  return h+euPanel(c)}
 /* Aptitudes: habilidades, salvaciones, pruebas de característica, iniciativa y salvaciones de muerte, con filtro y los 4 más usados en este teléfono (mc:aptuse) */
 let APTU=store.get("mc:aptuse")||{};
 const aptUse=k=>{APTU[k]=(APTU[k]||0)+1;store.set("mc:aptuse",APTU)};
@@ -1664,7 +1685,7 @@ const mtop=(k,back)=>`<div class="mtop"><button class="btn" data-do="${back}" ar
 /* Recorrido de la primera vez (una vez por teléfono; Perfil lo repite) */
 const TOUR=[["home",{es:"Inicio",en:"Home"},{es:"Esta es tu pantalla de inicio: tus PV, tu CA y tus estados, y un botón grande por cada modo.",en:"This is your home screen: your HP, AC and conditions, and a big button for each mode."}],
   ["turn",{es:"Modos",en:"Modes"},{es:"Combate, Ficha, Mochila, Bitácora y Perfil. Un punto rojo te avisa que hay algo nuevo.",en:"Combat, Sheet, Bag, Crew log and Profile. A red dot tells you there's something new."}],
-  ["accion",{es:"Combate",en:"Combat"},{es:"Abajo tienes Acción, Adicional, Reacción, Gratis y Aptitudes. En Aptitudes están tus habilidades, salvaciones e iniciativa.",en:"At the bottom you have Action, Bonus, Reaction, Free and Aptitudes. Aptitudes has your skills, saving throws and initiative."}],
+  ["accion",{es:"Combate",en:"Combat"},{es:"Arriba quedan siempre tus PV, tu CA y tus estados. Abajo eliges Acción, Acción adicional, Reacciones, Interacciones o Aptitudes (habilidades, salvaciones e iniciativa).",en:"Your HP, AC and conditions always stay at the top. At the bottom you choose Action, Bonus action, Reactions, Interactions or Aptitudes (skills, saving throws and initiative)."}],
   ["search",{es:"Buscar",en:"Search"},{es:"La lupa, arriba a la derecha, busca cualquier acción, objeto, estado, regla o personaje desde cualquier modo.",en:"The magnifier, top right, searches any action, item, condition, rule or character from any mode."}],
   ["home",{es:"‹ Inicio",en:"‹ Home"},{es:"Toca ‹ Inicio, arriba a la izquierda, o usa el gesto Atrás del teléfono para volver.",en:"Tap ‹ Home, top left, or use your phone's Back gesture to go back."}]];
 let TOURI=-1,TOURAUTO=false;
@@ -1686,8 +1707,8 @@ function render(){
   if(view!=="char"){tabBar();put($("main"),cbBar()+`<div style="display:flex;justify-content:flex-end;padding-top:12px"><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></div>`+gate());return}
   if(TAB==="books"&&!booksOn())TAB="home";
   put($("hero"),(SANDBOX?`<div class="sandbox" role="status"><span>${tx("MODO PRUEBA · nada se guarda","TEST MODE · nothing is saved")}</span><button class="btn" data-do="sbexit">${tx("Salir","Exit")}</button></div>`:"")+
-    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):mtop(TAB,"home")));
-  const P={home:homeTab(c),turn:turnTab(c),sheet:sheetTab(c),bag:bagTab(c),log:logTab(),...(booksOn()&&typeof booksTab==="function"?{books:booksTab()}:{}),profile:profTab(c),search:SRCH?searchTab(c):""};
+    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):mtop(TAB,"home")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
+  const P={home:homeTab(c),turn:boxes(turnTab(c)),sheet:boxes(sheetTab(c)),bag:boxes(bagTab(c)),log:logTab(),...(booksOn()&&typeof booksTab==="function"?{books:booksTab()}:{}),profile:profTab(c),search:SRCH?searchTab(c):""};
   put($("main"),Object.entries(P).map(([k,h])=>`<div class="tabp" id="tab-${k}" role="${k==="search"?"search":"region"}" aria-label="${k==="home"?tx("Inicio","Home"):modeName(k)}" ${(SRCH?k==="search":TAB===k)?"":"hidden"}>${h}</div>`).join(""));
   tabBar();fxAfter();ntWatch();
   if(!SANDBOX&&!admin&&!TOURAUTO&&!store.get("mc:tour")){TOURAUTO=true;setTimeout(()=>{if(!store.get("mc:tour")&&TOURI<0)tourShow(0)},400)}
@@ -2271,9 +2292,16 @@ function fxOpen(id){const c=C(),x=S.fx.find(y=>y.id===id);if(!x)return;const n=f
     start:tx("Termina al empezar tu próximo turno.","It ends when your next turn starts."),end:tx("Termina al final de tu próximo turno (cuando el DM pasa el turno, o al tocar Nuevo turno).","It ends at the end of your next turn (when the DM passes the turn, or when you tap New Turn)."),
     conc:tx("Dura mientras mantengas la concentración.","It lasts while you keep concentrating."),long:tx("Duración larga: termínalo a mano, con un descanso o cuando el DM avance el tiempo.","Long duration: end it by hand, with a rest or when the DM advances time."),
     until:tx("Dura mientras siga activo el rasgo del que depende.","It lasts while the feature it depends on stays active.")}[x.t];
-  show({title:n,sheet:true,fx:id,html:`<div class="expl"><p><b>${tx("Te queda","Remaining")}:</b> ${fxLeft(x)}</p><p>${why}</p>${x.k==="trans"?`<p>${tx("Al terminar ganas 1 nivel de agotamiento.","When it ends you gain 1 level of exhaustion.")}</p>`:""}</div>
+  show({title:n,sheet:true,fx:id,html:`<div class="expl"><p><b>${tx("Te queda","Remaining")}:</b> ${fxLeft(x)}</p>${fxNow(c,x)}<p>${why}</p>${x.k==="trans"?`<p>${tx("Al terminar ganas 1 nivel de agotamiento.","When it ends you gain 1 level of exhaustion.")}</p>`:""}</div>
     <div class="trayact"><button class="btn" data-do="fxend" data-id="${id}">${tx("Terminarlo ahora","End it now")}</button></div>`})}
-const fxChips=c=>S.fx.map(x=>`<button class="econ fx" data-fx="${x.id}"><i></i>${esc(fxName(c,x))} · ${fxLeft(x)}</button>`).join("");
+const fxChips=c=>S.fx.map(x=>`<button class="chb" data-fx="${x.id}"><span class="chip bev">${esc(fxName(c,x))} · ${fxLeft(x)}</span></button>`).join("");
+/* Lo que hace ahora un estado activo (antes, las franjas bajo la economía del turno), y terminarlo con su propia acción */
+function fxNow(c,x){const L=[],i=k=>c.actions.findIndex(a=>a.kind===k&&(k!=="form"||a.form===S.form));let b=-1;
+  if(x.k==="frenzy"){L.push(c.frenzy.bar+(S.muscle?` · ${S.muscle==="def"?c.frenzy.defTxt:c.frenzy.atkTxt}`:""),S.turn.hurt?tx("Recibiste daño: sigue.","You took damage: it continues."):S.turn.attacked?tx("Atacaste: sigue.","You attacked: it continues."):tx("Sin atacar ni recibir daño, termina al final de tu turno.","It ends at the end of your turn if you neither attack nor take damage."));b=i("frenzy")}
+  if(x.k==="trans"){L.push(c.transform.bar);b=i("transform")}
+  if(x.k==="form"&&formOf(c)){const f=formOf(c);L.push(f.bar+(S.formOpts.length?" · "+S.formOpts.map(o=>f.opts.find(y=>y.id===o).n).join(" · "):"")+(f.hp?` · ${tx("PV humanos guardados","Saved human HP")}: ${S.humanHp}`:""));b=i("form")}
+  if(x.k==="rampage")L.push(tx("Ventaja en tus ataques cuerpo a cuerpo este turno; los ataques contra ti tienen ventaja hasta tu siguiente turno.","Advantage on your melee attacks this turn; attacks against you have advantage until your next turn."));
+  return L.map(l=>`<p>${l}</p>`).join("")+(b>=0?`<div class="trayact"><button class="btn primary" data-act="${b}">${tx("Terminar con su acción","End it with its action")}</button></div>`:"")}
 function fxClean(s){return Array.isArray(s.fx)?s.fx.filter(x=>x&&typeof x==="object"&&["r","start","end","conc","long","until"].includes(x.t)).slice(0,24).map(x=>({id:String(x.id||fxId()).slice(0,16),t:x.t,
   ...(typeof x.k==="string"?{k:x.k.slice(0,20)}:{}),...(typeof x.src==="string"?{src:x.src.slice(0,40)}:{}),...(typeof x.cid==="string"?{cid:x.cid.slice(0,40)}:{}),...(typeof x.n==="string"?{n:x.n.replace(/[<>]/g,"").slice(0,60)}:{}),
   ...(Number.isInteger(x.left)?{left:x.left}:{}),...(Number.isInteger(x.ends)?{ends:x.ends}:{}),...(Number.isInteger(x.min)?{min:x.min}:{})})):[]}
@@ -2762,7 +2790,7 @@ for(const ev of ["pointerup","pointercancel"])document.addEventListener(ev,()=>{
 let HPPREV=null,CPREV=null;
 function fxAfter(){if(view!=="char"||!S)return;const rm=reduceM(),hp=S.hp;
   if(HPPREV&&HPPREV.cur===cur&&HPPREV.hp!==hp&&!rm){const from=HPPREV.hp,up=hp>from;document.querySelectorAll(".hptxt [data-x=hp] b").forEach(b=>{const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/300);b.textContent=Math.round(from+(hp-from)*k);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
-    document.querySelectorAll(".hp .track").forEach(t=>{t.classList.remove("fdmg","fheal");void t.offsetWidth;t.classList.add(up?"fheal":"fdmg")})}
+    document.querySelectorAll("#hero .hpc .track,.hhp .track").forEach(t=>{t.classList.remove("fdmg","fheal");void t.offsetWidth;t.classList.add(up?"fheal":"fdmg")})}
   HPPREV={cur,hp};
   const now=new Set([...document.querySelectorAll('#main .act:not([aria-disabled="true"])')].map(e=>e.outerHTML.match(/data-(act|sr|iab|spell|tech)="[^"]*"/)?.[0]).filter(Boolean));
   if(CPREV&&CPREV.cur===cur&&!rm)document.querySelectorAll('#main .act[aria-disabled="true"]').forEach(e=>{const k=e.outerHTML.match(/data-(act|sr|iab|spell|tech)="[^"]*"/)?.[0];if(k&&CPREV.on.has(k))e.classList.add("flip")});
@@ -3218,8 +3246,9 @@ function dreamsRoll(r){
 
 /* ===================== DAÑO RECIBIDO ===================== */
 /* Daño, Curar y Temp. (del personaje y de la mascota): cada botón abre su panel en la bandeja, con su propia casilla */
-const hpBtns=(who,n,big)=>`<div class="hpctl${big?" big":""}">${[["dmg","dmg",tx("Daño","Damage"),tx(`Daño a ${n}`,`Damage to ${n}`)],["heal","heal",big?tx("Curación","Healing"):tx("Curar","Heal"),big?tx(`Curación de ${n}`,`Healing for ${n}`):tx(`Curar a ${n}`,`Heal ${n}`)],["tmp","temp","Temp.",tx(`PV temporales de ${n}`,`${n}'s temporary hit points`)]]
-  .map(([cl,k,l,al])=>`<button class="hpbtn ${cl}" data-do="hpopen" data-k="${k}" data-who="${who}" aria-label="${esc(al)}">${l}</button>`).join("")}</div>`;
+/* Daño, Curación y Temp. (big: los tres botones de 44 px de la parte fija de Combate) */
+const hpBtns=(who,n,big)=>`<div class="hpctl${big?" big":""}">${[["dmg","dmg",tx("Daño","Damage"),tx(`Daño a ${n}`,`Damage to ${n}`)],["heal","heal",who==="me"?tx("Curación","Healing"):tx("Curar","Heal"),who==="me"?tx(`Curación de ${n}`,`Healing for ${n}`):tx(`Curar a ${n}`,`Heal ${n}`)],["temp","temp","Temp",tx(`PV temporales de ${n}`,`${n}'s temporary hit points`)]]
+  .map(([cl,k,l,al])=>`<button class="hpbtn bev glass-${cl}" data-do="hpopen" data-k="${k}" data-who="${who}" aria-label="${esc(al)}">${l}</button>`).join("")}</div>`;
 /* Daño paso a paso con las defensas de def (en CHARS): inmunidad, o resistencia y vulnerabilidad (una de cada, no se acumulan), y después las reducciones activas */
 /* noRed: sin las reducciones (multiSteps las aplica una sola vez por golpe) */
 const defOk=(x,ty,mag)=>{const has=(l,t)=>(l||"").split(" ").includes(t);return(!x.on||has(x.on,ty))&&!has(x.not,ty)&&!(x.nm&&mag)&&!(x.fruit&&S.sea)&&(!x.only||S[x.only])&&(!x.muscle||S.muscle===x.muscle)};
@@ -4159,6 +4188,7 @@ document.addEventListener("click",e=>{
   if(act==="awok"){if(AWARDS)store.set("mc:awseen",AWARDS.id);$("awx").hidden=true;return}
   if(act==="repsend"){repSend();return}
   if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}
+  if(act==="ordo"){ORDO=!ORDO;render();return}
   if(act==="tall"){TALL=!TALL;render();return}
   if(act==="inisend"||act==="iniroll"){if(!INI)return;const k=ds.k==="pet"?"pet":"pc";
     if(act==="iniroll"){const n=d(20),m=iniMod(C(),k);iniSend(k,n+m,` (d20 ${n} ${m<0?"−":"+"} ${Math.abs(m)})`);return}
