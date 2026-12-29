@@ -218,8 +218,8 @@ section h2 small{font-family:var(--f-body);font-size:calc(11.5px*var(--fs,1));co
 .tray.hide{transform:translateY(110%)}
 .tray .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .tray .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tray .title{font-family:var(--f-display);font-size:calc(20px*var(--fs,1));min-width:0}
-.tray .x{padding:6px 12px;min-width:40px;min-height:36px;border-radius:8px;background:var(--chip);font-size:calc(16px*var(--fs,1));font-weight:700;flex:none}
+.tray .title{font-family:var(--f-display);font-weight:700;font-size:calc(22px*var(--fs,1));line-height:1.15;min-width:0}
+.tray .x{min-width:44px;min-height:44px;color:var(--muted);font-size:calc(22px*var(--fs,1));flex:none}
 .navb{margin:-4px 0 -6px}.navb .linkbtn{text-decoration:none;font-size:calc(15px*var(--fs,1));padding:6px 0;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .res{display:flex;gap:8px;flex-wrap:wrap}
 .res .box{flex:1;min-width:120px;padding:8px 12px;border-radius:10px;background:var(--bg)}
@@ -320,7 +320,7 @@ body.kb .tabbar{display:none}
 
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
 /* ===== Parte 4: una sola hoja de abajo, aviso de deshacer abajo, animaciones cortas, historias, avisos, vacíos y esqueletos ===== */
-.tray{border-radius:16px 16px 0 0;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+.tray{border-radius:0;border-top-color:var(--gold);box-shadow:0 -12px 32px var(--shadow);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
 .undo{border-radius:12px;padding:8px 8px 8px 16px;min-height:48px}
 body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .undo.in{animation:snack .25s ease-out}@keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
@@ -348,10 +348,14 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .sthint{text-align:center;color:var(--muted);font-size:calc(12px*var(--fs,1))}
 .btn.danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}.btn.danger.arm{background:var(--bad);color:var(--bg)}
 .mvc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.mvc span{font-weight:800;margin-right:auto}.mvc span.over{color:var(--warn)}.mvc .btn{min-height:44px;min-width:48px}
-.aops{margin:8px 0;padding:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--chip) 50%,var(--surface))}.aops h3{margin:0 0 4px}.aops h4{margin:10px 0 6px;font-size:calc(13px*var(--fs,1));color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.arec{margin:4px 0;font-weight:800;font-size:calc(16px*var(--fs,1));color:var(--accent)}.aopl{display:flex;flex-wrap:wrap;gap:6px}
-.aop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 calc(13px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer;max-width:100%}
-.aop b{font-size:calc(14px*var(--fs,1))}.aop span{color:var(--muted)}.aop[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}.aop.off{opacity:.6}.aop.off small{color:var(--bad);font-weight:700}.aop.info{cursor:default;border-style:dashed}
+.aops{display:flex;flex-direction:column;gap:10px}.aops .sec{font-size:calc(15px*var(--fs,1));margin:2px 0 0}.asub{margin:-8px 0 2px;color:var(--muted);font-size:calc(15px*var(--fs,1))}
+.ahd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px;background:var(--sunken)}.ahd>div{display:flex;flex-direction:column}.ahd b{font-size:calc(26px*var(--fs,1));line-height:1.2;overflow-wrap:break-word}.ahd span{color:var(--muted);font-size:calc(14px*var(--fs,1))}.ahd .adv{display:inline;background:none;padding:0;color:var(--turn-ink)}.ahd .dis{color:var(--dmg-ink)}
+.aops .cmods{margin:0}.aops .cm{border-radius:0;background:none;padding:0;max-width:none}
+.aopl{display:flex;flex-wrap:wrap;gap:8px}.aopl.col{flex-direction:column;gap:6px}
+.aop{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:6px 12px;background:var(--surface-2);color:var(--ink);font-size:calc(15px*var(--fs,1));font-weight:600;line-height:1.25;text-align:left;max-width:100%}
+.aol{display:flex;justify-content:space-between;gap:10px;width:100%}.aop.row{font-size:calc(16px*var(--fs,1))}.aop .aol b{color:var(--gold);text-align:right;flex:none;max-width:55%}.aop[aria-pressed="true"]:not(.row){background:var(--gold);color:var(--bg);font-weight:700}.aop.row[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.aop.off{background:var(--sunken);color:var(--muted)}.aop small{font-size:calc(13px*var(--fs,1));font-weight:500;color:var(--muted)}.aop.info{cursor:default}.ahow{text-align:center;font-size:calc(14px*var(--fs,1))}
+.btn.use.atkgo{min-height:52px;padding:8px;font-family:var(--f-display);font-size:calc(19px*var(--fs,1));letter-spacing:.04em;box-shadow:inset 0 0 0 1.5px var(--dmg)}.amore>summary{min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:600}.amore>summary::after{content:"▾";margin-left:6px}
 .aptg{margin:12px 0}.aptg h3{margin:0 0 6px}.aptl{display:grid;gap:6px}.apt{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 calc(15px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer}
 .apt span{flex:1;min-width:0}.apt b{font-size:calc(17px*var(--fs,1))}.apt .cm{padding:2px 8px}.apt[aria-disabled="true"]{opacity:.55}
 .hdr.sm .portrait{grid-row:auto}.hdrt{min-width:0;grid-column:2 / 4}.hdrt h1{font-size:calc(21px*var(--fs,1));margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hdrt small{color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs,1))}
@@ -473,7 +477,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 .cnt b{font-size:calc(20px*var(--fs,1));min-width:56px} .cnt b small{font-size:calc(13px*var(--fs,1));color:var(--muted);font-weight:400}
 .cnt .btn{padding:6px 10px}
 /* Ficha de detalle (se lee antes de usar): velo detrás, tirador para deslizar hacia abajo, filas de datos y botón Usar */
-.scrim{position:fixed;inset:0;z-index:19;background:var(--shadow)} .tray.hide + .scrim{display:none}
+.scrim{position:fixed;inset:0;z-index:19;background:var(--dim)} .tray.hide + .scrim{display:none}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);background-clip:content-box;padding:12px 40px;margin:-18px auto -8px;flex-shrink:0;touch-action:none}
 .dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:calc(14px*var(--fs,1));line-height:1.4}
 .dl dt{color:var(--muted);font-weight:700;font-size:calc(11.5px*var(--fs,1));letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
@@ -509,7 +513,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:05";
+const APP_VERSION="2026-12-29 20:06";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -2201,15 +2205,15 @@ function actRows(c,a){const r=a.res&&c.resources.find(x=>x.id===a.res),w=(a.kind
   else if(a.kind==="haki")R.push(["fx",tx(`+${c.hardening.bonus} al ataque y al daño durante ${c.hardening.turns} turnos`,`+${c.hardening.bonus} to attack and damage for ${c.hardening.turns} turns`)]);
   else if(a.kind==="frenzy")R.push(["fx",c.frenzy.bar]);else if(a.kind==="transform")R.push(["fx",c.transform.bar]);
   return R}
-function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn="",key="",cost="",ix=[],aopW=null;
+function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn="",key="",cost="",ix=[],aopW=null,aopB="";
   if(k==="spell")return castOpen(v,ex);
   if(k==="tech")return techOpen(v,ex);
   if(k==="act"){const a=c.actions[+v],{out,on,eco}=actState(a);title=a.name;R=actRows(c,a);warn=euWhy(c,a)||eco||"";if(a.kind==="attack"&&a.w==="main"&&euHas(c))extra+=wieldUi(c);key=xKey(a);cost=a.cost;ix=actInter(c,a);
     if(a.res||a.once)extra=resFix(c,a);
     if(a.kind==="attack"||a.kind==="deflect")extra+=wBtn(cur,wKey(c,a));
-    if(a.kind==="attack"){let w=wOf(c,a);if(a.twf&&w.abil)w={...w,mod:w.mod-Math.max(0,c.abil[w.abil]||0)};if(AOPSEL.i!==+v)AOPSEL={i:+v,sel:[]};extra+=aopHtml(c,a,w,AOPSEL.sel);aopW=w}
+    if(a.kind==="attack"){let w=wOf(c,a);if(a.twf&&w.abil)w={...w,mod:w.mod-Math.max(0,c.abil[w.abil]||0)};if(AOPSEL.i!==+v)AOPSEL={i:+v,sel:[]};aopB=aopHtml(c,a,w,AOPSEL.sel);aopW=w}
     const hk=a.kind==="attack"&&handOf(c,wKey(c,a));if(hk){R.unshift([hk,wOf(c,a).name]);extra+=swapUi(c)}
-    btn=a.kind==="info"?"":useEco(`data-act="${v}"`,out&&!on,eco,on?tx("Terminar","End"):USE_())}
+    btn=a.kind==="info"?"":useEco(`data-act="${v}"`,out&&!on,eco,on?tx("Terminar","End"):aopW?tx("Atacar","Attack"):USE_())}
   else if(k==="sr"){const s=SPECIALS.find(x=>x.id===v);title=s.name;
     R=[["what",s.note],["cost",tx(`Reacción especial (aparte de tu reacción) · te quedan ${S.turn.sr} de 2 esta ronda`,`Special reaction (separate from your reaction) · ${S.turn.sr} of 2 left this round`)],["uses",usesTxt(S.sr[v],c.prof,"short")]];
     if(s.kind==="attack"){const w=wOf(c,s),st=wStats(w);R.push(["roll",atkRoll(st.hit,c.critMin)],["dmg",`${recipe(w.dice+"+"+st.mod)} ${w.type}`])}
@@ -2231,7 +2235,9 @@ function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn=""
     else btn=useEco(`data-free="${v}"`,S.sea,warn)}
   if((k==="mwatk"||k==="free")&&S.sea)warn=c.fruit.seaNote;
   if(ex)return explainView(title,key,cost,R,()=>openSheet(k,v),ix);
-  show({title,warn,sheet:true,html:dl(R)+extra+btn+sheetFoot(k,v)});T.reopen=()=>openSheet(k,v);if(aopW)T.aop={i:+v,w:aopW}}
+  /* Ataque: la hoja con sus opciones y Atacar; lo demás (qué hace, usos, mano, foto del arma) queda debajo, en Más detalles */
+  if(aopW){const a=c.actions[+v];show({title,warn,sheet:true,html:`<p class="asub">${[COST[a.cost],aopW.bruiser?tx("arma de Bruiser","Bruiser weapon"):"",/mágic|magic/i.test(a.note||"")?tx("mágica","magic"):"",a.cost==="accion"&&!a.cast?tx(`${apa(c)} ${apa(c)===1?"golpe":"golpes"}`,`${apa(c)} ${apa(c)===1?"attack":"attacks"}`):""].filter(Boolean).join(" · ")}</p>${aopB}${btn.replace("btn primary use","btn use glass-dmg atkgo")}<details class="skills amore"><summary>${tx("Más detalles","More details")}</summary>${dl(R)}${extra}${sheetFoot(k,v)}</details>`});T.reopen=()=>openSheet(k,v);T.aop={i:+v,w:aopW};return}
+  show({title,warn,sheet:true,html:dl(R)+extra+btn+sheetFoot(k,v)});T.reopen=()=>openSheet(k,v)}
 /* ===================== EFECTOS CON DURACIÓN ===================== */
 /* S.fx: efectos activos del personaje. t: "r" (left rondas; bajan al inicio de tu turno; 1 minuto = 10), "start" (hasta el inicio de tu
    siguiente turno), "end" (ends finales de turno; 2 si empieza en tu turno), "conc" (mientras te concentres), "long" (min minutos: se ven
@@ -2858,7 +2864,7 @@ function atkOpts(c,a,w,sel=[]){const O=[],t=S.turn,ecoB=noActW("adicional")||eco
   const hk=c.actions.findIndex(x=>x.kind==="haki");if(hk>=0&&c.hardening){const on=S.hard>0;O.push({id:"hk",name:c.actions[hk].name,when:"before",fx:`+${c.hardening.bonus} ${tx("ataque y daño","attack and damage")}`,on,auto:on,ok:on||!ecoB,why:on?"":ecoB,hit:c.hardening.bonus,flat:c.hardening.bonus,pre:{act:hk},xk:"act:"+hk})}
   const fz=c.actions.findIndex(x=>x.kind==="frenzy");if(fz>=0&&c.frenzy&&w.bruiser){const on=!!S.frenzy,x=c.actions[fz],why=on?"":x.res&&S.res[x.res]<=0?noUse(x.res):ecoB;O.push({id:"fz",name:c.frenzy.name,when:"before",fx:`+${c.frenzy.dmg} ${tx("daño","damage")}`,ctr:x.res?ctr(x.res):"",on,auto:on,ok:on||!why,why,flat:c.frenzy.dmg,pre:{act:fz},xk:"act:"+fz})}
   const mu=c.actions.findIndex(x=>x.kind==="muscle");if(mu>=0&&c.frenzy&&w.bruiser&&known(c.actions[mu])){const on=S.muscle==="atk",why=on?"":!S.frenzy?tx(`Solo en ${c.frenzy.name}`,`Only during ${c.frenzy.name}`):ecoB;
-    O.push({id:"mu",name:c.actions[mu].name+" · "+c.frenzy.atkOpt,when:"before",fx:`+${c.frenzy.muscle}/+${c.frenzy.muscle}`,on,auto:on,ok:on||!why,why,hit:c.frenzy.muscle,flat:c.frenzy.muscle,pre:{do:"muscle",m:"atk"},xk:"act:"+mu})}
+    O.push({id:"mu",name:c.actions[mu].name,when:"before",fx:`+${c.frenzy.muscle} ${tx("ataque y daño","attack and damage")}`,on,auto:on,ok:on||!why,why,hit:c.frenzy.muscle,flat:c.frenzy.muscle,pre:{do:"muscle",m:"atk"},xk:"act:"+mu})}
   {const g=c.actions.find(x=>x.hakiId==="enhancedStrike");if(g)O.push({id:"gm",name:g.name,when:"before",fx:tx("dados un tamaño más (ya incluido)","dice one size bigger (already included)"),ok:true,auto:true,info:true})}
   if(w.still)O.push({id:"st",name:w.still.name,when:"before",fx:`+${w.still.hit} · +${w.still.dmg}`,on:!!(t.still&&!t.stillUsed),auto:true,ok:!!(t.still&&!t.stillUsed),why:t.stillUsed?tx("Ya lo usaste este turno","Already used this turn"):tx("Solo si no te moviste este turno","Only if you haven't moved this turn"),hit:w.still.hit,dice:w.still.dmg});
   if(c.sneak&&w.sneak)O.push({id:"a5",name:tx("Aliado a 5 pies del objetivo","Ally within 5 feet of the target"),when:"before",fx:tx("para el Ataque furtivo","for Sneak Attack"),on:AOPA5,ok:true,flag:true});
@@ -2874,7 +2880,7 @@ function atkOpts(c,a,w,sel=[]){const O=[],t=S.turn,ecoB=noActW("adicional")||eco
   if(c.dragon&&w.dragon)for(const y of DRAGON_TY.slice(1))O.push({id:"dr"+y,name:`${c.dragon.name} · ${dmgT(y)}`,when:"hit",fx:`+${c.dragon.bonus}`,ok:true,flat:c.dragon.bonus,post:{do:"dragon",ty:y},grp:"dragon"});
   (c.extras||[]).forEach(x=>{const used=t.xu.split(",").includes(x.id);O.push({id:"xt"+x.id,name:x.name,when:"hit",fx:"+"+x.dice,ok:!used,why:used?tx("Ya lo usaste este turno","Already used this turn"):"",dice:x.dice,post:{do:"xtra",x:x.id}})});
   /* Si es crítico: lo que ya se suma solo (Armería negra) y el rango de crítico */
-  const cm=Math.min(c.critMin,w.critMin||20);O.push({id:"cr",name:tx(`Crítico con ${cm}–20`,`Critical on ${cm}–20`),when:"crit",fx:tx("dados dobles","dice doubled"),ok:true,auto:true,info:true});
+  const cm=Math.min(c.critMin,w.critMin||20);O.push({id:"cr",name:tx("Es crítico","It's a critical"),when:"crit",fx:cm<20?tx(`con ${cm}–20`,`on ${cm}–20`):tx("con 20 natural","on a natural 20"),ok:true,auto:true,info:true});
   if(c.blackArmory)O.push({id:"ba",name:tx("Armería negra","Blackened Armory"),when:"crit",fx:tx("+2d6 y todo pasa a fuerza","+2d6 and it all becomes force"),ok:true,auto:true,info:true});
   if(w.blade&&euHas(c)){const s=euSt(S.eu);O.push({id:"eu",name:tl(CHARS_SRC.ryuga.weapons.coloso.name),when:"before",fx:`${tl(s.n)} · ${s.dice}`,ok:true,auto:true,info:true})}
   return O}
@@ -2882,16 +2888,22 @@ function atkOpts(c,a,w,sel=[]){const O=[],t=S.turn,ecoB=noActW("adicional")||eco
 function aopAdv(c,w,O,sel){const m=atkMods(),A=[...m.adv],D=[...m.dis],melee=!!w.melee||!w.ranged;if(mode==="ventaja")A.push(tx("modo Ventaja","Advantage mode"));if(mode==="desventaja")D.push(tx("modo Desventaja","Disadvantage mode"));
   if(S.advNext)A.push((c.actions.find(a=>a.kind==="float")||{}).name||tx("ventaja guardada","saved advantage"));if(S.turn.rampage&&melee)A.push((c.actions.find(a=>a.flag==="rampage")||{}).name||"");
   for(const o of O)if(o.adv&&(sel.includes(o.id)||o.on)&&!A.includes(o.name))A.push(o.name);return{A:A.filter(Boolean),D}}
-function aopRecipe(c,w,O,sel){const st=wStats(w);let hit=st.hit,dmg=[w.dice+(st.mod?sgnS(st.mod).replace(/\s/g,""):"")];
-  for(const o of O){if(o.info)continue;if(o.id==="st"){if(o.on){hit+=o.hit;dmg.push("+"+o.dice)}continue}if(!sel.includes(o.id)||o.on)continue;if(o.hit)hit+=o.hit;if(o.flat)dmg.push("+"+o.flat);if(o.dice)dmg.push("+"+o.dice)}
-  const {A,D}=aopAdv(c,w,O,sel),m=A.length&&D.length?"":A.length?tx(" con ventaja"," with advantage"):D.length?tx(" con desventaja"," with disadvantage"):"";
-  return`1d20${sgnS(hit).replace(/\s/g,"")}${m} · ${tx("daño","damage")} ${dmg.join(" ")}`}
-function aopHtml(c,a,w,sel){const O=atkOpts(c,a,w,sel).map(o=>({...o,sel:sel.includes(o.id)}));const {A,D}=aopAdv(c,w,O,sel);
-  const chip=o=>{const dis=!o.ok&&!o.on,pr=o.info?"":`aria-pressed="${!!(o.sel||o.auto&&o.on)}"`;return`<button class="aop${dis?" off":""}${o.info?" info":""}" ${o.info?"":`data-aop="${o.id}"`} ${dis?'aria-disabled="true"':""} ${pr}><b>${esc(o.name)}</b><span>${esc(o.fx)}${o.ctr?" · "+esc(o.ctr):""}${o.on&&!o.info?" · "+tx("activo","active"):""}</span>${dis?`<small>${esc(o.why)}</small>`:""}</button>`};
+/* Números en vivo con las opciones prendidas: ataque, dados de daño, dados de crítico y ventaja neta */
+function aopNums(c,w,O,sel){const st=wStats(w);let hit=st.hit,flat=st.mod||0;const dice=[w.dice];
+  for(const o of O){if(o.info)continue;if(o.id==="st"){if(o.on){hit+=o.hit;dice.push(o.dice)}continue}if(!sel.includes(o.id)||o.on)continue;if(o.hit)hit+=o.hit;if(o.flat)flat+=o.flat;if(o.dice)/d/.test(o.dice)?dice.push(o.dice):flat+=+o.dice}
+  const {A,D}=aopAdv(c,w,O,sel),j=k=>dice.map(d=>mulDice(d,k)).join(" + ")+(flat?" "+sgnS(flat):"");
+  return{hit,A,D,net:A.length&&D.length?0:A.length?1:D.length?-1:0,dmg:j(1),crit:j(2)}}
+/* Hoja de un ataque (maqueta Hoja.dc.html): ATAQUE y DAÑO, los tres grupos de opciones y la receta */
+function aopHtml(c,a,w,sel){const O=atkOpts(c,a,w,sel).map(o=>({...o,sel:sel.includes(o.id)})),N=aopNums(c,w,O,sel),{A,D}=N;
+  const chip=o=>{const dis=!o.ok&&!o.on,row=o.when!=="before",on=!!(o.sel||o.on||o.auto&&o.on),pr=o.info?"":`aria-pressed="${on}"`,st=o.on&&!o.info?tx("activo","active"):"";
+    return`<button class="aop bev${row?" row":""}${dis?" off":""}${o.info?" info":""}" ${o.info?"":`data-aop="${o.id}"`} ${dis?'aria-disabled="true"':""} ${pr}><span class="aol"><span>${on?"✓ ":""}${esc(o.name)} · ${esc(o.fx)}${row?"":[o.ctr,st].filter(Boolean).map(x=>" · "+esc(x)).join("")}</span>${row?`<b>${esc([o.ctr,st].filter(Boolean).join(" · "))}</b>`:""}</span>${dis?`<small>${esc(o.why)}</small>`:""}</button>`};
   const G=[["before",tx("Antes de tirar","Before rolling")],["hit",tx("Si aciertas","If you hit")],["crit",tx("Si es crítico","If it's a critical")]];
-  return`<section class="aops"><h3>${tx("Opciones del ataque","Attack options")}</h3>${A.length||D.length?`<div class="cmods">${A.length?`<span class="cm adv">${tx("Ventaja","Advantage")}: ${esc(A.join(", "))}</span>`:""}${D.length?`<span class="cm dis">${tx("Desventaja","Disadvantage")}: ${esc(D.join(", "))}</span>`:""}${A.length&&D.length?`<span class="cm">${tx("Se anulan: tiras normal","They cancel out: roll normally")}</span>`:""}</div>`:""}
-    <p class="arec" id="arec">${esc(aopRecipe(c,w,O,sel))}</p>
-    ${G.map(([k,n])=>{const L=O.filter(o=>o.when===k);return L.length?`<h4>${n}</h4><div class="aopl">${L.map(chip).join("")}</div>`:""}).join("")}</section>`}
+  const how=N.net?tx(`tira 2d20, usa el ${N.net>0?"mayor":"menor"} y ${N.hit<0?"réstale":"súmale"} ${Math.abs(N.hit)}`,`roll 2d20, use the ${N.net>0?"higher":"lower"} and ${N.hit<0?"subtract":"add"} ${Math.abs(N.hit)}`):tx(`tira 1d20 y ${N.hit<0?"réstale":"súmale"} ${Math.abs(N.hit)}`,`roll 1d20 and ${N.hit<0?"subtract":"add"} ${Math.abs(N.hit)}`);
+  return`<section class="aops"><div class="ahd bev" id="arec" aria-live="polite"><div><small class="lab">${tx("Ataque","Attack")}</small><b>1d20 ${sgnS(N.hit)}</b>${N.net?`<span class="${N.net>0?"adv":"dis"}">${N.net>0?tx("con ventaja","with advantage"):tx("con desventaja","with disadvantage")}</span>`:""}</div>
+      <div><small class="lab">${tx("Daño","Damage")}</small><b>${N.dmg}</b><span>${w.type}${w.extra?` + ${recipe(w.extra)} ${w.extraType}`:""}</span></div></div>
+    ${A.length||D.length?`<div class="cmods">${A.length?`<span class="cm adv">${tx("Ventaja","Advantage")}: ${esc(A.join(", "))}</span>`:""}${D.length?`<span class="cm dis">${tx("Desventaja","Disadvantage")}: ${esc(D.join(", "))}</span>`:""}${A.length&&D.length?`<span class="cm">${tx("Se anulan: tiras normal","They cancel out: roll normally")}</span>`:""}</div>`:""}
+    ${G.map(([k,n])=>{const L=O.filter(o=>o.when===k);return L.length||k==="before"?`<h3 class="sec">${n}</h3>${k==="before"?`<div class="adv" role="group" aria-label="${tx("Modo de tirada","Roll mode")}">${["normal","ventaja","desventaja"].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${{normal:"Normal",ventaja:tx("Ventaja","Advantage"),desventaja:tx("Desventaja","Disadvantage")}[m]}</button>`).join("")}</div>`:""}<div class="aopl${k==="before"?"":" col"}">${k==="crit"?`<div class="aop bev row info"><span class="aol"><span>${tx("Se doblan los dados de daño","Damage dice are doubled")}</span><b>${N.crit}</b></span></div>`:""}${L.map(chip).join("")}</div>`:""}).join("")}
+    <p class="note ahow">${phys()?tx("Dados físicos: ","Physical dice: ")+how:tx("La app tira los dados","The app rolls the dice")}</p></section>`}
 /* Prender o apagar una opción (las de un mismo grupo se excluyen: Escenario daño o CA, un tipo de la Postura del dragón) */
 function aopToggle(id){const t=T&&T.aop;if(!t)return;const c=C(),a=c.actions[t.i],O=atkOpts(c,a,t.w,AOPSEL.sel),o=O.find(x=>x.id===id);if(!o)return;
   if(o.flag){AOPA5=!AOPA5}else if(!o.ok&&!o.on){explainAop(o);return}else if(o.on&&o.auto){return}else{const s=AOPSEL.sel;AOPSEL.sel=s.includes(id)?s.filter(x=>x!==id):[...s.filter(x=>!(o.grp&&(O.find(y=>y.id===x)||{}).grp===o.grp)),id]}
@@ -4085,7 +4097,7 @@ document.addEventListener("click",e=>{
   if(ds.jump){const s=$(ds.jump);if(!s)return;const h2=s.querySelector("h2,h3");
     s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     if(h2){h2.classList.add("flash");setTimeout(()=>h2.classList.remove("flash"),1200)}return}
-  if(ds.mode){mode=ds.mode;render();return}
+  if(ds.mode){mode=ds.mode;render();if(T&&T.aop&&el.closest("#trayin")){const y=$("tray").scrollTop;T.reopen();$("tray").scrollTop=y}return}
   /* Panel de daño: tipo y "Mágico / con Haki" (sin redibujar la bandeja) */
   if(ds.dty!==undefined&&T&&T.hp){T.hp.ty=T.hp.ty===ds.dty?"":ds.dty;hpCalc();return}
   if(ds.dmag!==undefined&&T&&T.hp){T.hp.mag=!T.hp.mag;hpCalc();return}
