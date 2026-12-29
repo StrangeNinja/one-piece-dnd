@@ -257,8 +257,8 @@ body.kb .tabbar{display:none}
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
 /* ===== Parte 4: una sola hoja de abajo, aviso de deshacer abajo, animaciones cortas, historias, avisos, vacíos y esqueletos ===== */
 .tray{border-radius:16px 16px 0 0;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
-.undo{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:12px;padding:8px 8px 8px 16px;min-height:48px}
-body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.undo{border-radius:12px;padding:8px 8px 8px 16px;min-height:48px}
+body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .undo.in{animation:snack .25s ease-out}@keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .track.fdmg{animation:fdmg .3s ease-out}.track.fheal{animation:fheal .3s ease-out}
 @keyframes fdmg{0%{box-shadow:0 0 0 3px var(--bad)}100%{box-shadow:0 0 0 0 transparent}}@keyframes fheal{0%{box-shadow:0 0 0 3px var(--good)}100%{box-shadow:0 0 0 0 transparent}}
@@ -429,7 +429,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 .rcard small{font-size:calc(12px*var(--fs,1));color:var(--muted)}
 @keyframes rcin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%)}}
 /* Deshacer: aviso arriba durante unos segundos */
-.undo{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:61;display:flex;align-items:center;gap:10px;
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;display:flex;align-items:center;gap:10px;
   width:max-content;max-width:calc(100vw - 32px);padding:6px 6px 6px 14px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px var(--shadow);font-size:calc(14px*var(--fs,1))}
 .undo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo button{padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;flex-shrink:0}
@@ -440,7 +440,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 20:33";
+const APP_VERSION="2026-12-28 21:03";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1432,7 +1432,7 @@ function nowGroup(c,cost,id,title,nt){const L=nowL(c,cost);
   if(!cards&&!sp&&!(TALL&&L.length))return off.length?`<section ${id?`id="${id}"`:""}><h2>${title}</h2><p class="note">${tx(`Nada disponible ahora (${off.length} con Ver todo)`,`Nothing available right now (${off.length} with See all)`)}</p></section>`:"";
   return`<section ${id?`id="${id}"`:""}><h2>${title}${cost==="accion"?` <small>${tx("Crítico con","Critical on")} ${c.critMin}–20</small>`:""}</h2>${cards?`<div class="list">${cards}</div>`:""}${sp}</section>`}
 function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"&&c.companion;
-  let h=iniCard(c)+(CBLOAD?skel(1,40):cbBar())+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
+  let h=iniCard(c)+(CBLOAD?skel(1,40):cbBar())+(CB&&CB.topHit?thHtml(CB.topHit,{attr:'data-do="thshow"'}):"")+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
       <button class="stat" data-do="init"><b>${sgn(ini(c))}</b><small>${tx("Inic.","Init.")}</small></button>
       <button class="stat${S.conds.length||S.exh?" condon":""}" data-do="conds" aria-label="${tx(`Estados: ${S.conds.length+(S.exh?1:0)} activos`,`Conditions: ${S.conds.length+(S.exh?1:0)} active`)}"><b>${S.conds.length+(S.exh?1:0)}</b><small>${tx("Estados","Cond.")}</small></button>
       <span class="tsub">${c.sub} · ${c.speed}</span></div>
@@ -3763,7 +3763,7 @@ function iniSend(k,v,why){const c=C(),r={cid:INI.id,v,m:iniMod(c,k),at:Date.now(
   if(fb&&user)push();render();cbToast(tx(`Enviaste ${v} al DM`,`You sent ${v} to the DM`))}
 const CB_KINDS=["pc","pet","ally","foe","env"],CB_CHARS=["udon","codel","kalgo","sungsopp","ryuga"];
 const cbWho=x=>x&&typeof x==="object"&&CB_KINDS.includes(x.kind)?{kind:x.kind,char:CB_CHARS.includes(x.char)?x.char:null,name:x.kind==="foe"||x.kind==="env"?"":String(x.name||"").slice(0,40)}:null;
-const cleanCB=v=>v&&typeof v==="object"&&v.active===true&&cbWho(v.cur)?{round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,cur:cbWho(v.cur),next:cbWho(v.next),cid:typeof v.cid==="string"?v.cid.replace(/[^\w-]/g,"").slice(0,24):"",order:ordClean(v.order),turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
+const cleanCB=v=>v&&typeof v==="object"&&v.active===true&&cbWho(v.cur)?{round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,cur:cbWho(v.cur),next:cbWho(v.next),cid:typeof v.cid==="string"?v.cid.replace(/[^\w-]/g,"").slice(0,24):"",order:ordClean(v.order),topHit:thClean(v.topHit),turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
   intro:v.intro&&typeof v.intro==="object"&&typeof v.intro.id==="string"?{id:v.intro.id.slice(0,24),es:String(v.intro.es||"").slice(0,300),en:String(v.intro.en||v.intro.es||"").slice(0,300)}:null}:null;
 /* Orden de iniciativa (combat/live.order): enemigos sin nombre salvo que el DM lo muestre (n = número de enemigo), sin PV ni CA */
 function ordClean(v){return Array.isArray(v)?v.slice(0,40).filter(o=>o&&typeof o==="object"&&CB_KINDS.includes(o.kind)).map(o=>({kind:o.kind,char:CB_CHARS.includes(o.char)?o.char:null,name:String(o.name||"").replace(/[<>&"]/g,"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,
@@ -3796,7 +3796,9 @@ function onFall(raw){FALL=cleanFallen(raw&&raw.fallen);const al=Array.isArray(ra
     if(mine&&a.ev==="down"&&card&&!card.hidden)continue; // ya está viendo su tarjeta "¡Caíste a 0 PV!"
     fallAlert({char:a.char,kind:a.kind,name:String(a.name||"").slice(0,40),ev:a.ev},mine&&a.kind==="pc")}
   if(top>seen)store.set("mc:alertseen",top)}
-function onCombat(raw){CBLOAD=false;onFall(raw);const prev=CB;CB=cleanCB(raw);INI=iniLive(raw&&raw.ini);
+function onCombat(raw){CBLOAD=false;onFall(raw);const prev=CB;CB=cleanCB(raw);
+  {const th=CB&&CB.topHit,o=thSeen(th);if(o&&th&&S&&view==="char"){setTimeout(()=>{const d=$("yn"),l=`<b>${esc(thLine(th))}</b>`;if(d&&!d.hidden&&!d.innerHTML.includes(l)){d.innerHTML+="<br>"+l;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,5000)}else cbToast(l)},0);if(!admin&&th.char===cur)buzz([60,40,120]);setTimeout(()=>{if(view==="char")render()},1600)}} /* récord de daño roto */
+  INI=iniLive(raw&&raw.ini);
   if(INI&&S&&!admin&&view==="char"&&iniPend(C()).length&&store.get("mc:iniseen")!==INI.id){store.set("mc:iniseen",INI.id);buzz(120);if(TAB!=="turn")BADGE.turn=true;cbToast(tx("El DM pide tu iniciativa: está en Combate","The DM is asking for your initiative: it's in Combat"))}
   if(prev&&!CB&&S&&!admin&&view==="char"&&euHas(C())&&(S.eu||S.bladeOff)){euSet(0,tx("terminó el combate","the combat ended"));S.bladeOff=0;save()} // Hoja del Coloso: al terminar el combate
   /* Avanzar tiempo del DM (también sin combate): una vez por aviso, y solo si es reciente */
@@ -3894,7 +3896,7 @@ document.addEventListener("click",e=>{
   if(ds.apt){if(el.getAttribute("aria-disabled")==="true")return;aptUse(ds.apt)}
   if(ds.mgo){tabGo(ds.mgo);return}
   if(ds.prmsg){prMsgOpen(ds.prmsg);return}if(ds.do==="prmsend"){prMsgSend();return}if(ds.do==="cheers"){chOpen();return}
-  if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}
+  if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}if(ds.do==="thshow"&&CB&&CB.topHit){const t=CB.topHit;show({title:tx("Récord de daño","Damage record"),tip:tx(`${t.name}: ${t.n} de daño de un golpe${t.src?" con "+t.src:""}.`,`${t.name}: ${t.n} damage in one blow${t.src?" with "+t.src:""}.`)});return}
   if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,T&&T.bk?T.bk.q:"");return}
   if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));bkView(k,T&&T.bk?T.bk.q:"");render();return}
   if(ds.bkf!=null){BKF=ds.bkf;render();return}if(ds.sscope){SSCOPE=ds.sscope;render();return}if(ds.do==="bkdl"){bkDownload();return}

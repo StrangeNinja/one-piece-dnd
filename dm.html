@@ -201,7 +201,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 20:33";
+const APP_VERSION="2026-12-28 21:03";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -444,6 +444,16 @@ function iniLine(){const all=iniLinked();if(!S.iniId||!all.length||!iniOn())retu
 function linkOf(c){const n=(c.char||c.name||"").trim().toLowerCase(),o=(c.owner||"").trim().toLowerCase();
   if(c.type==="pc"&&CHAR_KEYS.includes(n))return{char:n,kind:"pc"};if(c.type==="ally"&&CHAR_KEYS.includes(o))return{char:o,kind:"pet"};return null}
 /* Lo que ven los jugadores: sin nombres, PV ni CA de enemigos */
+/* ===== Récord de daño del combate (S.cid): el golpe más grande de un jugador o de Fluffy a un enemigo, atribuido como en la crónica
+   (el daño que el DM aplica en el turno de alguien es de ese alguien; el daño en área cuenta por objetivo; el daño a aliados no cuenta).
+   Se publica en combat/live.topHit = {char, name, n, src, at}: src es el nombre de su propia jugada y nunca va el objetivo ===== */
+function topHitOf(cid){if(!cid)return null;const E=cronEvents(cid),start=E.find(e=>e.k==="start"),who=start&&Array.isArray(start.who)?start.who:[];
+  const ty=n=>(who.find(w=>w.n===n)||{}).ty||(S.list.find(c=>c.name===n)||{}).type||"",crew=n=>!!n&&(ty(n)==="pc"||ty(n)==="ally"),foe=n=>ty(n)==="foe";
+  const last={};let best=null;
+  for(const e of E){if(e.k==="use"&&e.o!=="dm")last[e.tid+":"+e.a]=mvOf(e);
+    if(e.k==="dmg"&&e.o==="dm"&&e.n>0&&crew(e.a)&&foe(e.target)&&(!best||e.n>best.n)){const k=String(e.a).toLowerCase();
+      best={char:CHAR_KEYS.includes(k)?k:"",name:String(e.a).slice(0,40),n:e.n,src:String(last[e.tid+":"+e.a]||"").slice(0,40),at:e.t||Date.now()}}}
+  return best}
 function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx=null;
   for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(turnable(c)){nx=c;break}}
   const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};if(c.type==="env")return{kind:"env",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
@@ -455,7 +465,7 @@ function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx
     else if(kind==="env")o.name="";
     else if(kind==="ally")o.band=bandOf(c);
     else{const lv=liveView(c),v=lv||c;if(lv)o.conds=lv.conds.filter(x=>CONDS.includes(x));if(Number.isFinite(v.hp)&&v.max>0){o.hp=Math.max(0,v.hp);o.max=v.max}o.band=bandOf(v)}return o});
-  return{ini:iniOn()&&S.iniId?{id:S.iniId,who:iniWho().map(c=>iniKey(linkOf(c)))}:null,active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
+  return{ini:iniOn()&&S.iniId?{id:S.iniId,who:iniWho().map(c=>iniKey(linkOf(c)))}:null,active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,topHit:S.active?topHitOf(S.cid):null,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
     intro:S.active&&S.round<=1&&S.scene&&S.scene.pc?{id:S.scene.pcId||"x",es:String(S.scene.pc.es||""),en:String(S.scene.pc.en||S.scene.pc.es||"")}:null,at:Date.now()}}
 /* ===== Reloj de turno (opcional): S.clockOn, S.clockLim (0, 60, 90 o 120 s), S.turnAt (inicio del turno). Nunca pasa el turno solo: al llegar al límite se pone rojo.
    La duración de cada turno queda en la crónica (tdur, en segundos) y el epílogo dice el turno más rápido y el promedio ===== */
@@ -788,7 +798,7 @@ function render(){navLater();
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
   put($("jour"),jourHtml());put($("books"),booksHtml());put($("prmsgs"),prHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
-  put($("list"),iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
+  const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
    +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
    +`<button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button><button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
@@ -1648,6 +1658,7 @@ function buildCron(cid){const E=cronEvents(cid),P=NARR[look.lang]||NARR.es,F=FLV
   if(td)ep.push(fill(pk("most"),{a:td[0],n:td[1]}));if(te)ep.push(fill(pk("endu"),{a:te[0],n:te[1]}));
   const hx=comeback?tx(`cuando ${comeback} se levantó desde los 0 PV`,`when ${comeback} rose back from 0 HP`):best?tx(`el golpe de ${best.a}${best.m?" con "+best.m:""} contra ${best.t}: ${best.n} de daño`,`${best.a}'s strike${best.m?" with "+best.m:""} against ${best.t}: ${best.n} damage`):"";
   if(hx)ep.push(fill(pk("hero"),{x:hx}));
+  {const th=topHitOf(cid);if(th)ep.push(tx(`Récord de daño: ${th.name}, ${th.n} de un golpe${th.src?" con "+th.src:""}.`,`Damage record: ${th.name}, ${th.n} in one blow${th.src?" with "+th.src:""}.`))}
   const ts=tdStats(E);if(ts)ep.push(tx(`Turno más rápido: ${ts.fast.a} (${durT(ts.fast.n)}). Tiempo medio por turno: ${durT(ts.avg)}.`,`Fastest turn: ${ts.fast.a} (${durT(ts.fast.n)}). Average turn time: ${durT(ts.avg)}.`));
   out.push("",tx("Epílogo","Epilogue"),ep.join(" "));return{title,text:out.join("\n")}}
 function cronOpen(){const cid=S.cid||"",r=buildCron(cid);panOpen({k:"cron",title:tx("Crónica del combate","Combat chronicle"),cid,...r,rw:{eq:true,tot:"",per:{},items:[],pr:{}}})}

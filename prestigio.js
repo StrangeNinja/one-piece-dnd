@@ -83,3 +83,28 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes prsweep{from{background-position:100% 0}to{background-position:0 0}}@keyframes prpop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.prc,.prc *{animation:none!important}.prc{animation:prfade .4s ease-out!important}.prname{color:var(--ink)!important;background:none!important}}
 </style>`);
+/* ===== Récord de daño (combat/live.topHit = {char, name, n, src, at}; lo calcula dm.html) =====
+   Insignia con el retrato en un anillo que brilla, una corona, el nombre y el número. Al romperse el récord (thSeen: uno más grande y distinto),
+   el retrato anterior sale y el nuevo entra con unas chispas, en 1,5 s como mucho (con reducir movimiento, solo cambia) */
+function thClean(v){return v&&typeof v==="object"&&Number.isInteger(v.n)&&v.n>0&&v.n<10000&&Number.isInteger(v.at)?{char:PR_CH.includes(v.char)?v.char:"",name:String(v.name||"").replace(/<[^>]*>?/g,"").slice(0,40),n:v.n,src:String(v.src||"").replace(/<[^>]*>?/g,"").slice(0,40),at:v.at}:null}
+let THL=null,THB=null;
+/* Devuelve el anterior si este récord lo rompe (y lo recuerda para la animación) */
+function thSeen(th){const o=THL;THL=th;if(o&&th&&th.n>o.n&&th.at!==o.at){THB={old:o,t:Date.now()};return o}if(!th)THB=null;return null}
+const TH_CROWN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>';
+function thHtml(th,o={}){if(!th)return"";const X=typeof PRX!=="undefined"?PRX:{},p=(k,n)=>k?(X.pic||prPic)(k,"mini"):`<span class="prav" style="width:32px;height:32px"><i>${prEsc((n||"?")[0])}</i></span>`,brk=THB&&Date.now()-THB.t<1500&&!prRM();
+  return`<button class="thb${o.big?" big":""}${brk?" brk":""}" ${o.attr||""} aria-label="${prEsc(prTx(`Récord de daño: ${th.name}, ${th.n}`,`Damage record: ${th.name}, ${th.n}`))}">
+    ${brk?`<span class="tho">${p(THB.old.char,THB.old.name)}</span>`:""}<span class="thr">${p(th.char,th.name)}</span><span class="thc">${TH_CROWN}</span>
+    <span class="tht"><small>${prTx("Récord de daño","Damage record")}</small><b>${prEsc(th.name)} · ${th.n}</b></span></button>`}
+const thLine=th=>prTx(`¡Nuevo récord! ${th.name} · ${th.n}${th.src?" con "+th.src:""}`,`New record! ${th.name} · ${th.n}${th.src?" with "+th.src:""}`);
+document.head.insertAdjacentHTML("beforeend",`<style>
+.thb{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--gold);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;overflow:visible;margin:4px 0}
+.thr,.tho{position:relative;border-radius:50%;padding:2px;background:var(--gold);box-shadow:0 0 12px color-mix(in srgb,var(--gold) 60%,transparent);display:flex}
+.thc{color:var(--gold);display:flex}.tht{display:flex;flex-direction:column;text-align:left;line-height:1.15}.tht small{font-size:calc(11px*var(--fs,1));color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.tht b{font-size:calc(15px*var(--fs,1))}
+.thb.brk .tho{position:absolute;left:6px;animation:thout .6s ease-in forwards}.thb.brk .thr{animation:thin .7s ease-out .35s both}
+.thb.brk .thr::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/12px 12px,radial-gradient(circle,var(--gold) 0 2px,transparent 3px) 6px 6px/12px 12px;animation:thspark .8s ease-out .5s both;pointer-events:none}
+.thb.big{padding:10px 22px 10px 10px}.thb.big .prav{width:72px!important;height:72px!important}.thb.big .tht small{font-size:calc(16px*var(--fs,1))}.thb.big .tht b{font-size:calc(30px*var(--fs,1))}.thb.big .thc svg{width:32px;height:32px}
+@keyframes thout{to{transform:translateX(-40px) scale(.6);opacity:0}}@keyframes thin{from{transform:scale(.2);opacity:0}70%{transform:scale(1.15);opacity:1}to{transform:scale(1)}}
+@keyframes thspark{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.thb *,.thb *::after{animation:none!important}}
+</style>`);
+console.assert((()=>{THL=null;THB=null;const a={name:"Kalgo",n:20,at:1},b={name:"Udon",n:41,at:2},c={name:"Codel",n:30,at:3};return thSeen(a)===null&&thSeen(b)===a&&thSeen(b)===null&&thSeen(c)===null&&(THL=null,THB=null,true)})(),"récord de daño");

@@ -98,11 +98,12 @@ button{cursor:pointer;border:0;background:none}
 .awbig{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px;text-align:center}
 .awbig h2{font-size:calc(clamp(32px,4vw,56px)*var(--fs,1));margin:0;color:var(--gold)}.awbig .awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:1200px}
 .awi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:2px solid var(--line)}.awi img{width:96px;height:96px;border-radius:50%}.awi b{font-size:calc(26px*var(--fs,1))}.awi span{font-size:calc(20px*var(--fs,1));color:var(--muted)}
+.thm{position:fixed;right:20px;bottom:20px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.thl{margin:0;padding:6px 14px;border-radius:999px;background:var(--gold);color:var(--bg);font-weight:800;font-size:calc(20px*var(--fs,1))}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 20:33";
+const APP_VERSION="2026-12-28 21:03";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -247,6 +248,8 @@ function rowHtml(o){const p=o.hp!=null&&o.max?Math.max(0,Math.min(100,o.hp/o.max
 /* Reloj de turno (si el DM lo activó): segundos desde turnAt; en rojo al pasar el límite */
 const clockTxt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function clockHtml(L){if(!L.turnAt)return"";const s=Math.max(0,Math.floor((Date.now()-L.turnAt)/1000));return`<span class="clock ${L.clock&&s>=L.clock?"over":""}" id="clk" aria-label="${tx("Tiempo del turno","Turn time")}">${clockTxt(s)}</span>`}
+/* Récord de daño: grande en una esquina; al romperse, el mismo cambio con chispas y la línea del nuevo récord */
+function thMesa(L){const th=thClean(L&&L.topHit),o=thSeen(th);if(o){setTimeout(render,1600)}return th?`<div class="thm">${thHtml(th,{big:true})}${o||THB&&Date.now()-THB.t<1500?`<p class="thl">${esc(thLine(th))}</p>`:""}</div>`:""}
 function render(){document.title=tx("Mesa","Table");const a=$("app");
   if(!fb){a.innerHTML=`<div class="empty">${ERR||tx("Cargando…","Loading…")}</div>`;return}
   if(!user){a.innerHTML=gateHtml();return}
@@ -256,7 +259,7 @@ function render(){document.title=tx("Mesa","Table");const a=$("app");
   if(!L||!L.active){a.innerHTML=head+(CRON?`<article class="cron"><h2>${esc(CRON.title)}</h2>${esc(CRON.text)}</article>`:`<div class="empty">${tx("Esperando el próximo combate…","Waiting for the next combat…")}</div>`);return}
   const i=L.order.findIndex(o=>o.cur),cu=L.order[i],nx=i>=0?L.order.slice(i+1).concat(L.order.slice(0,i)).find(o=>o.band!=="ko"&&o.hp!==0):null;
   a.innerHTML=head+`<div class="top"><span class="rnd">${tx("Ronda","Round")} ${L.round}</span><span class="now"><small>${tx("Turno de","Turn of")}</small>${cu?esc(nameOf(cu)):"—"}</span>${nx?`<span class="now"><small>${tx("Después","Next")}</small>${esc(nameOf(nx))}</span>`:""}${clockHtml(L)}</div>
-    <div class="grid"><ol class="ord" aria-label="${tx("Orden de iniciativa","Initiative order")}">${L.order.map(rowHtml).join("")}</ol>
+    ${thMesa(L)}<div class="grid"><ol class="ord" aria-label="${tx("Orden de iniciativa","Initiative order")}">${L.order.map(rowHtml).join("")}</ol>
     <div class="side-col"><section class="card tick" aria-label="${tx("Lo último","Latest")}"><h2>${tx("Lo último","Latest")}</h2>${L.ticker.length?L.ticker.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="note">${tx("Todavía no pasa nada.","Nothing has happened yet.")}</p>`}</section></div></div>`}
 function bigTurn(o){const d=document.createElement("div");d.className="big";d.setAttribute("role","status");d.innerHTML=`<b>${o.kind==="foe"&&!o.name?tx("¡Turno de los enemigos!","Enemies' turn!"):tx(`¡Turno de ${esc(nameOf(o))}!`,`${esc(nameOf(o))}'s turn!`)}</b>`;document.body.append(d);setTimeout(()=>d.remove(),2500)}
 /* Prestigio (prestigio.js): la misma celebración, grande y por 6 segundos, con los globos de los mensajes */
