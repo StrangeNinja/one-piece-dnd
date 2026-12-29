@@ -393,6 +393,9 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .crs p{position:relative;margin:0;padding:4px 10px;background:var(--bg);color:var(--muted);font-size:calc(15px*var(--fs,1));text-align:center}.crb{display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.crz{display:flex;justify-content:space-between;font-size:calc(13px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.crz b{color:var(--gold)}
 .crl{display:flex;align-items:center;gap:12px}.crl button{width:44px;height:44px;flex:none;background:var(--surface-2);font-size:22px;font-weight:700}.crl input{flex:1;min-width:0;height:44px;margin:0;appearance:none;background:linear-gradient(90deg,var(--gold) var(--p,0%),var(--surface-2) 0) center/100% 4px no-repeat}.crl input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:var(--gold);transform:rotate(45deg)}.crl input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:0;background:var(--gold);transform:rotate(45deg)}
 .crf{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.crf button{min-height:52px;background:var(--surface-2);font-size:calc(17px*var(--fs,1));font-weight:700}.crf .go{background:var(--gold);color:var(--bg);font-family:var(--f-display)}
+/* Zona de toque de 44 px: los textos y círculos chicos la amplían sin cambiar cómo se ven */
+button.lab,.linkbtn,.pip{position:relative}button.lab::after,.linkbtn::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}.pip::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:44px;transform:translateY(-50%)}
+.nost,button.sk,.sk button,[data-upd]{min-height:44px}#tab-sheet .btn,.pnf .chip{min-width:44px;justify-content:center}
 /* Notas de los jugadores: lista y editor a pantalla completa */
 .sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .logs{margin:12px 0}.logs .dot{display:inline-block;position:static;margin-left:6px}.pnf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pnf .chip{min-height:44px;padding:4px 12px;background:var(--surface);color:var(--muted)}.pnf .chip[aria-pressed="true"]{background:var(--gold);color:var(--bg)}
@@ -550,7 +553,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 20:26";
+const APP_VERSION="2026-12-29 20:30";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
