@@ -121,9 +121,9 @@ button.stat:active{transform:scale(.96)}
 .hptxt{display:flex;justify-content:space-between;gap:8px;font-size:calc(14px*var(--fs,1));color:var(--muted)}
 .hptxt span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .hptxt b{font-size:calc(22px*var(--fs,1));color:var(--ink)}
-.track{height:10px;border-radius:5px;background:var(--chip);overflow:hidden;margin-top:3px;display:flex}
+.track{height:6px;background:var(--surface-2);overflow:hidden;margin-top:3px;display:flex}
 .fill.tp{background:var(--temp)} .hptxt .t{color:var(--temp);font-weight:700;font-size:calc(15px*var(--fs,1))}
-.fill{height:100%;background:var(--good);transition:width .25s}
+.fill{height:100%;background:var(--heal);transition:width .25s}
 .fill.mid{background:var(--gold)} .fill.low{background:repeating-linear-gradient(135deg,var(--bad) 0 6px,transparent 6px 9px)}
 .hpin{width:60px;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:calc(18px*var(--fs,1));text-align:center}
 .hpbtn{padding:9px 10px;border-radius:8px;font-weight:700;font-size:calc(14px*var(--fs,1))}
@@ -283,14 +283,22 @@ body.tabs #main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 body.tabs #offc{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
 body.kb .tabbar{display:none}
 /* ===== Inicio con modos: botones grandes (≥ 64 px) y barra de arriba de cada modo (‹ Inicio · nombre · lupa) ===== */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.mode{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 calc(16px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer}
-.mode svg{flex:none;width:28px;height:28px;color:var(--accent)}.mode span{display:flex;flex-direction:column;min-width:0}.mode small{font-weight:600;color:var(--muted);font-size:calc(12px*var(--fs,1))}
-.mode.wide{grid-column:1 / -1}.mode .dot{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--surface)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.mode{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 16px;text-align:left}.mode:not(.glass-dmg){background:var(--surface);color:var(--ink)}
+.mode svg{flex:none;color:var(--gold)}.mode span{display:flex;flex-direction:column;flex:1;min-width:0}.mode b{font-size:calc(18px*var(--fs,1));line-height:1.2}.mode small{font-weight:500;color:var(--muted);font-size:calc(13px*var(--fs,1))}
+.mode.sq{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:96px;padding:14px}.mode.sq span{flex:none}
+.mode.wide{grid-column:1 / -1}.mode .dot,.ibtn .dot{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--dmg)}.mode .star{color:var(--gold);font-size:calc(15px*var(--fs,1))}.mode.sq .star{position:absolute;top:14px;right:30px}
+#mb-turn b{font-family:var(--f-display);font-size:calc(21px*var(--fs,1))}#mb-turn small{font-size:calc(15px*var(--fs,1))}#mb-turn.glass-dmg svg,#mb-turn.glass-dmg small{color:inherit}#mb-turn.off b{color:var(--muted)}#mb-turn.off svg{color:var(--muted)}.mode .go{font-size:calc(26px*var(--fs,1));font-style:normal;line-height:1}#mb-turn .dot{right:40px}
+#tab-home:not([hidden]){display:flex;flex-direction:column;gap:16px}#tab-home .skel{margin:0}
+/* Identidad (Inicio y Combate): marco del retrato, nombre y línea de clase; botones de 44 px */
+.idr{display:flex;align-items:center;gap:12px}.idt{flex:1;min-width:0;display:flex;flex-direction:column}.idt h1{font-size:calc(26px*var(--fs,1));line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.idt small{color:var(--muted);font-size:calc(15px*var(--fs,1));font-weight:500;line-height:1.25}
+.pfr{flex:none;display:flex;padding:0;border:2px solid var(--gold);background:var(--surface-2)}.pfr .av{border-radius:0;background:var(--surface-2);color:var(--gold);font-family:var(--f-display);font-size:calc(28px*var(--fs,1))}
+.ibtn{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--ink)}.ibtn .dot{top:9px;right:10px;width:8px;height:8px}
+.hhp{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface)}.hhpr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.hptxt{align-items:baseline}.hptxt .lab{padding:0;text-align:left}.hpn{white-space:nowrap;font-size:calc(17px*var(--fs,1));font-weight:700}.hpn b{font-size:calc(26px*var(--fs,1));line-height:1}.hptxt .hpn .t{color:var(--temp-ink)}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.chb{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0}.chip.cond,.chip.fb{background:var(--dmg-tint-2);color:var(--dmg-ink);font-weight:700;letter-spacing:.03em;text-transform:uppercase}.chip.fb.stable{background:var(--turn-tint-2);color:var(--turn-ink)}.nost{min-height:30px;padding:0;text-align:left;font-size:calc(14px*var(--fs,1))}
 .mtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.mtop h1{margin:0;font-size:calc(20px*var(--fs,1));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtop .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.mtop .btn svg{width:22px;height:22px}
-.hdr.hh{grid-template-columns:auto minmax(0,1fr) auto auto auto}.hdr.hh .hdrt{grid-column:2;grid-row:1}.hdr.hh .stat{min-height:48px;min-width:48px;justify-content:center}
-.hhp{display:flex;flex-direction:column;gap:6px}.hhp .hp{margin:0}
 .tabbar button small{font-size:calc(10px*var(--fs,1));opacity:.8}
 .bktext{font-size:calc(16px*var(--fs,1));line-height:1.55;white-space:normal;margin:8px 0 12px;overflow-wrap:anywhere}mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
@@ -485,7 +493,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 19:55";
+const APP_VERSION="2026-12-29 19:58";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1424,11 +1432,11 @@ function chip(k,off,label){const c=C(),has=!(c.caster&&book)&&(k==="especial"||c
    Ayuda automática: tu turno lleva a Combate en Acción; el turno enemigo y los avisos del DM, a Reacción (con una ficha abierta, al cerrarla: TABPEND) */
 let TAB="home",TALL=false,SQ="",TABPEND=null,SRCH=false,APTQ="";const TABY={},TABSTK={},BADGE={turn:false,log:false,bag:false,profile:false},FSO=new Set(["abil"]);
 const CTS=["accion","adicional","reaccion","gratis","apt"];let CT=CTS.includes(store.get("mc:ct"))?store.get("mc:ct"):"accion";
-const ICO_={turn:'<path d="M5 19 19 5M14 5h5v5M5 14l5 5M3 21l3-3"/>',sheet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-  search:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',bag:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-  log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',books:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/>',home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
-  accion:'<path d="M5 19 19 5M14 5h5v5"/>',adicional:'<path d="M12 4v16M4 12h16"/>',reaccion:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',gratis:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',apt:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
-const svgI=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_[k]}</svg>`;
+const ICO_={turn:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',sheet:'<path d="M6 3h12v18H6z"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',
+  search:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',bag:'<path d="M4 9h16v11H4zM8 9V6a4 4 0 0 1 8 0v3"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',books:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  accion:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',adicional:'<path d="M12 4v16M4 12h16"/>',reaccion:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',gratis:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',apt:'<path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 3v18M4 8l16 8M20 8L4 16"/>'};
+const svgI=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_[k]}</svg>`;
 const MLIST=()=>[["turn",{es:"Combate",en:"Combat"}],["sheet",{es:"Ficha",en:"Sheet"}],["bag",{es:"Mochila",en:"Bag"}],["log",{es:"Bitácora",en:"Crew log"}],...(booksOn()?[["books",{es:"Libros",en:"Books"}]]:[]),["profile",{es:"Perfil",en:"Profile"}]];
 const booksOn=()=>typeof BOOKS!=="undefined"&&(!!BOOKS||typeof BK!=="undefined"&&!!BK.idx);
 const CTL={accion:{es:"Acción",en:"Action"},adicional:{es:"Adicional",en:"Bonus"},reaccion:{es:"Reacción",en:"Reaction"},gratis:{es:"Gratis",en:"Free"},apt:{es:"Aptitudes",en:"Aptitudes"}};
@@ -1625,20 +1633,32 @@ var lgH=h}h+=lgH;
     :`<p class="note">${tx("Sin conexión: se guarda en este teléfono y se sube cuando vuelvas a tener internet.","Offline: it's saved on this phone and uploaded when you're back online.")}</p>`;
 var syH=h}h+=syH;
   return h}
-/* Inicio: los botones de cada modo, con su punto rojo; Combate dice de quién es el turno */
-function cbState(){if(!CB)return tx("Sin combate","No combat");const r=tx(`Ronda ${CB.round}`,`Round ${CB.round}`);
-  return r+" · "+(cbMine(CB.cur)?(CB.cur.kind==="pet"?tx(`turno de ${esc(CB.cur.name)}`,`${esc(CB.cur.name)}'s turn`):tx("tu turno","your turn")):cbMine(CB.next)?tx("luego tú","you're next"):tx(`turno de ${cbName(CB.cur)}`,`${cbName(CB.cur)}'s turn`))}
-function homeTab(c){const sub={turn:cbState(),sheet:tx("Características, rasgos, fruta y Haki","Abilities, features, fruit and Haki"),bag:tx(`฿${fmtB(S.inv.money)} · ${S.inv.items.length} objetos`,`฿${fmtB(S.inv.money)} · ${S.inv.items.length} items`),
-    log:tx("Personajes y la sesión pasada","Characters and last session"),books:tx("Busca en los libros","Search the books"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
-  return storyRow()+chCard()+(CBLOAD?skel(1,40):cbBar())+`<nav class="modes" aria-label="${tx("Modos","Modes")}">${MLIST().map(([k,l],i,A)=>`<button class="mode${k==="turn"||A.length%2&&i===A.length-1?" wide":""}" data-mgo="${k}" id="mb-${k}">${svgI(k,28)}<span>${tl(l)}<small>${sub[k]}</small></span>${BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:""}</button>`).join("")}</nav>`}
-function homeHdr(c){const pct=Math.max(0,S.hp/mhp(c)*100);return`<div class="hdr sm hh"><button class="portrait" data-do="poster" aria-label="${tx(`Ver el cartel de ${c.name}`,`See ${c.name}'s poster`)}">${pic(cur,"retrato",44)}</button>
-    <div class="hdrt"><h1 title="${c.name}">${c.name}</h1><small>${tx(`Nivel ${c.level}`,`Level ${c.level}`)}${c.bounty?` · ฿ ${esc(c.bounty)}`:""}</small></div>
-    <button class="stat" data-x="ac" style="grid-column:3;grid-row:1"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
-    <button class="stat bell" data-do="bell" aria-label="${tx(`Avisos: ${ntUnread()} sin leer`,`Notifications: ${ntUnread()} unread`)}" style="grid-column:4;grid-row:1">${svgI("bell",22)}${ntUnread()?`<i class="dot">${Math.min(99,ntUnread())}</i>`:""}</button>
-    <button class="stat" data-do="srch" aria-label="${tx("Buscar","Search")}" style="grid-column:5;grid-row:1">${svgI("search",22)}</button></div>
-   <div class="hhp"><div class="hp"><div class="hpbar"><div class="hptxt"><span data-x="hp"><b>${S.hp}</b>${S.temp?` <span class="t">+${S.temp}</span>`:""} / ${mhp(c)} ${tx("PV","HP")}</span></div>
-     <div class="track"><div class="fill ${pct<25?"low":pct<50?"mid":""}" style="width:${Math.max(0,S.hp)/(mhp(c)+S.temp)*100}%"></div>${S.temp?`<div class="fill tp" style="width:${S.temp/(mhp(c)+S.temp)*100}%"></div>`:""}</div></div></div>
-   ${S.conds.length||S.exh?`<div class="cchips" style="margin:0">${S.conds.map(x=>`<button class="econ cond" data-x="cond:${x}">${condT(x)}</button>`).join("")}${S.exh?`<button class="econ cond" data-x="exh">${tx("Agotamiento","Exhaustion")} ${S.exh}</button>`:""}</div>`:""}</div>`}
+/* Inicio (maqueta Inicio.dc.html): encabezado, tarjeta de PV, Combate, cuadrícula de modos y Perfil. Combate dice de quién es el turno */
+const cbTurn=()=>CB.cur.kind==="env"?tx("turno de El cielo","the sky's turn"):cbMine(CB.cur)&&CB.cur.kind!=="pet"?tx("tu turno","your turn"):CB.cur.kind==="foe"?tx("turno de los enemigos","the enemies' turn"):tx(`turno de ${esc(CB.cur.name)}`,`${esc(CB.cur.name)}'s turn`);
+const cbNext=()=>CB.next?cbMine(CB.next)&&CB.next.kind!=="pet"?tx("luego tú","you're next"):tx(`luego ${cbName(CB.next)}`,`then ${cbName(CB.next)}`):"";
+function cbState(){return CB?[tx(`Ronda ${CB.round}`,`Round ${CB.round}`),cbTurn(),cbNext()].filter(Boolean).join(" · "):tx("Sin combate","No combat")}
+/* Línea bajo el nombre: "Clase nivel · Rol" (con la raza en Combate). La clase y la raza salen de sub */
+const whoSub=(c,race)=>{const p=String(c.sub||"").split(" · ");return[race&&p[3],`${p[0]} ${c.level}`,c.role&&c.role.name].filter(Boolean).join(" · ")};
+const shieldB=c=>`<button class="statl" data-x="ac" aria-label="${tx(`Clase de Armadura ${acOf(c)}`,`Armor Class ${acOf(c)}`)}"><span class="shield">${acOf(c)}</span><small aria-hidden="true">${tx("CA","AC")}</small></button>`;
+/* PV: número, temporales y barra (el mismo bloque en Inicio y Combate) */
+function hpNum(c){const pct=Math.max(0,S.hp/mhp(c)*100);return`<div class="hptxt"><button class="lab" data-x="hp">${tx("Puntos de golpe","Hit points")}</button><span class="hpn"><span data-x="hp"><b>${S.hp}</b>/${mhp(c)}</span>${S.temp?` <span class="t">+${S.temp} temp</span>`:""}</span></div>
+    <div class="track"><div class="fill ${pct<25?"low":pct<50?"mid":""}" style="width:${Math.max(0,S.hp)/(mhp(c)+S.temp)*100}%"></div>${S.temp?`<div class="fill tp" style="width:${S.temp/(mhp(c)+S.temp)*100}%"></div>`:""}</div>`}
+const condChips=()=>S.conds.map(x=>`<button class="chb" data-x="cond:${x}"><span class="chip bev cond">${condT(x)}</span></button>`).join("")+(S.exh?`<button class="chb" data-x="exh"><span class="chip bev cond">${tx("Agotamiento","Exhaustion")} ${S.exh}</span></button>`:"");
+/* Caídos del grupo (a 0 PV, estable, sin vida) */
+const fallChips=()=>FALL.map(f=>`<span class="chip bev fb ${f.st}">${esc(f.name)} · ${{down:tx("a 0 PV","at 0 HP"),stable:tx("estable","stable"),dead:tx("sin vida","dead")}[f.st]}</span>`).join("");
+function homeTab(c){const sn=store.get("mc:jourseen")||[],nn=BADGE.log?jIds().filter(id=>!sn.includes(id)).length:0,n=S.inv.items.length,p=prestOf(cur),fall=fallChips();
+  const sub={sheet:c.fruit?tx("Rasgos, haki y fruta","Features, haki and fruit"):tx("Rasgos y haki","Features and haki"),bag:n===1?tx("1 objeto","1 item"):tx(`${n} objetos`,`${n} items`),
+    log:nn?(nn===1?tx("1 personaje nuevo","1 new character"):tx(`${nn} personajes nuevos`,`${nn} new characters`)):tx("Personajes y notas","Characters and notes"),books:tx("Buscar reglas","Search the rules"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
+  const dot=k=>BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:"",star=p?`<b class="star">${p} ★</b>`:"",grid=MLIST().filter(([k])=>k!=="turn"&&(k!=="profile"||!booksOn()));
+  return`<section class="hhp bev">${shieldB(c)}<div class="hhpr">${hpNum(c)}<div class="crow">${condChips()||`<button class="note nost" data-do="conds">${tx("Sin estados","No conditions")}</button>`}</div></div></section>`
+    +(fall?`<div class="crow" role="status">${fall}</div>`:"")+storyRow()+chCard()+(CBLOAD?skel(1,40):"")
+    +`<nav class="modes" aria-label="${tx("Modos","Modes")}"><button class="mode wide bev${CB?" glass-dmg":" off"}" data-mgo="turn" id="mb-turn">${svgI("turn",30)}<span><b>${tx("Combate","Combat")}</b><small>${cbState()}</small></span>${dot("turn")}<i class="go" aria-hidden="true">›</i></button>
+    ${grid.map(([k,l])=>`<button class="mode sq bev" data-mgo="${k}" id="mb-${k}">${svgI(k,26)}<span><b>${tl(l)}</b><small>${sub[k]}</small></span>${dot(k)}${k==="profile"?star:""}</button>`).join("")}
+    ${booksOn()?`<button class="mode wide bev" data-mgo="profile" id="mb-profile">${svgI("profile",26)}<span><b>${tx("Perfil","Profile")}</b><small>${sub.profile}</small></span>${dot("profile")}${star}</button>`:""}</nav>`}
+function homeHdr(c){return`<div class="idr"><button class="pfr" data-do="poster" aria-label="${tx(`Ver el cartel de ${c.name}`,`See ${c.name}'s poster`)}">${pic(cur,"retrato",52,60)}</button>
+    <div class="idt"><h1 title="${c.name}">${c.name}</h1><small>${whoSub(c)}${c.bounty?` · ฿ ${esc(c.bounty)}`:""}</small></div>
+    <button class="ibtn bev" data-do="bell" aria-label="${tx(`Avisos: ${ntUnread()} sin leer`,`Notifications: ${ntUnread()} unread`)}">${svgI("bell",22)}${ntUnread()?'<i class="dot"></i>':""}</button>
+    <button class="ibtn bev" data-do="srch" aria-label="${tx("Buscar","Search")}">${svgI("search",22)}</button></div>`}
 const modeName=k=>k==="search"?tx("Buscar","Search"):tl((MLIST().find(x=>x[0]===k)||[,{es:"",en:""}])[1]);
 const mtop=(k,back)=>`<div class="mtop"><button class="btn" data-do="${back}" aria-label="${back==="home"?tx("Volver a Inicio","Back to Home"):tx("Cerrar Buscar","Close Search")}">‹ ${back==="home"?tx("Inicio","Home"):tl(MLIST().concat([["home",{es:"Inicio",en:"Home"}]]).find(x=>x[0]===TAB)[1])}</button><h1>${modeName(k)}</h1>${k==="search"?`<span style="width:44px"></span>`:`<button class="btn" data-do="srch" aria-label="${tx("Buscar","Search")}">${svgI("search",22)}</button>`}</div>`;
 /* Recorrido de la primera vez (una vez por teléfono; Perfil lo repite) */
