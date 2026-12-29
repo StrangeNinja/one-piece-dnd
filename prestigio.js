@@ -108,3 +108,47 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @media (prefers-reduced-motion:reduce){.thb *,.thb *::after{animation:none!important}}
 </style>`);
 console.assert((()=>{THL=null;THB=null;const a={name:"Kalgo",n:20,at:1},b={name:"Udon",n:41,at:2},c={name:"Codel",n:30,at:3};return thSeen(a)===null&&thSeen(b)===a&&thSeen(b)===null&&thSeen(c)===null&&(THL=null,THB=null,true)})(),"récord de daño");
+/* ===== Resultados del combate (Parte 7): combat/chronicle.ranking = {cid, at, cats: [{id, es, en, u, rows: [{name, char, v, place}]}], top, totals: [...]}
+   Una tarjeta por categoría (deslizar o tocar las flechas; puntos abajo), el podio entra 3.º, 2.º y 1.º con una chispa para el ganador; al final, la tabla con los totales.
+   rkOpen(R, {auto}): auto = segundos por tarjeta (mesa.html, sin tocar). Se cierra con ✕ o Atrás (la página llama a rkClose) */
+const RK_COLS=[["dealt",{es:"Daño",en:"Dmg"}],["taken",{es:"Recib.",en:"Taken"}],["heal",{es:"Cura",en:"Heal"}],["steps",{es:"Pies",en:"Feet"}],["finals",{es:"Finales",en:"Finals"}],["crits",{es:"Crít.",en:"Crits"}],["acc",{es:"Prec.",en:"Acc."}],["rx",{es:"Reac.",en:"React."}],["downs",{es:"Suelo",en:"Down"}]];
+function rkClean(v){if(!v||typeof v!=="object"||typeof v.cid!=="string"||!Number.isInteger(v.at)||!Array.isArray(v.cats))return null;const s=(x,n)=>String(x==null?"":x).replace(/<[^>]*>?/g,"").slice(0,n),num=x=>Number.isFinite(x)?Math.max(0,Math.min(1e6,x)):0;
+  const row=r=>({name:s(r.name,40),char:PR_CH.includes(r.char)?r.char:"",v:num(r.v),place:Number.isInteger(r.place)&&r.place>0&&r.place<4?r.place:3});
+  return{cid:v.cid.replace(/[^\w-]/g,"").slice(0,24),at:v.at,cats:v.cats.slice(0,12).filter(c=>c&&Array.isArray(c.rows)&&c.rows.length).map(c=>({id:s(c.id,10),es:s(c.es,40),en:s(c.en||c.es,40),u:s(c.u,30),ue:s(c.ue||c.u,30),pct:c.pct===true,rows:c.rows.slice(0,6).map(row)})),
+    top:thClean(v.top),totals:Array.isArray(v.totals)?v.totals.slice(0,8).filter(r=>r&&typeof r.name==="string").map(r=>({name:s(r.name,40),char:PR_CH.includes(r.char)?r.char:"",...Object.fromEntries(RK_COLS.map(([k])=>[k,num(r[k])]))})):[]}}
+let RKON=null;
+const rkPic=(k,n,sz)=>{const X=typeof PRX!=="undefined"?PRX:{};return k?(X.pic||prPic)(k,sz>40?"retrato":"mini").replace(/width="\d+" height="\d+"/,`width="${sz}" height="${sz}"`).replace(/style="width:\d+px;height:\d+px"/,`style="width:${sz}px;height:${sz}px"`):`<span class="prav" style="width:${sz}px;height:${sz}px"><i>${prEsc((n||"?")[0])}</i></span>`};
+const rkVal=(c,v)=>c.pct?Math.round(v*100)+"%":String(Math.round(v));
+function rkCard(R,i){const n=R.cats.length+(R.top?1:0)+1;
+  if(R.top&&i===R.cats.length)return`<div class="rkc"><small>${prTx("Récord de daño","Damage record")}</small><div class="rkhl">${rkPic(R.top.char,R.top.name,120)}<b>${prEsc(R.top.name)}</b><span class="prn">${R.top.n}</span>${R.top.src?`<span class="prwhy">${prEsc(R.top.src)}</span>`:""}</div></div>`;
+  if(i>=n-1)return`<div class="rkc"><small>${prTx("Totales","Totals")}</small><div class="rktw"><table class="rkt"><thead><tr><th></th>${RK_COLS.filter(([k])=>R.totals.some(r=>r[k])).map(([k,l])=>`<th>${prTx(l.es,l.en)}</th>`).join("")}</tr></thead>
+    <tbody>${R.totals.map(r=>`<tr><th>${prEsc(r.name)}</th>${RK_COLS.filter(([k])=>R.totals.some(x=>x[k])).map(([k])=>`<td>${k==="acc"?(r.acc?Math.round(r.acc*100)+"%":"—"):Math.round(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  const c=R.cats[i],P=[3,1,2].map(p=>c.rows.filter(r=>r.place===p));
+  return`<div class="rkc"><small>${prTx(c.es,c.en)}</small><div class="pod">${P.map((L,j)=>`<div class="pcol p${[3,1,2][j]}" style="--d:${[0,2,1][j]*0.25}s">${L.map(r=>`<div class="pwho">${rkPic(r.char,r.name,[3,1,2][j]===1?72:52)}<b>${prEsc(r.name)}</b><span>${rkVal(c,r.v)}</span></div>`).join("")}<div class="pstep">${L.length?[3,1,2][j]:""}</div></div>`).join("")}</div>
+    <p class="rku">${prEsc(prTx(c.u,c.ue))}</p></div>`}
+function rkOpen(R,o={}){if(!R||!R.cats.length&&!R.top)return;RKON={R,i:0,o};let d=document.getElementById("rk");
+  if(!d){d=document.createElement("div");d.id="rk";d.className="rk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);
+    let x0=null;d.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});d.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)rkStep(dx<0?1:-1)},{passive:true});
+    d.addEventListener("click",e=>{const b=e.target.closest("[data-rk]");if(!b)return;const k=b.dataset.rk;if(k==="x")rkClose();else rkStep(+k)})}
+  d.setAttribute("aria-label",prTx("Resultados del combate","Combat results"));rkDraw();d.hidden=false;if(typeof navLater==="function")navLater()}
+function rkDraw(){const d=document.getElementById("rk");if(!d||!RKON)return;const {R,i,o}=RKON,n=R.cats.length+(R.top?1:0)+1;
+  d.innerHTML=`<div class="rkh"><b>${prTx("Resultados del combate","Combat results")}</b><button class="stx" data-rk="x" aria-label="${prTx("Cerrar","Close")}">✕</button></div>${rkCard(R,i)}
+    <div class="rkn"><button class="btn" data-rk="-1" ${i?"":"disabled"} aria-label="${prTx("Anterior","Previous")}">‹</button><span class="rkd" aria-hidden="true">${Array.from({length:n},(_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</span><button class="btn" data-rk="1" ${i<n-1?"":"disabled"} aria-label="${prTx("Siguiente","Next")}">›</button></div>`;
+  clearTimeout(RKON.t);if(o.auto)RKON.t=setTimeout(()=>{if(RKON&&RKON.i<n-1)rkStep(1);else rkClose()},o.auto*1000)}
+function rkStep(k){if(!RKON)return;const n=RKON.R.cats.length+(RKON.R.top?1:0)+1;RKON.i=Math.max(0,Math.min(n-1,RKON.i+k));rkDraw()}
+function rkClose(){const d=document.getElementById("rk");if(d)d.hidden=true;if(RKON){clearTimeout(RKON.t);const cb=RKON.o.onClose;RKON=null;if(cb)cb()}if(typeof navLater==="function")navLater()}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.rk{position:fixed;inset:0;z-index:75;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));animation:prfade .2s ease-out}.rk[hidden]{display:none}
+.rkh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}.rkh b{font-family:var(--f-display,serif);font-size:calc(22px*var(--fs,1))}.rk .stx{position:static}
+.rkc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-height:0;overflow:auto}.rkc>small{font-size:calc(20px*var(--fs,1));font-weight:800;color:var(--gold)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;width:100%;max-width:520px}.pcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;animation:podin .45s ease-out var(--d) both}
+.pwho{display:flex;flex-direction:column;align-items:center;gap:2px}.pwho b{font-size:calc(14px*var(--fs,1))}.pwho span{font-weight:800;color:var(--gold);font-size:calc(18px*var(--fs,1))}
+.pstep{width:100%;border-radius:10px 10px 0 0;background:var(--chip);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-weight:800;font-size:calc(20px*var(--fs,1))}
+.p1 .pstep{height:120px;background:color-mix(in srgb,var(--gold) 45%,var(--chip))}.p2 .pstep{height:84px}.p3 .pstep{height:56px}
+.p1 .pwho .prav{box-shadow:0 0 0 3px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 60%,transparent);border-radius:50%}.p1 .pwho{animation:podsp .6s ease-out calc(var(--d) + .4s) both}
+.rku{margin:0;color:var(--muted);font-size:calc(14px*var(--fs,1))}.rkhl{display:flex;flex-direction:column;align-items:center;gap:8px}.rkhl .prav{box-shadow:0 0 0 4px var(--gold);border-radius:50%}
+.rkn{display:flex;align-items:center;justify-content:space-between;gap:8px}.rkn .btn{min-width:56px;min-height:48px;font-size:calc(22px*var(--fs,1))}.rkd{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.rkd i{width:8px;height:8px;border-radius:50%;background:var(--line)}.rkd i.on{background:var(--gold)}
+.rktw{max-width:100%;overflow-x:auto}.rkt{border-collapse:collapse;font-size:calc(14px*var(--fs,1))}.rkt th,.rkt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.rkt tbody th{text-align:left}
+@keyframes podin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes podsp{0%{filter:none}50%{filter:drop-shadow(0 0 10px var(--gold))}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.rk,.rk *{animation:none!important}}
+</style>`);

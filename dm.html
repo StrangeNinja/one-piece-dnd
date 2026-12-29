@@ -201,7 +201,7 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 21:03";
+const APP_VERSION="2026-12-28 21:18";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -454,6 +454,32 @@ function topHitOf(cid){if(!cid)return null;const E=cronEvents(cid),start=E.find(
     if(e.k==="dmg"&&e.o==="dm"&&e.n>0&&crew(e.a)&&foe(e.target)&&(!best||e.n>best.n)){const k=String(e.a).toLowerCase();
       best={char:CHAR_KEYS.includes(k)?k:"",name:String(e.a).slice(0,40),n:e.n,src:String(last[e.tid+":"+e.a]||"").slice(0,40),at:e.t||Date.now()}}}
   return best}
+/* ===== Resultados del combate (al confirmar Terminar combate): podio de cada categoría desde la crónica de ese combate (la del DM y la de cada teléfono, como la atribuye la crónica)
+   Daño total, daño recibido, curación (a otros y a uno mismo, sin PV temporales), pies (los que anotó cada jugador), golpes finales, críticos, precisión (impactos ÷ tiradas de ataque, con 3 o más),
+   reacciones y veces en el suelo; solo las categorías donde alguien sumó; los empates comparten el puesto. Se publica en combat/chronicle.ranking y va con la crónica en el Diario ===== */
+const RKC=[["dealt","Más daño total","Most total damage","de daño","damage"],["taken","Más daño recibido","Most damage taken","de daño recibido","damage taken"],["heal","Más curación","Most healing","PV curados","HP healed"],
+  ["steps","Más pasos","Most steps","pies","feet"],["finals","Golpes finales","Final blows","enemigos a 0 PV","enemies to 0 HP"],["crits","Más críticos","Most critical hits","críticos","crits"],
+  ["acc","Más precisión","Best accuracy","de los ataques impactaron","of the attacks hit"],["rx","Más reacciones usadas","Most reactions used","reacciones","reactions"],["downs","Más veces en el suelo","Most times on the floor","veces a 0 PV","times at 0 HP"]];
+function rkBuild(cid){const E=cronEvents(cid),st=awStats(cid,E),start=E.find(e=>e.k==="start"),who=start&&Array.isArray(start.who)?start.who:[];
+  const ty=n=>(who.find(w=>w.n===n)||{}).ty||(S.list.find(c=>c.name===n)||{}).type||"",crew=n=>!!n&&(ty(n)==="pc"||ty(n)==="ally"),foe=n=>ty(n)==="foe";
+  const TA={},T={};for(const e of E)if(e.o==="dm"&&!TA[e.tid])TA[e.tid]=e.a;
+  const g=n=>T[n]||(T[n]={name:n,char:CHAR_KEYS.includes(String(n).toLowerCase())?String(n).toLowerCase():"",dealt:0,taken:0,heal:0,steps:0,finals:0,crits:0,att:0,hits:0,rx:0,downs:0});
+  for(const w of who)if(w.ty==="pc"||w.ty==="ally")g(w.n);
+  for(const [n,s] of Object.entries(st))if(crew(n)){const r=g(n);r.dealt=s.dealt;r.taken=s.taken;r.heal=s.heal;r.crits=s.crits;r.rx=s.rx;r.downs=s.downs}
+  const last={},U={},D={};
+  for(const e of E){const turn=TA[e.tid];
+    if(e.k==="heal"&&e.n>0){const t=e.o==="dm"?e.target:e.a;if(crew(t)&&turn===t)g(t).heal+=e.n} // curarse uno mismo en su turno
+    if(e.k==="mv"&&e.o!=="dm"&&crew(e.a)&&e.n>0)g(e.a).steps+=e.n;
+    if(e.k==="down"){const t=e.o==="dm"?e.target:e.a,by=e.o==="dm"?e.a:turn;if(foe(t)&&crew(by))last[t]=by}
+    if(e.k==="use"&&e.o!=="dm"&&crew(e.a)&&e.tot>0){const k=e.tid+":"+e.a;U[k]=(U[k]||0)+1}
+    if(e.k==="dmg"&&e.o==="dm"&&e.n>0&&crew(e.a)&&foe(e.target)){const k=e.tid+":"+e.a;D[k]=(D[k]||0)+1}}
+  for(const by of Object.values(last))g(by).finals++;
+  for(const [k,n] of Object.entries(U)){const a=k.slice(k.indexOf(":")+1);g(a).att+=n;g(a).hits+=Math.min(n,D[k]||0)}
+  const rows=Object.values(T).map(r=>({...r,acc:r.att>=3?r.hits/r.att:0}));
+  const cats=RKC.map(([id,es,en,u,ue])=>{const L=rows.filter(r=>r[id]>0&&(id!=="acc"||r.att>=3)).sort((a,b)=>b[id]-a[id]);if(!L.length)return null;
+    const R=L.map(r=>({name:r.name,char:r.char,v:id==="acc"?Math.round(r[id]*1000)/1000:r[id],place:1+L.filter(x=>x[id]>r[id]).length})).filter(r=>r.place<=3);return{id,es,en,u,ue,pct:id==="acc",rows:R}}).filter(Boolean);
+  return{cid,at:Date.now(),cats,top:topHitOf(cid),totals:rows.map(r=>({name:r.name,char:r.char,dealt:r.dealt,taken:r.taken,heal:r.heal,steps:r.steps,finals:r.finals,crits:r.crits,acc:r.acc,rx:r.rx,downs:r.downs}))}}
+function rkPub(R){S.rk=R;if(!fb||!isDM)return;fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{ranking:R},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudieron publicar los resultados","Couldn't publish the results"))})}
 function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx=null;
   for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(turnable(c)){nx=c;break}}
   const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};if(c.type==="env")return{kind:"env",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
@@ -547,8 +573,8 @@ function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div")
 function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
-function navDepth(){return(open?1:0)+(PANEL?1:0)}
-function navPop(){if(PANEL){panClose();return}open=null;armed=null;render()}
+function navDepth(){return(open?1:0)+(PANEL?1:0)+(RKON?1:0)}
+function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}open=null;armed=null;render()}
 /* Antena → robot (c.pw = id del robot que alimenta): a 0 PV el robot queda incapacitado (c.pwOff); si la reparan (más de 0 PV), vuelve */
 function pwWatch(){let ch=false;
   for(const c of S.list){if(!c.pw)continue;const t=S.list.find(x=>x.id===c.pw);if(!t)continue;const off=!(c.hp>0);if(off===!!c.pwOff)continue;c.pwOff=off;ch=true;
@@ -1702,7 +1728,7 @@ function bestClick(d,find){
     if(a==="crclaude"){copyTxt(cronClaude(PANEL.cid));return true}
     if(a==="crshare"){if(!fb||!isDM){noDm();return true}
       const rv=!$("cr-rev")||$("cr-rev").checked,hd=t=>rv?t:hideTxt(t,true); // sin "Revelar todos los nombres": los que nunca se mostraron en la mesa van como "Enemigo N"
-      const ent={cid:PANEL.cid||"",title:hd($("cr-title").value).slice(0,120),text:hd($("cr-txt").value).slice(0,30000),at:Date.now()};
+      const ent={...(S.rk&&S.rk.cid===(PANEL.cid||"")?{ranking:S.rk}:{}),cid:PANEL.cid||"",title:hd($("cr-title").value).slice(0,120),text:hd($("cr-txt").value).slice(0,30000),at:Date.now()};
       fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{...ent,list:logAdd(ent)},{merge:true}) // merge: conserva journal (la bitácora)
         .then(()=>dmToast("h",tx("Crónica compartida con los jugadores","Chronicle shared with the players")),e=>{console.warn(e);dmToast("d",tx("No se pudo compartir","Couldn't share"))});return true}
     return true}
@@ -1836,10 +1862,10 @@ document.addEventListener("click",e=>{
     if(armed!==act){armed=act;render();return}armed=null;
     if(act==="heal")S.list.forEach(c=>{c.hp=c.max;c.temp=0;c.conds=[]});
     if(act==="foes"){S.list=S.list.filter(c=>c.type!=="foe");S.round=1;S.cur=sorted()[0]?.id||null}
-    if(act==="end"){tdurLog();clog({k:"end"});if(S.cid&&(S.clog||[]).length)S.sess=[...(S.sess||[]).filter(x=>x.cid!==S.cid),{cid:S.cid,at:Date.now(),st:awStats(S.cid)}].slice(-30);S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
+    if(act==="end"){tdurLog();clog({k:"end"});if(S.cid&&(S.clog||[]).length)rkPub(rkBuild(S.cid));if(S.cid&&(S.clog||[]).length)S.sess=[...(S.sess||[]).filter(x=>x.cid!==S.cid),{cid:S.cid,at:Date.now(),st:awStats(S.cid)}].slice(-30);S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
       if(S.list.some(c=>(c.fx||[]).length)&&confirm(tx("¿Borrar también los efectos de enemigos y aliados? (Cancelar: se conservan)","Also clear the effects on enemies and allies? (Cancel: keep them)")))S.list.forEach(c=>{for(const x of c.fx||[])if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond);c.fx=[]})}
     if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour,sess:S.sess}} // v: que no vuelvan a correr las migraciones
-    save();render();if(act==="end"&&(S.clog||[]).length)cronOpen();return}
+    save();render();if(act==="end"&&(S.clog||[]).length){cronOpen();if(S.rk&&S.rk.cid===S.cid)rkOpen(rkClean(S.rk))}return}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.initfor;if(!id)return;
   const c=S.list.find(x=>x.id===id),v=parseInt(e.target.value,10);if(!c)return;c.init=isNaN(v)?null:v;c.iniH=true;save();render()}); // a mano: siempre gana

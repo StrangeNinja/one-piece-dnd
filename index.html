@@ -283,6 +283,7 @@ body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .stt{font-size:calc(17px*var(--fs,1));line-height:1.5;max-width:30em;white-space:pre-wrap}.stbig{font-size:calc(48px*var(--fs,1));font-weight:800;color:var(--gold);margin:0}.stpics{display:flex;gap:12px;justify-content:center}.stpics img{border-radius:50%}
 .sthint{text-align:center;color:var(--muted);font-size:calc(12px*var(--fs,1))}
 .btn.danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}.btn.danger.arm{background:var(--bad);color:var(--bg)}
+.mvc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.mvc span{font-weight:800;margin-right:auto}.mvc span.over{color:var(--warn)}.mvc .btn{min-height:44px;min-width:48px}
 .aptg{margin:12px 0}.aptg h3{margin:0 0 6px}.aptl{display:grid;gap:6px}.apt{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 calc(15px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer}
 .apt span{flex:1;min-width:0}.apt b{font-size:calc(17px*var(--fs,1))}.apt .cm{padding:2px 8px}.apt[aria-disabled="true"]{opacity:.55}
 .hdr.sm .portrait{grid-row:auto}.hdrt{min-width:0;grid-column:2 / 4}.hdrt h1{font-size:calc(21px*var(--fs,1));margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hdrt small{color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs,1))}
@@ -440,7 +441,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 21:03";
+const APP_VERSION="2026-12-28 21:18";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1192,7 +1193,7 @@ const sv=(c,k)=>c.saves[k][0]+(fdelta(c)[k]||0);
 const ini=c=>c.init+(fdelta(c).DES||0);
 function acOf(c){if(S.sea&&c.fruit&&c.fruit.seaAC)return c.fruit.seaAC;const f=formOf(c);if(f&&f.ac)return f.ac;
   return c.ac+(c.acDex?fdelta(c).DES||0:0)+(S.stageAC&&c.stage?c.stage.ac:0)}
-function newTurn(c){return{a:1,b:1,r:1,sr:2,atk:apa(c),exec:false,attacked:false,storm:false,fore:false,pulse:0,iron:false,rampage:false,
+function newTurn(c){return{mv:0,dash:false,a:1,b:1,r:1,sr:2,atk:apa(c),exec:false,attacked:false,storm:false,fore:false,pulse:0,iron:false,rampage:false,
   sneak:false,still:false,stillUsed:false,aim:false,far:false,focus:false,focusUsed:false,stage:false,vortex:false,xu:"",hurt:false,euHit:false,arco:false}}
 /* Iniciativa enviada al DM: {cid (id del pedido, combat/live.ini.id), v (total), m (modificador), at} */
 function iniClean(v){return v&&typeof v==="object"&&typeof v.cid==="string"&&isInt(v.v,-20,60)?{cid:v.cid.replace(/[^\w-]/g,"").slice(0,24),v:v.v,m:isInt(v.m,-10,20)?v.m:0,at:isInt(v.at,0,1e14)?v.at:0}:null}
@@ -1344,7 +1345,7 @@ function log(t,ev){S.log.unshift(t);S.log=S.log.slice(0,12);if(ev!==false)clogLi
 /* ===== Crónica del combate: S.clog (máx. 200, solo con combate activo en combat/live, marcado con su cid) =====
    Lo lee dm.html desde state/{personaje} para narrar el combate. Eventos: use (carta usada: m nombre, tot, dmg, ty, crit, ph dados físicos),
    dmg (daño recibido: n, ty, src, sv), heal, down, up, ds (salvación de muerte), dream (No abandonaré mis sueños), dp (punto de sueño), sea (kairoseki on/off). pet: de la mascota */
-const CLOG_K=["use","dmg","heal","down","up","ds","dream","dp","sea","atk","help"]; // atk: ataque del DM contra la CA (res hit | miss | deflected | halved, tot, ac)
+const CLOG_K=["use","dmg","heal","down","up","ds","dream","dp","sea","atk","help","mv"]; // mv: pies que te moviste (n) // atk: ataque del DM contra la CA (res hit | miss | deflected | halved, tot, ac)
 function clogClean(v){return Array.isArray(v)?v.slice(-200).filter(x=>x&&typeof x==="object"&&CLOG_K.includes(x.k)).map(x=>{const o={t:+x.t||0,r:+x.r||0,tid:+x.tid||0,k:x.k,a:String(x.a||"").slice(0,40)};
   for(const f of["m","ty","src","sv","res"])if(typeof x[f]==="string")o[f]=x[f].slice(0,60);for(const f of["n","tot","dmg","ac"])if(Number.isFinite(x[f]))o[f]=x[f];
   for(const f of["crit","ph","pet","on"])if(typeof x[f]==="boolean")o[f]=x[f];return o}):[]}
@@ -1432,7 +1433,7 @@ function nowGroup(c,cost,id,title,nt){const L=nowL(c,cost);
   if(!cards&&!sp&&!(TALL&&L.length))return off.length?`<section ${id?`id="${id}"`:""}><h2>${title}</h2><p class="note">${tx(`Nada disponible ahora (${off.length} con Ver todo)`,`Nothing available right now (${off.length} with See all)`)}</p></section>`:"";
   return`<section ${id?`id="${id}"`:""}><h2>${title}${cost==="accion"?` <small>${tx("Crítico con","Critical on")} ${c.critMin}–20</small>`:""}</h2>${cards?`<div class="list">${cards}</div>`:""}${sp}</section>`}
 function turnTab(c){const t=S.turn,pct=Math.max(0,S.hp/mhp(c)*100),pt=CB&&cbMine(CB.cur)&&CB.cur.kind==="pet"&&c.companion;
-  let h=iniCard(c)+(CBLOAD?skel(1,40):cbBar())+(CB&&CB.topHit?thHtml(CB.topHit,{attr:'data-do="thshow"'}):"")+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
+  let h=iniCard(c)+(CBLOAD?skel(1,40):cbBar())+(CB&&CB.topHit?thHtml(CB.topHit,{attr:'data-do="thshow"'}):"")+mvCtl(c)+`<div class="tstat"><button class="stat" data-x="ac"><b>${acOf(c)}</b><small>${tx("CA","AC")}</small></button>
       <button class="stat" data-do="init"><b>${sgn(ini(c))}</b><small>${tx("Inic.","Init.")}</small></button>
       <button class="stat${S.conds.length||S.exh?" condon":""}" data-do="conds" aria-label="${tx(`Estados: ${S.conds.length+(S.exh?1:0)} activos`,`Conditions: ${S.conds.length+(S.exh?1:0)} active`)}"><b>${S.conds.length+(S.exh?1:0)}</b><small>${tx("Estados","Cond.")}</small></button>
       <span class="tsub">${c.sub} · ${c.speed}</span></div>
@@ -1983,8 +1984,8 @@ function navRestore(f){T=f.t;RESTORED=T;setTimeout(()=>RESTORED=null);$("scrim")
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
-function navPop(){if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
+function navDepth(){return(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
+function navPop(){if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -2548,6 +2549,14 @@ async function prMsgSend(){const t=T&&T.prm;if(!t)return;const e=PRL.find(x=>x.i
 /* Diapositiva de la historia del prestigio (con los mensajes si es tuyo) */
 function prSlide(p){const M=p.char===cur?CHEERS[p.id]||[]:[];return`<div class="prring" style="animation:none">${pic(p.char,"retrato",128,128)}</div><h2>${esc(p.name)}</h2><p class="stbig" style="font-size:calc(32px*var(--fs,1))">+${p.n} ${tx("de prestigio","prestige")}</p>${p.reason?`<p class="stt">${esc(p.reason)}</p>`:""}
   ${M.map(m=>`<div class="prb" style="animation:none">${pic(m.char,"mini",32,32)}<span><b>${esc(PRX.name(m.char))}</b>${esc(m.text)}</span></div>`).join("")}`}
+/* ===== Movimiento (Combate, en tu turno): +5, +10 o +30 pies, el total contra tu velocidad (Correr la duplica). No frena nada; se reinicia cada turno y va a la crónica (mv) ===== */
+const spdOf=c=>parseInt(String(c.speed||"30"),10)||30;
+function mvCtl(c){if(!CB||!cbMine(CB.cur)||CB.cur.kind!=="pc")return"";const t=S.turn,lim=spdOf(c)*(t.dash?2:1);
+  return`<div class="mvc" role="group" aria-label="${tx("Movimiento","Movement")}"><b>${tx("Movimiento","Movement")}</b><span class="${t.mv>lim?"over":""}">${t.mv||0} / ${lim} ${tx("pies","ft")}</span>
+    ${[5,10,30].map(n=>`<button class="btn" data-mv="${n}">+${n}</button>`).join("")}<button class="btn tgl" data-mvdash aria-pressed="${!!t.dash}">${tx("Correr ×2","Dash ×2")}</button></div>`}
+/* Resultados del combate: se abren solos una vez por combate (mc:rkseen) y desde el Diario */
+let RANK=null;
+function rkCron(v){RANK=rkClean(v);if(!RANK||!S||view!=="char")return;if(store.get("mc:rkseen")===RANK.cid)return;store.set("mc:rkseen",RANK.cid);if(Date.now()-RANK.at<15*60*1000)rkOpen(RANK)}
 /* ===================== ARMAS Y OBJETOS EN COMBATE =====================
    Regla de nuestros libros (wRule): en tu turno de un combate activo, sacar, guardar o cambiar de arma (también Cambiar de mano y Empuñas) gasta tu acción;
    en el turno de otra criatura no se puede; fuera de combate es gratis. Siempre se confirma antes de gastar la acción (wReq → wDo).
@@ -2723,6 +2732,7 @@ function stories(){const L=[],P=PROG[cur]||{};
   const G=(S.ilog||[]).filter(x=>x.by==="DM"&&Date.now()-x.at<7*864e5).slice(0,5);
   if(G.length)L.push({id:"g:"+G[0].at,t:tx("Del DM","From the DM"),ico:"bag",s:G.map(x=>`<h2>${tx("El DM te dio","The DM gave you")}</h2><p class="stt">${esc(x.t)}${x.note?`<br><i>${esc(x.note)}</i>`:""}</p>`)});
   const h=(P.hist||[])[0];if(h&&h.to)L.push({id:"lv:"+h.to,t:tx(`Nivel ${h.to}`,`Level ${h.to}`),ico:"profile",s:[`<h2>${tx("¡Subiste de nivel!","You leveled up!")}</h2><p class="stbig">${h.to-1} → ${h.to}</p>`]});
+  if(typeof RANK!=="undefined"&&RANK&&RANK.cats.length)L.push({id:"rk:"+RANK.cid,t:tx("Resultados","Results"),ico:"apt",s:RANK.cats.map(c=>`<h2>${esc(tx(c.es,c.en))}</h2><div class="stpics">${c.rows.filter(r=>r.place===1).map(r=>r.char?pic(r.char,"retrato",96,96):`<span class="av">${esc(r.name[0]||"?")}</span>`).join("")}</div><p class="stt">${c.rows.map(r=>`${r.place}. ${esc(r.name)} · ${rkVal(c,r.v)}`).join("<br>")}</p>`)});
   for(const p of (typeof PRESTS!=="undefined"?PRESTS:[]).slice(0,3))L.push({id:"pr:"+p.id,t:tx("Prestigio","Prestige"),pic:p.char,s:[prSlide(p)]});
   return L}
 const stSeen=()=>store.get("mc:stseen")||[];
@@ -3447,7 +3457,7 @@ console.assert((()=>{const k=S;S={eu:0,conds:[],sea:false,lit:true,bladeOff:0,wi
 /* ===== Crónica del último combate (combat/chronicle, la escribe dm.html con "Compartir con los jugadores") ===== */
 let CRON=null,cronOpen=false,LOGB=[],logOpen=false,LOGO=new Set();
 /* Diario de a bordo: combat/chronicle.list (las 30 últimas crónicas compartidas, la más nueva primero) */
-const logClean=v=>Array.isArray(v)?v.slice(0,30).filter(x=>x&&typeof x==="object"&&typeof x.text==="string"&&isInt(x.at,0,1e14)).map(x=>({title:String(x.title||"").slice(0,120),text:x.text.slice(0,30000),at:x.at})):[];
+const logClean=v=>Array.isArray(v)?v.slice(0,30).filter(x=>x&&typeof x==="object"&&typeof x.text==="string"&&isInt(x.at,0,1e14)).map(x=>({title:String(x.title||"").slice(0,120),text:x.text.slice(0,30000),at:x.at,ranking:rkClean(x.ranking)})):[];
 const dateT=at=>new Date(at).toLocaleDateString(look.lang==="en"?"en-US":"es",{day:"numeric",month:"short",year:"numeric"});
 function copyT(t){const ok=()=>cbToast(tx("Copiado","Copied")),old=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()};
   try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
@@ -3529,11 +3539,11 @@ function awShow(){if(!AWARDS||!AWARDS.list.length||!S||admin||view!=="char"||sto
   d.innerHTML=`<div class="rin"><small>${tx("¡Premios de la sesión!","Session awards!")}</small><h2>${mine.length?tx(`¡Ganaste ${mine.map(a=>a.es).join(" y ")}!`,`You won ${mine.map(a=>a.en).join(" and ")}!`):tx("La tripulación brilló","The crew shone")}</h2>
     <div class="list">${AWARDS.list.map(awCard).join("")}</div><button class="btn primary big" data-do="awok">${tx("¡Genial!","Awesome!")}</button></div>`;d.setAttribute("aria-label",tx("Premios de la sesión","Session awards"));d.hidden=false;buzz([80,60,80])}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
-  ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact"><button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){prCron(v&&v.prestige);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+  ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact">${x.ranking?`<button class="btn gold" data-rkx="${i}">${tx("Resultados del combate","Combat results")}</button>`:""}<button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
+function onCron(v){prCron(v&&v.prestige);rkCron(v&&v.ranking);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)notify("cron",tx(`Nueva crónica: ${CRON.title}`,`New chronicle: ${CRON.title}`),"profile");if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
-const cronSec=()=>CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"";
+const cronSec=()=>(RANK?`<div class="trayact"><button class="btn gold" data-rkx="live">${tx("Resultados del último combate","Results of the last combat")}</button></div>`:"")+(CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"");
 /* Progreso al nivel L, rearmado con el historial (lo que tenía la ficha antes de las subidas que este teléfono todavía no aplicó) */
 function progAt(P,L){let Q={};for(const h of P.hist||[])if(h.to<=L)Q=lvApply(Q,{...h,die:h.die},{ok:h.ok});return Q}
 /* El DM aprobó: sube los PV y los recursos en lo que creció su máximo, renueva los puntos de sueño y agrega los trucos elegidos */
@@ -3896,7 +3906,9 @@ document.addEventListener("click",e=>{
   if(ds.apt){if(el.getAttribute("aria-disabled")==="true")return;aptUse(ds.apt)}
   if(ds.mgo){tabGo(ds.mgo);return}
   if(ds.prmsg){prMsgOpen(ds.prmsg);return}if(ds.do==="prmsend"){prMsgSend();return}if(ds.do==="cheers"){chOpen();return}
-  if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}if(ds.do==="thshow"&&CB&&CB.topHit){const t=CB.topHit;show({title:tx("Récord de daño","Damage record"),tip:tx(`${t.name}: ${t.n} de daño de un golpe${t.src?" con "+t.src:""}.`,`${t.name}: ${t.n} damage in one blow${t.src?" with "+t.src:""}.`)});return}
+  if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}
+  if(ds.mv){S.turn.mv=(S.turn.mv||0)+(+ds.mv);clogAdd({k:"mv",n:+ds.mv});save();render();return}if(ds.mvdash!=null){S.turn.dash=!S.turn.dash;save();render();return}
+  if(ds.rkx!=null){const x=ds.rkx==="live"?RANK:rkClean((LOGB[+ds.rkx]||{}).ranking);if(x)rkOpen(x);return}if(ds.do==="thshow"&&CB&&CB.topHit){const t=CB.topHit;show({title:tx("Récord de daño","Damage record"),tip:tx(`${t.name}: ${t.n} de daño de un golpe${t.src?" con "+t.src:""}.`,`${t.name}: ${t.n} damage in one blow${t.src?" with "+t.src:""}.`)});return}
   if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,T&&T.bk?T.bk.q:"");return}
   if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));bkView(k,T&&T.bk?T.bk.q:"");render();return}
   if(ds.bkf!=null){BKF=ds.bkf;render();return}if(ds.sscope){SSCOPE=ds.sscope;render();return}if(ds.do==="bkdl"){bkDownload();return}
