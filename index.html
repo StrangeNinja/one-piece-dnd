@@ -11,14 +11,14 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Mesa">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Spectral+SC:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@600;700&family=Spectral+SC:wght@600;700&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 [hidden]{display:none!important}
 /* Layout: una columna estrecha tipo "tablero de turno": encabezado fijo con PV y economía del turno, acciones agrupadas por coste, bandeja de resultado anclada abajo */
 /* ===== Paletas (mismo bloque en index.html y dm.html) =====
-   data-pal en <html>: grand (predeterminada) · bandera · paja. data-theme: light (día) · dark (noche).
+   data-pal en <html>: tomo (Tomo oscuro, predeterminada) · grand · bandera · paja. data-theme: light (día) · dark (noche).
    Colores de estado: iguales en todas, salvo el daño en las paletas de acento rojo y los PV temporales en Grand Line (acento azul). */
 :root,[data-pal]{--good:#1f7a45;--bad:#b3261e;--warn:#8f5b00;--haki:#3f3486;--temp:#2b5ea8;--foe:#6d2b80;--shadow:rgba(0,0,0,.14);color-scheme:light}
 [data-pal][data-theme="dark"]{--good:#5cc98c;--bad:#ff8a80;--warn:#eab14d;--haki:#b7a9f2;--temp:#86b2f0;--foe:#cf9be6;--shadow:rgba(0,0,0,.55);color-scheme:dark}
@@ -28,6 +28,22 @@ body{margin:0}
 [data-pal="grand"][data-theme="dark"]{--bg:#0b1622;--surface:#13233a;--ink:#e6eef6;--muted:#93a6ba;--line:#22364f;--chip:#1b2d47;--accent:#5fa8e6;--accent-ink:#0b1622;--gold:#e8c15a;--temp:#4fd3dc}
 [data-pal="bandera"][data-theme="dark"]{--bg:#0e0e10;--surface:#1a1a1d;--ink:#ededed;--muted:#a3a3a8;--line:#2c2c31;--chip:#242428;--accent:#ff5a5f;--accent-ink:#0e0e10;--gold:#d9b45a;--bad:#ff8fc4}
 [data-pal="paja"][data-theme="dark"]{--bg:#1b160c;--surface:#262012;--ink:#f3ead6;--muted:#b5a88a;--line:#3a3120;--chip:#322a19;--accent:#ee7466;--accent-ink:#1b160c;--gold:#f0c24b;--bad:#ff8fc4}
+/* Tokens de los componentes (daño, curación, PV temporales y turno, cada uno con su tinta y dos tintes): en las paletas de siempre salen de sus propios colores */
+:root,[data-pal]{--surface-2:var(--chip);--sunken:var(--bg);--check:#ffffff;
+  --dmg:var(--bad);--dmg-ink:color-mix(in srgb,var(--bad) 88%,var(--ink));--dmg-tint:color-mix(in srgb,var(--bad) 12%,var(--surface));--dmg-tint-2:color-mix(in srgb,var(--bad) 20%,var(--surface));
+  --heal:var(--good);--heal-ink:color-mix(in srgb,var(--good) 80%,var(--ink));--heal-tint:color-mix(in srgb,var(--good) 12%,var(--surface));--heal-tint-2:color-mix(in srgb,var(--good) 20%,var(--surface));
+  --temp-ink:color-mix(in srgb,var(--temp) 80%,var(--ink));--temp-tint:color-mix(in srgb,var(--temp) 12%,var(--surface));--temp-tint-2:color-mix(in srgb,var(--temp) 20%,var(--surface));
+  --turn:var(--gold);--turn-ink:color-mix(in srgb,var(--gold) 70%,var(--ink));--turn-tint:color-mix(in srgb,var(--gold) 12%,var(--surface));--turn-tint-2:color-mix(in srgb,var(--gold) 20%,var(--surface));--dim:rgba(5,7,10,.72)}
+[data-pal="tomo"][data-theme="light"]{--bg:#f1ede4;--surface:#fffdf8;--surface-2:#ebe5d8;--chip:#ebe5d8;--sunken:#e4ddcf;--line:#d9d2c3;--ink:#1d232b;--muted:#5b6570;--accent:#8c6a1f;--accent-ink:#ffffff;--gold:#8c6a1f;
+  --dmg:#8e3553;--dmg-ink:#7a2c47;--dmg-tint:#f6e6ec;--dmg-tint-2:#efd6df;--heal:#1f7a6e;--heal-ink:#17645a;--heal-tint:#e2f2ef;--heal-tint-2:#d3ebe6;
+  --temp:#2f5f93;--temp-ink:#264f7c;--temp-tint:#e5edf6;--temp-tint-2:#d6e3f0;--turn:#8c6a1f;--turn-ink:#6f5418;--turn-tint:#f5ecd8;--turn-tint-2:#efe2c4}
+[data-pal="tomo"][data-theme="dark"]{--bg:#12171d;--surface:#1c242d;--surface-2:#2a3440;--chip:#2a3440;--sunken:#0e1217;--line:#3a4654;--ink:#e9edf1;--muted:#a9b4bf;--accent:#c9a45c;--accent-ink:#12171d;--gold:#c9a45c;
+  --dmg:#b05775;--dmg-ink:#eaa6bd;--dmg-tint:#2a1420;--dmg-tint-2:#3f1d2e;--heal:#2f9e8f;--heal-ink:#8fd8cb;--heal-tint:#132a27;--heal-tint-2:#1a3a36;
+  --temp:#6a9ccc;--temp-ink:#b3cfec;--temp-tint:#16202e;--temp-tint-2:#1f2d40;--turn:#c9a45c;--turn-ink:#e8c98a;--turn-tint:#2b2416;--turn-tint-2:#3a3020;
+  --bad:#e07a8f;--good:#5cc98c;--warn:#eab14d;--shadow:rgba(0,0,0,.55)}
+/* Tipografías del Tomo (las demás paletas siguen con las suyas) */
+:root[data-pal="tomo"]{--f-display:"Cinzel","Spectral SC",Georgia,"Times New Roman",serif;--f-body:"Barlow Condensed","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-pal="tomo"] body{font-weight:500}
 .lk{border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--surface);color:var(--ink);padding:0;margin:auto auto 0;width:min(560px,100vw);max-width:100vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -8px 24px var(--shadow)}
 .lk::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
 .lk::backdrop{background:var(--shadow)}
@@ -53,6 +69,30 @@ body{margin:0}
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 *{box-sizing:border-box}
+/* ===== Componentes del Tomo (todos los colores salen de los tokens, así sirven en cualquier paleta) =====
+   .bev recorta las esquinas: nunca lleva border (se cortaría); el contorno es box-shadow inset */
+.bev,.card{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.glass-dmg{background:linear-gradient(90deg,var(--dmg-tint),var(--dmg-tint-2) 50%,var(--dmg-tint));box-shadow:inset 0 0 0 1.5px var(--dmg);color:var(--dmg-ink)}
+.glass-heal{background:linear-gradient(90deg,var(--heal-tint),var(--heal-tint-2) 50%,var(--heal-tint));box-shadow:inset 0 0 0 1.5px var(--heal);color:var(--heal-ink)}
+.glass-temp{background:linear-gradient(90deg,var(--temp-tint),var(--temp-tint-2) 50%,var(--temp-tint));box-shadow:inset 0 0 0 1.5px var(--temp);color:var(--temp-ink)}
+.glass-turn{background:linear-gradient(90deg,var(--turn-tint),var(--turn-tint-2) 50%,var(--turn-tint));box-shadow:inset 0 0 0 1.5px var(--turn);color:var(--turn-ink)}
+.shield,.hex{position:relative;display:flex;justify-content:center;flex:none;background:var(--gold);color:var(--ink);font-weight:700;border:0;padding:0;z-index:0}
+.shield{width:46px;height:52px;padding-top:9px;font-size:calc(22px*var(--fs,1));line-height:1.1;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.hex{width:56px;height:50px;align-items:center;font-size:calc(20px*var(--fs,1));clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.shield::before,.hex::before{content:"";position:absolute;inset:2.5px;z-index:-1;background:var(--surface-2);clip-path:inherit}
+.statl{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;min-width:44px;min-height:44px;color:var(--ink)}
+.statl small,.lab{font-size:calc(12px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sec{margin:6px 0 0;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:calc(16px*var(--fs,1));font-weight:700;color:var(--gold)}
+.sec::after{content:"";flex:1;min-width:12px;height:1px;background:var(--line)}
+.card{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 12px;border:0;background:var(--surface);color:var(--ink);text-align:left}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:0;background:var(--surface-2);color:var(--ink);font-size:calc(14px*var(--fs,1));font-weight:600}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sunken);padding:4px;gap:4px}
+.seg button{min-height:44px;padding:6px 8px;color:var(--muted);font-size:calc(16px*var(--fs,1));font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:90dvh;overflow-y:auto;background:var(--surface);border-top:2px solid var(--gold);box-shadow:0 -12px 32px var(--shadow)}
+/* Usado (nunca tachado): se atenúa y lleva una marca ✓; apagado: se atenúa y dice el motivo en una línea */
+.used>:not(.okb){opacity:.45}
+.okb{position:absolute;top:5px;right:calc(50% - 26px);width:14px;height:14px;border-radius:50%;background:var(--heal);color:var(--check);font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:calc(16px*var(--fs,1));line-height:1.4;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 240px;
   -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
@@ -226,7 +266,7 @@ code{font-size:calc(12px*var(--fs,1));word-break:break-all;user-select:all}
 .cbar .ordr{display:flex;gap:4px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} .cbar .ordr span{flex:none;font-size:calc(12px*var(--fs,1));font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted)!important}
 .rxs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.rxc{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--good);background:var(--surface);color:var(--ink);font:700 calc(13px*var(--fs,1)) var(--f-body,system-ui)}
 button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);color:var(--muted);opacity:.75}.rxc b{color:var(--good)}
-.cbar .ordr span.now{background:var(--ink);color:var(--bg)!important} .cbar .ordr span.mine{box-shadow:inset 0 0 0 2px var(--accent)} .cbar .ordr span.ko{text-decoration:line-through;opacity:.6} .cbar .ordme{font-size:calc(12px*var(--fs,1))}
+.cbar .ordr span.now{background:var(--ink);color:var(--bg)!important} .cbar .ordr span.mine{box-shadow:inset 0 0 0 2px var(--accent)} .cbar .ordr span.ko{opacity:.45} .cbar .ordme{font-size:calc(12px*var(--fs,1))}
 .eu{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .eu .trayact{margin:0}.eu .note.warn{color:var(--bad)}.eum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eum .pips{display:flex;gap:4px}
 .eum .pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);display:inline-block}.eum .pips i.on{background:var(--gold)}
@@ -251,7 +291,7 @@ body.kb .tabbar{display:none}
 .mtop .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.mtop .btn svg{width:22px;height:22px}
 .hdr.hh{grid-template-columns:auto minmax(0,1fr) auto auto auto}.hdr.hh .hdrt{grid-column:2;grid-row:1}.hdr.hh .stat{min-height:48px;min-width:48px;justify-content:center}
 .hhp{display:flex;flex-direction:column;gap:6px}.hhp .hp{margin:0}
-.tabbar button.spent span{opacity:.45;text-decoration:line-through}.tabbar button small{font-size:calc(10px*var(--fs,1));opacity:.8}
+.tabbar button small{font-size:calc(10px*var(--fs,1));opacity:.8}
 .bktext{font-size:calc(16px*var(--fs,1));line-height:1.55;white-space:normal;margin:8px 0 12px;overflow-wrap:anywhere}mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
@@ -304,7 +344,7 @@ body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .awc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--chip)}.awc.me{outline:2px solid var(--gold)}.awc span:last-child{display:flex;flex-direction:column;min-width:0}.awc small{color:var(--muted)}.awpics{display:flex;gap:2px}.awpics img,.awpics .av{border-radius:50%}
 #awx{z-index:71}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
-.jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit.completada b,.jit.fallida b{text-decoration:line-through;opacity:.75}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
+.jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
 .jit .jfull,.jbig .jfull{color:var(--muted);font-size:calc(13px*var(--fs,1))}.jchips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.jbig .jchips{justify-content:center}
 .js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in}.jzoom:disabled{cursor:default}
 .jlet{margin:10px 0 2px;font-size:calc(14px*var(--fs,1));color:var(--muted);scroll-margin-top:var(--hdr,0)}#sec-jour{scroll-margin-top:var(--hdr,0)}.proftop{margin:10px 0}
@@ -445,7 +485,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 21:34";
+const APP_VERSION="2026-12-29 19:55";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -457,15 +497,15 @@ function fsApply(){document.documentElement.style.setProperty("--fs",String(FS_V
 function fsSet(v){try{localStorage.setItem(FS_K,String(FS_V[v]?v:1))}catch(e){}fsApply();if(typeof onLook==="function")onLook()}
 fsApply();addEventListener("DOMContentLoaded",fsApply);
 /* lang: "es" (predeterminado) o "en". tx(es,en) da el texto de la interfaz en el idioma activo */
-const PALS={grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
+const PALS={tomo:{es:"Tomo oscuro",en:"Dark Tome"},grand:{es:"Grand Line",en:"Grand Line"},bandera:{es:"Bandera pirata",en:"Pirate Flag"},paja:{es:"Sombrero de paja",en:"Straw Hat"}},MODES={auto:{es:"Automático",en:"Auto"},day:{es:"Día",en:"Day"},night:{es:"Noche",en:"Night"}},
   DICE={fis:{es:"Físicos",en:"Physical"},dig:{es:"Digitales",en:"Digital"}},LANGS={es:{es:"Español",en:"Español"},en:{es:"English",en:"English"}},LOOK_KEY="mc:look";
 const ICON=`<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2.2" fill="currentColor"/><circle cx="13" cy="10" r="2.2" fill="currentColor"/><circle cx="8" cy="15" r="2.2" fill="currentColor"/></svg>`;
 const darkQ=matchMedia("(prefers-color-scheme: dark)");
 /* dice: "fis" (cada jugador tira sus dados y la app da la receta, predeterminado) o "dig" (la app tira) */
 /* quick: uso rápido de ataques sin límite (sin ficha de detalle); el ajuste solo aparece en la app de los jugadores (body con data-quick) */
-const okLook=v=>v&&PALS[v.pal]&&MODES[v.mode]?{pal:v.pal,mode:v.mode,dice:DICE[v.dice]?v.dice:"fis",lang:v.lang==="en"?"en":"es",quick:v.quick===true||v.quick==="1"}:null;
+const okLook=v=>v&&MODES[v.mode]?{pal:PALS[v.pal]?v.pal:"tomo",mode:v.mode,dice:DICE[v.dice]?v.dice:"fis",lang:v.lang==="en"?"en":"es",quick:v.quick===true||v.quick==="1"}:null;
 function readLook(){try{return okLook(JSON.parse(localStorage.getItem(LOOK_KEY)))}catch(e){return null}}
-let look=readLook()||{pal:"grand",mode:"auto",dice:"fis",lang:"es",quick:false};
+let look=readLook()||{pal:"tomo",mode:"auto",dice:"fis",lang:"es",quick:false};
 const tx=(es,en)=>look.lang==="en"?en:es;
 const isDark=()=>look.mode==="night"||(look.mode==="auto"&&darkQ.matches);
 function applyLook(){const r=document.documentElement;r.dataset.pal=look.pal;r.dataset.theme=isDark()?"dark":"light";r.lang=look.lang;
@@ -1399,7 +1439,7 @@ addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;i
 function tabBar(){let n=$("tabs");if(!n){n=document.createElement("nav");n.id="tabs";n.className="tabbar";n.setAttribute("role","tablist");document.body.append(n)}
   const on=view==="char"&&!!S&&TAB==="turn"&&!SRCH;document.body.classList.toggle("tabs",on);n.hidden=!on;if(!on)return;n.setAttribute("aria-label",tx("Combate","Combat"));const t=S.turn;
   const sp={accion:t.a<=0&&t.atk<=0,adicional:t.b<=0,reaccion:t.r<=0};
-  n.innerHTML=CTS.map(k=>`<button role="tab" id="ct-${k}" aria-controls="sec-${k==="apt"?"apt":k==="gratis"?"gratis":k}" aria-selected="${CT===k}" data-ct="${k}" class="${sp[k]?"spent":""}">${svgI(k)}<span>${tl(CTL[k])}</span>${k==="reaccion"?`<small>${tx("Esp.","Sp.")} ${t.sr}/2</small>`:""}</button>`).join("")}
+  n.innerHTML=CTS.map(k=>`<button role="tab" id="ct-${k}" aria-controls="sec-${k==="apt"?"apt":k==="gratis"?"gratis":k}" aria-selected="${CT===k}" data-ct="${k}" class="${sp[k]?"used":""}">${svgI(k)}<span>${tl(CTL[k])}</span>${sp[k]?`<i class="okb" role="img" aria-label="${tx("usada","used")}">✓</i>`:""}${k==="reaccion"?`<small>${tx("Esp.","Sp.")} ${t.sr}/2</small>`:""}</button>`).join("")}
 function ctGo(k,keep){if(!CTS.includes(k))return;CT=k;store.set("mc:ct",k);if(TAB==="turn"&&!keep){render();scrollTo(0,0)}}
 /* keepTray: el panel abierto se queda encima (un aviso del DM); si no, el de este modo se guarda y vuelve al regresar */
 function tabGo(t,keepTray){if(t==="search"){srchOpen();return}if(t!=="home"&&!MLIST().some(x=>x[0]===t))return;if(SRCH){SRCH=false}
