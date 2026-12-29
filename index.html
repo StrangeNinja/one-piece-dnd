@@ -284,6 +284,10 @@ body.tabs .undo{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 .sthint{text-align:center;color:var(--muted);font-size:calc(12px*var(--fs,1))}
 .btn.danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}.btn.danger.arm{background:var(--bad);color:var(--bg)}
 .mvc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.mvc span{font-weight:800;margin-right:auto}.mvc span.over{color:var(--warn)}.mvc .btn{min-height:44px;min-width:48px}
+.aops{margin:8px 0;padding:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--chip) 50%,var(--surface))}.aops h3{margin:0 0 4px}.aops h4{margin:10px 0 6px;font-size:calc(13px*var(--fs,1));color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.arec{margin:4px 0;font-weight:800;font-size:calc(16px*var(--fs,1));color:var(--accent)}.aopl{display:flex;flex-wrap:wrap;gap:6px}
+.aop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 calc(13px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer;max-width:100%}
+.aop b{font-size:calc(14px*var(--fs,1))}.aop span{color:var(--muted)}.aop[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}.aop.off{opacity:.6}.aop.off small{color:var(--bad);font-weight:700}.aop.info{cursor:default;border-style:dashed}
 .aptg{margin:12px 0}.aptg h3{margin:0 0 6px}.aptl{display:grid;gap:6px}.apt{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 calc(15px*var(--fs,1)) var(--f-body,system-ui);text-align:left;cursor:pointer}
 .apt span{flex:1;min-width:0}.apt b{font-size:calc(17px*var(--fs,1))}.apt .cm{padding:2px 8px}.apt[aria-disabled="true"]{opacity:.55}
 .hdr.sm .portrait{grid-row:auto}.hdrt{min-width:0;grid-column:2 / 4}.hdrt h1{font-size:calc(21px*var(--fs,1));margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hdrt small{color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs,1))}
@@ -441,7 +445,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-28 21:18";
+const APP_VERSION="2026-12-28 21:32";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -2032,7 +2036,7 @@ function drawTray(){
    ${t.boxes&&t.boxes.length?`<div class="res" id="trayres">${boxesHtml(t)}</div>`:""}
    ${t.p&&t.d20!=null?`<div class="hp d20in"><label for="in-d20">${tx("Si quieres, anota el d20 natural","Optionally, enter the natural d20")}</label><input class="hpin" id="in-d20" type="number" inputmode="numeric" min="1" max="20" value="${t.nat??""}" placeholder="d20"></div>`:""}
    ${Object.entries(t.apply||{}).map(([k,a])=>`<div class="hp"><input class="hpin" id="in-${k}" type="number" inputmode="numeric" placeholder="total" aria-label="${a.label}"><button class="btn primary" data-do="apply" data-k="${k}">${a.label}</button></div>`).join("")}
-   ${t.html||""}${t.tip?`<div class="tip">${t.tip}</div>`:""}${t.resp?respHtml(c,t.resp):""}${acts?`<div class="trayact">${acts}</div>`:""}${t.sheet&&!t.rep&&view==="char"&&!admin?`<p class="replink"><button class="linkbtn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></p>`:""}`;
+   ${t.html||""}${t.tip?`<div class="tip">${t.tip}</div>`:""}${t.resp?respHtml(c,t.resp):""}${acts?`${t.atkRoll?`<p class="note"><b>${tx("¿Agregas algo?","Add anything?")}</b></p>`:""}<div class="trayact">${acts}</div>`:""}${t.sheet&&!t.rep&&view==="char"&&!admin?`<p class="replink"><button class="linkbtn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></p>`:""}`;
 }
 
 /* ===================== FICHA DE DETALLE ===================== */
@@ -2116,12 +2120,13 @@ function actRows(c,a){const r=a.res&&c.resources.find(x=>x.id===a.res),w=(a.kind
   else if(a.kind==="haki")R.push(["fx",tx(`+${c.hardening.bonus} al ataque y al daño durante ${c.hardening.turns} turnos`,`+${c.hardening.bonus} to attack and damage for ${c.hardening.turns} turns`)]);
   else if(a.kind==="frenzy")R.push(["fx",c.frenzy.bar]);else if(a.kind==="transform")R.push(["fx",c.transform.bar]);
   return R}
-function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn="",key="",cost="",ix=[];
+function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn="",key="",cost="",ix=[],aopW=null;
   if(k==="spell")return castOpen(v,ex);
   if(k==="tech")return techOpen(v,ex);
   if(k==="act"){const a=c.actions[+v],{out,on,eco}=actState(a);title=a.name;R=actRows(c,a);warn=euWhy(c,a)||eco||"";if(a.kind==="attack"&&a.w==="main"&&euHas(c))extra+=wieldUi(c);key=xKey(a);cost=a.cost;ix=actInter(c,a);
     if(a.res||a.once)extra=resFix(c,a);
     if(a.kind==="attack"||a.kind==="deflect")extra+=wBtn(cur,wKey(c,a));
+    if(a.kind==="attack"){let w=wOf(c,a);if(a.twf&&w.abil)w={...w,mod:w.mod-Math.max(0,c.abil[w.abil]||0)};if(AOPSEL.i!==+v)AOPSEL={i:+v,sel:[]};extra+=aopHtml(c,a,w,AOPSEL.sel);aopW=w}
     const hk=a.kind==="attack"&&handOf(c,wKey(c,a));if(hk){R.unshift([hk,wOf(c,a).name]);extra+=swapUi(c)}
     btn=a.kind==="info"?"":useEco(`data-act="${v}"`,out&&!on,eco,on?tx("Terminar","End"):USE_())}
   else if(k==="sr"){const s=SPECIALS.find(x=>x.id===v);title=s.name;
@@ -2145,7 +2150,7 @@ function openSheet(k,v,ex){const c=C();let title="",R=[],warn="",extra="",btn=""
     else btn=useEco(`data-free="${v}"`,S.sea,warn)}
   if((k==="mwatk"||k==="free")&&S.sea)warn=c.fruit.seaNote;
   if(ex)return explainView(title,key,cost,R,()=>openSheet(k,v),ix);
-  show({title,warn,sheet:true,html:dl(R)+extra+btn+sheetFoot(k,v)});T.reopen=()=>openSheet(k,v)}
+  show({title,warn,sheet:true,html:dl(R)+extra+btn+sheetFoot(k,v)});T.reopen=()=>openSheet(k,v);if(aopW)T.aop={i:+v,w:aopW}}
 /* ===================== EFECTOS CON DURACIÓN ===================== */
 /* S.fx: efectos activos del personaje. t: "r" (left rondas; bajan al inicio de tu turno; 1 minuto = 10), "start" (hasta el inicio de tu
    siguiente turno), "end" (ends finales de turno; 2 si empieza en tu turno), "conc" (mientras te concentres), "long" (min minutos: se ven
@@ -2746,6 +2751,71 @@ function storyOpen(i,j=0){const L=stories(),s=L[i];if(!s){storyClose();return}ST
   d.setAttribute("aria-label",s.t);d.innerHTML=`<div class="stbars">${s.s.map((_,k)=>`<i class="${k<=j?"on":""}"></i>`).join("")}</div><button class="stx" data-stx aria-label="${tx("Cerrar","Close")}">✕</button><div class="stin">${s.s[j]}</div><small class="sthint">${tx("Toca para seguir · desliza hacia abajo para cerrar","Tap to continue · swipe down to close")}</small>`;d.hidden=false;navLater()}
 function storyStep(k){if(!STORY)return;const L=stories(),s=L[STORY.i];if(!s)return storyClose();let {i,j}=STORY;j+=k;if(j<0){i--;j=0}else if(j>=s.s.length){i++;j=0}if(i<0)i=0;if(i>=L.length)return storyClose();storyOpen(i,j)}
 function storyClose(){const d=$("story");if(d)d.hidden=true;STORY=null;navLater();render()}
+
+/* ===================== OPCIONES DEL ATAQUE (Parte 8) =====================
+   Un solo modelo para todo lo que se le puede sumar a un ataque, armado con lo que ya tiene el personaje (acciones, recursos, rasgos, Haki, fruta, objetos):
+   {id, name, when: "before" | "hit" | "crit", fx (efecto), ctr (contador), ok, why (motivo exacto si no se puede), on (ya activo), auto (incluido sin elegir),
+    pre: el botón que lo activa antes de tirar, post: el botón de la bandeja del resultado, dice/hit/adv/flat: lo que cambia en la receta, xk: explicación}.
+   La ficha del ataque lo muestra agrupado (Antes de tirar · Si aciertas · Si es crítico); prender una opción actualiza la receta; solo Usar gasta (y Deshacer lo revierte todo).
+   Las de "Si aciertas" también se pueden elegir después, en la bandeja del resultado ("¿Agregas algo?"). Volver a tirar (Predecir el resultado…) sigue en la bandeja, después de tirar */
+let AOPA5=false,AOPSEL={i:-1,sel:[]}; // "Hay un aliado a 5 pies del objetivo" (para el Ataque furtivo): lo marca el jugador
+function atkOpts(c,a,w,sel=[]){const O=[],t=S.turn,ecoB=noActW("adicional")||econWarn("adicional"),rest=r=>({short:tx("descanso corto","short rest"),long:tx("descanso largo","long rest")})[r]||tx("a mano","manual");
+  const resOf=id=>c.resources.find(r=>r.id===id),ctr=id=>{const r=resOf(id);return r?`${S.res[id]}/${r.max}`:""},noUse=id=>{const r=resOf(id);return tx(`${S.res[id]}/${r?r.max:0} · sin usos (${rest(r&&r.rest)})`,`${S.res[id]}/${r?r.max:0} · no uses left (${rest(r&&r.rest)})`)};
+  const melee=!!w.melee||!w.ranged,adv0=atkMods().adv.length>0||mode==="ventaja"||!!S.advNext||!!(S.trans&&c.transform&&c.transform.advAtk)||!!(t.rampage&&melee);
+  /* Antes de tirar: estados que se prenden (Ataque temerario, Puntería firme, Vista lejana…), Endurecimiento, frenesí, Músculos de Haki en ataque */
+  c.actions.forEach((x,i)=>{if(x.kind!=="toggle"||!known(x)||!formShows(c,x))return;const adv=x.flag==="rampage"||x.advNext;if(!adv)return;
+    const why=x.flag==="rampage"&&!melee?tx("Solo en ataques cuerpo a cuerpo","Melee attacks only"):x.ranged&&!w.ranged?tx("Solo en ataques a distancia","Ranged attacks only"):x.needs&&!t[x.needs]?tx(`Necesitas «${(c.actions.find(y=>y.flag===x.needs)||{}).name||x.needs}» este turno`,`You need “${(c.actions.find(y=>y.flag===x.needs)||{}).name||x.needs}” this turn`)
+      :x.res&&S.res[x.res]<=0?noUse(x.res):x.cost&&(noActW(x.cost)||econWarn(x.cost))||"";
+    O.push({id:"t"+i,name:x.name,when:"before",fx:tx("ventaja","advantage"),ctr:x.res?ctr(x.res):"",on:!!t[x.flag],ok:!why,why,adv:true,pre:{act:i},xk:"act:"+i})});
+  const hk=c.actions.findIndex(x=>x.kind==="haki");if(hk>=0&&c.hardening){const on=S.hard>0;O.push({id:"hk",name:c.actions[hk].name,when:"before",fx:`+${c.hardening.bonus} ${tx("ataque y daño","attack and damage")}`,on,auto:on,ok:on||!ecoB,why:on?"":ecoB,hit:c.hardening.bonus,flat:c.hardening.bonus,pre:{act:hk},xk:"act:"+hk})}
+  const fz=c.actions.findIndex(x=>x.kind==="frenzy");if(fz>=0&&c.frenzy&&w.bruiser){const on=!!S.frenzy,x=c.actions[fz],why=on?"":x.res&&S.res[x.res]<=0?noUse(x.res):ecoB;O.push({id:"fz",name:c.frenzy.name,when:"before",fx:`+${c.frenzy.dmg} ${tx("daño","damage")}`,ctr:x.res?ctr(x.res):"",on,auto:on,ok:on||!why,why,flat:c.frenzy.dmg,pre:{act:fz},xk:"act:"+fz})}
+  const mu=c.actions.findIndex(x=>x.kind==="muscle");if(mu>=0&&c.frenzy&&w.bruiser&&known(c.actions[mu])){const on=S.muscle==="atk",why=on?"":!S.frenzy?tx(`Solo en ${c.frenzy.name}`,`Only during ${c.frenzy.name}`):ecoB;
+    O.push({id:"mu",name:c.actions[mu].name+" · "+c.frenzy.atkOpt,when:"before",fx:`+${c.frenzy.muscle}/+${c.frenzy.muscle}`,on,auto:on,ok:on||!why,why,hit:c.frenzy.muscle,flat:c.frenzy.muscle,pre:{do:"muscle",m:"atk"},xk:"act:"+mu})}
+  {const g=c.actions.find(x=>x.hakiId==="enhancedStrike");if(g)O.push({id:"gm",name:g.name,when:"before",fx:tx("dados un tamaño más (ya incluido)","dice one size bigger (already included)"),ok:true,auto:true,info:true})}
+  if(w.still)O.push({id:"st",name:w.still.name,when:"before",fx:`+${w.still.hit} · +${w.still.dmg}`,on:!!(t.still&&!t.stillUsed),auto:true,ok:!!(t.still&&!t.stillUsed),why:t.stillUsed?tx("Ya lo usaste este turno","Already used this turn"):tx("Solo si no te moviste este turno","Only if you haven't moved this turn"),hit:w.still.hit,dice:w.still.dmg});
+  if(c.sneak&&w.sneak)O.push({id:"a5",name:tx("Aliado a 5 pies del objetivo","Ally within 5 feet of the target"),when:"before",fx:tx("para el Ataque furtivo","for Sneak Attack"),on:AOPA5,ok:true,flag:true});
+  /* Si aciertas: Ejecutar, Ataque furtivo, Escenario de batalla, Poder de tormenta, Pulse Wave gratis, Postura del dragón, daños extra de rasgos y habilidades de objetos */
+  if(c.execute){const x=c.execute,why=S.res[x.res]<=0?noUse(x.res):t.exec?tx("Ya lo usaste este turno","Already used this turn"):"";O.push({id:"ex",name:x.name,when:"hit",fx:"+"+x.dice,ctr:ctr(x.res),ok:!why,why,dice:x.dice,post:{do:"exec"},xk:"stat:exec"})}
+  if(c.sneak){const why=!w.sneak?tx("Necesitas un arma sutil o a distancia","You need a finesse or ranged weapon"):t.sneak?tx("Ya lo usaste este turno","Already used this turn"):!(adv0||AOPA5||O.some(o=>o.adv&&(sel.includes(o.id)||o.on)))?tx("Necesitas ventaja o un aliado a 5 pies","You need advantage or an ally within 5 feet"):"";
+    O.push({id:"sn",name:c.sneak.name,when:"hit",fx:"+"+c.sneak.dice,ctr:tx("1 por turno","1 per turn"),ok:!why,why,dice:c.sneak.dice,post:{do:"sneak"},needAdv:true})}
+  if(c.stage){const why=!w.finesse?tx("Solo con armas sutiles","Finesse weapons only"):t.stage?tx("Ya lo usaste este turno","Already used this turn"):"";
+    O.push({id:"sd",name:c.stage.name,when:"hit",fx:`+${c.stage.dmg} ${tx("daño","damage")}`,ok:!why,why,dice:c.stage.dmg,post:{do:"stage",m:"dmg"},grp:"stage"});O.push({id:"sa",name:c.stage.name,when:"hit",fx:`+${c.stage.ac} ${tx("CA","AC")}`,ok:!why,why,post:{do:"stage",m:"ac"},grp:"stage"})}
+  if(c.storm){const why=!TS.test(w.type)?tx("Solo con daño de trueno o rayo","Thunder or lightning damage only"):t.storm?tx("Ya lo usaste este turno","Already used this turn"):"";O.push({id:"sm",name:c.stormName,when:"hit",fx:"+"+c.storm,ctr:tx("1 por turno","1 per turn"),ok:!why,why,dice:c.storm,post:{do:"storm"}})}
+  if(c.pulse&&w.pulse){const left=c.pulse.max-t.pulse,why=S.sea?tx("Bloqueado por kairoseki","Blocked by seastone"):left<=0?tx(`Ya usaste las ${c.pulse.max} de este turno`,`You already used all ${c.pulse.max} this turn`):"";
+    O.push({id:"pw",name:c.pulse.name+tx(" gratis"," (free)"),when:"hit",fx:c.pulse.dmg,ctr:tx(`${left}/${c.pulse.max} este turno`,`${left}/${c.pulse.max} this turn`),ok:!why,why,post:{do:"pulse"}})}
+  if(c.dragon&&w.dragon)for(const y of DRAGON_TY.slice(1))O.push({id:"dr"+y,name:`${c.dragon.name} · ${dmgT(y)}`,when:"hit",fx:`+${c.dragon.bonus}`,ok:true,flat:c.dragon.bonus,post:{do:"dragon",ty:y},grp:"dragon"});
+  (c.extras||[]).forEach(x=>{const used=t.xu.split(",").includes(x.id);O.push({id:"xt"+x.id,name:x.name,when:"hit",fx:"+"+x.dice,ok:!used,why:used?tx("Ya lo usaste este turno","Already used this turn"):"",dice:x.dice,post:{do:"xtra",x:x.id}})});
+  /* Si es crítico: lo que ya se suma solo (Armería negra) y el rango de crítico */
+  const cm=Math.min(c.critMin,w.critMin||20);O.push({id:"cr",name:tx(`Crítico con ${cm}–20`,`Critical on ${cm}–20`),when:"crit",fx:tx("dados dobles","dice doubled"),ok:true,auto:true,info:true});
+  if(c.blackArmory)O.push({id:"ba",name:tx("Armería negra","Blackened Armory"),when:"crit",fx:tx("+2d6 y todo pasa a fuerza","+2d6 and it all becomes force"),ok:true,auto:true,info:true});
+  if(w.blade&&euHas(c)){const s=euSt(S.eu);O.push({id:"eu",name:tl(CHARS_SRC.ryuga.weapons.coloso.name),when:"before",fx:`${tl(s.n)} · ${s.dice}`,ok:true,auto:true,info:true})}
+  return O}
+/* Ventaja o desventaja neta con sus motivos (estados, modo elegido y opciones prendidas); nunca las dos en silencio */
+function aopAdv(c,w,O,sel){const m=atkMods(),A=[...m.adv],D=[...m.dis],melee=!!w.melee||!w.ranged;if(mode==="ventaja")A.push(tx("modo Ventaja","Advantage mode"));if(mode==="desventaja")D.push(tx("modo Desventaja","Disadvantage mode"));
+  if(S.advNext)A.push((c.actions.find(a=>a.kind==="float")||{}).name||tx("ventaja guardada","saved advantage"));if(S.turn.rampage&&melee)A.push((c.actions.find(a=>a.flag==="rampage")||{}).name||"");
+  for(const o of O)if(o.adv&&(sel.includes(o.id)||o.on)&&!A.includes(o.name))A.push(o.name);return{A:A.filter(Boolean),D}}
+function aopRecipe(c,w,O,sel){const st=wStats(w);let hit=st.hit,dmg=[w.dice+(st.mod?sgnS(st.mod).replace(/\s/g,""):"")];
+  for(const o of O){if(o.info)continue;if(o.id==="st"){if(o.on){hit+=o.hit;dmg.push("+"+o.dice)}continue}if(!sel.includes(o.id)||o.on)continue;if(o.hit)hit+=o.hit;if(o.flat)dmg.push("+"+o.flat);if(o.dice)dmg.push("+"+o.dice)}
+  const {A,D}=aopAdv(c,w,O,sel),m=A.length&&D.length?"":A.length?tx(" con ventaja"," with advantage"):D.length?tx(" con desventaja"," with disadvantage"):"";
+  return`1d20${sgnS(hit).replace(/\s/g,"")}${m} · ${tx("daño","damage")} ${dmg.join(" ")}`}
+function aopHtml(c,a,w,sel){const O=atkOpts(c,a,w,sel).map(o=>({...o,sel:sel.includes(o.id)}));const {A,D}=aopAdv(c,w,O,sel);
+  const chip=o=>{const dis=!o.ok&&!o.on,pr=o.info?"":`aria-pressed="${!!(o.sel||o.auto&&o.on)}"`;return`<button class="aop${dis?" off":""}${o.info?" info":""}" ${o.info?"":`data-aop="${o.id}"`} ${dis?'aria-disabled="true"':""} ${pr}><b>${esc(o.name)}</b><span>${esc(o.fx)}${o.ctr?" · "+esc(o.ctr):""}${o.on&&!o.info?" · "+tx("activo","active"):""}</span>${dis?`<small>${esc(o.why)}</small>`:""}</button>`};
+  const G=[["before",tx("Antes de tirar","Before rolling")],["hit",tx("Si aciertas","If you hit")],["crit",tx("Si es crítico","If it's a critical")]];
+  return`<section class="aops"><h3>${tx("Opciones del ataque","Attack options")}</h3>${A.length||D.length?`<div class="cmods">${A.length?`<span class="cm adv">${tx("Ventaja","Advantage")}: ${esc(A.join(", "))}</span>`:""}${D.length?`<span class="cm dis">${tx("Desventaja","Disadvantage")}: ${esc(D.join(", "))}</span>`:""}${A.length&&D.length?`<span class="cm">${tx("Se anulan: tiras normal","They cancel out: roll normally")}</span>`:""}</div>`:""}
+    <p class="arec" id="arec">${esc(aopRecipe(c,w,O,sel))}</p>
+    ${G.map(([k,n])=>{const L=O.filter(o=>o.when===k);return L.length?`<h4>${n}</h4><div class="aopl">${L.map(chip).join("")}</div>`:""}).join("")}</section>`}
+/* Prender o apagar una opción (las de un mismo grupo se excluyen: Escenario daño o CA, un tipo de la Postura del dragón) */
+function aopToggle(id){const t=T&&T.aop;if(!t)return;const c=C(),a=c.actions[t.i],O=atkOpts(c,a,t.w,AOPSEL.sel),o=O.find(x=>x.id===id);if(!o)return;
+  if(o.flag){AOPA5=!AOPA5}else if(!o.ok&&!o.on){explainAop(o);return}else if(o.on&&o.auto){return}else{const s=AOPSEL.sel;AOPSEL.sel=s.includes(id)?s.filter(x=>x!==id):[...s.filter(x=>!(o.grp&&(O.find(y=>y.id===x)||{}).grp===o.grp)),id]}
+  const y=$("tray").scrollTop;T.reopen();$("tray").scrollTop=y}
+function explainAop(o){show({title:o.name,html:`<p class="note">${esc(o.fx)}${o.ctr?" · "+esc(o.ctr):""}</p><div class="warn">${esc(o.why)}</div>`,tip:o.xk&&EXPL[xKeyOf(o)]?tl(EXPL[xKeyOf(o)]):""})}
+const xKeyOf=o=>{if(!o.xk)return"";if(o.xk.startsWith("act:")){const a=C().actions[+o.xk.slice(4)];return a?xKey(a):""}return o.xk};
+/* Confirmar: primero lo de antes de tirar (con su coste), después el ataque y al final lo de si aciertas, en la misma bandeja; Deshacer lo vuelve todo atrás */
+function aopUse(){const t=T.aop,c=C(),a=c.actions[t.i],ids=AOPSEL.sel.slice(),O=atkOpts(c,a,t.w,ids),sel=O.filter(o=>ids.includes(o.id)&&o.ok);AOPSEL={i:-1,sel:[]};AOPA5=false;
+  const fire=ds=>{const p0=preU,b=document.createElement("button");b.hidden=true;Object.assign(b.dataset,Object.fromEntries(Object.entries(ds).map(([k,v])=>[k,String(v)])));$("trayin").append(b);b.click();b.remove();preU=p0};
+  for(const o of sel)if(o.pre&&!o.on){if(o.pre.act!=null){const x=c.actions[o.pre.act];if(x.kind==="haki"&&S.hard>0||x.kind==="frenzy"&&S.frenzy)continue;doAct(o.pre.act)}else fire(o.pre)}
+  doAct(t.i);
+  for(const o of sel)if(o.post&&T&&trayOn())fire(o.post)}
 
 /* ===================== ACCIONES ===================== */
 /* o.dis: desventaja forzada (Vortex Strike) */
@@ -3943,6 +4013,8 @@ document.addEventListener("click",e=>{
   /* Tarjetas: primero la ficha de detalle (salvo Uso rápido en ataques sin límite); data-peek la abre también desde los recordatorios */
   const uk=USE_KEYS.find(k=>ds[k]!==undefined);
   if(uk&&(ds.peek!==undefined||el.classList.contains("act")&&(el.getAttribute("aria-disabled")==="true"||!quickOk(c,uk,ds[uk])))){armed=null;openSheet(uk,ds[uk]);return}
+  if(ds.aop){aopToggle(ds.aop);return}
+  if(ds.act!==undefined&&el.classList.contains("use")&&T&&T.aop&&T.aop.i===+ds.act&&AOPSEL.sel.length){armed=null;aopUse();return}
   if(ds.act!==undefined){armed=null;if(c.actions[+ds.act].kind==="info"){openSheet("act",ds.act);return}doAct(+ds.act);return}
   if(ds.sr){armed=null;doSpecial(ds.sr);return}
   if(ds.skill&&phys()){const sk=SKILLS.find(s=>s[0]===ds.skill),v=skillBonus(c,sk[0]),sn=tx(sk[1],sk[2]),km=chkMods();CNOTE=modsHtml(km);
