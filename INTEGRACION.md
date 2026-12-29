@@ -120,7 +120,7 @@ Una cuenta por jugador. El id es el `uid` de Authentication.
 
 | Campo | Valores | Significado |
 |---|---|---|
-| `pal` | `"grand"`, `"bandera"`, `"paja"` | Paleta: Grand Line, Bandera pirata, Sombrero de paja. |
+| `pal` | `"tomo"`, `"grand"`, `"bandera"`, `"paja"` | Paleta: Tomo oscuro (predeterminada desde el 29-12-2026), Grand Line, Bandera pirata, Sombrero de paja. Las cuatro definen las mismas variables CSS: `--bg --surface --surface-2 --sunken --line --ink --muted --accent --accent-ink --gold` y las familias `--dmg --heal --temp --turn` con `-ink`, `-tint` y `-tint-2`. |
 | `mode` | `"auto"`, `"day"`, `"night"` | Modo claro u oscuro. |
 | `dice` | `"fis"`, `"dig"` | Dados físicos (la app muestra la receta) o digitales (la app tira). Predeterminado `"fis"`. |
 | `lang` | `"es"`, `"en"` | Idioma. Predeterminado `"es"`. |
@@ -185,7 +185,7 @@ Campos principales (la app ignora o corrige cualquier campo desconocido o de tip
 | `frenzy`, `trans`, `muscle`, `form`, `formOpts`, `humanHp`, `float`, `stageAC`, `advNext`, `hard`, `mw`, `swapHands` | varios | Estados propios de rasgos: frenesí, Sulong, Músculos de Haki (`"def"`/`"atk"`/`""`), forma Zoan, Paso de nube, Endurecimiento, arma de mochi, armas cambiadas de mano (`swapHands`), etc. |
 | `fury` | string[] | Técnicas de furia conocidas (Bruiser). `furyDone`: último desbloqueo del DM ya usado. |
 | `comp` | `{hp, temp, heads, tf, turnDmg}` | Mascota (Fluffy, en `state/sungsopp`). Vacío `{}` si no hay mascota. |
-| `inv` | `{money, items[]}` | Inventario. `money` en berries (entero ≥ 0). Cada objeto: `{id, n, q, note, eq, w?, k?}` (nombre texto o `{es,en}`, cantidad, nota, equipado, arma enlazada, clave de consumible). |
+| `inv` | `{money, items[]}` | Inventario. `money` en berries (entero ≥ 0). Cada objeto: `{id, n, q, note, eq, w?, k?}` (nombre texto o `{es,en}`, cantidad, nota, equipado, arma enlazada, clave de consumible). Los objetos agregados por tipo llevan más campos: ver 4.22. |
 | `ilog` | objeto[] | Historial del inventario (últimos 60): `{at, by, t, note}`. `by` es el nombre del personaje o `"DM"`. |
 | `gotG` | string[] | Ids de las entregas del DM (`progress.grants`) ya aplicadas en este personaje. |
 | `hid` | string[] | Tarjetas que el jugador ocultó. |
@@ -405,6 +405,29 @@ Libros para la búsqueda de la app (`libro`: `eh` Expanded Handbook, `old` Playe
 
 `cheers/{premio}` = `{char, name, n, reason, at}`: lo escribe el DM al dar prestigio (el mismo `id` que en `combat/chronicle.prestige`); lo usan las reglas para que el ganador no se escriba. `msgs/{uid}` = `{char (personaje del que escribe), text (1 a 120 caracteres), at (hora del servidor, `serverTimestamp()`)}`: un mensaje por cuenta y premio; se puede corregir durante 5 minutos con el mismo `at`. Los leen los jugadores y el DM; solo el DM los borra.
 
+### 3.11 `avatars/{personaje}` (29-12-2026)
+
+Foto de perfil de cada personaje: `{img, at, by}`. `img` es una data URL JPEG de 256×256 (la app no pasa de 120 000 caracteres; las reglas aceptan hasta 150 000, JPEG o WebP), `at` la hora del servidor (`serverTimestamp()`) y `by` el `uid` de quien la guardó. La crea, cambia o borra el jugador del personaje (o el DM); la leen los jugadores y el DM. **Firebase Storage no se usa** (no está en el plan Spark). Las páginas la muestran antes que el retrato de `imagenes/` (`avListen` y `avSrc` en `prestigio.js`).
+
+### 3.12 `pnotes/{nota}` (29-12-2026)
+
+Notas de los jugadores (Bitácora → Notas). No tienen relación con `state.notes` (el centro de avisos) ni con los personajes de la Bitácora.
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `uid` | texto | Autor (su `uid`). |
+| `char` | texto | Personaje del autor. |
+| `title` | texto (≤ 80) | Título; puede estar vacío. |
+| `body` | texto (≤ 4000) | Texto simple. `**negrita**`; las líneas de lista empiezan con `[ ] ` o `[x] `. |
+| `tags` | lista (≤ 6, de 20 caracteres) | Etiquetas. |
+| `pub` | sí/no | Pública (todos los jugadores) o privada (su autor y el DM). |
+| `pin` | sí/no | Fijada; solo cuenta para su autor. |
+| `sess` | número (opcional) | Sesión. La app lo pone al escribir la etiqueta "Sesión N". |
+| `at`, `up` | hora del servidor | Creada (no cambia) y actualizada (`serverTimestamp()` en cada cambio). |
+
+- Las reglas no filtran: un jugador tiene que leer con dos consultas, `where("pub","==",true)` y `where("uid","==",miUid)`, y juntarlas por id. El DM lee toda la colección.
+- Solo el autor crea y edita; la borran el autor o el DM. No se permite ningún campo fuera de la tabla.
+
 ## 4. Flujos en tiempo real
 
 Todas las apps usan escuchas en vivo (`onSnapshot`). Resumen de quién escucha qué:
@@ -526,6 +549,18 @@ El DM da prestigio (Mesa o `dm.html`): además de `progress`, `prAnnounce` escri
 ### 4.21 Habilidades de objetos (28-12-2026)
 
 El DM edita en Mesa las habilidades de un objeto que ya tiene el jugador; se envían como entrega (`grants[]` con `ab`, `ra` y `q: 0`). El jugador las ve sin poder editarlas; sus usos van en `state.iu` y los descansos los devuelven.
+
+### 4.22 Objetos por tipo (29-12-2026)
+
+"+ Agregar objeto" guarda en `state.inv.items[]` los campos de siempre (`id, n, q, note` (hasta 300), `eq, ab, ra, atn`) y estos, todos opcionales (los objetos sin `t` funcionan como antes):
+
+- `t`: `"weapon" | "armor" | "magic" | "consumable" | "gear" | "treasure"`. `wt`: peso en libras. `val`: valor en berries.
+- `wp` (arma): `{cat: "s" | "m" (sencilla, marcial), rng: "m" | "r" (cuerpo a cuerpo, distancia), dice, mag: 0 a 3, dt (tipo de daño en español), props[] (lig, sut, arr, ver, dos, pes, alc, mun, rec), vers? (dado a dos manos), rn?, rl? (distancia normal y larga, en pies)}`.
+- `ar` (armadura o escudo): `{kind: "lig" | "med" | "pes" | "esc", ac, dex: "full" | "max2" | "no", str?, stealth, mag}`. Es información: no cambia la CA del personaje.
+- `rar` (mágico): `"comun" | "poco" | "raro" | "muy" | "legendario"`. `ch`: `{max, rest: "short" | "long" | "day" | "none"}`; las cargas gastadas van en `state.iu["<id>:ch"]`.
+- `use` (consumible): `{cost, txt, dice?, heal?}`. `prof` (equipo): `{on: true, roll}`.
+
+Un arma con `eq: true` sale como ataque en Combate → Acción: FUE cuerpo a cuerpo, DES a distancia, la mayor si es Sutil, más competencia y bonificación mágica (si pide sintonización y no está sintonizada, la magia no suma). Los números se calculan al mostrarla; no se guardan. Las habilidades (`ab`) y el efecto de un consumible salen en la pestaña de su coste. La pestaña **Gratis** de Combate se llama ahora **Interacciones** (el valor `cost: "gratis"` no cambia).
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -735,6 +770,40 @@ service cloud.firestore {
           && request.resource.data.at == resource.data.at && request.time < resource.data.at + duration.value(5, "m");
       }
     }
+
+    // Foto de perfil de cada personaje: data URL JPEG/WebP de 256 px. La leen jugadores y DM; la cambia o borra su jugador o el DM.
+    match /avatars/{charId} {
+      function mineAv() { return isPlayer() && myChar() == charId; }
+      allow read: if isDM() || isPlayer();
+      allow delete: if isDM() || mineAv();
+      allow create, update: if (isDM() || mineAv())
+        && request.resource.data.keys().hasOnly(["img", "at", "by"])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() <= 150000
+        && request.resource.data.img.matches("^data:image/(jpeg|webp);base64,.+")
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
+    // Notas de los jugadores. Privadas: solo su autor y el DM. Públicas: todos los jugadores. Solo el autor edita; autor o DM borran.
+    match /pnotes/{noteId} {
+      function okNote(d) {
+        return d.keys().hasOnly(["uid", "char", "title", "body", "tags", "pub", "pin", "sess", "at", "up"])
+          && d.keys().hasAll(["uid", "char", "title", "body", "pub", "at", "up"])
+          && d.uid == request.auth.uid && d.char == myChar()
+          && d.title is string && d.title.size() <= 80
+          && d.body is string && d.body.size() <= 4000
+          && d.pub is bool
+          && d.get("pin", false) is bool
+          && d.get("tags", []) is list && d.get("tags", []).size() <= 6
+          && d.up == request.time;
+      }
+      allow read: if isDM() || (isPlayer() && (resource.data.pub == true || resource.data.uid == request.auth.uid));
+      allow create: if isPlayer() && okNote(request.resource.data) && request.resource.data.at == request.time;
+      allow update: if isPlayer() && resource.data.uid == request.auth.uid
+        && okNote(request.resource.data) && request.resource.data.at == resource.data.at;
+      allow delete: if isDM() || (isPlayer() && resource.data.uid == request.auth.uid);
+    }
   }
 }
 ```
@@ -763,6 +832,8 @@ service cloud.firestore {
 - **`state/{charId}`**:
   - Leer y borrar: el DM o el jugador de ese personaje. Un jugador **no puede leer el estado de otro**.
   - Crear y actualizar: el DM; o el jugador de ese personaje, siempre que el documento no tenga los campos `prestige` ni `plog`.
+- **`avatars/{charId}`**: leen los jugadores y el DM; escribe o borra el jugador de ese personaje o el DM, solo con `img` (JPEG o WebP, hasta 150 000 caracteres), `at` (hora del servidor) y `by` (su `uid`).
+- **`pnotes/{noteId}`**: el DM lee todas; un jugador, las públicas y las suyas. Crea y edita solo el autor (`uid` y `char` propios, `at` fijo, `up` hora del servidor); borran el autor o el DM.
 - **Todo lo demás está prohibido**: cualquier colección o documento sin `match` no se puede leer ni escribir.
 
 ### Lo que una app nueva NO debe hacer
@@ -828,6 +899,8 @@ service cloud.firestore {
 | `mc:srch` | `index.html` | Búsquedas recientes (pestaña Buscar, las 6 últimas). |
 | `mc:tour` | `index.html` | `1` = el recorrido de la primera vez ya se vio. |
 | `mc:iniseen` | `index.html` | Último pedido de iniciativa avisado. |
+| `mc:pnseen` | `index.html` | Hora de la última nota pública vista (punto en Bitácora). |
+| `mc:pnfail` | `index.html` | Notas que la nube rechazó, por id; se vuelven a enviar al abrirlas y cerrarlas. |
 | `mc:jourseen` | `index.html` | Ids de los personajes de la Bitácora ya vistos (punto rojo en Buscar). |
 | `mc:fs` | `index.html`, `dm.html` y `mesa.html` (compartida) | Tamaño de letra de este dispositivo: `1` Normal, `2` Grande, `3` Muy grande (`mesa.html` llega hasta Grande). No viaja a la nube. |
 | `mc:awseen` | `index.html` | Último `awards.id` celebrado. |
