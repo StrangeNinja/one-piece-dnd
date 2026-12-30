@@ -217,6 +217,7 @@ body{padding-bottom:110px}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
+.hidt{color:var(--temp-ink);background:var(--temp-tint)}.hreal{color:var(--gold)}.hrev{min-height:44px;font-weight:700;font-size:calc(16px*var(--fs,1))}
 /* Conexiones de la Bitácora */
 .jlk{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--sunken)}.jlk .row{align-items:center}.jlk .row .t{flex:1 1 120px;display:flex;flex-direction:column;min-width:0}.jlk .row small{color:var(--muted)}.jlk .chip{min-height:44px}
 /* Criatura rápida y editor a pantalla completa */
@@ -262,7 +263,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:06";
+const APP_VERSION="2026-12-30 00:08";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -889,10 +890,11 @@ function crewDet(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k]
   <div class="g2"><button class="btn" data-ber="1" aria-expanded="${BER}">Berries</button><button class="btn" data-itgive="1">${tx("Objeto por tipo","Item by type")}</button></div>
   ${BER?`<div class="card"><label>${tx("Berries","Berries")}<input id="gm-${k}" type="number" inputmode="numeric" min="0" placeholder="฿"></label><div class="prr" style="grid-template-columns:minmax(0,1fr) 72px"><input id="gi-${k}" maxlength="60" placeholder="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}" aria-label="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}"><input id="gq-${k}" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="${tx("Cantidad","Quantity")}"></div>
    <input id="gn-${k}" maxlength="80" placeholder="${tx("Nota (opcional): botín, compra…","Note (optional): loot, purchase…")}" aria-label="${tx("Nota (opcional)","Note (optional)")}"><div class="g2"><button class="btn" data-give="${k}" data-s="-1">${tx("Quitar","Take")}</button><button class="btn primary" data-give="${k}" data-s="1">${tx("Dar","Give")}</button></div></div>`:""}
+  ${hidHtml(k)}
   <span class="lbl">${tx("Últimas entregas","Latest deliveries")}</span>
   <div class="card gls">${gs.map(g=>{const ok=s.gotG.includes(g.id);return`<div><span>${grantTxt(g)||(g.ab?tx("Habilidades de ","Abilities of ")+esc(g.n):"—")}${g.note?" · "+esc(g.note):""}</span><span class="${ok?"ok":""}">${ok?tx("Recibida","Received"):tx("Pendiente","Pending")}</span></div>`}).join("")||`<p class="note">${tx("Todavía no le entregaste nada.","You haven't given them anything yet.")}</p>`}</div>
   ${(P.grants||[]).length>5?`<button class="btn" data-gro="gr">${GRO.has("gr")?tx("Ver menos","Show less"):tx("Ver todas","Show all")}</button>`:""}
-  ${dtl("inv",`${tx("Inventario","Inventory")} · ฿${fmtB(s.inv.money)} · ${s.inv.items.length}`,(s.inv.items.map(x=>`<div class="invr"><span class="t"><b>${esc(nmOf(x))} ×${x.q}</b><small>${[x.eq?tx("equipado","equipped"):"",x.ra?(x.atn?tx("sintonizado","attuned"):tx("requiere sintonización","requires attunement")):"",...(x.ab||[]).map(a=>esc(a.name))].filter(Boolean).join(" · ")}</small></span><button class="btn" data-iabed="${k}:${esc(x.id)}">${tx("Habilidades","Abilities")}</button></div>`).join("")||`<p class="note">${tx("Sin objetos","No items")}</p>`)+(s.ilog.length?`<p class="lbl">${tx("Historial","History")}</p>${s.ilog.slice(0,8).map(ilogRow).join("")}`:""))}
+  ${dtl("inv",`${tx("Inventario","Inventory")} · ฿${fmtB(s.inv.money)} · ${s.inv.items.length}`,(s.inv.items.map(x=>`<div class="invr"><span class="t"><b>${esc(nmOf(x))} ×${x.q}</b><small>${[x.eq?tx("equipado","equipped"):"",x.ra?(x.atn?tx("sintonizado","attuned"):tx("requiere sintonización","requires attunement")):"",...(x.ab||[]).map(a=>esc(a.name))].filter(Boolean).join(" · ")}</small></span>${x.hid?`<span class="tag hidt">${tx("Sin identificar","Unidentified")}</span>`:`<button class="btn" data-iabed="${k}:${esc(x.id)}">${tx("Habilidades","Abilities")}</button>`}</div>`).join("")||`<p class="note">${tx("Sin objetos","No items")}</p>`)+(s.ilog.length?`<p class="lbl">${tx("Historial","History")}</p>${s.ilog.slice(0,8).map(ilogRow).join("")}`:""))}
   <h2 class="sec">${tx("Nivel","Level")}</h2>
   ${up?`<button class="wsec bev" data-lvdm="up" data-t="${k}"><span class="t"><b>${armed===ak?tx("Toca para confirmar","Tap to confirm"):tx(`Subir a nivel ${c.level+1}`,`Raise to level ${c.level+1}`)}</b><small>${tx("El jugador elige sus mejoras en la app y tú las apruebas aquí","The player picks their improvements in the app and you approve them here")}</small></span><span aria-hidden="true">›</span></button>`:""}
   <div class="card lvc">${lvDmCard(k,c)}</div>
@@ -912,8 +914,18 @@ function invGive(k,s){const v=id=>(($(id+"-"+k)||{}).value||"").trim(),m=parseIn
   progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name}: ${grantTxt(g)}`,`Sent to ${CHARS[k].name}: ${grantTxt(g)}`))}
 /* Objeto por tipo: el mismo formulario de la app (ficha.js); se envía como entrega con sus campos en it */
 function itGive(){const F=T.itf,x=itBuild(F),w=$("itw"),er=itBad(F,x);if(er){w.textContent=er[0];w.hidden=false;const e=er[1]&&$(er[1]);if(e)e.focus();return}
-  const {id,n,q,ab,ra,atn,...it}=x,k=CHD,{g,patch}=grantPatch(PROG[k],0,n,Math.max(1,q),"",undefined,{it,...(ab?{ab}:{}),...(ra?{ra}:{})});
+  const {id,n,q,ab,ra,atn,...it}=x,k=CHD;
+  if(F.hid){const hn=String(F.hn||"").trim().slice(0,60),hd=String(F.hd||"").trim().slice(0,160);if(!hn){w.textContent=tx("Escribe el nombre que verá el jugador.","Enter the name the player will see.");w.hidden=false;$("itf-hn").focus();return}
+    if(!fb||!isDM){noDm();return}const h="h"+nid(),{patch}=grantPatch(PROG[k],0,hn,Math.max(1,q),"",undefined,{hid:h,it:{note:hd}});
+    S.hidden={...(S.hidden||{}),[h]:{char:k,gn:hn,item:{n,...it,...(ab?{ab}:{}),...(ra?{ra}:{})}}};save();trayDone();progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name} sin identificar: ${esc(hn)}`,`Sent to ${CHARS[k].name} unidentified: ${esc(hn)}`));render();return}
+  const {g,patch}=grantPatch(PROG[k],0,n,Math.max(1,q),"",undefined,{it,...(ab?{ab}:{}),...(ra?{ra}:{})});
   trayDone();progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name}: ${grantTxt(g)}`,`Sent to ${CHARS[k].name}: ${grantTxt(g)}`))}
+/* Objetos sin identificar de un personaje: lo que ve y lo que es (S.hidden, solo en combat/dm). Revelar lo manda como entrega con rev y lo borra de aquí */
+function hidHtml(k){const L=Object.entries(S.hidden||{}).filter(([,h])=>h&&h.char===k&&h.item);return L.length?`<h2 class="sec">${tx("Sin identificar","Unidentified")}</h2>${L.map(([id,h])=>{const x=h.item,ef=[itLine(CHARS[k],x),esc(tl2(x.note)),...(x.ab||[]).map(a=>`<b>${esc(a.name)}</b> (${COST[a.cost]})${a.note?": "+esc(a.note):""}`),x.ra?tx("Requiere sintonización","Requires attunement"):""].filter(Boolean).join(" · ");
+  return`<div class="card"><b>${esc(h.gn)} → <span class="hreal">${esc(x.n)}</span></b>${ef?`<p class="note">${ef}</p>`:""}<button class="bev glass-turn hrev" data-hrev="${id}">${armed==="hrev"+id?tx("Toca para confirmar","Tap to confirm"):tx("Revelar a","Reveal to")+" "+esc(CHARS[k].name)}</button></div>`}).join("")}`:""}
+function hidRev(id){const h=(S.hidden||{})[id];if(!h)return;if(!fb||!isDM){noDm();return}if(armed!=="hrev"+id){armed="hrev"+id;render();return}armed=null;
+  const {n,ab,ra,...it}=h.item,{patch}=grantPatch(PROG[h.char],0,n,1,"",undefined,{rev:id,it,...(ab?{ab}:{}),...(ra?{ra}:{})});progWrite(h.char,patch);delete S.hidden[id];save();render();
+  cbToast(tx(`Revelado a ${CHARS[h.char].name}: ${esc(n)}`,`Revealed to ${CHARS[h.char].name}: ${esc(n)}`))}
 /* Mesa (DM): habilidades de un objeto del inventario de un jugador; se envían como entrega (grants con ab y ra) */
 const AB_F=["name","cost","uses","rest","dc","hit","dmg","type","note"];
 function iabForm(k,id,rows){const s=merge(CHARS[k],LIVE.state[k]),x=((s.inv||{}).items||[]).find(y=>y.id===id);if(!x)return;const L=rows||x.ab||[],ra=rows&&T&&T.ab?T.ab.ra:!!x.ra;
@@ -994,6 +1006,7 @@ function crewClick(d){
   if(d.prbuy){prOpen=prOpen===d.prbuy?null:d.prbuy;render();return true}
   if(d.pr){const k=d.pr,n=+d.n,r=+d.r||0,el=$("pn-"+k),note=el?el.value.trim():"";if(r)prOpen=null;if(el&&fb&&isDM)el.value="";prestGive(k,n,r,note);render();return true}
   if(d.give){invGive(d.give,+d.s);return true}
+  if(d.hrev){hidRev(d.hrev);return true}
   if(d.iabed){const [k,...id]=d.iabed.split(":");iabForm(k,id.join(":"));return true}
   if(d.abdel){const L=abRead();L.splice(+d.abdel,1);iabForm(T.ab.k,T.ab.id,L);return true}
   if(d.do==="abadd"){const L=abRead();if(L.length<8)L.push({name:"",cost:"accion",uses:0,rest:"long"});iabForm(T.ab.k,T.ab.id,L);return true}
@@ -2429,7 +2442,7 @@ document.addEventListener("click",e=>{
     if(act==="foes"){S.list=S.list.filter(c=>c.type!=="foe");S.round=1;S.cur=sorted()[0]?.id||null}
     if(act==="end"){tdurLog();clog({k:"end"});if(S.cid&&(S.clog||[]).length)rkPub(rkBuild(S.cid));if(S.cid&&(S.clog||[]).length)S.sess=[...(S.sess||[]).filter(x=>x.cid!==S.cid),{cid:S.cid,at:Date.now(),st:awStats(S.cid)}].slice(-30);S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
       if(S.list.some(c=>(c.fx||[]).length)&&confirm(tx("¿Borrar también los efectos de enemigos y aliados? (Cancelar: se conservan)","Also clear the effects on enemies and allies? (Cancel: keep them)")))S.list.forEach(c=>{for(const x of c.fx||[])if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond);c.fx=[]})}
-    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour,sess:S.sess}} // v: que no vuelvan a correr las migraciones
+    if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour,sess:S.sess,...(S.hidden?{hidden:S.hidden}:{})}} // v: que no vuelvan a correr las migraciones
     SHT="";save();render();if(act==="end"&&(S.clog||[]).length){cronOpen();if(S.rk&&S.rk.cid===S.cid)rkOpen(rkClean(S.rk))}return}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.initfor;if(!id)return;
@@ -2511,7 +2524,7 @@ console.assert((()=>{const p={rw:{eq:true,tot:"1000",per:{},items:[{ch:"udon",n:
    El nombre de lo que se deshace sale de los eventos nuevos de la crónica (o de cuántas criaturas cambiaron).
    Lo que ya se envió a un teléfono (golpes, ataques, kairoseki: progMerge) no se puede deshacer: se avisa ===== */
 let UNDO=[],UPRE=null,USENT=[];
-const ustr=()=>JSON.stringify({...S,at:0});
+const ustr=()=>JSON.stringify({...S,at:0,hidden:undefined}); // los objetos sin identificar no se deshacen: su entrega ya salió
 function undoLabel(pre){const n=pre.cid===S.cid?(pre.clog||[]).length:0,E=(S.clog||[]).slice(n);
   for(const e of E){const t=esc(e.target||""),L={dmg:()=>tx(`${e.n} de daño a ${t}`,`${e.n} damage to ${t}`),heal:()=>tx(`curación a ${t}`,`healing on ${t}`),temp:()=>tx(`PV temporales a ${t}`,`temporary HP on ${t}`),
       cond:()=>tx(`${condT(e.cond)} en ${t}`,`${condT(e.cond)} on ${t}`),fx:()=>tx(`efecto en ${t}`,`effect on ${t}`),use:()=>esc(e.m||""),leg:()=>esc(e.m||""),hit:()=>tx(`golpe a ${t}`,`hit on ${t}`),atks:()=>tx(`ataque a ${t}`,`attack on ${t}`),
@@ -2525,7 +2538,7 @@ function undoNote(){if(UPRE==null)return;const pre=UPRE,sent=USENT;UPRE=null;USE
   const p=JSON.parse(pre);UNDO.push({s:pre,label:undoLabel(p),sent:[...new Set(sent)]});if(UNDO.length>30)UNDO.shift();undoDraw()}
 function undoDo(){const u=UNDO.pop();if(!u)return;const was=S,p=JSON.parse(u.s);
   /* Si vuelve a un turno anterior, el turno restaurado lleva un turnId nuevo: así los teléfonos lo vuelven a avisar */
-  p.turnId=Math.max(p.turnId||0,was.turnId||0)+(p.cur!==was.cur?1:0);S=p;SENT={};save();if(JSON.stringify(was.jour)!==JSON.stringify(p.jour))jourPub();render();undoDraw();
+  p.turnId=Math.max(p.turnId||0,was.turnId||0)+(p.cur!==was.cur?1:0);S=p;if(was.hidden)S.hidden=was.hidden;SENT={};save();if(JSON.stringify(was.jour)!==JSON.stringify(p.jour))jourPub();render();undoDraw();
   const ph=u.sent.map(ch=>ch[0].toUpperCase()+ch.slice(1));
   dmToast("t",tx(`Deshecho: ${u.label}`,`Undone: ${u.label}`)+(ph.length?"<br>"+tx(`El golpe ya llegó al teléfono de ${esc(listJ(ph))}: pídele que toque Deshacer en su app`,`The hit already reached ${esc(listJ(ph))}'s phone: ask them to tap Undo in their app`):""))}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.dataset.undo&&!b.closest("#lk"))UPRE=ustr()},true);

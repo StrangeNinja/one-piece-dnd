@@ -311,7 +311,7 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in}.jzoom:disabled{cursor:default}
 .jlet{margin:10px 0 2px;font-size:calc(14px*var(--fs,1));color:var(--muted);scroll-margin-top:var(--hdr,0)}#sec-jour{scroll-margin-top:var(--hdr,0)}.proftop{margin:10px 0}
 .jgf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jgf .btn{min-height:44px}.jgf .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jlnk{align-items:center}.jlnk .jt{flex:1}.jrel{background:none;box-shadow:inset 0 0 0 1.5px currentColor}.jrel.dmg{color:var(--dmg-ink)}.jrel.heal{color:var(--heal-ink)}.jrel.turn{color:var(--turn-ink)}.jbig{text-align:center}.jbig img{border-radius:50%}
+.att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.hidt{color:var(--temp-ink);background:var(--temp-tint)}.itr:has(.hidt){box-shadow:inset 3px 0 0 var(--temp)}.jlnk{align-items:center}.jlnk .jt{flex:1}.jrel{background:none;box-shadow:inset 0 0 0 1.5px currentColor}.jrel.dmg{color:var(--dmg-ink)}.jrel.heal{color:var(--heal-ink)}.jrel.turn{color:var(--turn-ink)}.jbig{text-align:center}.jbig img{border-radius:50%}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec>summary{list-style:none;cursor:pointer}.fsec>summary::-webkit-details-marker{display:none}.fsec[open]>summary{margin-bottom:8px}
@@ -484,7 +484,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:06";
+const APP_VERSION="2026-12-30 00:08";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1195,10 +1195,10 @@ function handsOf(c){const wn=k=>{const x=S.inv.items.find(y=>y.w===k);return!x||
 /* Datos de un arma para su fila: manos · alcance · daño */
 function wLine(c,k){const w=c.weapons[k],a=c.actions.find(x=>x.kind==="attack"&&x.w===k),r=/(\d+)\/(\d+) ?(?:pies|feet)?/.exec(a&&a.note||"");
   return[(TWOH[cur]||[]).includes(k)?tx("2 manos","2 hands"):tx("1 mano","1 hand"),r?`${r[1]}/${r[2]} ${tx("pies","feet")}`:tx("cuerpo a cuerpo","melee"),`${wOf(c,{w:k,fixedW:true}).dice||w.dice} ${w.type}`].join(" · ")}
-function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&&wKey(c,a)===w),isW=x=>!!x.w||!!x.wp,isC=x=>!isW(x)&&(!!x.k||x.t==="consumable"||!x.t&&x.q>1),none=!I.money&&!S.ilog.length;
-  const nm=x=>esc(nmOf(x)),tags=x=>[x.eq&&!isW(x)?tx("Equipado","Equipped"):"",x.w?handOf(c,x.w):"",x.k&&!x.q?tx("Agotado","Out"):"",x.ra?(x.atn?tx("Sintonizado","Attuned"):tx("Requiere sintonización","Requires attunement")):""].filter(Boolean),
+function invSec(c){const I=S.inv,ai=w=>c.actions.findIndex(a=>a.kind==="attack"&&wKey(c,a)===w),isW=x=>!!x.w||!!x.wp,isC=x=>!isW(x)&&!x.hid&&(!!x.k||x.t==="consumable"||!x.t&&x.q>1),none=!I.money&&!S.ilog.length;
+  const hidL=x=>x.hid?`<small class="hidn">${tx("Sus efectos están ocultos hasta que el DM lo revele o lo identifiques en la partida.","Its effects are hidden until the DM reveals them or you identify it in play.")}</small>`:"",nm=x=>esc(nmOf(x)),tags=x=>[x.eq&&!isW(x)?tx("Equipado","Equipped"):"",x.w?handOf(c,x.w):"",x.k&&!x.q?tx("Agotado","Out"):"",x.ra?(x.atn?tx("Sintonizado","Attuned"):tx("Requiere sintonización","Requires attunement")):""].filter(Boolean),
     ab=x=>(x.ab||[]).length?`<small>${tx("Habilidades","Abilities")}: ${x.ab.map(a=>`${esc(a.name)} (${COST[a.cost]}${a.uses?` · ${iuLeft(x,a)}/${a.uses}`:""})`).join(" · ")}</small>`:"",
-    who=(x,d)=>`<button class="itn" data-inved="${esc(x.id)}" aria-label="${tx("Editar","Edit")}: ${nm(x)}"><b>${nm(x)}${isW(x)&&x.q!==1?` ×${x.q}`:""}</b>${[d,tags(x).join(" · "),itVal(x),x.note?esc(tl(x.note)):""].filter(Boolean).map(y=>`<small>${y}</small>`).join("")}${ab(x)}</button>`,
+    who=(x,d)=>`<button class="itn" data-inved="${esc(x.id)}" aria-label="${tx("Editar","Edit")}: ${nm(x)}"><b>${nm(x)}${isW(x)&&x.q!==1?` ×${x.q}`:""}${x.hid?` <span class="tag hidt">${tx("Sin identificar","Unidentified")}</span>`:""}</b>${[d,tags(x).join(" · "),itVal(x),x.note?esc(tl(x.note)):""].filter(Boolean).map(y=>`<small>${y}</small>`).join("")}${hidL(x)}${ab(x)}</button>`,
     step=x=>`<span class="stp"><button class="bev" data-invq="${x.id}" data-n="-1" ${x.q?"":"disabled"} aria-label="${tx("Quitar 1:","Remove 1:")} ${nm(x)}">−</button><b>${x.q}</b><button class="bev" data-invq="${x.id}" data-n="1" aria-label="${tx("Sumar 1:","Add 1:")} ${nm(x)}">+</button></span>`;
   const W=I.items.filter(isW),K=I.items.filter(isC),O=I.items.filter(x=>!isW(x)&&!isC(x)),hs=handsOf(c);
   return`<section id="sec-inv"><div class="card brs"><span class="coin" aria-hidden="true">฿</span><button class="itn" data-x="money"><span class="lab">Berries</span><b class="money">${none?`— <small>${tx("sin anotar","not recorded")}</small>`:fmtB(I.money)}</b></button><button class="btn" data-do="money" data-s="1">${tx("Editar","Edit")}</button></div>
@@ -1218,14 +1218,14 @@ function moneyForm(s){const v=$("invm"),v0=v&&T&&T.inv&&T.inv.op==="money"?v.val
 function invForm(id){const x=id?S.inv.items.find(y=>y.id===id):null;if(id&&!x)return;
   show({title:x?tx("Editar objeto","Edit item"):tx("Agregar objeto","Add item"),sheet:true,inv:{op:x?"edit":"add",id},
   html:`${txtIn("invname",tx("Nombre","Name"),x?esc(nmOf(x)):"",60)}<div class="hp"><label class="tip" for="invqty" style="flex:1">${tx("Cantidad","Quantity")}</label><input class="hpin" id="invqty" type="number" inputmode="numeric" min="0" max="9999" value="${x?x.q:1}"></div>
-   ${txtIn("invnote",tx("Nota (opcional)","Note (optional)"),x?esc(tl(x.note)):"",80)}<label class="lvck"><input type="checkbox" id="inveq" ${x&&x.eq?"checked":""}><span>${tx("Equipado","Equipped")}</span></label><div class="warn" id="invw" hidden></div>
+   ${txtIn("invnote",tx("Nota (opcional)","Note (optional)"),x?esc(tl(x.note)):"",x&&x.hid?160:80)}<label class="lvck"><input type="checkbox" id="inveq" ${x&&x.eq?"checked":""}><span>${tx("Equipado","Equipped")}</span></label><div class="warn" id="invw" hidden></div>
    <button class="btn primary use" data-do="invgo">${tx("Guardar","Save")}</button>${x?`<button class="btn danger" data-do="invdel">${tx("Quitar del inventario","Remove from inventory")}</button>`:""}<button class="btn" data-do="close">${tx("Cancelar","Cancel")}</button>`});$("invname").focus()}
 function invGo(c){const o=T.inv,w=$("invw"),bad=m=>{w.textContent=m;w.hidden=false};
   if(o.op==="money"){const n=parseInt($("invm").value,10),note=$("invn").value.trim().slice(0,80);
     if(!(n>0&&n<=1e12))return bad(tx("Escribe una cantidad.","Enter an amount."));
     if(o.s<0&&n>S.inv.money)return bad(tx(`No te alcanza: tienes ฿${fmtB(S.inv.money)}.`,`Not enough: you have ฿${fmtB(S.inv.money)}.`));
     S.inv.money+=o.s*n;const t=o.s>0?tx(`Ganaste ฿${fmtB(n)}`,`You earned ฿${fmtB(n)}`):tx(`Gastaste ฿${fmtB(n)}`,`You spent ฿${fmtB(n)}`);ilogAdd(t,note);log(esc(t+(note?" · "+note:"")))}
-  else{const name=$("invname").value.trim().slice(0,60),q=parseInt($("invqty").value,10),note=$("invnote").value.trim().slice(0,80),eq=$("inveq").checked;
+  else{const name=$("invname").value.trim().slice(0,60),q=parseInt($("invqty").value,10),note=$("invnote").value.trim().slice(0,160),eq=$("inveq").checked;
     if(!name)return bad(tx("Escribe el nombre.","Enter the name."));if(!(q>=0&&q<=9999))return bad(tx("La cantidad va de 0 a 9999.","The quantity goes from 0 to 9999."));
     if(o.op==="add"){S.inv.items.push({id:"u"+Date.now().toString(36),n:name,q,note,eq});ilogAdd(tx(`Agregaste ${name} ×${q}`,`You added ${name} ×${q}`),note)}
     else{const x=S.inv.items.find(y=>y.id===o.id);if(!x)return;const old=`${nmOf(x)} ×${x.q}`;if(name!==nmOf(x))x.n=name;if(note!==tl(x.note))x.note=note;x.q=q;if(x.w&&x.eq!==eq)WEQ=[x.id,eq];else x.eq=eq;
@@ -1235,10 +1235,13 @@ let WEQ=null; // un arma que se saca o se guarda desde Editar pasa por la regla 
 function invGrants(P){const gs=(P.grants||[]).filter(g=>!S.gotG.includes(g.id)).reverse();if(!gs.length)return;const L=[];
   for(const g of gs){const p=[];
     if(g.m){S.inv.money=Math.max(0,S.inv.money+g.m);p.push(g.m>0?tx(`El DM te dio ฿${fmtB(g.m)}`,`The DM gave you ฿${fmtB(g.m)}`):tx(`El DM te quitó ฿${fmtB(g.m)}`,`The DM took ฿${fmtB(g.m)} from you`))}
-    if(g.n&&g.q){const low=g.n.trim().toLowerCase(),w=g.w&&C().weapons&&C().weapons[g.w]?g.w:"",x=S.inv.items.find(y=>w?y.w===w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
-      if(x){x.q=Math.max(0,x.q+g.q);if(!x.q&&!x.k&&g.q<0)S.inv.items=S.inv.items.filter(y=>y!==x)}else if(g.q>0)S.inv.items.push(w?{id:"g"+g.id,w,n:CHARS_SRC[cur].weapons[w].name,q:g.q,note:"",eq:true}:{id:"g"+g.id,n:g.n,q:g.q,note:"",eq:false,...(g.it||{})});
+    if(g.rev){const x=S.inv.items.find(y=>y.hid===g.rev); // identificado: el mismo objeto (cantidad y equipado) con sus datos reales
+      if(x){const old=nmOf(x);delete x.hid;x.note="";const {eq,...it}=g.it||{};Object.assign(x,it,{n:g.n},g.ab?{ab:abClean(g.ab)}:{},g.ra?{ra:true}:{});p.push(tx(`¡Identificaste «${old}»! Es ${g.n}`,`You identified “${old}”! It's ${g.n}`))}
+      else p.push(tx(`El DM reveló ${g.n}, pero ya no lo tienes`,`The DM revealed ${g.n}, but you no longer have it`))}
+    else if(g.n&&g.q){const low=g.n.trim().toLowerCase(),w=g.w&&C().weapons&&C().weapons[g.w]?g.w:"",x=!g.hid&&S.inv.items.find(y=>w?y.w===w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
+      if(x){x.q=Math.max(0,x.q+g.q);if(!x.q&&!x.k&&g.q<0)S.inv.items=S.inv.items.filter(y=>y!==x)}else if(g.q>0)S.inv.items.push(w?{id:"g"+g.id,w,n:CHARS_SRC[cur].weapons[w].name,q:g.q,note:"",eq:true}:{id:"g"+g.id,n:g.n,q:g.q,note:"",eq:false,...(g.it||{}),...(g.hid?{hid:g.hid}:{})});
       p.push(g.q>0?tx(`Recibiste: ${g.n} x${g.q}`,`You received: ${g.n} x${g.q}`):tx(`El DM se llevó: ${g.n} x${-g.q}`,`The DM took: ${g.n} x${-g.q}`))}
-    if(g.n&&(g.ab||g.ra!=null)){const low=g.n.trim().toLowerCase(),x=S.inv.items.find(y=>g.w?y.w===g.w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
+    if(!g.rev&&g.n&&(g.ab||g.ra!=null)){const low=g.n.trim().toLowerCase(),x=S.inv.items.find(y=>g.w?y.w===g.w:(isTxt(y.n)?[y.n.es,y.n.en]:[y.n]).some(z=>z.toLowerCase()===low));
       if(x){if(g.ab)x.ab=abClean(g.ab);if(g.ra!=null){x.ra=g.ra;if(!g.ra)delete x.atn}if(!g.q)p.push(tx(`El DM cambió las habilidades de ${nmOf(x)}`,`The DM changed the abilities of ${nmOf(x)}`))}}
     S.gotG=[g.id,...S.gotG].slice(0,40);
     if(p.length){S.ilog=[{at:g.at||Date.now(),by:"DM",t:p.join(" · "),note:g.note},...S.ilog].slice(0,60);L.push(p.join(" · ")+(g.note?" · "+g.note:""))}}
