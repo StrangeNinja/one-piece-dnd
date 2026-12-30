@@ -240,7 +240,14 @@ body.kb .tabbar{display:none}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.chb{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0}.chip.cond,.chip.fb{background:var(--dmg-tint-2);color:var(--dmg-ink);font-weight:700;letter-spacing:.03em;text-transform:uppercase}.chip.fb.stable{background:var(--turn-tint-2);color:var(--turn-ink)}.nost{min-height:30px;padding:0;text-align:left;font-size:calc(14px*var(--fs,1))}
 .mtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.mtop h1{margin:0;font-size:calc(20px*var(--fs,1));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtop .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.mtop .btn svg{width:22px;height:22px}
-.bktext{font-size:calc(16px*var(--fs,1));line-height:1.55;white-space:normal;margin:8px 0 12px;overflow-wrap:anywhere}mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* Libros: lista, índice y lector */
+#sec-books{display:flex;flex-direction:column;gap:10px;margin-top:12px}#sec-books .srch{margin:0}#sec-books .chv{color:var(--muted);font-size:calc(22px*var(--fs,1))}#sec-books .card .t,.bkc .t{flex:1;min-width:0;display:flex;flex-direction:column}#sec-books .card small{color:var(--muted);font-size:calc(14px*var(--fs,1))}#sec-books .card b{font-size:calc(17px*var(--fs,1))}
+.bkc{display:flex;align-items:stretch;width:100%;min-height:104px;padding:0 14px 0 0;background:var(--surface);color:var(--ink);text-align:left}.bkc:disabled{opacity:.6}.bkc .cov{width:70px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--cv),var(--sunken));box-shadow:inset -2px 0 0 var(--gold);font-family:var(--f-display);font-size:calc(26px*var(--fs,1));font-weight:700;color:var(--gold)}.bkc .t{padding:12px 14px;justify-content:center;gap:3px}.bkc b{font-family:var(--f-display);font-size:calc(18px*var(--fs,1))}.bkc small{color:var(--muted);font-size:calc(15px*var(--fs,1))}.bkc .g{color:var(--gold);font-size:calc(14px*var(--fs,1))}.bkc .chv{align-self:center}
+.bkch i{flex:none;width:28px;font:700 calc(16px*var(--fs,1)) var(--f-display);color:var(--gold)}
+#sec-books.rd{padding:0 4px calc(84px + env(safe-area-inset-bottom,0px))}.bktext{font-size:calc(17px*var(--fs,1));line-height:1.5;overflow-wrap:anywhere}mark{background:var(--turn-tint-2);color:var(--turn-ink);border-radius:2px;padding:0 2px}
+.bkgl{background:var(--surface);padding:10px 12px;box-shadow:inset 3px 0 0 var(--gold)}.bkgl .lbl{color:var(--gold);text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:calc(13px*var(--fs,1))}.bkgl p{margin:3px 0 0;font-size:calc(15px*var(--fs,1));color:var(--muted)}.bkgl b{color:var(--ink)}
+.bkft{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px max(16px,calc((100vw - 760px)/2)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}.bkft .btn{min-height:46px;font-size:calc(16px*var(--fs,1))}.bkft span{text-align:center;color:var(--muted);font-size:calc(15px*var(--fs,1))}
+.mtop .bkh{font-size:calc(17px*var(--fs,1));white-space:normal;line-height:1.2}.mtop.bkrd{grid-template-columns:auto minmax(0,1fr) auto auto}.mtop.bkrd .note{margin:0;text-align:center}.mtop .st{color:var(--gold);font-size:calc(20px*var(--fs,1))}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
 /* ===== Parte 4: una sola hoja de abajo, aviso de deshacer abajo, animaciones cortas, historias, avisos, vacíos y esqueletos ===== */
@@ -603,6 +610,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <script src="entregas.js"></script>
 <script src="prestigio.js"></script>
 <script src="npcs.js"></script>
+<script src="glosario.js"></script>
 <script src="ficha.js"></script>
 <script>
 
@@ -823,7 +831,7 @@ function tabGo(t,keepTray){if(t==="search"){srchOpen();return}if(t!=="home"&&!ML
   if(t==="turn"&&!CB&&!keepTray)CT="apt"; // fuera de combate, Combate abre en Aptitudes
   TAB=t;if(BADGE[t])BADGE[t]=false;if(t==="log"){jourSeen();if(LOGV==="pn")pnSeen()}render();scrollTo(0,t==="profile"?0:TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}navLater()}
 /* Buscar: hoja a pantalla completa encima del modo actual (Atrás o ‹ la cierra) */
-function srchOpen(){if(SRCH)return;TABY["s:"+TAB]=scrollY;SRCH=true;render();scrollTo(0,0);navLater();setTimeout(()=>{const i=$("srch");if(i&&!SQ)i.focus()},0)}
+function srchOpen(){if(SRCH)return;if(TAB==="books")SSCOPE="books";TABY["s:"+TAB]=scrollY;SRCH=true;render();scrollTo(0,0);navLater();setTimeout(()=>{const i=$("srch");if(i&&!SQ)i.focus()},0)}
 function srchClose(){if(!SRCH)return;SRCH=false;render();scrollTo(0,TABY["s:"+TAB]||0);navLater()}
 /* Al empezar tu turno o llegar un aviso: a Combate (ct: la pestaña; con una ficha de detalle abierta, cuando se cierre) */
 function tabAuto(req,ct){ct=ct||(req?"reaccion":"accion");if(TAB==="turn"&&!SRCH){if(CT!==ct)ctGo(ct,true);return}BADGE.turn=true;CT=ct;store.set("mc:ct",ct);if(!req&&trayOn()&&T&&T.sheet){TABPEND="turn";return}SRCH=false;tabGo("turn",true)}
@@ -1104,7 +1112,7 @@ function render(){
   if(view!=="char"){tabBar();put($("main"),cbBar()+`<div style="display:flex;justify-content:flex-end;padding-top:12px"><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></div>`+gate());return}
   if(TAB==="books"&&!booksOn())TAB="home";
   put($("hero"),(SANDBOX?`<div class="sandbox" role="status"><span>${tx("MODO PRUEBA · nada se guarda","TEST MODE · nothing is saved")}</span><button class="btn" data-do="sbexit">${tx("Salir","Exit")}</button></div>`:"")+
-    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):mtop(TAB,"home")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
+    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):TAB==="books"&&BKV?bkTop():mtop(TAB,"home")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
   const P={home:homeTab(c),turn:boxes(turnTab(c)),sheet:boxes(sheetTab(c)),bag:boxes(bagTab(c)),log:logTab(),...(booksOn()&&typeof booksTab==="function"?{books:booksTab()}:{}),profile:profTab(c),search:SRCH?searchTab(c):""};
   put($("main"),Object.entries(P).map(([k,h])=>`<div class="tabp" id="tab-${k}" role="${k==="search"?"search":"region"}" aria-label="${k==="home"?tx("Inicio","Home"):modeName(k)}" ${(SRCH?k==="search":TAB===k)?"":"hidden"}>${h}</div>`).join(""));
   tabBar();fxAfter();ntWatch();
@@ -1428,8 +1436,8 @@ function navRestore(f){T=f.t;$("tray").classList.toggle("full",!!T.full);RESTORE
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0):0)}
-function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB!=="home")tabGo("home")}
+function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0)+(TAB==="books"&&BKV?BKV.n&&!BKV.srch?2:1:0):0)}
+function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB==="books"&&BKV)bkBack();else if(view==="char"&&TAB!=="home")tabGo("home")}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -1851,7 +1859,7 @@ function spendAttack(){const t=S.turn,c=C();
    así funciona sin conexión; se vuelven a bajar solo si el DM sube una versión nueva. El índice invertido (palabra → páginas) se arma una vez en un Web Worker y también se guarda.
    Búsqueda sin acentos ni mayúsculas, todas las palabras; primero la frase exacta, después las palabras juntas y después el resto. Marcadores por teléfono (mc:bmk) */
 let CBLOAD=false,BOOKS=null,BK={pages:{},idx:null,ver:"",dl:null,err:""},BKQ="",BKF="",SSCOPE="me";
-const BOOK_N={eh:{es:"Expanded Handbook",en:"Expanded Handbook"},old:{es:"Player's Handbook (antiguo)",en:"Player's Handbook (old)"},dmg:{es:"Guía del DM",en:"DM's Guide"}};
+const BOOK_N={eh:{es:"Expanded Handbook",en:"Expanded Handbook"},old:{es:"Player's Handbook antiguo",en:"Player's Handbook (old)"},dmg:{es:"Guía del DM",en:"DM's Guide"}};
 const bkName=id=>tl(BOOK_N[id]||{es:id,en:id});
 function onBooks(L){const o={};for(const b of L)if(BOOK_N[b.id]&&isInt(b.version,0,1e14)&&isInt(b.chunks,1,200))o[b.id]={version:b.version,chunks:b.chunks,pageCount:isInt(b.pageCount,0,5000)?b.pageCount:0,bytes:isInt(b.bytes,0,5e7)?b.bytes:0};
   BOOKS=Object.keys(o).length?o:null;bkOpen().then(()=>{if(view==="char")render()})}
@@ -1891,31 +1899,64 @@ function bkSearch(q,f){const W=[...new Set(bkToks(q))];if(!W.length||!BK.idx)ret
     else sc=3;return{k,p,sc:sc+(sc===2?1/(1+sp):0)+Math.min(0.5,T.filter(t=>t===W[0]).length/100)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,60)}
 /* Resalta las palabras sin importar acentos ni mayúsculas */
 const ACC={a:"aáàäâã",e:"eéèëê",i:"iíìïî",o:"oóòöôõ",u:"uúùüû",n:"nñ",c:"cç"};
-const bkRe=q=>{const W=[...new Set(bkToks(q))].sort((a,b)=>b.length-a.length);return W.length?new RegExp("("+W.map(w=>[...w].map(ch=>ACC[ch]?`[${ACC[ch]}]`:ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("")).join("|")+")","gi"):null};
-const bkMark=(t,q)=>{const r=bkRe(q),e=esc(t);return r?e.replace(r,"<mark>$1</mark>"):e};
-function bkSnip(p,q){const t=p.text.replace(/\s+/g," "),r=bkRe(q),m=r&&r.exec(t),i=m?m.index:0,a=Math.max(0,i-90),b=Math.min(t.length,i+160);return(a?"…":"")+bkMark(t.slice(a,b),q)+(b<t.length?"…":"")}
+/* Palabras completas; si el texto tiene la frase seguida, solo la frase (así no se marca cada "the" y "of") */
+const bkWx=w=>[...w].map(ch=>ACC[ch]?`[${ACC[ch]}]`:ch).join("");
+function bkRe(q,t){const W=bkToks(q);if(!W.length)return null;const mk=x=>new RegExp("(^|[^a-z0-9])("+x+")(?![a-z0-9])","gi"),f=mk(W.map(bkWx).join("[^a-z0-9]+"));if(W.length===1||f.test(t)){f.lastIndex=0;return f}return mk([...new Set(W)].map(bkWx).join("|"))}
+const bkMark=(t,q)=>{const e=esc(t),r=bkRe(q,e);return r?e.replace(r,"$1<mark>$2</mark>"):e};
+function bkSnip(p,q){const t=p.text.replace(/\s+/g," "),r=bkRe(q,t),m=r&&r.exec(t),i=m?m.index:0,a=Math.max(0,i-90),b=Math.min(t.length,i+160);return(a?"…":"")+bkMark(t.slice(a,b),q)+(b<t.length?"…":"")}
 const bmk=()=>store.get("mc:bmk")||[];
-function bkResHtml(q){const R=bkSearch(q,BKF);if(!R.length)return`<p class="note">${tx("No encontré esas palabras en los libros.","Those words aren't in the books.")}</p>`;
-  return`<div class="list srl" role="list">${R.map(r=>`<button class="act sres bkr" data-bkp="${r.k}" role="listitem"><span class="n">${esc(bkName(r.k.split(":")[0]))} · ${tx("pág.","p.")} ${r.p.page}</span><span class="d">${esc(r.p.chapter)}</span><span class="d bks">${bkSnip(r.p,q)}</span></button>`).join("")}</div>`}
+function bkResHtml(q,f=BKF){const R=bkSearch(q,f);if(!R.length)return`<p class="note">${tx("No encontré esas palabras en los libros.","Those words aren't in the books.")}</p>`;
+  return`<div class="list srl" role="list">${R.map(r=>`<button class="act sres bkr" data-bkp="${r.k}" role="listitem"><span class="n">${esc(bkName(r.k.split(":")[0]))} · ${tx("pág.","p.")} ${r.p.page}</span><span class="d">${esc(bkChT(r.p.chapter))}</span><span class="d bks">${bkSnip(r.p,q)}</span></button>`).join("")}</div>`}
 const bkFilt=()=>`<div class="chips" role="group" aria-label="${tx("Libro","Book")}">${[["",tx("Todos","All")],["eh","Expanded"],["old",tx("Antiguo","Old")],["dmg",tx("Guía del DM","DM's Guide")]].map(([k,n])=>`<button data-bkf="${k}" aria-pressed="${BKF===k}">${n}</button>`).join("")}</div>`;
 /* Lo que se ve si todavía no están en el teléfono: bajarlos (tamaño y avance) */
 function bkGate(){if(!BOOKS)return`<p class="note">${tx("El DM todavía no subió los libros.","The DM hasn't uploaded the books yet.")}</p>`;
   if(BK.dl)return`<div class="box2"><p class="note">${tx("Bajando los libros…","Downloading the books…")}</p><p class="note" id="bkprog"></p></div>`+skel(4,64);
   return`<div class="box2"><p class="note">${bkHave()?tx("El DM subió una versión nueva de los libros.","The DM uploaded a new version of the books."):tx("La primera vez se bajan los libros a este teléfono; después funcionan sin conexión.","The first time, the books are downloaded to this phone; after that they work offline.")} ${tx("Tamaño","Size")}: ${mb(bkSize())}</p>
     ${BK.err?`<div class="warn">${BK.err}</div>`:""}<div class="trayact"><button class="btn primary" data-do="bkdl">${tx("Bajar los libros","Download the books")}</button></div></div>`}
-function booksTab(){let h=`<section id="sec-books">`;if(!bkReady()){h+=bkGate();if(!bkHave())return h+"</section>"}
-  h+=`<input class="hpin srch" id="bkq" type="search" enterkeyhint="search" autocomplete="off" value="${esc(BKQ)}" placeholder="${tx("Busca en los libros: seastone, thrill of the fight…","Search the books: seastone, thrill of the fight…")}" aria-label="${tx("Buscar en los libros","Search the books")}">${bkFilt()}`;
-  if(BKQ.trim())h+=bkResHtml(BKQ);
-  else{const B=bmk().filter(k=>bkPage(k));h+=`<h3>${tx("Marcadores","Bookmarks")}</h3>`+(B.length?`<div class="list">${B.map(k=>{const p=bkPage(k);return`<button class="act" data-bkp="${k}"><span class="n">★ ${esc(bkName(k.split(":")[0]))} · ${tx("pág.","p.")} ${p.page}</span><span class="d">${esc(p.chapter)}</span></button>`}).join("")}</div>`:emptyState("bmk"))}
-  return h+"</section>"}
-/* La página completa, con las palabras resaltadas, anterior y siguiente, y la estrella del marcador */
-function bkView(k,q){const p=bkPage(k);if(!p)return;const [b,n]=k.split(":"),L=BK.pages[b],on=bmk().includes(k);
-  const html=`<p class="note">${esc(bkName(b))} · ${tx("pág.","p.")} ${p.page}${p.chapter?" · "+esc(p.chapter):""}</p>
-    <div class="trayact"><button class="btn" data-bkstar="${k}" aria-pressed="${on}">${on?"★ "+tx("Quitar marcador","Remove bookmark"):"☆ "+tx("Marcar","Bookmark")}</button></div>
-    <div class="bktext">${bkMark(p.text,q||"").replace(/\n/g,"<br>")}</div>
-    <div class="row2"><button class="btn" data-bkgo="${b}:${+n-1}" ${+n>1?"":"disabled"}>‹ ${tx("Página anterior","Previous page")}</button><button class="btn" data-bkgo="${b}:${+n+1}" ${+n<L.length?"":"disabled"}>${tx("Página siguiente","Next page")} ›</button></div>`;
-  if(T&&T.bk&&trayOn()){T.title=`${bkName(b)} · ${p.page}`;T.html=html;T.bk={k,q};drawTray();$("tray").scrollTop=0;return}
-  show({title:`${bkName(b)} · ${p.page}`,sheet:true,html});T.bk={k,q}}
+/* Modo Libros. BKV: null = lista · {b} = índice de un libro · {b,n,q} = página (n: posición en BK.pages; srch: modo desde el que se abrió Buscar).
+   El texto se muestra tal como se subió, nunca traducido. mc:bklast = {last:"libro:n", <libro>:n} */
+let BKV=null,BKY=0,BKS=false;
+const BOOK_D={eh:{es:"Libro principal · clases, Haki, frutas y armas",en:"Main book · classes, Haki, fruits and weapons"},old:{es:"Rogue, Skald y diseño de frutas",en:"Rogue, Skald and fruit design"},dmg:{es:"Islas, barcos y aventuras",en:"Islands, ships and adventures"}};
+const BOOK_C={eh:"turn",old:"dmg",dmg:"temp"};
+const GLX=(typeof GLOSS==="undefined"?[]:GLOSS).map(g=>({...g,re:new RegExp("(^|[^a-z0-9])"+g.en.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+"(?![a-z0-9])")})).sort((a,b)=>b.en.length-a.en.length);
+/* Términos del glosario en la página, los más largos (los más propios) primero, hasta 8 */
+function bkGloss(txt){const s=String(txt).replace(/[’‘]/g,"'").toLowerCase(),o=[];for(const g of GLX){if(o.length>=8)break;if(g.re.test(s))o.push(g)}return o}
+const bkTitle=s=>s.toLowerCase().replace(/(^|[\s/&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (A|An|And|The|Of|To|In|For) /g,m=>m.toLowerCase()).replace(/\bDm\b/g,"DM");
+/* "Chapter 6 · DEVIL FRUITS" → {n, name}: en español, el nombre del glosario si existe */
+function bkCh(s){const m=/^Chapter (\d+) · (.+)$/.exec(s||"");if(!m)return null;const l=m[2].toLowerCase(),g=look.lang==="es"&&GLX.find(x=>x.en.toLowerCase()===l);return{n:+m[1],raw:m[2],name:g?g.es:bkTitle(m[2])}}
+const bkChT=s=>{const c=bkCh(s);return c?tx("Capítulo","Chapter")+" "+c.n+" · "+c.name:""};
+/* Capítulos: los títulos salen del encabezado de cada página y a veces vienen mal impresos (una página con el número o el nombre de otro). Cada nombre se queda con su número más frecuente y cada número con su nombre más frecuente */
+const BKCH={};function bkChaps(b){const L=BK.pages[b]||[];if(BKCH[b]&&BKCH[b].L===L)return BKCH[b].C;const N={};L.forEach(p=>{const c=bkCh(p.chapter);if(!c)return;const o=N[c.raw]=N[c.raw]||{ch:p.chapter,at:p.n,k:0,by:{}};o.k++;const y=o.by[c.n]=o.by[c.n]||{k:0,ch:p.chapter};y.k++});
+  const U={};for(const o of Object.values(N)){const [n,y]=Object.entries(o.by).sort((a,b)=>b[1].k-a[1].k)[0];o.n=+n;o.ch=y.ch;if(!U[n]||o.k>U[n].k)U[n]=o}
+  const C=Object.values(U).sort((a,b)=>a.at-b.at);BKCH[b]={L,C};return C}
+const bkLast=()=>{const o=store.get("mc:bklast");return o&&typeof o==="object"?o:{}};
+const bkRow=(k,b1)=>{const p=bkPage(k);return p?`<button class="card" data-bkp="${esc(k)}"><span class="t"><b>${b1||esc(bkName(k.split(":")[0]))+" · "+tx("pág.","p.")+" "+p.page}</b><small>${b1?tx("pág.","p.")+" "+p.page+" · ":""}${esc(bkChT(p.chapter)||tx("Portada e índice","Cover and contents"))}</small></span><span class="chv">›</span></button>`:""};
+const bkMarks=b=>bmk().filter(k=>bkPage(k)&&(!b||k.startsWith(b+":")));
+function bkLand(){const ids=["eh","old","dmg"].filter(b=>BOOKS?BOOKS[b]:BK.pages[b]),L=bkLast().last,B=bkMarks();
+  return ids.map(b=>{const P=BK.pages[b],n=P?P.length:BOOKS[b].pageCount,nc=P?bkChaps(b).length:0;return`<button class="bkc bev" data-bko="${b}" ${P?"":"disabled"}><span class="cov" style="--cv:var(--${BOOK_C[b]}-tint-2)" aria-hidden="true">${bkName(b)[0]}</span><span class="t"><b>${esc(bkName(b))}</b><small>${tl(BOOK_D[b])}</small><span class="g">${n} ${tx("páginas","pages")}${nc?" · "+nc+" "+tx("capítulos","chapters"):""}</span></span><span class="chv">›</span></button>`}).join("")
+   +(bkHave()?(L&&bkPage(L)?`<h2 class="sec">${tx("Seguir leyendo","Keep reading")}</h2>${bkRow(L)}`:"")+`<h2 class="sec">${tx("Marcadores","Bookmarks")}</h2>${B.map(k=>bkRow(k)).join("")||emptyState("bmk")}`:"")}
+function bkIdx(){const b=BKV.b,q=BKQ.trim(),l=bkLast()[b],lk=b+":"+l,B=bkMarks(b);
+  return`<input class="hpin srch" id="bkq" type="search" enterkeyhint="search" autocomplete="off" value="${esc(BKQ)}" placeholder="${tx("Buscar en este libro","Search this book")}" aria-label="${tx("Buscar en este libro","Search this book")}">`
+   +(q?bkResHtml(q,b):(BKS?`<h2 class="sec">${tx("Marcadores","Bookmarks")}</h2>${B.map(k=>bkRow(k)).join("")||emptyState("bmk")}`:"")+(l&&bkPage(lk)?`<h2 class="sec">${tx("Seguir leyendo","Keep reading")}</h2>${bkRow(lk)}`:"")
+    +`<h2 class="sec">${tx("Capítulos","Chapters")}</h2>${bkChaps(b).map(c=>`<button class="card bkch" data-bkp="${b}:${c.at}"><i>${c.n}</i><span class="t"><b>${esc(bkCh(c.ch).name)}</b></span><small>${tx("pág.","p.")} ${bkPage(b+":"+c.at).page}</small></button>`).join("")}`)}
+function bkReader(){const {b,n,q}=BKV,k=b+":"+n,p=bkPage(k),L=BK.pages[b],G=look.lang==="es"?bkGloss(p.text):[],mx=Math.max(...L.map(x=>x.page));
+  return`<div class="bktext" lang="en">${bkMark(p.text,q||"").replace(/\n/g,"<br>")}</div>${G.length?`<div class="bkgl bev"><span class="lbl">En el glosario</span><p>${G.map(g=>`<span>${esc(g.en)} = <b>${esc(g.es)}</b></span>`).join(" · ")}</p></div>`:""}
+   <div class="bkft"><button class="btn" data-bkgo="${b}:${n-1}" ${n>1?"":"disabled"}>‹ ${tx("Anterior","Previous")}</button><span>${tx(`pág. ${p.page} de ${mx}`,`p. ${p.page} of ${mx}`)}</span><button class="btn" data-bkgo="${b}:${n+1}" ${n<L.length?"":"disabled"}>${tx("Siguiente","Next")} ›</button></div>`}
+function booksTab(){if(TAB!=="books")return"";if(BKV&&!(BK.pages[BKV.b]&&(!BKV.n||bkPage(BKV.b+":"+BKV.n))))BKV=null;
+  return`<section id="sec-books" class="${BKV&&BKV.n?"rd":""}">${BKV?BKV.n?bkReader():bkIdx():(bkReady()?"":bkGate())+bkLand()}</section>`}
+/* Encabezado del índice y del lector (la lista usa el de los demás modos) */
+function bkTop(){const {b,n}=BKV;if(!n){const m=bkMarks(b).length;return`<div class="mtop"><button class="btn" data-do="bkback">‹ ${tx("Libros","Books")}</button><h1 class="bkh">${esc(bkName(b))}</h1><button class="btn" data-do="bkstars" aria-pressed="${BKS}" aria-label="${tx("Marcadores de este libro","Bookmarks in this book")}: ${m}">★ ${m}</button></div>`}
+  const k=b+":"+n,on=bmk().includes(k);return`<div class="mtop bkrd"><button class="btn" data-do="bkback">‹ ${BKV.srch?tx("Buscar","Search"):tx("Índice","Contents")}</button><span class="note">${esc(bkChT(bkPage(k).chapter)||bkName(b))}</span><button class="btn" data-do="bkfind" aria-label="${tx("Buscar en este libro","Search this book")}">${svgI("search",22)}</button><button class="btn st" data-bkstar="${k}" aria-pressed="${on}" aria-label="${on?tx("Quitar marcador","Remove bookmark"):tx("Guardar marcador","Add bookmark")}">${on?"★":"☆"}</button></div>`}
+/* Abre una página en el lector (también desde Buscar: al volver, regresa a los resultados) */
+function bkView(k,q){const [b,n]=k.split(":");if(!bkPage(k))return;const at=SRCH?TAB:null;if(TAB==="books"&&BKV&&!BKV.n&&!SRCH)BKY=scrollY;
+  const srch=at||(BKV&&BKV.n&&TAB==="books"?BKV.srch:null);BKV={b,n:+n,q:q||"",srch};store.set("mc:bklast",{...bkLast(),last:k,[b]:+n});
+  if(at){SRCH=false;TAB="books"}render();scrollTo(0,0);navLater()}
+function bkBack(){if(!BKV)return;if(BKV.n&&BKV.srch){TAB=BKV.srch;BKV=null;srchOpen();return}
+  if(BKV.n){BKV={b:BKV.b};render();scrollTo(0,BKY)}else{BKV=null;BKQ="";BKY=0;BKS=false;render();scrollTo(0,0)}navLater()}
+{let x0=null,y0=0,t0=0;const M=document.getElementById("main"),on=()=>TAB==="books"&&!SRCH&&BKV&&BKV.n&&!trayOn(); // deslizar en el lector: página siguiente o anterior
+  M.addEventListener("touchstart",e=>{x0=null;if(!on()||e.touches.length>1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  M.addEventListener("touchend",e=>{if(x0==null||!on())return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dy)<45&&Date.now()-t0<700)bkView(BKV.b+":"+(BKV.n+(dx<0?1:-1)),BKV.q)},{passive:true})}
+console.assert(bkCh("Chapter 3 · CHARACTER CLASSES").n===3&&bkTitle("MAKING A CHARACTER")==="Making a Character"&&bkGloss("the THRILL OF\nTHE FIGHT")[0].en==="Thrill of the Fight"&&!bkGloss("executed").length,"libros");
 /* Estados vacíos (Parte 4 los dibuja); aquí, al menos el texto */
 bkOpen().then(()=>{if(S&&view==="char"&&booksOn())render()});
 if(typeof emptyState!=="function")var emptyState=k=>`<p class="note">${{bmk:tx("Sin marcadores todavía.","No bookmarks yet.")}[k]||""}</p>`;
@@ -3386,8 +3427,9 @@ document.addEventListener("click",e=>{
   if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}
   if(ds.mv){S.turn.mv=(S.turn.mv||0)+(+ds.mv);clogAdd({k:"mv",n:+ds.mv});save();render();return}if(ds.mvdash!=null){S.turn.dash=!S.turn.dash;save();render();return}
   if(ds.rkx!=null){const x=ds.rkx==="live"?RANK:rkClean((LOGB[+ds.rkx]||{}).ranking);if(x)rkOpen(x);return}if(ds.do==="thshow"&&CB&&CB.topHit){const t=CB.topHit;show({title:tx("Récord de daño","Damage record"),tip:tx(`${t.name}: ${t.n} de daño de un golpe${t.src?" con "+t.src:""}.`,`${t.name}: ${t.n} damage in one blow${t.src?" with "+t.src:""}.`)});return}
-  if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,T&&T.bk?T.bk.q:"");return}
-  if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));bkView(k,T&&T.bk?T.bk.q:"");render();return}
+  if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,BKV?BKV.q:"");return}if(ds.bko){BKV={b:ds.bko};BKQ="";BKS=false;render();scrollTo(0,0);navLater();return}
+  if(ds.do==="bkback"){bkBack();return}if(ds.do==="bkstars"){BKS=!BKS;BKQ="";render();scrollTo(0,0);return}if(ds.do==="bkfind"){BKV={b:BKV.b};render();scrollTo(0,0);navLater();$("bkq").focus();return}
+  if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));render();return}
   if(ds.bkf!=null){BKF=ds.bkf;render();return}if(ds.sscope){SSCOPE=ds.sscope;render();return}if(ds.do==="bkdl"){bkDownload();return}
   if(ds.do==="home"){tabGo("home");return}if(ds.do==="srch"){srchOpen();return}if(ds.do==="srchx"){srchClose();return}
   if(el.classList.contains("sres")&&SQ.trim())store.set("mc:srch",[SQ.trim(),...(store.get("mc:srch")||[]).filter(x=>x!==SQ.trim())].slice(0,6));
