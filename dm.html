@@ -212,7 +212,7 @@ body{padding-bottom:110px}
   .sheet{left:calc(240px + (100% - 240px)/2 - 290px);right:auto;width:580px;bottom:0}.undo{bottom:20px}#offc{bottom:12px!important}.big1{max-width:900px}
 }
 /* Mundo y Bandeja */
-#worldh{flex-wrap:wrap}#worldh input{flex:1 0 100%}
+#jour input,#jour select{font-size:calc(16px*var(--fs,1));min-height:44px}#worldh{flex-wrap:wrap}#worldh input{flex:1 0 100%}
 .enc.sel{box-shadow:inset 3px 0 0 var(--gold)}.ench{display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;text-align:left}.ench b{font-size:calc(17px*var(--fs,1))}.vd{flex:none;color:var(--gold);font-weight:700;font-size:calc(14px*var(--fs,1))}.encb2{grid-template-columns:1fr 1.3fr}.encb2 button{min-height:50px}.encb2 .glass-dmg{font-family:var(--f-display);font-weight:700;font-size:calc(17px*var(--fs,1))}.encb2 button:disabled{opacity:.45}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
@@ -220,7 +220,7 @@ body{padding-bottom:110px}
 /* Tripulación */
 .ccd{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:var(--surface);text-align:left}.cc1{display:flex;align-items:center;gap:10px;width:100%}.cc1>.bar{flex:1}.cc1>b{font-size:calc(15px*var(--fs,1))}.cc1 em{font-style:normal;color:var(--temp-ink);font-size:calc(13px*var(--fs,1))}.cca{font-size:calc(13px*var(--fs,1));color:var(--muted);white-space:nowrap}.cc2{display:flex;flex-direction:column;align-items:flex-end}
 .onl{font-size:calc(13px*var(--fs,1));color:var(--muted);text-align:right;line-height:1.25}.onl.on{color:var(--heal-ink)}.pst{font-size:calc(14px*var(--fs,1));color:var(--gold);font-weight:700}
-.bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,#crew .card input:not([type=checkbox]),#crew .card select{width:100%;min-width:0}
+.bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,#crew .card input:not([type=checkbox]),#jour input:not([type=checkbox]),#jour select,#crew .card select{width:100%;min-width:0}
 .gls{gap:0;padding:4px 12px}.gls>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface-2);font-size:calc(15px*var(--fs,1))}.gls>div:last-child{border-bottom:0}.gls .ok{color:var(--heal-ink)}.gls>div>span:last-child:not(.t):not(.ok){color:var(--muted)}.gls>div>span:first-child{color:var(--ink)}.acr select{flex:0 1 150px}
 .invr{display:flex;align-items:center;gap:10px;padding:4px 0}.wths{display:flex;flex-wrap:wrap;gap:6px}.wths:empty{display:none}.wths a,.wths img{display:block;width:44px;height:44px;object-fit:cover}
 .lvc:empty{display:none}.lvrv{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--turn-tint);box-shadow:inset 3px 0 0 var(--gold)}.lvck{display:flex;gap:10px;align-items:flex-start;font-size:calc(15px*var(--fs,1));line-height:1.35;min-height:44px;padding:6px 0}.lvck input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.lvsum{margin:0;padding-left:18px;font-size:calc(14px*var(--fs,1))}.lvhist summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-weight:700}.log>div{padding:4px 0;font-size:calc(14px*var(--fs,1))}
@@ -248,7 +248,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:45";
+const APP_VERSION="2026-12-29 22:48";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;

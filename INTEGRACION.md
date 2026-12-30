@@ -20,14 +20,17 @@ No hay servidor propio, build ni dependencias: son páginas estáticas en GitHub
 
 | Archivo | Contenido | ¿Publicado? |
 |---|---|---|
-| `index.html` | Toda la app de los jugadores (HTML, CSS y JS en un solo archivo). Incluye los datos de los personajes (`const CHARS = {…}`), el motor de niveles (`levelSrc`), la sincronización con Firestore y la vista **Mesa** del DM. | Sí |
-| `dm.html` | Panel de combate del DM: iniciativa, turnos, PV, PV temporales, estados y efectos de jugadores, aliados y enemigos. Publica `combat/live` y `combat/dm`. | Sí |
+| `index.html` | Toda la app de los jugadores (HTML, CSS y JS en un solo archivo). Usa `ficha.js` (personajes y motor de niveles). Incluye la sincronización con Firestore y el lector de Libros. La vista Mesa del DM es solo una tarjeta que lleva a `dm.html`. | Sí |
+| `dm.html` | **Panel del DM** (ver 4.23): Inicio, Combate, Tripulación, Mundo, Bandeja, Diario y libros y Pantalla de la mesa. Publica `combat/live` y `combat/dm`. | Sí |
+| `ficha.js` | Lo que comparten `index.html` y `dm.html`: `CHARS` (personajes), `levelSrc` y `buildChar` (motor de niveles), `merge` (limpia el estado), `cleanProg` (limpia `progress`), los textos de la subida de nivel, los requisitos de Haki y los formularios de objetos por tipo (`itForm`). Va después de `conjuros.js`, `progresion.js` y `haki.js`. | Sí |
+| `tomo.css` | Las cuatro paletas (variables CSS), las tipografías y los componentes del Tomo (`.bev`, `.card`, `.chip`, `.seg`, `.sheet`…). Lo cargan `index.html`, `dm.html` y `mesa.html`. | Sí |
+| `glosario.js` | Objeto global `GLOSS` (`[{en, es}]`): solo los términos aprobados de `glosario.md`; lo genera `scripts/glosario.mjs`. Lo usa el recuadro En el glosario del lector de Libros. | Sí |
 | `conjuros.js` | Objeto global `SPELLS`: conjuros (mecánicas de 5e, resúmenes propios en español e inglés). Campos explicados al inicio del archivo. | Sí |
 | `haki.js` | Objeto global `HAKI`: 74 avances de Haki (color, rareza, nivel, requisitos, uso, resumen). Lo usa la tienda de prestigio. | Sí |
 | `progresion.js` | `PCLASS`, `PSUB`, `FEATS`, `PROG_NOTES`: progresión de clases y subclases hasta nivel 20, dotes y lo que no se pudo determinar. Lo usa la subida de nivel. | Sí |
 | `explicaciones.js` | Objeto global `EXPL`: explicaciones largas de estadísticas, estados y rasgos, en los dos idiomas. También `CONDITION_RULES` (cada estado: `sum`, `dm`, `end`, `act` y sus efectos `fx` como datos) y `CONDITION_EXH` (agotamiento por nivel); lo cargan `index.html` y `dm.html`. | Sí |
 | `mesa.html` | Pantalla de mesa (solo lectura, para una tele o tableta en horizontal): orden de iniciativa, PV de los jugadores, franjas de estado de los enemigos, lo último del combate, reloj de turno y la crónica al terminar. Lee `combat/live` y `combat/chronicle`. | Sí |
-| `entregas.js` | `grantPatch`, `prestPatch`, `petPatch` y `petBest` (Fluffy se va o vuelve): arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usan `index.html` (Mesa) y `dm.html` (Recompensas). | Sí |
+| `entregas.js` | `grantPatch`, `prestPatch`, `petPatch` y `petBest` (Fluffy se va o vuelve): arman el cambio de `progress` para una entrega o un cambio de prestigio. Los usa `dm.html` (Tripulación y Recompensas). | Sí |
 | `prestigio.js` | Celebración del prestigio (`prAnnounce`, `prOnCron`, `prShow`, mensajes `prMsgSave`), insignia del récord de daño (`thClean`, `thHtml`) y resultados del combate (`rkClean`, `rkOpen`). Lo cargan `index.html`, `dm.html` y `mesa.html`; trae sus propios estilos. | Sí |
 | `scripts/books-split.mjs` | Script de Node que corre a mano en la PC del DM: divide `libros/*.txt` en páginas y escribe `libros/paginas/<libro>.json` (que el DM sube desde `dm.html`). No contiene texto de los libros. | Sí |
 | `libros/` y `libros/paginas/` | Texto de los libros y las páginas generadas. **Nunca** se publican (ni en git, ni en `sw.js`, ni en una URL pública); solo llegan a Firestore (`books`), que leen las cuentas de jugadores y el DM. | **No** |
@@ -140,7 +143,7 @@ Ejemplo:
 - **Escribe**:
   - La app del jugador lo **crea** la primera vez que inicia sesión (si no existe y la lectura no viene de caché): `{name, email, char: null}`.
   - El jugador (o el DM en su propio documento) actualiza **solo** `look` cada vez que cambia la apariencia (`setDoc` con `merge`).
-  - El DM cambia `char` desde Mesa (`updateDoc(players/{uid}, {char})`).
+  - El DM cambia `char` desde Tripulación → Cuentas (`updateDoc(players/{uid}, {char})`).
 - **Lee**: el propio jugador (escucha su documento: cuando cambia `char`, abre esa ficha) y el DM (escucha toda la colección para la lista de cuentas).
 
 ### 3.3 `state/{personaje}`
@@ -277,11 +280,12 @@ Ejemplo:
 
 - **Escribe**:
   - `dm.html` (DM): `hit` y `sea`, siempre con `setDoc` + `merge` (no toca los demás campos; crea el documento si no existe).
-  - El DM desde Mesa (`index.html`): casi siempre con `setDoc` + `merge` (solo los campos que cambia). **Al aprobar una subida** escribe el **documento completo sin `merge`**: cualquier campo que la app no conozca se pierde en ese momento.
+  - El DM desde Tripulación (`dm.html`): casi siempre con `setDoc` + `merge` (solo los campos que cambia). **Al aprobar una subida** escribe el **documento completo sin `merge`**: cualquier campo que la app no conozca se pierde en ese momento.
   - El jugador: `pending` al enviar su subida y `buy` al pedir o cancelar una compra.
 - **Lee**: el jugador de ese personaje (escucha su documento) y el DM (escucha toda la colección, en Mesa y en `dm.html`). La app guarda una copia en el teléfono (`mc:prog`) y valida cada campo al leer (tipos, rangos, ids que existan en `HAKI`, `FEATS`, `SPELLS`).
 
-- Campo nuevo de las entregas (28-12-2026): `grants[].ab` y `grants[].ra` llevan las habilidades del objeto y si requiere sintonización (el DM las edita en Mesa). Con `q: 0` solo cambian las del objeto que ya tiene el jugador (se busca por nombre o por `w`).
+- Campo nuevo de las entregas (28-12-2026): `grants[].ab` y `grants[].ra` llevan las habilidades del objeto y si requiere sintonización (el DM las edita en Tripulación). Con `q: 0` solo cambian las del objeto que ya tiene el jugador (se busca por nombre o por `w`).
+- Campo nuevo de las entregas (29-12-2026): `grants[].it` = los campos del tipo de objeto (`t, wt, val, wp, ar, rar, ch, use, prof`, los mismos de 4.22), cuando el DM entrega un **Objeto por tipo**. El teléfono los copia al objeto nuevo; si el jugador ya tiene uno con ese nombre, solo suma la cantidad.
 
 ### 3.5 `combat/live`
 
@@ -396,6 +400,7 @@ Crónica del último combate que el DM comparte: `{cid, title, text, at, list}`;
 ---
 
 - Campos nuevos (28-12-2026): `prestige` = mapa `{"<char>-<id>": {id, char, name, n, reason, at}}` (el anuncio público cuando el DM da prestigio: solo nombre, cantidad y motivo; `dm.html` y Mesa borran con `deleteField` los de más de 2 días) y `ranking` = `{cid, at, cats: [{id: "dealt" | "taken" | "heal" | "steps" | "finals" | "crits" | "acc" | "rx" | "downs", es, en, u, ue, pct, rows: [{name, char, v, place (1 a 3; los empates comparten)}]}], top (como topHit), totals: [{name, char, dealt, taken, heal, steps, finals, crits, acc (0 a 1), rx, downs}]}` (los resultados del último combate, al confirmar Terminar combate). Cada entrada de `list` puede llevar su `ranking`.
+- Campo nuevo (29-12-2026): `sess` = `{n, at}`, la **sesión actual** (`n` entero de 1 a 999). La pone el DM con − / + en el Inicio de `dm.html` (`setDoc` con `merge`). La app la usa como `sess` de las notas nuevas (`pnotes`) y en el filtro Sesión N; sin `sess`, las notas nuevas van sin sesión y el filtro usa la más alta.
 
 ### 3.9 `books/{libro}` y `books/{libro}/chunks/{n}` (28-12-2026)
 
@@ -436,8 +441,8 @@ Todas las apps usan escuchas en vivo (`onSnapshot`). Resumen de quién escucha q
 |---|---|
 | Jugador (`index.html`) | `players/{su uid}`, `state/{su personaje}`, `progress/{su personaje}`, `combat/live`, `combat/chronicle` |
 | Pantalla de mesa (`mesa.html`) | `combat/live`, `combat/chronicle` (cualquier cuenta con documento en `players`, o el DM) |
-| DM en Mesa (`index.html`) | `players` (colección), `state` (colección), `progress` (colección), `combat/live` |
-| `dm.html` con sesión de DM | `combat/dm`, `combat/bestiary`, `state` (colección), `progress` (colección) |
+| `dm.html` con sesión de DM | `combat/dm`, `combat/bestiary`, `combat/chronicle`, `players` (colección), `state` (colección), `progress` (colección), `pnotes` (colección), `cheers/{premio}/msgs`, `avatars` |
+| DM que abre una ficha en `index.html` (`?as=`, `?edit=`) | `players` (colección), `state` (colección), `progress` (colección), `combat/live` |
 
 ### 4.1 Asignar un personaje
 
@@ -519,7 +524,7 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 
 ### 4.15 Fluffy se va con su dueño y la daga Fama (30-11-2026)
 
-- `dm.html` (herramientas) o Mesa (`index.html`, tarjeta de Sungsopp): **Fluffy se va con su dueño** escribe en `progress/sungsopp` `pet: "gone"` y una entrega `{n: "Fama", q: 1, w: "fama"}` (`entregas.js`: `petPatch`). Con la casilla "Ajustar a Zephrael sin Fluffy", el bestiario pasa a dragón 300 PV y Goldberg 240 (`petBest`, guarda los de antes en `hpWith`). **Fluffy vuelve** hace lo contrario (`pet: ""`, entrega con `q: -1`).
+- `dm.html` (herramientas de Combate o la ficha de Sungsopp en Tripulación): **Fluffy se va con su dueño** escribe en `progress/sungsopp` `pet: "gone"` y una entrega `{n: "Fama", q: 1, w: "fama"}` (`entregas.js`: `petPatch`). Con la casilla "Ajustar a Zephrael sin Fluffy", el bestiario pasa a dragón 300 PV y Goldberg 240 (`petBest`, guarda los de antes en `hpWith`). **Fluffy vuelve** hace lo contrario (`pet: ""`, entrega con `q: -1`).
 - `dm.html` quita a Fluffy del combate y de "Agregar tripulación" mientras `pet` sea `"gone"`.
 
 ### 4.16 Iniciativa desde el teléfono (mejoras de la mesa)
@@ -540,7 +545,7 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 
 ### 4.19 Prestigio celebrado y mensajes (28-12-2026)
 
-El DM da prestigio (Mesa o `dm.html`): además de `progress`, `prAnnounce` escribe `cheers/{id}` y `combat/chronicle.prestige`. Cada teléfono, `dm.html` y `mesa.html` muestran la celebración una vez por anuncio (`mc:prseen`; solo si tiene menos de 10 minutos), en cola y nunca encima de un aviso de combate. Los demás jugadores pueden dejar un mensaje (`cheers/{id}/msgs/{uid}`); el ganador lo ve en globos, en Inicio, en el centro de avisos y en las historias; el DM lo puede borrar.
+El DM da prestigio (`dm.html`): además de `progress`, `prAnnounce` escribe `cheers/{id}` y `combat/chronicle.prestige`. Cada teléfono, `dm.html` y `mesa.html` muestran la celebración una vez por anuncio (`mc:prseen`; solo si tiene menos de 10 minutos), en cola y nunca encima de un aviso de combate. Los demás jugadores pueden dejar un mensaje (`cheers/{id}/msgs/{uid}`); el ganador lo ve en globos, en Inicio, en el centro de avisos y en las historias; el DM lo puede borrar.
 
 ### 4.20 Récord de daño y resultados del combate (28-12-2026)
 
@@ -548,7 +553,7 @@ El DM da prestigio (Mesa o `dm.html`): además de `progress`, `prAnnounce` escri
 
 ### 4.21 Habilidades de objetos (28-12-2026)
 
-El DM edita en Mesa las habilidades de un objeto que ya tiene el jugador; se envían como entrega (`grants[]` con `ab`, `ra` y `q: 0`). El jugador las ve sin poder editarlas; sus usos van en `state.iu` y los descansos los devuelven.
+El DM edita en Tripulación (`dm.html`) las habilidades de un objeto que ya tiene el jugador; se envían como entrega (`grants[]` con `ab`, `ra` y `q: 0`). El jugador las ve sin poder editarlas; sus usos van en `state.iu` y los descansos los devuelven.
 
 ### 4.22 Objetos por tipo (29-12-2026)
 
@@ -561,6 +566,16 @@ El DM edita en Mesa las habilidades de un objeto que ya tiene el jugador; se env
 - `use` (consumible): `{cost, txt, dice?, heal?}`. `prof` (equipo): `{on: true, roll}`.
 
 Un arma con `eq: true` sale como ataque en Combate → Acción: FUE cuerpo a cuerpo, DES a distancia, la mayor si es Sutil, más competencia y bonificación mágica (si pide sintonización y no está sintonizada, la magia no suma). Los números se calculan al mostrarla; no se guardan. Las habilidades (`ab`) y el efecto de un consumible salen en la pestaña de su coste. La pestaña **Gratis** de Combate se llama ahora **Interacciones** (el valor `cost: "gratis"` no cambia).
+
+### 4.23 Panel del DM y lector de Libros (29-12-2026)
+
+- **Secciones de `dm.html`** (barra abajo en el teléfono; menú a la izquierda desde 1024 px): **Inicio** (resumen, sesión actual), **Combate** (turnos, iniciativa, ficha de cada criatura en una hoja o en la columna derecha), **Tripulación** (Personajes · Cuentas · Prueba), **Mundo** (Bestiario · Encuentros · Bitácora), **Bandeja**, **Diario y libros** y **Pantalla de la mesa**.
+- **Lo que hacía la vista Mesa de `index.html` está en Tripulación** y escribe lo mismo que antes: `progress` (prestigio, compras, entregas, subida de nivel, técnicas de furia, Cualidades de un rey, Fluffy) y `players/{uid}.char` (Cuentas). "En la app" quiere decir que `state.at` tiene menos de 15 minutos.
+- **Enlaces del panel a la app** (solo cuentas de DM): `index.html?as=<personaje>` (Ver como jugador, no guarda nada), `?edit=<personaje>` (Editar ficha real), `?lvtest=<personaje>&to=<nivel>` (Probar subida) y `?turn=<personaje>` (Simular turno).
+- **Iniciar combate** (Mundo → Encuentros): agrega a la tripulación que falte y las criaturas del encuentro, tira la iniciativa de cada criatura y abre Combate. La de los jugadores la sigue pidiendo cada teléfono (4.16).
+- **Bandeja**: una lista con las compras de Haki pendientes (`progress.buy`), los reportes (`state.reports`), las notas (`pnotes`, solo leer y borrar) y los mensajes del prestigio (`cheers`). Lo leído se guarda solo en ese dispositivo (`dm:inbox-read`).
+- **Dados secretos** (Combate): solo en el dispositivo del DM (`dm:dice`); nunca van a Firestore.
+- **Libros** (`index.html`): lista, índice de capítulos con buscador del libro y lector. El texto se muestra tal como se subió: **no se traduce ni se guarda ninguna copia traducida**. Con la app en español, cada página termina con En el glosario (hasta 8 términos de `glosario.js`).
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -632,7 +647,7 @@ Calcular la ficha del nivel nuevo (PV, salvaciones, bonos) requiere el motor de 
 
 ### Dónde está
 
-- **`CHARS`**: objeto dentro de `index.html` (`const CHARS = {` … `};`), con una entrada por personaje (`udon`, `codel`, `kalgo`, `sungsopp`, `ryuga`). No está en un archivo aparte. Es solo datos (sin funciones), así que se puede extraer descargando `index.html` y evaluando ese bloque. Ojo: si el formato del archivo cambia, la extracción puede romperse.
+- **`CHARS`**: objeto de `ficha.js` (`const CHARS = {` … `};`; hasta el 29-12-2026 estaba en `index.html`), con una entrada por personaje (`udon`, `codel`, `kalgo`, `sungsopp`, `ryuga`). Es solo datos (sin funciones), así que se puede extraer descargando `index.html` y evaluando ese bloque. Ojo: si el formato del archivo cambia, la extracción puede romperse.
 - **`personajes/*.md`**: las fichas en Markdown con las decisiones del DM. **No están en el repositorio**: hay que pedírselas al DM.
 - La ficha de `CHARS` es la **base al nivel 7**. Lo que cambia con el nivel está escrito como plantilla:
   - `"=expr"` en números (por ejemplo `max: "=prof"`);
@@ -876,6 +891,10 @@ service cloud.firestore {
 | `mc:ct` | `index.html` | Última pestaña de Combate (`accion`, `adicional`, `reaccion`, `gratis`, `apt`). |
 | `mc:aptuse` | `index.html` | Cuántas veces se tiró cada aptitud (las 4 más usadas van arriba). |
 | `mc:bmk` | `index.html` | Marcadores de los libros (`"<libro>:<n>"`). |
+| `mc:bklast` | `index.html` | Última página leída: `{last: "<libro>:<n>", <libro>: n}`. |
+| `dm:sess` | `dm.html` | Copia de la sesión actual, para verla sin conexión. |
+| `dm:inbox-read` | `dm.html` | Ids ya leídos de la Bandeja (los últimos 500). |
+| `dm:dice` | `dm.html` | Dados secretos del DM (solo en este dispositivo). |
 | `mc:stseen` | `index.html` | Historias de la sesión ya vistas. |
 | `mc:prseen` | `index.html`, `dm.html`, `mesa.html` | Anuncios de prestigio ya celebrados. |
 | `mc:chseen`, `mc:chread` | `index.html` | Mensajes de prestigio avisados y leídos. |
