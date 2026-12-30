@@ -484,7 +484,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:08";
+const APP_VERSION="2026-12-30 00:10";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -709,7 +709,7 @@ function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;sumWait();setTim
 /* Buscar actualización (script de apariencia): en tu turno de combate pregunta antes de recargar; antes de recargar sube lo pendiente */
 function updBusy(){return !!(S&&!admin&&view==="char"&&CB&&cbMine(CB.cur)&&CB.cur.kind==="pc")}
 function updFlush(){if(S&&!SANDBOX&&cur)store.set("mc2:"+cur,S);if(pushT)push()}
-function save(){if(SANDBOX)return;clogHp();euWatch();store.set("mc2:"+cur,S);store.set("mc:cur",cur);if(fb&&user){clearTimeout(pushT);pushT=setTimeout(push,700)}else if(view==="char")store.set("mc:dirty",cur)}
+function save(){if(SANDBOX)return;clogHp();euWatch();store.set("mc2:"+cur,S);store.set("mc:cur",cur);if(fb&&user){if(!admin)store.set("mc:dirty",cur);clearTimeout(pushT);pushT=setTimeout(push,700)}else if(view==="char")store.set("mc:dirty",cur)}
 
 /* max: cada dado saca su valor máximo (Ira Destructiva) */
 function roll(expr,crit=false,max=false){
@@ -2525,7 +2525,11 @@ async function signedIn(u){
   LOGIN={m:"in",err:"",ok:"",busy:false};
   view="load";render();
   const {F,db}=fb;
-  try{admin=(await F.getDoc(F.doc(db,"admins",u.uid))).exists()}catch(e){}
+  /* mc:acct: este teléfono ya entró como jugador. Sin conexión abre su ficha enseguida con la copia guardada; con mala señal no espera más de 3 segundos a saber si es DM */
+  const a=store.get("mc:acct"),known=!!CHARS[a];
+  if(known&&navigator.onLine===false)openChar(a);
+  else try{const g=F.getDoc(F.doc(db,"admins",u.uid));admin=(await(known?Promise.race([g,new Promise((_,no)=>setTimeout(no,3000))]):g)).exists()}catch(e){if(known)openChar(a)}
+  if(user!==u)return;
   CBLOAD=true;unsub.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onCombat(d.exists()?d.data():null),()=>onCombat(null)));
   unsub.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>onCron(d.exists()?d.data():null),()=>{}));
   unsub.push(F.onSnapshot(F.doc(db,"combat","show"),d=>onShow(d.exists()?d.data():null),()=>{}));
@@ -2550,9 +2554,10 @@ async function signedIn(u){
 function openChar(k){
   if(stateUnsub&&cur===k&&view==="char")return;
   if(pushT)push(); // sube lo pendiente antes de cambiar de personaje
+  const dirty=!admin&&store.get("mc:dirty")===k; // antes de load(), que puede guardar
   if(stateUnsub)stateUnsub();
   cur=k;load();view="char";store.set("mc:cur",cur);render();
-  if(store.get("mc:dirty")===k){store.set("mc:dirty",null);push()} // cambios hechos sin conexión y sin la librería
+  if(dirty)push(); // cambios de este teléfono que el servidor no llegó a confirmar
   if(progUnsub)progUnsub();progUnsub=fb.F.onSnapshot(fb.F.doc(fb.db,"progress",k),d=>onProg(k,d.exists()?d.data():{}));
   stateUnsub=fb.F.onSnapshot(fb.F.doc(fb.db,"state",k),d=>{
     if(SANDBOX||cur!==k||pushT||d.metadata.hasPendingWrites)return;
@@ -2563,8 +2568,10 @@ function openChar(k){
 }
 /* La apariencia viaja en el documento del jugador (o del DM) para seguirlo a otros dispositivos */
 function lookToCloud(v){if(fb&&user)fb.F.setDoc(fb.F.doc(fb.db,"players",user.uid),{look:v},{merge:true}).catch(e=>console.warn("No se pudo guardar la apariencia",e))}
+let PUSHN=0;
 function push(){clearTimeout(pushT);pushT=null;if(!fb||!user||SANDBOX||RSTR)return;
-  fb.F.setDoc(fb.F.doc(fb.db,"state",cur),{...S,maxHp:C().maxHp,concN:S.conc.id?concOf(C(),S.conc.id).n:"",rx:rxPub(),by:user.uid,at:fb.F.serverTimestamp()}).catch(e=>console.warn("No se pudo guardar en la nube",e))}
+  const k=cur,n=++PUSHN;if(!admin)store.set("mc:dirty",k); // hasta que el servidor confirme: si se cierra la app antes, al volver se sube la copia del teléfono
+  fb.F.setDoc(fb.F.doc(fb.db,"state",cur),{...S,maxHp:C().maxHp,concN:S.conc.id?concOf(C(),S.conc.id).n:"",rx:rxPub(),by:user.uid,at:fb.F.serverTimestamp()}).then(()=>{if(n===PUSHN&&store.get("mc:dirty")===k&&!pushT)store.set("mc:dirty",null)},e=>console.warn("No se pudo guardar en la nube",e))}
 
 /* Inicio de sesión obligatorio: Google o correo y contraseña (Firebase Authentication). LOGIN.m: formulario de correo (in, new, reset).
    NEWNAME: nombre de la cuenta nueva, por si el documento del jugador se crea antes de que llegue updateProfile */
@@ -3141,7 +3148,7 @@ function pnInit(d){
     /* Enter en una casilla sigue la lista */
     else if(e.target.id==="pnx"&&e.key==="Enter"&&!e.isComposing){const x=e.target,p=x.selectionStart,s=x.value.lastIndexOf("\n",p-1)+1,m=/^\[[ x]\] (.*)$/.exec(x.value.slice(s,p));if(m){e.preventDefault();pnEditor((v,a,b)=>m[1]?[v.slice(0,a)+"\n[ ] "+v.slice(b),a+5,a+5]:[v.slice(0,s)+v.slice(b),s,s])}}});
   d.addEventListener("focusout",e=>{const id=e.target.id;setTimeout(()=>{if(!PNE||d.contains(document.activeElement)&&document.activeElement!==document.body)return;if(id==="pntag"&&$("pntag"))pnTagAdd();if(id==="pnx"&&$("pnx")&&PNE.body.trim()&&document.hasFocus()){PNE.ed=false;$("pnw").innerHTML=pnWrite()}},150)})}
-addEventListener("pagehide",()=>pnSave());document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pnSave()});
+addEventListener("pagehide",()=>{pnSave();if(pushT)push()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){pnSave();if(pushT)push()}});
 function pnClick(ds,act,el){
   if(ds.logv){LOGV=ds.logv;if(LOGV==="pn")pnSeen();render();scrollTo(0,0);return true}
   if(ds.pnf){PNF=ds.pnf;render();return true}
