@@ -26,27 +26,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input,select{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);min-width:0}
+input,select{background:var(--surface);border:1.5px solid var(--line);padding:8px;color:var(--ink);min-width:0}
 
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .toprow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-height:1.05}
 .round{font-size:calc(13px*var(--fs,1));color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .turnbar{display:flex;align-items:center;gap:10px}
-.now{flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:var(--surface);border:1.5px solid var(--accent)}
+.now{flex:1;min-width:0;padding:10px 14px;background:var(--surface);border:1.5px solid var(--accent)}
 .now small{display:block;font-size:calc(11px*var(--fs,1));letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .now b{font-size:calc(20px*var(--fs,1));display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn{padding:10px 14px;border-radius:10px;background:var(--chip);font-weight:700;font-size:calc(14px*var(--fs,1));white-space:nowrap}
+.btn{padding:10px 14px;background:var(--chip);font-weight:700;font-size:calc(14px*var(--fs,1));white-space:nowrap}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.arm{background:var(--gold);color:var(--bg)}
 .btn.big{padding:14px 18px;font-size:calc(16px*var(--fs,1))}
 
 .list{display:flex;flex-direction:column;gap:8px}
-.card{clip-path:none;align-items:stretch;min-height:0;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.card{clip-path:none;align-items:stretch;min-height:0;background:var(--surface);border:1.5px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .card.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .card.ko{opacity:.6}
 .head{display:flex;align-items:center;gap:10px}
-.init{flex:0 0 40px;height:40px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(18px*var(--fs,1))}
+.init{flex:0 0 40px;height:40px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(18px*var(--fs,1))}
 .card.cur .init{background:var(--accent);color:var(--accent-ink)}
 .name{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column}
 .name b{font-size:calc(17px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -56,7 +56,7 @@ h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-h
 .name b .role{vertical-align:2px;margin-left:4px}
 /* Iniciativa de jugadores: la tiran con sus dados y el DM escribe el número */
 .d20b{padding:6px 8px;font-size:calc(12px*var(--fs,1))}
-.initin{width:40px;padding:0;text-align:center;font-weight:700;font-size:calc(18px*var(--fs,1));border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+.initin{width:40px;padding:0;text-align:center;font-weight:700;font-size:calc(18px*var(--fs,1));border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
 .card.cur .initin{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .av{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;border-radius:50%;overflow:hidden;background:var(--chip);color:var(--muted);font-weight:700;font-size:calc(14px*var(--fs,1));line-height:1}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -66,7 +66,7 @@ h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-h
 .hpnum b{font-size:calc(22px*var(--fs,1))}
 .hpnum .t{color:var(--temp);font-weight:700;font-size:calc(14px*var(--fs,1))}
 .hpnum small{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted)}
-.name .state{font-size:calc(11px*var(--fs,1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;color:var(--bg)}
+.name .state{font-size:calc(11px*var(--fs,1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;color:var(--bg)}
 .s-ok{background:var(--good)} .s-mid{background:var(--warn)} .s-low{background:var(--bad)} .s-ko{background:var(--ink)}
 .track{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;display:flex}
 .track i{display:block;height:100%}
@@ -76,7 +76,7 @@ h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-h
 .ctrl select{grid-column:1 / -1;font-size:calc(14px*var(--fs,1))}
 .ctrl .mg{grid-column:1 / -1;min-height:36px} .ctrl .mg input{width:22px}
 /* Resultado de daño o curación (solo lo ve el DM): aviso arriba unos segundos, se cierra al tocarlo */
-.dmt{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;
+.dmt{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;
   background:var(--surface);color:var(--ink);border:2px solid var(--rc,var(--line));box-shadow:0 6px 18px var(--shadow);font-size:calc(14px*var(--fs,1));cursor:pointer;text-align:center}
 .dmt b{color:var(--rc)} .dmt.d{--rc:var(--bad)} .dmt.h{--rc:var(--good)} .dmt.t{--rc:var(--temp)}
 /* Caídos: aviso grande arriba (mismo diseño que en index.html) y etiqueta en la tarjeta */
@@ -94,31 +94,31 @@ h1{font-family:var(--f-display);font-size:calc(26px*var(--fs,1));margin:0;line-h
 .ctrl .d::before{content:"− "} .ctrl .h::before{content:"+ "}
 .conds{display:flex;gap:5px;flex-wrap:wrap}
 .fxs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.fxc{display:inline-flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.fxc{display:inline-flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:2px 8px;background:var(--chip);color:var(--ink)}
 .fxc button{background:none;border:0;color:var(--muted);font-weight:800;padding:0 2px;cursor:pointer}
-.fxadd{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
-.fxadd input,.fxadd select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fxadd{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:10px;border:1px solid var(--line)}
+.fxadd input,.fxadd select{font:inherit;padding:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .advt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin-top:6px}
-.conds b{font-size:calc(12px*var(--fs,1));padding:2px 8px;border-radius:999px;background:var(--bad);color:var(--bg)}
+.conds b{font-size:calc(12px*var(--fs,1));padding:2px 8px;background:var(--bad);color:var(--bg)}
 .more{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px dashed var(--line)}
 .chips{display:flex;gap:5px;flex-wrap:wrap}
-.chips button{padding:6px 10px;border-radius:999px;background:var(--chip);color:var(--muted);font-size:calc(13px*var(--fs,1));font-weight:700}
+.chips button{padding:6px 10px;background:var(--chip);color:var(--muted);font-size:calc(13px*var(--fs,1));font-weight:700}
 .chips button[aria-pressed="true"]{background:var(--bad);color:var(--bg)}
 .edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .edit label,.add label{display:flex;flex-direction:column;gap:3px;font-size:calc(11px*var(--fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:0}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 
 section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:0 0 8px}
-.add{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
+.add{background:var(--surface);border:1.5px solid var(--line);padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
 .add .w3{grid-column:span 3} .add .w2{grid-column:span 2} .add .w1{grid-column:span 1} .add .w6{grid-column:span 6}
 .awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.aw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.aw small{color:var(--muted)}.awp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.aw .ck{font-size:calc(13px*var(--fs,1))}
-.rep p{margin:6px 0;white-space:pre-wrap}.rep.resuelto{opacity:.75}.recap textarea{width:100%;font:inherit}.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:calc(14px*var(--fs,1))}
+.rep p{margin:6px 0;white-space:pre-wrap}.rep.resuelto{opacity:.75}.recap textarea{width:100%;font:inherit}.jrow.jhid{opacity:.7;border-style:dashed}.initroll{display:flex;gap:4px}.iniln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--chip);font-size:calc(14px*var(--fs,1))}
 .initroll input{flex:1}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sync{font-size:calc(12.5px*var(--fs,1));color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap} .sync b{color:var(--good)} .sync .btn{padding:6px 10px;font-size:calc(12.5px*var(--fs,1))}
 .tag.live{background:var(--good);color:var(--bg)}
 .note{font-size:calc(13px*var(--fs,1));color:var(--muted);margin:0;line-height:1.5}
-.empty{padding:20px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1.5px dashed var(--line)}
 /* Bestiario, cartas de criaturas, daño en área, editor y crónica (diálogo .pan) */
 .pan{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 .pan .lk-in{gap:10px}
@@ -129,28 +129,28 @@ section h2{font-family:var(--f-display);font-size:calc(19px*var(--fs,1));margin:
 .fgrid .w2{grid-column:1 / -1}
 .ck{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:calc(15px*var(--fs,1))!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
 .ck input{width:22px;height:22px;flex-shrink:0;accent-color:var(--accent)}
-.aor{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.aor{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1.5px solid var(--line);background:var(--surface)}
 .aor .btn[aria-pressed="true"],.bcd .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .bsh{display:flex;flex-direction:column;gap:8px}
-.bcd{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.bcd{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);background:var(--bg)}
 .bcd b{font-size:calc(15px*var(--fs,1))}
 .cnt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;border-radius:12px;min-height:48px;animation:snack .25s ease-out;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px var(--shadow);padding:12px 18px;font-size:calc(15px*var(--fs,1))}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;min-height:48px;animation:snack .25s ease-out;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px var(--shadow);padding:12px 18px;font-size:calc(15px*var(--fs,1))}
 body{padding-bottom:90px}
 .cron-t{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;font-size:calc(14px*var(--fs,1))}
-.dclk{font-size:calc(14px*var(--fs,1));font-weight:700;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--ink)}.dclk.over{background:var(--bad);color:var(--bg)}
+.dclk{font-size:calc(14px*var(--fs,1));font-weight:700;padding:1px 8px;background:var(--chip);color:var(--ink)}.dclk.over{background:var(--bad);color:var(--bg)}
 .encb{position:relative;height:14px;border-radius:7px;background:var(--chip);overflow:hidden;margin:6px 0}.encb i{position:absolute;inset:0 auto 0 0;border-radius:7px}.encb s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
-.scene{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--gold);border-radius:12px;background:var(--surface)}.scene p{margin:4px 0 0}
+.scene{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--gold);background:var(--surface)}.scene p{margin:4px 0 0}
 .scene.arena{display:block}.scene.arena summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.scene.intro{border-color:var(--warn)}
 .card.env{border-style:dashed}.card.env .head{grid-template-columns:auto 1fr}.btn.phase{width:100%;margin:8px 0}
 .cnt b{flex:1;min-width:0}
 .cnt .btn{min-width:48px}
 .btn:disabled{opacity:.45;cursor:default}
 .tag.ok{background:var(--good);color:var(--bg)}
-.edc{border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:8px}
+.edc{border:1px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;gap:8px}
 .edc summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
 .edc[open]{padding-bottom:10px}
-textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:45vh;line-height:1.55;resize:vertical}
+textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);padding:10px;width:100%;min-height:45vh;line-height:1.55;resize:vertical}
 .pan input,.pan select{width:100%}
 .pan .ck input{width:22px}
 @media (max-width:520px){
@@ -162,11 +162,60 @@ textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px so
 .btn.danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}.btn.danger.arm{background:var(--bad);color:var(--bg)}
 @keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Panel del DM en Tomo oscuro: esquinas biseladas (sin border: se cortaría), secciones, menú y hojas ===== */
+.btn,.card,.scene,.empty,.now,.iniln,.aor,.bcd,.add,.fxadd,.edc{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.btn{min-height:44px;background:var(--surface-2);color:var(--ink);font-size:calc(15px*var(--fs,1));white-space:normal;line-height:1.15}.btn:focus-visible,.card:focus-visible{outline-offset:-3px}
+.btn.primary,.btn.arm{background:var(--accent);color:var(--accent-ink)}.btn.danger{color:var(--dmg-ink);background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--dmg)}.btn.danger.arm{background:var(--dmg);color:#fff}
+.btn[aria-pressed="true"]:not(.primary){box-shadow:inset 0 -3px 0 var(--gold)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.card,.scene,.add,.aor,.bcd,.edc{border:0;background:var(--surface);color:var(--ink)}.bcd,.aor,.edc,.fxadd{background:var(--surface-2);border:0}.scene{box-shadow:inset 3px 0 0 var(--gold)}.scene.intro{box-shadow:inset 3px 0 0 var(--warn)}.empty{border:0;background:var(--surface)}
+input,select,textarea{border-radius:0;min-height:44px}input[type="checkbox"]{min-height:0}
+.chips button{min-height:44px;background:var(--surface-2);color:var(--ink)}
+.track{background:var(--surface-2)}.track .hp{background:var(--heal)}.track .hp.mid{background:var(--gold)}
+section h2{font-family:var(--f-display)}
+.pane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pane>*,.sheet>*{min-width:0}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:60px;padding:8px 0;background:var(--bg);border:0}
+.hd h1{flex:1;min-width:0;font-size:calc(22px*var(--fs,1));font-weight:700}.hd h1 small{display:block;font:500 calc(15px*var(--fs,1))/1.3 var(--f-body);color:var(--muted)}
+.ib{position:relative;flex:none;min-width:44px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--ink);font-size:calc(15px*var(--fs,1));font-weight:700;text-decoration:none}.ib svg{width:20px;height:20px}
+.wi{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sq{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold);font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1}
+.sq img{position:absolute;inset:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);object-fit:cover}.sq.foe{background:var(--dmg-tint);box-shadow:inset 0 0 0 1.5px var(--dmg);color:var(--dmg-ink)}.sq.ally{background:var(--heal-tint);box-shadow:inset 0 0 0 1.5px var(--heal);color:var(--heal-ink)}
+.bar{height:5px;background:var(--surface-2);overflow:hidden;display:flex}.bar i{display:block;height:100%;background:var(--heal)}.bar i.mid{background:var(--gold)}.bar i.low,.bar i.foe{background:var(--dmg)}.bar i.tp{background:var(--temp)}
+.cd{display:inline-flex;align-items:center;padding:3px 8px;background:var(--dmg-tint-2);color:var(--dmg-ink);font-size:calc(13px*var(--fs,1));font-weight:700;line-height:1.2}
+.cdn{display:inline-flex;align-items:center;padding:3px 8px;background:var(--surface-2);color:var(--ink);font-size:calc(13px*var(--fs,1));font-weight:600;line-height:1.2}
+.lbl{font-size:calc(12px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.big1{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left}.big1 .t b{font-family:var(--f-display);font-size:calc(21px*var(--fs,1))}.big1 .t small{font-size:calc(15px*var(--fs,1));color:inherit}
+.t{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}.t b{font-size:calc(17px*var(--fs,1));line-height:1.2}.t small{font-size:calc(14px*var(--fs,1));color:var(--muted);line-height:1.3}
+.crow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0;text-align:left}.crow .nm{flex:0 0 78px;font-size:calc(16px*var(--fs,1));font-weight:600;overflow-wrap:anywhere}.crow .hv{flex:0 0 62px;text-align:right;font-size:calc(15px*var(--fs,1));font-weight:700}.hv i{font-style:normal;font-weight:500;color:var(--muted)}.crow .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.crow .bar{width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:90px;padding:12px;background:var(--surface);text-align:left}.tile>svg{width:24px;height:24px;color:var(--gold)}
+.bdg{position:absolute;min-width:18px;height:18px;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--dmg);color:#fff;font-size:12px;font-weight:700;line-height:1}.tile .bdg{top:10px;right:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:calc(68px + env(safe-area-inset-bottom,0px));padding:0 2px env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--gold)}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:9px 0 5px;color:var(--muted);font:600 min(calc(14px*var(--fs,1)),4vw)/1.05 var(--f-body)}.nav svg{width:24px;height:24px}.nav .bdg{top:4px;left:calc(50% + 6px)}
+.nav button[aria-current],.side button[aria-current]{color:var(--dmg-ink);font-weight:700}.nav button[aria-current]::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--dmg)}
+.nav button:focus-visible,.side button:focus-visible{outline-offset:-3px}
+.side{display:none}
+.scr{position:fixed;inset:0;z-index:19;background:var(--dim)}
+.sheet{padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.sheet::before{content:"";flex:none;align-self:center;width:40px;height:4px;background:var(--line)}
+.sht{display:flex;align-items:center;gap:10px}.sht h2{flex:1;min-width:0;margin:0;font-family:var(--f-display);font-size:calc(21px*var(--fs,1));line-height:1.15;overflow-wrap:anywhere}.x{flex:none;width:44px;height:44px;color:var(--muted);font-size:22px}
+.wsec{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;background:var(--surface);width:100%;text-align:left}
+#offc{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}.undo{bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:21}
+body{padding-bottom:110px}
+@media (min-width:1024px){
+  body{padding-left:264px;padding-right:24px;padding-bottom:40px}.wrap{max-width:none;margin:0}.pane{max-width:900px}#p-combat{max-width:none}
+  .nav{display:none}.side{position:fixed;left:0;top:0;bottom:0;width:240px;z-index:15;display:flex;flex-direction:column;gap:4px;padding:18px 0;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto}
+  .side>div{padding:0 16px 14px}.side>div b{display:block;font-family:var(--f-display);font-size:calc(20px*var(--fs,1))}.side>div span{color:var(--muted);font-size:calc(14px*var(--fs,1))}
+  .side button{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;text-align:left;font-size:calc(17px*var(--fs,1));font-weight:600;color:var(--muted)}.side svg{width:22px;height:22px}.side .bdg{position:static;margin-left:auto}
+  .side button[aria-current]{background:var(--surface-2);color:var(--ink);box-shadow:inset 3px 0 0 var(--dmg)}
+  .sheet{left:calc(240px + (100% - 240px)/2 - 290px);right:auto;width:580px;bottom:0}.undo{bottom:20px}#offc{bottom:12px!important}.big1{max-width:900px}
+}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:21";
+const APP_VERSION="2026-12-29 22:24";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -283,14 +332,30 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 </head>
 <body>
 
+<nav class="side" id="side"></nav>
 <div class="wrap">
-  <header id="top"></header>
-  <div class="list" id="list"></div>
-  <!-- Textos fijos: data-en (texto), data-enph (placeholder) y data-entitle (title) en inglés; staticT() los cambia según el idioma -->
-  <section><h2 data-en="Bestiary">Bestiario</h2><div id="best"></div></section>
-  <section><h2 data-en="Encounters">Encuentros</h2><div id="enc"></div></section>
-  <section><h2 data-en="Add Creature">Agregar criatura</h2>
-    <form class="add" id="addf">
+  <!-- Secciones del panel: secGo() muestra una y las demás quedan con hidden (siempre se dibujan todas) -->
+  <section class="pane" id="p-home"><div class="pane" id="home"></div></section>
+  <section class="pane" id="p-combat" hidden><header id="top"></header><div class="list" id="list"></div></section>
+  <section class="pane" id="p-crew" hidden><div class="pane" id="crew"></div></section>
+  <section class="pane" id="p-world" hidden><header class="hd" id="worldh"></header><div class="seg" id="worldt"></div>
+    <div data-w="best"><div id="best"></div></div><div data-w="enc"><div id="enc"></div></div><div data-w="jour"><div id="jour"></div></div></section>
+  <section class="pane" id="p-inbox" hidden><header class="hd"><h1 data-en="Inbox">Bandeja</h1></header>
+    <h2 class="sec"><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
+    <h2 class="sec" data-en="Player notes">Notas de los jugadores</h2><div class="list" id="pnl"></div>
+    <h2 class="sec" data-en="Prestige messages">Mensajes del prestigio</h2><div class="list" id="prmsgs"></div></section>
+  <section class="pane" id="p-table" hidden><div class="pane" id="table"></div></section>
+  <section class="pane" id="p-log" hidden><header class="hd" id="logh"></header>
+    <h2 class="sec" data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
+    <h2 class="sec" data-en="Session awards">Premios de la sesión</h2><button class="btn" data-do="awards" data-en="View and share the awards">Ver y compartir los premios</button>
+    <h2 class="sec" data-en="Books">Libros</h2><div class="list" id="books"></div></section>
+</div>
+<!-- Hojas de abajo (SHT): herramientas del combate y agregar criaturas -->
+<div class="scr" id="scr" hidden></div>
+<div class="sheet" id="s-menu" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Combat">Combate</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div><div class="tools" id="tools"></div></div>
+<div class="sheet" id="s-add" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Add to combat">Agregar al combate</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div>
+  <div class="seg" id="addt"></div><div data-at="crew" id="addcrew"></div><div data-at="best" id="addbest"></div>
+  <div data-at="new"><form class="add" id="addf">
       <label class="w3"><span data-en="Name">Nombre</span><input id="f-name" required placeholder="Marine raso" data-enph="Marine grunt"></label>
       <label class="w2"><span data-en="Type">Tipo</span><select id="f-type"><option value="foe" data-en="Enemy">Enemigo</option><option value="pc" data-en="Player">Jugador</option><option value="ally" data-en="Ally">Aliado</option></select></label>
       <label class="w1"><span data-en="Qty.">Cant.</span><input id="f-qty" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
@@ -298,24 +363,10 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
       <label class="w1">Mod.<input id="f-mod" type="number" inputmode="numeric" placeholder="+2"></label>
       <label class="w1"><span data-en="AC">CA</span><input id="f-ac" type="number" inputmode="numeric" placeholder="14"></label>
       <label class="w2"><span data-en="Max HP">PV máx.</span><input id="f-max" type="number" inputmode="numeric" min="1" required placeholder="30"></label>
-      <button class="btn primary w6" type="submit" data-en="Add to combat">Agregar al combate</button>
+      <button class="btn primary w6" type="submit" data-en="Add">Agregar</button>
       <p class="note w6" data-en="With a quantity above 1, numbered copies are created. With &quot;Mod.&quot; and no initiative, each copy rolls its own d20.">Con cantidad mayor a 1 se crean copias numeradas. Con "Mod." y sin iniciativa, cada copia tira su propio d20.</p>
-    </form>
-  </section>
-  <section><h2 data-en="Combat">Combate</h2>
-    <div class="tools" id="tools"></div>
-  </section>
-  <section><h2 data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
-  </section>
-  <section><h2 data-en="Crew log">Bitácora</h2><div id="jour"></div>
-  </section>
-  <section><h2><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
-  </section>
-  <section><h2 data-en="Player notes">Notas de los jugadores</h2><div id="pnl"></div></section>
-  <section><h2 data-en="Prestige messages">Mensajes del prestigio</h2><div id="prmsgs"></div></section>
-  <section><h2 data-en="Books">Libros</h2><div id="books"></div></section>
-  <div data-updbox></div>
-</div>
+    </form></div></div>
+<nav class="nav" id="nav"></nav>
 
 <script src="explicaciones.js"></script>
 <script src="npcs.js"></script>
@@ -511,7 +562,7 @@ async function cloudInit(){
       unsubs.push(F.onSnapshot(F.doc(db,"combat","dm"),d=>{const v=d.exists()&&d.data();
         if(v&&v.S&&Array.isArray(v.S.list)&&(v.at||0)>(S.at||0)&&!d.metadata.hasPendingWrites){S=v.S;store.set("dm:combat2",S);render()}
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
       PNL=[];PNERR=false;unsubs.push(F.onSnapshot(F.collection(db,"pnotes"),q=>{PNL=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).filter(n=>typeof n.title==="string"&&typeof n.body==="string");render()},e=>{console.warn("notas",e);PNERR=true;render()}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
@@ -541,8 +592,74 @@ function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div")
 function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
-function navDepth(){return(open?1:0)+(PANEL?1:0)+(RKON?1:0)}
-function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}open=null;armed=null;render()}
+function navDepth(){return(open&&SEC==="combat"?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)}
+function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"){open=null;armed=null;render();return}secGo("home")}
+/* ===================== SECCIONES DEL PANEL =====================
+   SEC: sección visible (home, combat, crew, world, inbox, table, log). SHT: hoja de abajo abierta (menu: herramientas del combate, add: agregar criaturas). WT y AT: pestañas de Mundo y de Agregar */
+let SEC="home",SHT="",WT="enc",AT="crew";const SECY={};
+const wi=(d,s=24)=>`<svg class="wi" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const WI={home:'<path d="M4 11l8-7 8 7v9H4z"/>',combat:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',crew:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/>',
+  world:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',inbox:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',log:'<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>',table:'<path d="M3 5h18v11H3zM8 20h8M12 16v4"/>',
+  look:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',dice:'<path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 3v18M4 8l16 8M20 8L4 16"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'};
+const SECN={home:{es:"Inicio",en:"Home"},combat:{es:"Combate",en:"Combat"},crew:{es:"Tripulación",en:"Crew"},world:{es:"Mundo",en:"World"},inbox:{es:"Bandeja",en:"Inbox"},log:{es:"Diario y libros",en:"Logbook & books"},table:{es:"Pantalla de la mesa",en:"Table screen"}};
+function secGo(s,y){if(!SECN[s])return;SECY[SEC]=scrollY;if(s!==SEC)armed=null;SEC=s;SHT="";render();scrollTo(0,y??SECY[s]??0)}
+function shtGo(k){SHT=k;armed=null;render();if(k){const e=$("s-"+k),b=e&&e.querySelector("button.x");if(e)e.scrollTop=0;if(b)b.focus({preventScroll:true})}}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&SHT&&!PANEL&&!lkOpen()){e.preventDefault();shtGo("")}});
+/* Cuadro con la foto de perfil, el retrato oficial o la inicial (jugadores); enemigos y aliados, su inicial en su color */
+const sqr=(n,ty="pc",s=38)=>{const k=n.toLowerCase(),src=ty==="pc"&&CHAR_KEYS.includes(k)?avSrc(k)||`imagenes/${k}-retrato.jpg`:"";
+  return`<span class="sq ${ty==="foe"||ty==="env"?"foe":ty==="ally"?"ally":""}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.45)}px">${esc(n[0]||"?")}${src&&!NOIMG.has(src)?`<img src="${src}" width="${s}" height="${s}" alt="" onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`:""}</span>`};
+const hpCls=(hp,max)=>hp/max>.5?"":hp/max>.25?"mid":"low";
+const hpBar=(hp,max,temp=0,foe)=>`<span class="bar" aria-hidden="true"><i class="${foe?"foe":hpCls(hp,max)}" style="width:${Math.max(0,hp)/(max+temp)*100}%"></i>${temp?`<i class="tp" style="width:${temp/(max+temp)*100}%"></i>`:""}</span>`;
+/* PV, temporales, estados y CA de un personaje: en vivo, de su tarjeta del combate o de la tripulación inicial */
+function crewSt(k){const c=S.list.find(x=>{const l=linkOf(x);return l&&l.kind==="pc"&&l.char===k}),s=LIVE.state[k],sd=SEED.list.find(x=>x.name.toLowerCase()===k)||{},lv=c&&liveView(c),v=lv||c;
+  if(!v&&s&&Number.isFinite(s.hp))return{name:capN(k),hp:Math.max(0,s.hp),max:s.maxHp||sd.max||s.hp,temp:s.temp||0,conds:Array.isArray(s.conds)?s.conds:[],ac:sd.ac};
+  const o=v||{hp:sd.max,max:sd.max,temp:0,conds:[]};return{name:capN(k),hp:o.hp??0,max:o.max||1,temp:o.temp||0,conds:o.conds||[],ac:(c||sd).ac}}
+/* Sesión actual (combat/chronicle.sess = {n, at}); copia en este teléfono para verla sin conexión */
+let SESS=store.get("dm:sess");const sessN=()=>SESS&&Number.isInteger(SESS.n)?SESS.n:1;
+function sessGo(d){const n=Math.max(1,Math.min(999,sessN()+d));if(!fb||!isDM){noDm();return}SESS={n,at:Date.now()};store.set("dm:sess",SESS);render();
+  fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{sess:SESS},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar la sesión","Couldn't save the session"))})}
+/* Lo pendiente de la Bandeja */
+const inboxN=()=>isDM?REPS().filter(r=>r.st==="nuevo").length:0;
+const syncHtml=()=>!fb?tx("Solo en este teléfono","This phone only"):!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
+  :isDM?tx("En la nube: los jugadores ven los turnos","In the cloud: players see the turns"):`${tx("Esta cuenta no es del DM","This account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`;
+const bdg=n=>n?`<span class="bdg">${n}</span>`:"";
+function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=>c.type==="foe"&&c.hp>0).length,on=S.active&&cu,rn=inboxN();
+  return`<header class="hd"><h1>${tx("Panel del DM","DM Panel")}<small>${tx("Sesión","Session")} ${sessN()}</small></h1><button class="ib bev" data-do="look" aria-label="${tx("Ajustes","Settings")}">${wi(WI.look)}</button></header>
+  <button class="bev glass-dmg big1" ${on||foes?'data-sec="combat"':'data-wt="enc"'}>${wi(WI.combat,30)}<span class="t"><b>${on?tx("Combate en curso","Combat in progress"):tx("Sin combate","No combat")}</b><small>${on?`${tx("Ronda","Round")} ${S.round} · ${tx("turno de","turn of")} ${esc(cu.name)} · ${tx(`${foes} ${foes===1?"enemigo":"enemigos"} en pie`,`${foes} ${foes===1?"enemy":"enemies"} standing`)}`:tx("Iniciar combate","Start combat")}</small></span><span aria-hidden="true" style="font-size:26px">›</span></button>
+  <div class="sync">${syncHtml()}</div>
+  <h2 class="sec">${tx("Tripulación","Crew")}</h2><div class="card">${CHAR_KEYS.map(k=>{const c=crewSt(k),x=c.hp<=0?tx("A 0 PV","At 0 HP"):c.conds.length?condT(c.conds[0])+(c.conds.length>1?" +"+(c.conds.length-1):""):"";
+    return`<button class="crow" data-char="${k}">${sqr(c.name)}<span class="nm">${c.name}</span><span class="mid">${x?`<span class="cd">${esc(x)}</span>`:""}${hpBar(c.hp,c.max,c.temp)}</span><span class="hv">${c.hp}<i>/${c.max}</i></span></button>`}).join("")}</div>
+  <div class="g2">${[["inbox",rn?tx(`${rn} ${rn===1?"reporte nuevo":"reportes nuevos"}`,`${rn} new ${rn===1?"report":"reports"}`):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
+    .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
+  <h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
+  <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
+const tableHtml=()=>`<header class="hd"><h1>${tl(SECN.table)}</h1></header><p class="note">${tx("Para una tele o tableta en horizontal: solo muestra, no se toca.","For a TV or tablet in landscape: display only.")}</p><a class="btn primary big" href="mesa.html" target="_blank" rel="noopener">${tx("Abrir pantalla de la mesa","Open table screen")}</a>`;
+const segH=(attr,L,v)=>L.map(([k,n])=>`<button data-${attr}="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
+/* Agregar: quién de la tripulación falta y hojas del bestiario con su cantidad */
+function addCrewHtml(){const have=new Set(S.list.map(c=>c.name.toLowerCase())),L=SEED.list.filter(s=>!(s.owner&&petGone())),miss=L.filter(s=>!have.has(s.name.toLowerCase()));
+  return`<div class="list">${L.map(s=>`<div class="wsec bev">${sqr(s.name,s.type)}<span class="t"><b>${esc(s.name)}</b><small>${have.has(s.name.toLowerCase())?tx("Ya está en el combate","Already in combat"):tx("Falta","Missing")}</small></span></div>`).join("")}</div>
+  <button class="btn primary big" style="width:100%;margin-top:10px" data-do="crew" ${miss.length?"":"disabled"}>${miss.length?tx(`Agregar a los que faltan (${miss.length})`,`Add those missing (${miss.length})`):tx("Toda la tripulación está en el combate","The whole crew is in combat")}</button>`}
+const addBestHtml=()=>`<div class="list">${BEST.list.map(b=>`<div class="wsec bev">${sqr(short(b.name),b.type)}<span class="t"><b>${esc(short(b.name))}</b><small>${[b.cr!==""&&b.cr!=null?tx("VD","CR")+" "+esc(b.cr):"",b.type==="env"?tl(TYPE.env):`${b.hp} ${tx("PV","HP")}`].filter(Boolean).join(" · ")}</small></span>${b.type==="env"?"":`<input id="aq-${b.id}" type="number" inputmode="numeric" min="1" max="20" value="1" style="width:58px;text-align:center" aria-label="${tx(`Cantidad de ${esc(short(b.name))}`,`Quantity of ${esc(short(b.name))}`)}">`}<button class="btn primary" data-addb="${b.id}">${tx("Agregar","Add")}</button></div>`).join("")||`<p class="note">${tx("No hay hojas guardadas.","No saved sheets.")}</p>`}</div>`;
+function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do="look"':`data-sec="${k}"`} ${SEC===k?'aria-current="page"':""}>${wi(WI[k])}${lb||tl(SECN[k])}${k==="inbox"?bdg(n):""}</button>`;
+  $("nav").setAttribute("aria-label",tx("Secciones del DM","DM sections"));$("side").setAttribute("aria-label",tx("Secciones del DM","DM sections"));
+  $("nav").innerHTML=["home","combat","crew","world","inbox"].map(k=>item(k)).join("");
+  $("side").innerHTML=`<div><b>${tx("Panel del DM","DM Panel")}</b><span>${tx("Sesión","Session")} ${sessN()}</span></div>`+["home","combat","crew","world","inbox","log","table"].map(k=>item(k)).join("")+item("look",tx("Ajustes","Settings"));
+  for(const k in SECN)$("p-"+k).hidden=SEC!==k;
+  put($("home"),homeHtml());put($("table"),tableHtml());put($("crew"),`<header class="hd"><h1>${tl(SECN.crew)}</h1></header><a class="btn primary" href="index.html">${tx("Abrir la vista Mesa en la app","Open the Table view in the app")}</a>`);$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
+  $("worldh").innerHTML=`<h1>${tl(SECN.world)}</h1>`;$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
+  document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
+  $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
+  document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
+  $("scr").hidden=!SHT;for(const k of ["menu","add"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
+function secClick(d){
+  if(d.sec!=null){secGo(d.sec);return true}
+  if(d.sht!=null){shtGo(d.sht);return true}
+  if(d.wt){WT=d.wt;if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
+  if(d.atab){AT=d.atab;render();return true}
+  if(d.sess){sessGo(+d.sess);return true}
+  if(d.char){secGo("crew",0);return true}
+  if(d.addb){const b=BEST.list.find(x=>x.id===d.addb);if(b){addFromSheet(b,b.type==="env"?1:num("aq-"+b.id)||1,null);save();render()}return true}
+  return false}
 /* Antena → robot (c.pw = id del robot que alimenta): a 0 PV el robot queda incapacitado (c.pwOff); si la reparan (más de 0 PV), vuelve */
 function pwWatch(){let ch=false;
   for(const c of S.list){if(!c.pw)continue;const t=S.list.find(x=>x.id===c.pw);if(!t)continue;const off=!(c.hp>0);if(off===!!c.pwOff)continue;c.pwOff=off;ch=true;
@@ -655,7 +772,7 @@ function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx
   <div class="row"><button class="btn" data-jr="draft">${tx("Generar borrador","Generate draft")}</button><button class="btn primary" data-jr="pub">${tx("Publicar","Publish")}</button></div>
   <p class="note">${R?tx(`Publicado el ${new Date(R.at).toLocaleString()}: cada teléfono lo muestra una vez al abrir la app.`,`Published on ${new Date(R.at).toLocaleString()}: each phone shows it once when the app opens.`):tx("Sin publicar.","Not published.")}</p></div>`}
 function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
-  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app (pestaña Buscar)`,`${L.length} characters · the visible ones appear in the app's Crew log (Search tab)`)}</p>
+  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app`,`${L.length} characters · the visible ones appear in the app's Crew log`)}</p>
   <div class="list">${L.map((e,i)=>`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
     <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
     <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
@@ -794,7 +911,7 @@ function prDel(k){const [id,uid]=k.split(":");if(armed!=="prdel:"+k){armed="prde
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
-  $("top").innerHTML=`<div class="toprow"><h1>${tx("Panel del DM","DM Panel")}</h1><span style="display:flex;align-items:center;gap:10px"><span class="round">${tx(`Ronda ${S.round} · ${L.filter(c=>c.hp>0).length} en pie`,`Round ${S.round} · ${L.filter(c=>c.hp>0).length} standing`)}</span><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></span></div>
+  $("top").innerHTML=`<div class="toprow" style="align-items:center"><h1 style="flex:1">${tx("Ronda","Round")} ${S.round}</h1><button class="ib bev" data-sht="add">+ ${tx("Agregar","Add")}</button><button class="ib bev" data-sht="menu" aria-label="${tx("Más opciones","More options")}">⋯</button></div>
     <div class="turnbar"><div class="now"><small>${tx("Turno de","Turn of")}</small><b>${cur?esc(cur.name):"—"}</b>${S.clockOn&&S.active&&S.turnAt?` <span class="dclk" id="dclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(S.turnAt)}</span>`:""}</div>
     <button class="btn" data-do="prev" aria-label="${tx("Turno anterior","Previous turn")}">◀</button>
     <button class="btn primary big" data-do="next">${tx("Siguiente","Next")}</button></div>
@@ -802,9 +919,10 @@ function render(){navLater();
       :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
       :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
   put($("jour"),jourHtml());put($("books"),booksHtml());put($("prmsgs"),prHtml());put($("pnl"),pnHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
-  const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas abajo.","No creatures in combat. Add them below.")}</div>`));
+  secDraw();
+  const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas con «+ Agregar».","No creatures in combat. Add them with “+ Add”.")}</div>`));
  $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
-   +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><a class="btn" href="mesa.html" target="_blank" rel="noopener">${tx("Pantalla de mesa","Table screen")}</a>`
+   +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><button class="btn" data-sec="table">${tl(SECN.table)}</button>`
    +`<button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button><button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
    +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
    +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
@@ -1783,7 +1901,7 @@ function concRow(c){if(!c.cs)return"";const m=svB(sheetOf(c),"CON");return`<div 
   <div class="row"><button class="btn" data-cs="${c.id}" data-r="roll">${tx("Tirar","Roll")} (${sgn(m)})</button><button class="btn" data-cs="${c.id}" data-r="ok">${tx("Superó","Saved")}</button><button class="btn" data-cs="${c.id}" data-r="ko">${tx("Falló","Failed")}</button></div></div>`}
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("button");if(!el)return;const d=el.dataset;
+  if(e.target.id==="scr"){shtGo("");return}const el=e.target.closest("button");if(!el)return;const d=el.dataset;if(secClick(d))return;
   const find=id=>S.list.find(c=>c.id===id);
   if(bestClick(d,find))return;
   if(d.open){open=open===d.open?null:d.open;armed=null;render();return}
@@ -1810,6 +1928,7 @@ document.addEventListener("click",e=>{
     delC(d.del);armed=null;save();render();return}
   if(jourClick(d)||repClick(d))return;
   const act=d.do;if(!act)return;
+  if(SHT==="menu"&&["aoe","cronshow","awards","restp","pet"].includes(act)){SHT="";render()}
   if(act==="look"){openLook();return}
   if(act==="iniask"){S.iniId=nid();save();render();dmToast("h",tx("Se pidió de nuevo la iniciativa a los que faltan","Initiative requested again from those missing"));return}
   if(act==="aoe"){aoeOpen();return}
@@ -1843,7 +1962,7 @@ document.addEventListener("click",e=>{
     if(act==="end"){tdurLog();clog({k:"end"});if(S.cid&&(S.clog||[]).length)rkPub(rkBuild(S.cid));if(S.cid&&(S.clog||[]).length)S.sess=[...(S.sess||[]).filter(x=>x.cid!==S.cid),{cid:S.cid,at:Date.now(),st:awStats(S.cid)}].slice(-30);S.active=false;S.round=1;S.turnAt=0;S.iniId=null;for(const c of iniLinked()){c.init=null;delete c.iniH} // el próximo combate se pide otra vez
       if(S.list.some(c=>(c.fx||[]).length)&&confirm(tx("¿Borrar también los efectos de enemigos y aliados? (Cancelar: se conservan)","Also clear the effects on enemies and allies? (Cancel: keep them)")))S.list.forEach(c=>{for(const x of c.fx||[])if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond);c.fx=[]})}
     if(act==="reset"){S={round:1,cur:null,list:[],v:S.v,active:false,turnId:S.turnId,jour:S.jour,sess:S.sess}} // v: que no vuelvan a correr las migraciones
-    save();render();if(act==="end"&&(S.clog||[]).length){cronOpen();if(S.rk&&S.rk.cid===S.cid)rkOpen(rkClean(S.rk))}return}
+    SHT="";save();render();if(act==="end"&&(S.clog||[]).length){cronOpen();if(S.rk&&S.rk.cid===S.cid)rkOpen(rkClean(S.rk))}return}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.initfor;if(!id)return;
   const c=S.list.find(x=>x.id===id),v=parseInt(e.target.value,10);if(!c)return;c.init=isNaN(v)?null:v;c.iniH=true;save();render()}); // a mano: siempre gana
