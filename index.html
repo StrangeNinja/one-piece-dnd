@@ -310,7 +310,7 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in}.jzoom:disabled{cursor:default}
 .jlet{margin:10px 0 2px;font-size:calc(14px*var(--fs,1));color:var(--muted);scroll-margin-top:var(--hdr,0)}#sec-jour{scroll-margin-top:var(--hdr,0)}.proftop{margin:10px 0}
 .jgf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jgf .btn{min-height:44px}.jgf .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jbig{text-align:center}.jbig img{border-radius:50%}
+.att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.jlnk{align-items:center}.jlnk .jt{flex:1}.jrel{background:none;box-shadow:inset 0 0 0 1.5px currentColor}.jrel.dmg{color:var(--dmg-ink)}.jrel.heal{color:var(--heal-ink)}.jrel.turn{color:var(--turn-ink)}.jbig{text-align:center}.jbig img{border-radius:50%}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec>summary{list-style:none;cursor:pointer}.fsec>summary::-webkit-details-marker{display:none}.fsec[open]>summary{margin-bottom:8px}
@@ -483,7 +483,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:01";
+const APP_VERSION="2026-12-30 00:04";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -3033,7 +3033,9 @@ const npcSrc=e=>e.img||`imagenes/npc/${e.id.replace(/^jn-/,"")}.jpg`;
 const npcPic=(e,w)=>{const s=npcSrc(e),n=tl(e.name)||"?";return`<span class="av npc" style="width:${w}px;height:${w}px">${esc(n[0])}${NOIMG.has(s)?"":`<img src="${s}" width="${w}" height="${w}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove();document.querySelectorAll('[data-npcz]').forEach(b=>b.disabled=NOIMG.has(b.dataset.npcz))">`}</span>`};
 function jourClean(v){if(!v||typeof v!=="object")return null;const arr=(L,f)=>(Array.isArray(L)?L:[]).slice(0,80).filter(x=>x&&typeof x==="object"&&jId(x.id)).map(f);
   return{hasN:Array.isArray(v.npcs),npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido",
-      ...(x.full?{full:jTxt(x.full,80)}:{}),...(jImg(x.img)?{img:x.img}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{})})),
+      ...(x.full?{full:jTxt(x.full,80)}:{}),...(jImg(x.img)?{img:x.img}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{}),
+      ...(Array.isArray(x.links)&&x.links.length?{links:x.links.slice(0,30).filter(l=>l&&typeof l==="object"&&jId(l.to)).map(l=>({to:jId(l.to),kind:l.kind==="place"?"place":"npc",rel:jTxt(l.rel,40)}))}:{})})),
+    places:arr(v.places,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000)})),
     recap:v.recap&&typeof v.recap==="object"&&typeof v.recap.text==="string"&&isInt(v.recap.at,0,1e14)?{text:v.recap.text.slice(0,3000),at:v.recap.at}:null}}
 const NPCS0=jourClean({npcs:(typeof NPC_SEED!=="undefined"?NPC_SEED:[]).filter(e=>e.show!==false)}).npcs;
 const glNpcs=()=>JOUR&&JOUR.hasN?JOUR.npcs:NPCS0;
@@ -3178,10 +3180,17 @@ function repSend(){const w=($("rp-what")||{}).value||"";if(!w.trim()){$("rp-what
 function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","Report a problem")}</h2><div class="box2"><p class="note">${tx("¿Algo no funcionó como esperabas? Cuéntaselo al DM.","Did something not work as you expected? Tell the DM.")}</p>
   <div class="trayact"><button class="btn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></div>
   ${S.reports.length?`<div class="list">${S.reports.slice(0,5).map(r=>`<div class="repi ${repSt(r)}"><span>${esc(r.text.slice(0,80))}${r.text.length>80?"…":""}</span><span class="tag">${tx(...REP_T[repSt(r)])}</span></div>`).join("")}</div>`:""}</div></section>`}
-function jourOpen(v){const id=String(v).split(":")[1],e=glNpcs().find(x=>x.id===id);if(!e)return;
+/* Conexiones: solo llegan las que el DM reveló. Color según la relación */
+const jRel=r=>{const n=norm(typeof r==="object"?r.es:r);return/enemig|rival|enemy/.test(n)?"dmg":/aliad|ally|companer|companion|famil|amig|friend|herman|brother|sister/.test(n)?"heal":"turn"};
+const jLink=(k,e,rel)=>`<button class="jit jlnk" data-jour="${k}:${e.id}">${k==="npcs"?npcPic(e,34):`<span class="av npc" style="width:34px;height:34px">${esc((tl(e.name)||"?")[0])}</span>`}<span class="jt"><b>${esc(tl(e.name))}</b></span>${tl(rel)?`<span class="tag jrel ${jRel(rel)}">${esc(tl(rel))}</span>`:""}</button>`;
+const jSecL=(t,L)=>L.length?`<h3 class="jlet">${t}</h3><div class="list">${L.join("")}</div>`:"";
+function jConn(e){const g=(k,A)=>(e.links||[]).filter(l=>l.kind===k).map(l=>[A.find(x=>x.id===l.to),l.rel]).filter(x=>x[0]),N=g("npc",glNpcs()),P=g("place",JOUR&&JOUR.places||[]);
+  return N.length||P.length?jSecL(tx("Conexiones","Connections"),N.map(([x,r])=>jLink("npcs",x,r)))+jSecL(tx("Lugares","Places"),P.map(([x,r])=>jLink("places",x,r)))+`<p class="note">${tx("Toca una conexión para ir a ese personaje o lugar. Solo ves las que el DM ya reveló.","Tap a connection to go to that character or place. You only see the ones the DM has revealed.")}</p>`:""}
+function placeOpen(id){const p=(JOUR&&JOUR.places||[]).find(x=>x.id===id);if(!p)return;
+  show({title:esc(tl(p.name)),sheet:true,html:`<p class="csum">${esc(tl(p.note))||tx("Sin nota.","No note.")}</p>${jSecL(tx("Conexiones","Connections"),glSorted().flatMap(n=>(n.links||[]).filter(l=>l.kind==="place"&&l.to===id).map(l=>jLink("npcs",n,l.rel))))}`})}
+function jourOpen(v){const [k,id]=String(v).split(":");if(k==="places")return placeOpen(id);const e=glNpcs().find(x=>x.id===id);if(!e)return;
   show({title:esc(tl(e.name)),sheet:true,html:`<div class="jbig${e.status==="muerto"?" dead":""}"><button class="jzoom" data-npcz="${esc(npcSrc(e))}" data-npcn="${esc(tl(e.name))}" ${NOIMG.has(npcSrc(e))?"disabled":""} aria-label="${tx(`Ampliar retrato de ${esc(tl(e.name))}`,`Zoom ${esc(tl(e.name))}'s portrait`)}">${npcPic(e,160)}</button>${e.full?`<p class="jfull">${esc(tl(e.full))}</p>`:""}
-    <div class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</div></div><p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>
-`})}
+    <div class="jchips">${jGrp(e)?`<span class="tag jg">${esc(jGrp(e))}</span>`:""}<span class="tag att ${e.attitude}">${jSt(e.attitude)}</span>${jStat(e.status)}</div></div><p class="csum">${esc(tl(e.note))||tx("Sin nota.","No note.")}</p>${jConn(e)}`})}
 /* ===================== PREMIOS DE LA SESIÓN (combat/chronicle.awards) =====================
    Sección antes del Diario de a bordo y tarjeta de celebración una vez por premio compartido (mc:awseen) */
 let AWARDS=null;

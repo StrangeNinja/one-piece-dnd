@@ -217,6 +217,8 @@ body{padding-bottom:110px}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
+/* Conexiones de la Bitácora */
+.jlk{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--sunken)}.jlk .row{align-items:center}.jlk .row .t{flex:1 1 120px;display:flex;flex-direction:column;min-width:0}.jlk .row small{color:var(--muted)}.jlk .chip{min-height:44px}
 /* Criatura rápida y editor a pantalla completa */
 #addt button{padding:6px 2px;font-size:calc(15px*var(--fs,1))}.qk1{grid-template-columns:2fr 1fr}.qkb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px;background:var(--sunken);text-align:center}.qkb input{width:100%;min-height:44px;padding:0;border:0;border-bottom:1.5px solid var(--line);background:none;text-align:center;font-size:calc(21px*var(--fs,1));font-weight:700;appearance:textfield;-moz-appearance:textfield}.qkb input::-webkit-inner-spin-button{display:none}.qkb .note{grid-column:1/-1;margin:4px 0 0}#qk-crs button{min-width:44px;min-height:44px}.ck input#qk-s{width:22px;height:22px;accent-color:var(--gold)}
 .pan.full input:not([type=checkbox]),.pan.full select{font-size:max(16px,calc(17px*var(--fs,1)));letter-spacing:0}.edc:not([open]){display:block}
@@ -260,7 +262,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:01";
+const APP_VERSION="2026-12-30 00:04";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1137,7 +1139,20 @@ let JMIGP=false;
 function jourEnsure(){if(!S.jour||typeof S.jour!=="object"||!Array.isArray(S.jour.missions))S.jour=JSEED(); // sin save: si llega el combate de la nube, gana ese
   if(jourMig(S.jour)){JMIGP=true;setTimeout(jourMigPub,0)}}
 function jourMigPub(){if(!JMIGP||!fb||!isDM||firstDm)return;JMIGP=false;save();jourPub()} // la migración se guarda y se publica cuando ya llegó el combate de la nube
-const jourPublic=()=>{const J=S.jour,pub=L=>L.filter(e=>e.show!==false).map(({show,...e})=>e);return{npcs:pub(J.npcs),recap:J.recap||null}}; // Bitácora: solo personajes; misiones y lugares quedan solo en combat/dm
+/* Lo que ven los jugadores: personajes visibles, sus conexiones con show:true y destino visible, y solo los lugares a los que llega una de ellas (id, nombre y nota). Las misiones y lo oculto quedan solo en combat/dm */
+const jourPublic=(J=S.jour)=>{const vis=L=>(L||[]).filter(e=>e.show!==false),N=vis(J.npcs),P=vis(J.places),has=l=>(l.kind==="place"?P:N).some(e=>e.id===l.to);
+  const npcs=N.map(({show,links,...e})=>{const L=(links||[]).filter(l=>l.show===true&&has(l)).map(({to,kind,rel})=>({to,kind,rel}));return L.length?{...e,links:L}:e}),used=new Set(npcs.flatMap(e=>(e.links||[]).filter(l=>l.kind==="place").map(l=>l.to)));
+  return{npcs,places:P.filter(p=>used.has(p.id)).map(p=>({id:p.id,name:p.name,note:p.note||""})),recap:J.recap||null}};
+{const l=(to,kind,show)=>({to,kind,rel:"x",show}),o=jourPublic({missions:[{id:"m"}],npcs:[{id:"a",links:[l("b","npc",true),l("c","npc",true),l("b","npc",false),l("p","place",true),l("q","place",false),l("r","place",true)]},{id:"b"},{id:"c",show:false,links:[l("q","place",true)]}],places:[{id:"p",name:"P",visited:true},{id:"q"},{id:"r",show:false}]});
+  console.assert(o.npcs.length===2&&o.npcs[0].links.map(x=>x.to).join()==="b,p"&&!JSON.stringify(o).match(/show|"q"|"r"|"c"|"m"/)&&o.places.length===1,"bitácora: conexiones publicadas")}
+const JREL=[J2("Aliado","Ally"),J2("Enemigo","Enemy"),J2("Compañero/a","Companion"),J2("Familia","Family"),J2("Líder de","Leader of"),J2("Miembro de","Member of"),J2("Visto en","Seen at"),J2("Rival","Rival")];
+let JLO=null; // ficha con sus conexiones abiertas
+function jLinks(e){const L=e.links||[],o=JLO===e.id,nm=l=>{const f=(S.jour[l.kind==="place"?"places":"npcs"]||[]).find(x=>x.id===l.to);return f?tl2(f.name):"?"},opt=(k,A)=>A.filter(x=>x.id!==e.id).map(x=>`<option value="${k}:${x.id}">${esc(tl2(x.name)||"?")}${x.show===false?tx(" (oculto)"," (hidden)"):""}</option>`).join("");
+  return`<button class="btn" data-jlo="${e.id}" aria-expanded="${o}">${tx("Conexiones","Connections")} (${L.length})</button>${o?`<div class="jlk">
+    ${L.map((l,i)=>`<div class="row"><span class="t"><b>${esc(nm(l))}</b><small>${esc(tl2(l.rel))}</small></span><label class="ck"><input type="checkbox" data-jls="${e.id}" data-i="${i}" ${l.show?"checked":""}>${tx("Mostrar a los jugadores","Show to the players")}</label><button class="btn" data-jlx="${e.id}" data-i="${i}" aria-label="${tx("Quitar la conexión con","Remove the connection with")} ${esc(nm(l))}">✕</button></div>`).join("")}
+    <div class="fgrid"><label>${tx("Con quién o dónde","Who or where")}<select id="jl-to"><optgroup label="${tx("Personajes","Characters")}">${opt("npc",S.jour.npcs)}</optgroup><optgroup label="${tx("Lugares","Places")}">${opt("place",S.jour.places||[])}</optgroup></select></label><label>${tx("Relación","Relation")}<input id="jl-rel" maxlength="40"></label></div>
+    <div class="chl">${JREL.map(r=>`<button class="chip" data-jlr="${esc(tl(r))}">${tl(r)}</button>`).join("")}</div>
+    <label class="ck"><input type="checkbox" id="jl-show">${tx("Mostrar a los jugadores","Show to the players")}</label><button class="btn primary" data-jla="${e.id}">${tx("Agregar conexión","Add connection")}</button></div>`:""}`}
 function jourPub(){if(!fb||!isDM||firstDm)return;clearTimeout(jourT);jourT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{journal:jourPublic()},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo publicar la bitácora","Couldn't publish the journal"))})},300)}
 function jourSeedPub(){if(isDM&&!firstDm&&CHRJL&&!CHRJ){jourEnsure();CHRJ=true;jourPub()}jourMigPub()}
 const jFind=id=>{for(const k of Object.keys(JK)){const i=S.jour[k].findIndex(e=>e.id===id);if(i>=0)return{k,i,e:S.jour[k][i]}}return null};
@@ -1156,7 +1171,7 @@ function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx
   <div class="row"><button class="btn" data-jr="draft">${tx("Generar borrador","Generate draft")}</button><button class="btn primary" data-jr="pub">${tx("Publicar","Publish")}</button></div>
   <p class="note">${R?tx(`Publicado el ${new Date(R.at).toLocaleString()}: cada teléfono lo muestra una vez al abrir la app.`,`Published on ${new Date(R.at).toLocaleString()}: each phone shows it once when the app opens.`):tx("Sin publicar.","Not published.")}</p></div>`}
 function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
-  return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app`,`${L.length} characters · the visible ones appear in the app's Crew log`)}</p>
+  return recapHtml()+`<div class="seg">${segH("jt",[["npcs",tx("Personajes","Characters")],["places",tx("Lugares","Places")]],JT)}</div><p class="note">${JT==="places"?tx("Los jugadores solo ven un lugar si una conexión visible llega a él.","Players only see a place if a visible connection leads to it."):tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app`,`${L.length} characters · the visible ones appear in the app's Crew log`)}</p>
   <div class="list">${L.map((e,i)=>!wHit([tl2(e[K.f]),tl2(e.full),tl2(e.group)].join(" "))?"":`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
     <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
     <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
@@ -1166,19 +1181,28 @@ function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
     <label class="w6">${tx("Imagen (opcional)","Picture (optional)")}<input id="j-${e.id}-i" data-jid="${e.id}" data-jf="img" maxlength="120" placeholder="imagenes/npc/${esc(String(e.id).replace(/^jn-/,""))}.jpg" value="${esc(e.img||"")}"></label>`:""}
     <label class="w6">${tx("Nota","Note")}<textarea id="j-${e.id}-n" data-jid="${e.id}" data-jf="note" rows="3" maxlength="1000">${esc(tl2(e.note))}</textarea></label>
     <label class="ck w6"><input type="checkbox" data-jid="${e.id}" data-jf="show" ${e.show!==false?"checked":""}>${tx("Mostrar a los jugadores","Show to the players")}</label></div>
+    ${JT==="npcs"?jLinks(e):""}
     <div class="row"><button class="btn" data-jmv="${e.id}" data-d="-1" ${i?"":"disabled"} aria-label="${tx("Subir","Move up")}">↑</button><button class="btn" data-jmv="${e.id}" data-d="1" ${i<L.length-1?"":"disabled"} aria-label="${tx("Bajar","Move down")}">↓</button>
       <button class="btn danger ${armed==="jdel:"+e.id?"arm":""}" data-jdel="${e.id}">${armed==="jdel:"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`).join("")||`<p class="note">${tx("Sin entradas.","No entries.")}</p>`}</div>
   <button class="btn primary" data-jadd="${JT}">+ ${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Personaje","Character"):tx("Lugar","Place")}</button>`}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(d.jr==="txt"&&S.jour){S.jour.draft=String(t.value).slice(0,3000);save();return}if(!d.jid||!S.jour)return;const f=jFind(d.jid);if(!f)return;
   const v=d.jf==="show"?t.checked:d.jf==="visited"?t.value==="1":String(t.value).slice(0,d.jf==="note"?1000:d.jf==="group"?40:d.jf==="img"?120:80);if(v===""&&["full","group","status","img"].includes(d.jf))delete f.e[d.jf];else f.e[d.jf]=v;jourChanged()});
-function jourClick(d){if(d.pndel){pnDel(d.pndel);return true}if(d.prdel){prDel(d.prdel);return true}
+document.addEventListener("change",e=>{const d=e.target.dataset||{};if(!d.jls||!S.jour)return;const f=jFind(d.jls),l=f&&(f.e.links||[])[+d.i];if(l){l.show=e.target.checked;jourChanged()}});
+function jourClick(d){
+  if(d.jt){JT=d.jt;JLO=null;armed=null;render();return true}
+  if(d.jlo){JLO=JLO===d.jlo?null:d.jlo;render();return true}
+  if(d.jlr){$("jl-rel").value=d.jlr;return true}
+  if(d.jlx){const f=jFind(d.jlx);if(f&&f.e.links){f.e.links.splice(+d.i,1);jourChanged()}return true}
+  if(d.jla){const f=jFind(d.jla),[kind,to]=String(($("jl-to")||{}).value||"").split(":"),r=($("jl-rel").value||"").trim().slice(0,40);if(!f||!to)return true;
+    if(!r){dmToast("d",tx("Elige o escribe la relación","Pick or write the relation"));$("jl-rel").focus();return true}
+    const L=f.e.links=f.e.links||[],l={to,kind,rel:JREL.find(x=>x.es===r||x.en===r)||r,show:$("jl-show").checked},i=L.findIndex(x=>x.to===to&&x.kind===kind);if(i>=0)L[i]=l;else L.push(l);$("jl-rel").value="";$("jl-show").checked=false;jourChanged();return true}if(d.pndel){pnDel(d.pndel);return true}if(d.prdel){prDel(d.prdel);return true}
   if(d.bkdel){if(armed!=="bkdel:"+d.bkdel){armed="bkdel:"+d.bkdel;render();return true}armed=null;bkDelete(d.bkdel);return true}
   if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
     S.jour.recap={text:t,at:Date.now()};S.jour.draft=t;jourChanged();dmToast("h",tx("Resumen publicado para los jugadores","Recap published for the players"));return true}
   if(d.jadd){jourEnsure();const k=d.jadd,K=JK[k];if(!K)return true;const e={id:"j"+nid(),[K.f]:"",note:""};if(K.opts)e[K.st]=K.opts[0];else e.visited=false;if(k==="npcs")e.status="vivo";S.jour[k].push(e);jourChanged();setTimeout(()=>$(`j-${e.id}-t`)?.focus(),0);return true}
   if(d.jmv){const f=jFind(d.jmv);if(!f)return true;const L=S.jour[f.k],j=f.i+(+d.d);if(j<0||j>=L.length)return true;[L[f.i],L[j]]=[L[j],L[f.i]];jourChanged();return true}
-  if(d.jdel){if(armed!=="jdel:"+d.jdel){armed="jdel:"+d.jdel;render();return true}armed=null;const f=jFind(d.jdel);if(f)S.jour[f.k].splice(f.i,1);jourChanged();return true}
+  if(d.jdel){if(armed!=="jdel:"+d.jdel){armed="jdel:"+d.jdel;render();return true}armed=null;const f=jFind(d.jdel);if(f){S.jour[f.k].splice(f.i,1);for(const x of S.jour.npcs)if(x.links)x.links=x.links.filter(l=>l.to!==d.jdel)}jourChanged();return true}
   return false}
 /* ===================== REPORTES de los jugadores (state/{p}.reports; el DM responde en state/{p}.rstat = {id: "visto" | "resuelto"} con merge) ===================== */
 const REPS=()=>CHAR_KEYS.flatMap(k=>{const s=LIVE.state[k]||{},st=s.rstat&&typeof s.rstat==="object"?s.rstat:{};return(Array.isArray(s.reports)?s.reports:[]).filter(r=>r&&typeof r.id==="string"&&typeof r.text==="string").slice(0,20).map(r=>({...r,k,st:["nuevo","visto","resuelto"].includes(st[r.id])?st[r.id]:"nuevo"}))}).sort((a,b)=>(b.at||0)-(a.at||0));
