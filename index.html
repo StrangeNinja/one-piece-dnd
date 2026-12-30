@@ -483,7 +483,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:51";
+const APP_VERSION="2026-12-29 23:53";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -2559,7 +2559,7 @@ function openChar(k){
 }
 /* La apariencia viaja en el documento del jugador (o del DM) para seguirlo a otros dispositivos */
 function lookToCloud(v){if(fb&&user)fb.F.setDoc(fb.F.doc(fb.db,"players",user.uid),{look:v},{merge:true}).catch(e=>console.warn("No se pudo guardar la apariencia",e))}
-function push(){clearTimeout(pushT);pushT=null;if(!fb||!user||SANDBOX)return;
+function push(){clearTimeout(pushT);pushT=null;if(!fb||!user||SANDBOX||RSTR)return;
   fb.F.setDoc(fb.F.doc(fb.db,"state",cur),{...S,maxHp:C().maxHp,concN:S.conc.id?concOf(C(),S.conc.id).n:"",rx:rxPub(),by:user.uid,at:fb.F.serverTimestamp()}).catch(e=>console.warn("No se pudo guardar en la nube",e))}
 
 /* Inicio de sesión obligatorio: Google o correo y contraseña (Firebase Authentication). LOGIN.m: formulario de correo (in, new, reset).
@@ -2843,7 +2843,18 @@ function progWrite(k,data,full){if(SANDBOX){cbToast(tx("Modo prueba: no se guard
     return(full?fb.F.setDoc(ref,data):fb.F.setDoc(ref,data,{merge:true})).catch(e=>show({title:tx("No se pudo guardar el nivel","Couldn't save the level"),warn:e.code||String(e)}))}
   cbToast(tx("Sin conexión: inténtalo cuando vuelvas a tener internet","Offline: try again when you're back online"));return Promise.resolve()}
 /* Llega un progreso nuevo (de la nube o de este teléfono): rearma las fichas y, si el DM aprobó una subida del personaje abierto, actualiza su estado */
-function onProg(k,raw){if(!CHARS_SRC[k])return;
+/* El DM restauró un respaldo (progress.restore = {at}): este teléfono descarta su copia y vuelve a leer el estado de la nube, una vez por restauración (mc:restored).
+   RSTR frena las subidas mientras tanto. shortcut: un cambio subido en el mismo instante de la restauración puede pisarla; si pasa, restaurar de nuevo */
+let RSTR=false;
+const rstNew=(k,raw)=>{const r=raw&&raw.restore;return!!(r&&isInt(r.at,1,1e14)&&fb&&user&&!admin&&!SANDBOX&&k===cur&&view==="char"&&((store.get("mc:restored")||{})[k]||0)<r.at)};
+async function rstDrop(k,raw){if(RSTR)return;RSTR=true;clearTimeout(pushT);pushT=null;store.set("mc:dirty",null);
+  try{const F=fb.F,d=await(F.getDocFromServer||F.getDoc)(F.doc(fb.db,"state",k));if(cur!==k)return;clearTimeout(pushT);pushT=null;S=merge(C(),d.exists()?d.data():null);lastHit=null;store.set("mc2:"+k,S);
+    store.set("mc:restored",{...(store.get("mc:restored")||{}),[k]:raw.restore.at});$("tray").classList.add("hide");render();
+    if(Date.now()-raw.restore.at<48*36e5)show({title:tx("El DM restauró tu personaje","The DM restored your character"),tip:tx("Tu ficha volvió a como estaba en el respaldo.","Your sheet is back to how it was in the backup.")})}
+  catch(e){console.warn("restaurar",e);setTimeout(()=>onProg(k,raw),5000);return}
+  finally{RSTR=false}
+  onProg(k,raw)}
+function onProg(k,raw){if(!CHARS_SRC[k])return;if(rstNew(k,raw)){rstDrop(k,raw);return}
   const P=cleanProg(k,raw),old=(PROG[k]||{}).prestige||0;
   PROG[k]=P;if(k===cur&&!admin&&P.prestige!==old&&!(P.buy&&P.buy.st==="ok"&&P.plog[0]&&P.plog[0].at>=P.buy.at-5000))prestToast(P,P.prestige-old);
   if(k===cur&&S&&!admin)buyNotice(P);store.set("mc:prog",PROG);localize();

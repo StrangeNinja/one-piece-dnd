@@ -217,6 +217,8 @@ body{padding-bottom:110px}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
+/* Respaldo */
+.bkd{font-size:calc(20px*var(--fs,1))}.bkn{font-size:calc(14px*var(--fs,1));color:var(--gold)}#backup .gls>div>span:last-child{text-align:right}
 /* Mostrar a la mesa */
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.shg:empty::after{content:attr(data-empty);grid-column:1/-1;color:var(--muted);font-size:calc(15px*var(--fs,1));padding:10px 0}
 .shi{display:flex;flex-direction:column;padding:0;background:var(--surface);text-align:left}.shi img,.shn{display:block;width:100%;height:96px;object-fit:cover;object-position:50% 20%}.shn{display:grid;place-items:center;color:var(--gold);font-family:var(--f-display);font-size:26px}.shi span:last-child{padding:6px 8px;font-size:calc(14px*var(--fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}
@@ -253,7 +255,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:51";
+const APP_VERSION="2026-12-29 23:53";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -380,6 +382,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
     <div data-w="best"><div id="best"></div></div><div data-w="enc"><div id="enc"></div></div><div data-w="jour"><div id="jour"></div></div></section>
   <section class="pane" id="p-inbox" hidden><div class="pane" id="inbox"></div></section>
   <section class="pane" id="p-table" hidden><div class="pane" id="table"></div></section>
+  <section class="pane" id="p-backup" hidden><div class="pane" id="backup"></div></section>
   <section class="pane" id="p-log" hidden><header class="hd" id="logh"></header>
     <h2 class="sec" data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
     <h2 class="sec" data-en="Session awards">Premios de la sesión</h2><button class="btn" data-do="awards" data-en="View and share the awards">Ver y compartir los premios</button>
@@ -638,7 +641,7 @@ const wi=(d,s=24)=>`<svg class="wi" width="${s}" height="${s}" viewBox="0 0 24 2
 const WI={home:'<path d="M4 11l8-7 8 7v9H4z"/>',combat:'<path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4"/>',crew:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/>',
   world:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',inbox:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',log:'<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>',table:'<path d="M3 5h18v11H3zM8 20h8M12 16v4"/>',
   look:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',dice:'<path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 3v18M4 8l16 8M20 8L4 16"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'};
-const SECN={home:{es:"Inicio",en:"Home"},combat:{es:"Combate",en:"Combat"},crew:{es:"Tripulación",en:"Crew"},world:{es:"Mundo",en:"World"},inbox:{es:"Bandeja",en:"Inbox"},log:{es:"Diario y libros",en:"Logbook & books"},table:{es:"Pantalla de la mesa",en:"Table screen"}};
+const SECN={home:{es:"Inicio",en:"Home"},combat:{es:"Combate",en:"Combat"},crew:{es:"Tripulación",en:"Crew"},world:{es:"Mundo",en:"World"},inbox:{es:"Bandeja",en:"Inbox"},log:{es:"Diario y libros",en:"Logbook & books"},table:{es:"Pantalla de la mesa",en:"Table screen"},backup:{es:"Respaldo",en:"Backup"}};
 function secGo(s,y){if(!SECN[s])return;SECY[SEC]=scrollY;if(s!==SEC)armed=null;SEC=s;SHT="";render();scrollTo(0,y??SECY[s]??0)}
 function shtGo(k){SHT=k;armed=null;render();if(k){const e=$("s-"+k),b=e&&e.querySelector("button.x");if(e)e.scrollTop=0;if(b)b.focus({preventScroll:true})}}
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!PANEL&&!lkOpen()&&(SHT||open&&SEC==="combat"&&!WIDE.matches)){e.preventDefault();navPop()}});
@@ -672,8 +675,69 @@ function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=
     return`<button class="crow" data-char="${k}">${sqr(c.name)}<span class="nm">${c.name}</span><span class="mid">${x?`<span class="cd">${esc(x)}</span>`:""}${hpBar(c.hp,c.max,c.temp)}</span><span class="hv">${c.hp}<i>/${c.max}</i></span></button>`}).join("")}</div>
   <div class="g2">${[["inbox",rn?(L=>Object.entries({buy:[["compra","compras"],["purchase","purchases"]],rep:[["reporte","reportes"],["report","reports"]],note:[["nota","notas"],["note","notes"]],msg:[["mensaje","mensajes"],["message","messages"]]}).map(([k,[a,b]])=>{const n=L.filter(x=>x.t===k).length;return n?`${n} ${tx(a[+(n>1)],b[+(n>1)])}`:""}).filter(Boolean).join(" · "))(inItems().filter(x=>x.un)):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",SHOWN?tx("Mostrando: ","Showing: ")+esc(SHOWN.title||tx("una imagen","an image")):on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
     .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
-  <h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
+  ${bkCard()}<h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
   <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
+/* ===== Respaldo: descarga lo que el DM puede leer (menos libros y admins) en un JSON {app, v, at, appVersion, docs: {"colección/id[/msgs/id]": datos}}, con los Timestamps como {"__ts": ms}.
+   Restaurar: valida, muestra qué cambia, baja antes un respaldo de lo actual y escribe con setDoc sin merge. Las reglas no dejan que el DM cree notas ni mensajes de otros, ni cuentas nuevas: esos se saltan ===== */
+const BKG=[["state","Personajes, PV, inventario y dinero","Characters, HP, inventory and money"],["progress","Nivel, prestigio y entregas","Level, prestige and grants"],["combat","Combate, crónicas, bestiario y Bitácora","Combat, chronicles, bestiary and Crew log"],["pnotes","Notas de los jugadores","Player notes"],["avatars","Fotos de perfil","Profile photos"],["cheers","Prestigio: anuncios y mensajes","Prestige: announcements and messages"],["players","Cuentas de jugadores","Player accounts"]];
+let BK={busy:"",err:"",file:null,now:null,who:"",ask:false,ok:""};
+const bkKey=k=>/^(?:state|progress|combat|pnotes|avatars|cheers|players)\/[\w-]{1,128}(?:\/msgs\/[\w-]{1,128})?$/.test(k)&&(!/\/msgs\//.test(k)||k.startsWith("cheers/"));
+const bkEnc=v=>v&&typeof v==="object"?typeof v.toMillis==="function"?{__ts:v.toMillis()}:Array.isArray(v)?v.map(bkEnc):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,bkEnc(x)])):v;
+const bkDec=(v,F)=>v&&typeof v==="object"?Number.isFinite(v.__ts)&&Object.keys(v).length===1?F.Timestamp.fromMillis(v.__ts):Array.isArray(v)?v.map(x=>bkDec(x,F)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,bkDec(x,F)])):v;
+console.assert(JSON.stringify(bkEnc({a:[{t:{toMillis:()=>5}}],b:null}))==='{"a":[{"t":{"__ts":5}}],"b":null}'&&bkDec({a:{__ts:5}},{Timestamp:{fromMillis:x=>x+1}}).a===6&&bkKey("cheers/a/msgs/b")&&!bkKey("admins/x")&&!bkKey("books/a")&&!bkKey("state/a/msgs/b"),"respaldo: conversión");
+const bkSay=t=>{BK.busy=t;render()};
+async function bkRead(){const {F,db}=fb,docs={};let i=0;
+  for(const [c,es,en] of BKG){bkSay(tx(`Leyendo ${++i} de ${BKG.length}: ${es}`,`Reading ${i} of ${BKG.length}: ${en}`));const q=await F.getDocs(F.collection(db,c));for(const d of q.docs)docs[c+"/"+d.id]=bkEnc(d.data());
+    if(c==="cheers")await Promise.all(q.docs.map(async d=>{for(const m of(await F.getDocs(F.collection(db,"cheers",d.id,"msgs"))).docs)docs[`cheers/${d.id}/msgs/${m.id}`]=bkEnc(m.data())}))}
+  return docs}
+const bkStamp=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`};
+async function bkDown(){const docs=await bkRead(),at=Date.now(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"mesa-de-combate",v:1,at,appVersion:APP_VERSION,docs})],{type:"application/json"}));
+  a.download=`respaldo-mesa-${bkStamp(at)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);store.set("dm:backupAt",at);BK.now=docs;return docs}
+const bkFail=e=>{console.warn("respaldo",e);BK.err=tx("No se pudo completar. Revisa tu conexión y vuelve a intentarlo.","It couldn't be completed. Check your connection and try again.")};
+async function bkGo(fn){if(BK.busy)return;if(!fb||!isDM){noDm();return}BK.err=BK.ok="";try{await fn()}catch(e){bkFail(e)}BK.busy="";render()}
+function bkParse(t){let v;try{v=JSON.parse(t)}catch(e){v=null}if(!v||v.app!=="mesa-de-combate"||!v.docs||typeof v.docs!=="object")return tx("Ese archivo no es un respaldo de la Mesa de Combate.","That file isn't a Combat Table backup.");
+  if(v.v!==1)return tx("Ese respaldo es de otra versión y no se puede leer.","That backup is from another version and can't be read.");
+  const docs=Object.fromEntries(Object.entries(v.docs).filter(([k,d])=>bkKey(k)&&d&&typeof d==="object"&&!Array.isArray(d)));return Object.keys(docs).length?{at:+v.at||0,docs}:tx("El respaldo está vacío.","The backup is empty.")}
+function bkPick(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.hidden=true;document.body.append(i);
+  i.addEventListener("change",()=>{const f=i.files[0];i.remove();if(f)bkGo(async()=>{const r=bkParse(await f.text());if(typeof r==="string"){BK.err=r;return}BK.now=await bkRead();BK.file=r;BK.who="";BK.ask=false})});i.click()}
+/* Qué se escribiría: [clave, "new" | "over" | "skip"] */
+function bkPlan(){const D=BK.file.docs,N=BK.now||{},w=BK.who;return Object.keys(D).filter(k=>!w||["state","progress","avatars"].some(c=>k===c+"/"+w)).map(k=>[k,k.startsWith("pnotes/")||k.includes("/msgs/")||k.startsWith("players/")&&!N[k]?"skip":N[k]?"over":"new"])}
+async function bkRestore(){const {F,db}=fb,D=BK.file.docs;await bkDown(); // primero, un respaldo de lo que hay ahora
+  const plan=bkPlan().filter(x=>x[1]!=="skip"),at=Date.now(),ref=k=>F.doc(db,...k.split("/")),chars=CHAR_KEYS.filter(k=>plan.some(([x])=>x==="state/"+k||x==="progress/"+k)),fail=[];let n=0;
+  const step=async(p,k)=>{bkSay(tx(`Restaurando ${++n} de ${plan.length}…`,`Restoring ${n} of ${plan.length}…`));try{await p()}catch(e){console.warn("restaurar",k,e);fail.push(k)}};
+  // el estado, el progreso y la marca restore de cada personaje van juntos: su teléfono recibe todo a la vez
+  for(const c of chars)await step(async()=>{const b=F.writeBatch(db);for(const k of["state/"+c,"progress/"+c])if(plan.some(x=>x[0]===k))b.set(ref(k),bkDec(D[k],F));b.set(ref("progress/"+c),{restore:{at}},{merge:true});await b.commit()},c);
+  for(const [k] of plan){const [col,id]=k.split("/");if((col==="state"||col==="progress")&&chars.includes(id))continue;let v=bkDec(D[k],F);
+    if(col==="avatars"){if(!avOk(v.img)){fail.push(k);continue}v={img:v.img,by:user.uid,at:F.serverTimestamp()}}
+    if(k==="combat/dm"&&v.S&&Array.isArray(v.S.list)){v={...v,at,S:{...v.S,at}}}else if(k==="combat/bestiary")v={...v,at};
+    await step(async()=>{await F.setDoc(ref(k),v);if(k==="combat/dm"&&v.S){S=v.S;open=null;store.set("dm:combat2",S)}if(k==="combat/bestiary"&&v.B){BEST={...v.B,at,pre:1};store.set("dm:best",BEST)}},k)}
+  BK.file=null;BK.ask=false;if(fail.length)BK.err=tx("No se pudo restaurar: ","Couldn't restore: ")+fail.join(", ");
+  BK.ok=tx(`Respaldo restaurado: ${plan.length-fail.length} documentos.`,`Backup restored: ${plan.length-fail.length} documents.`)}
+const bkDate=t=>new Date(t).toLocaleDateString(look.lang,{day:"numeric",month:"short"}),bkAgo=t=>{const n=Math.floor((Date.now()-t)/864e5);return n<1?tx("hoy","today"):tx(`hace ${n} ${n===1?"día":"días"}`,`${n} ${n===1?"day":"days"} ago`)};
+const bkCard=()=>{const t=store.get("dm:backupAt")||0;if(!isDM||Date.now()-t<7*864e5)return"";return`<div class="wsec bev"><span class="t"><b>${t?tx("Último respaldo ","Last backup ")+bkAgo(t):tx("Todavía no hay respaldo","No backup yet")}</b><small>${tx("Guarda una copia de todo en un archivo","Save a copy of everything in a file")}</small></span><button class="btn" data-bk="down">${tx("Descargar","Download")}</button></div>${BK.busy?`<p class="note" role="status">${BK.busy}</p>`:BK.err?`<p class="warn" role="alert">${esc(BK.err)}</p>`:""}`};
+const bkRow=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
+function backupHtml(){const t=store.get("dm:backupAt")||0,N=BK.now,cnt=c=>N?Object.keys(N).filter(k=>k.startsWith(c+"/")).length:c==="state"?Object.keys(LIVE.state).length:c==="progress"?Object.keys(LIVE.prog).length:c==="pnotes"?PNL.length:c==="avatars"?Object.keys(AVS).length:c==="players"?PLY.length:"—";
+  const head=`<header class="hd"><button class="bk" data-${BK.file?'bk="back"':'sec="home"'}>‹ ${BK.file?tl(SECN.backup):tl(SECN.home)}</button><h1>${BK.file?tx("Restaurar","Restore"):tl(SECN.backup)}</h1></header>`,
+    foot=(BK.busy?`<p class="note rsi" role="status">${BK.busy}</p>`:"")+(BK.err?`<p class="warn" role="alert">${esc(BK.err)}</p>`:"")+(BK.ok?`<p class="note rsi" role="status">${esc(BK.ok)}</p>`:""),dis=BK.busy?"disabled":"";
+  if(BK.file){const P=bkPlan(),n=s=>P.filter(x=>x[1]===s).length,has=CHAR_KEYS.filter(k=>BK.file.docs["state/"+k]||BK.file.docs["progress/"+k]),who=BK.who?capN(BK.who):"";
+    return head+`<p class="note rsi">${tx("Respaldo del ","Backup from ")}${new Date(BK.file.at).toLocaleString(look.lang,{dateStyle:"medium",timeStyle:"short"})}</p>
+    <h2 class="sec">${tx("Qué restaurar","What to restore")}</h2><div class="chl">${["",...has].map(k=>`<button class="chip" data-bkwho="${k}" aria-pressed="${BK.who===k}" ${dis}>${k?capN(k):tx("Todo","Everything")}</button>`).join("")}</div>
+    <div class="card gls">${BKG.map(([c,es,en])=>{const L=P.filter(x=>x[0].startsWith(c+"/")),q=s=>L.filter(x=>x[1]===s).length;return L.length?bkRow(tx(es,en),[q("over")&&tx(`${q("over")} por reemplazar`,`${q("over")} to replace`),q("new")&&tx(`${q("new")} por crear`,`${q("new")} to create`),q("skip")&&tx(`${q("skip")} sin restaurar`,`${q("skip")} not restored`)].filter(Boolean).join(" · ")):""}).join("")}</div>
+    ${n("skip")?`<p class="note">${tx("Las notas y los mensajes de los jugadores, y las cuentas que ya no existen, no se restauran: las reglas solo dejan que los cree su dueño. Quedan guardados en el archivo.","Players' notes and messages, and accounts that no longer exist, aren't restored: the rules only let their owner create them. They stay in the file.")}</p>`:""}
+    <p class="note">${tx("Lo que no está en el archivo no se toca.","Anything not in the file is left alone.")}</p>
+    ${BK.ask?`<div class="lvrv"><b>${who?tx(`Se va a reemplazar todo lo de ${who}: su ficha en juego (PV, inventario, dinero, usos), su nivel, prestigio y entregas, y su foto si está en el archivo.`,`Everything of ${who}'s will be replaced: the sheet in play (HP, inventory, money, uses), level, prestige and grants, and the photo if it's in the file.`):tx(`Se van a reemplazar ${n("over")} documentos y a crear ${n("new")}: personajes, niveles, prestigio, combate, bestiario, crónicas y Bitácora vuelven a como estaban en el respaldo.`,`${n("over")} documents will be replaced and ${n("new")} created: characters, levels, prestige, combat, bestiary, chronicles and Crew log go back to how they were in the backup.`)}</b><span>${tx("No se puede deshacer. Antes se descarga solo un respaldo de lo que hay ahora.","This can't be undone. First, a backup of the current data is downloaded automatically.")}</span>
+      <div class="g2"><button class="btn" data-bk="noask" ${dis}>${tx("Cancelar","Cancel")}</button><button class="btn danger" data-bk="restore" ${dis}>${tx("Restaurar","Restore")}</button></div></div>`:`<button class="btn primary big" data-bk="ask" ${dis||(n("over")+n("new")?"":"disabled")}>${tx("Continuar","Continue")}</button>`}${foot}`}
+  return head+`<div class="ccd bev"><span class="lbl">${tx("Último respaldo","Last backup")}</span><b class="bkd">${t?`${bkDate(t)} · ${bkAgo(t)}`:tx("Todavía no hay ninguno","None yet")}</b><span class="bkn">${tx("Conviene hacer uno al terminar cada sesión","It's a good idea to make one after each session")}</span></div>
+  <button class="btn primary big" data-bk="down" ${dis}>${tx("Descargar respaldo","Download backup")}</button>${foot}
+  <h2 class="sec">${tx("Qué incluye","What it includes")}</h2><div class="card gls">${BKG.map(([c,es,en])=>bkRow(tx(es,en),cnt(c))).join("")}<p class="note">${tx("Los libros no se incluyen: ya están en tu PC.","The books aren't included: they're already on your PC.")}</p></div>
+  <h2 class="sec">${tx("Restaurar","Restore")}</h2><button class="wsec bev" data-bk="pick" ${dis}><span class="t"><b>${tx("Restaurar desde un archivo","Restore from a file")}</b><small>${tx("Eliges el archivo, ves qué cambia y confirmas","Choose the file, see what changes and confirm")}</small></span><span aria-hidden="true">›</span></button>`}
+function bkClick(d){if(d.bkwho!=null){BK.who=d.bkwho;BK.ask=false;render();return true}if(!d.bk)return false;
+  if(d.bk==="down")bkGo(async()=>{await bkDown();BK.ok=tx("Respaldo descargado.","Backup downloaded.")});
+  else if(d.bk==="pick"){if(!fb||!isDM)noDm();else bkPick()}else if(d.bk==="back"){if(!BK.busy){BK.file=null;BK.ask=false;render()}}
+  else if(d.bk==="ask"||d.bk==="noask"){BK.ask=d.bk==="ask";render()}else if(d.bk==="restore")bkGo(bkRestore);return true}
+/* En Ajustes (el script de apariencia llama a lookExtra y lookExtraClick) */
+const lookExtra=()=>`<h3>${tl(SECN.backup)}</h3><button class="btn" data-lkx="backup" style="width:100%">${tx("Respaldo de la campaña","Campaign backup")}</button>`;
+function lookExtraClick(){document.getElementById("lk").close();secGo("backup")}
 /* ===== Mostrar a la mesa: combat/show = {on, src | img, title, to, at, id}. Fotos subidas: se achican aquí (1600 px, hasta 700 000 caracteres).
    dm:shown: las últimas 12 (de las fotos subidas solo queda la miniatura; la foto entera, en SHI mientras el panel siga abierto) ===== */
 let SHOWN=null,SH={tab:"rec",sel:null,to:"all",busy:false};const SHI={};
@@ -910,13 +974,13 @@ function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do=
   $("nav").innerHTML=["home","combat","crew","world","inbox"].map(k=>item(k)).join("");
   $("side").innerHTML=`<div><b>${tx("Panel del DM","DM Panel")}</b><span>${tx("Sesión","Session")} ${sessN()}</span></div>`+["home","combat","crew","world","inbox","log","table"].map(k=>item(k)).join("")+item("look",tx("Ajustes","Settings"));
   for(const k in SECN)$("p-"+k).hidden=SEC!==k;
-  put($("home"),homeHtml());put($("table"),tableHtml());put($("crew"),crewHtml());$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
+  put($("home"),homeHtml());put($("table"),tableHtml());put($("backup"),backupHtml());put($("crew"),crewHtml());$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
   put($("worldh"),`<h1>${tl(SECN.world)}</h1><button class="ib bev" data-wq="1" aria-expanded="${WQON}" aria-label="${tx("Buscar","Search")}">${wi(WI.find)}</button>${WQON?`<input id="wq" type="search" maxlength="40" value="${esc(WQ)}" placeholder="${WT==="enc"?tx("Buscar encuentro","Search encounters"):WT==="jour"?tx("Buscar personaje","Search characters"):tx("Buscar criatura","Search creatures")}" aria-label="${tx("Buscar en Mundo","Search World")}">`:""}`);$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
   document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
   $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
   document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
   for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
-function secClick(d){if(crewClick(d)||inClick(d)||shClick(d))return true;
+function secClick(d){if(crewClick(d)||inClick(d)||shClick(d)||bkClick(d))return true;
   if(d.wq){WQON=!WQON;WQ="";render();const i=$("wq");if(i)i.focus();return true}
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
