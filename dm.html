@@ -211,6 +211,15 @@ body{padding-bottom:110px}
   .side button[aria-current]{background:var(--surface-2);color:var(--ink);box-shadow:inset 3px 0 0 var(--dmg)}
   .sheet{left:calc(240px + (100% - 240px)/2 - 290px);right:auto;width:580px;bottom:0}.undo{bottom:20px}#offc{bottom:12px!important}.big1{max-width:900px}
 }
+/* Tripulación */
+.ccd{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:var(--surface);text-align:left}.cc1{display:flex;align-items:center;gap:10px;width:100%}.cc1>.bar{flex:1}.cc1>b{font-size:calc(15px*var(--fs,1))}.cc1 em{font-style:normal;color:var(--temp-ink);font-size:calc(13px*var(--fs,1))}.cca{font-size:calc(13px*var(--fs,1));color:var(--muted);white-space:nowrap}.cc2{display:flex;flex-direction:column;align-items:flex-end}
+.onl{font-size:calc(13px*var(--fs,1));color:var(--muted);text-align:right;line-height:1.25}.onl.on{color:var(--heal-ink)}.pst{font-size:calc(14px*var(--fs,1));color:var(--gold);font-weight:700}
+.bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,.card input,.card select{width:100%;min-width:0}
+.gls{gap:0;padding:4px 12px}.gls>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface-2);font-size:calc(15px*var(--fs,1))}.gls>div:last-child{border-bottom:0}.gls .ok{color:var(--heal-ink)}.gls>div>span:last-child:not(.t):not(.ok){color:var(--muted)}.gls>div>span:first-child{color:var(--ink)}.acr select{flex:0 1 150px}
+.invr{display:flex;align-items:center;gap:10px;padding:4px 0}.wths{display:flex;flex-wrap:wrap;gap:6px}.wths:empty{display:none}.wths a,.wths img{display:block;width:44px;height:44px;object-fit:cover}
+.lvc:empty{display:none}.lvrv{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--turn-tint);box-shadow:inset 3px 0 0 var(--gold)}.lvck{display:flex;gap:10px;align-items:flex-start;font-size:calc(15px*var(--fs,1));line-height:1.35;min-height:44px;padding:6px 0}.lvck input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.lvsum{margin:0;padding-left:18px;font-size:calc(14px*var(--fs,1))}.lvhist summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-weight:700}.log>div{padding:4px 0;font-size:calc(14px*var(--fs,1))}
+.hp:not(i){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hpin{width:72px;text-align:center}.trayact{display:flex;gap:8px;flex-wrap:wrap}.trayact .btn{flex:1}.warn{color:var(--dmg-ink);font-weight:700;font-size:calc(14px*var(--fs,1))}.tip,.asub{color:var(--muted);font-size:calc(14px*var(--fs,1));margin:0}.box2{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.itp{display:flex;flex-direction:column;gap:10px}.itp .ity{margin:0}.itp .itfoot{margin:6px 0 0;padding:10px 0}.itf .chip{background:var(--surface-2);color:var(--ink)}
 /* Combate: parte fija, filas de iniciativa, ficha y dados secretos */
 #top{padding-block:8px 12px;border-bottom-color:var(--gold)}.tph{display:flex;align-items:center;gap:8px}.tph h1{flex:1;font-size:calc(22px*var(--fs,1))}.tps{display:flex;align-items:center;gap:10px;padding:10px 12px}.tps .t b{font-family:var(--f-display);font-size:calc(18px*var(--fs,1))}.tps .t small{color:inherit}
 .tpb{display:grid;grid-template-columns:1fr 2fr;gap:8px}.tpb .btn{min-height:48px;font-size:calc(16px*var(--fs,1))}.tpb .primary{font-family:var(--f-display)}
@@ -233,7 +242,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:29";
+const APP_VERSION="2026-12-29 22:38";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -387,15 +396,17 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <div class="sheet" id="s-dice" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Secret dice">Dados secretos</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div><div id="dice" class="pane"></div></div>
 <nav class="nav" id="nav"></nav>
 
+<script src="conjuros.js"></script>
+<script src="progresion.js"></script>
 <script src="explicaciones.js"></script>
+<script src="haki.js"></script>
 <script src="npcs.js"></script>
 <script src="entregas.js"></script>
 <script src="prestigio.js"></script>
+<script src="ficha.js"></script>
 <script>
 /* Estados: el id (en español) es lo que se guarda; CONDS_EN da el nombre en inglés (mismos nombres que index.html) */
-const CONDS=["Agarrado","Apresado","Asustado","Aturdido","Cegado","Derribado","Ensordecido","Envenenado","Hechizado","Incapacitado","Invisible","Paralizado","Concentrado"];
-const CONDS_EN={Agarrado:"Grappled",Apresado:"Restrained",Asustado:"Frightened",Aturdido:"Stunned",Cegado:"Blinded",Derribado:"Prone",Ensordecido:"Deafened",Envenenado:"Poisoned",Hechizado:"Charmed",Incapacitado:"Incapacitated",Invisible:"Invisible",Paralizado:"Paralyzed",Concentrado:"Concentrating"};
-const condT=x=>tx(x,CONDS_EN[x]||x),tl=v=>v[look.lang]||v.es;
+const DCONDS=["Agarrado","Apresado","Asustado","Aturdido","Cegado","Derribado","Ensordecido","Envenenado","Hechizado","Incapacitado","Invisible","Paralizado","Concentrado"];
 const TYPE={pc:{es:"Jugador",en:"Player"},foe:{es:"Enemigo",en:"Enemy"},ally:{es:"Aliado",en:"Ally"},env:{es:"Entorno",en:"Environment"}};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let uid=1;const nid=()=>"c"+(Date.now().toString(36))+(uid++);
@@ -459,7 +470,6 @@ if(S.v<7){for(const c of S.list)if(c.type==="pc"&&c.name==="Ryuga"&&c.max==null)
 /* v8: Fluffy tira su iniciativa con DES 16 (+3) */
 if(S.v<8){for(const c of S.list)if((c.name||"").toLowerCase()==="fluffy")c.mod=3;S.v=8;save()}
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Tiene turno: vivo o jugador, y no es un objeto (antena) */
 const turnable=c=>c.type==="env"||!(sheetOf(c)||{}).obj&&(c.hp>0||c.type==="pc");
 function sorted(){return S.list.map((c,i)=>[c,i]).sort((a,b)=>(b[0].init??-99)-(a[0].init??-99)||(a[0].type==="env")-(b[0].type==="env")||(a[0].type==="foe")-(b[0].type==="foe")||(b[0].mod??0)-(a[0].mod??0)||a[1]-b[1]).map(x=>x[0])}
@@ -522,11 +532,11 @@ function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx
   /* Caídos y avisos: solo jugadores y mascotas (nombre, tipo y estado; nada privado) */
   const fallen=Object.entries(S.fall||{}).map(([k,st])=>{const c=S.list.find(x=>{const l=linkOf(x);return l&&fallKey(l)===k});return c&&{...linkOf(c),name:c.name,st}}).filter(Boolean);
   /* Orden de iniciativa para la pantalla de mesa y los teléfonos: enemigos sin PV ni CA (franja de estado si S.showBand) y sin nombre salvo que el DM lo muestre (c.show; si no, n = número de enemigo) */
-  let fi=0;const order=L.map(c=>{const l=linkOf(c),kind=c.type==="foe"?"foe":c.type==="env"?"env":l?l.kind:"ally",o={id:String(c.id).slice(0,24),kind,char:l?l.char:null,name:c.name,band:"",conds:(c.conds||[]).filter(x=>CONDS.includes(x)),cur:c.id===S.cur};
+  let fi=0;const order=L.map(c=>{const l=linkOf(c),kind=c.type==="foe"?"foe":c.type==="env"?"env":l?l.kind:"ally",o={id:String(c.id).slice(0,24),kind,char:l?l.char:null,name:c.name,band:"",conds:(c.conds||[]).filter(x=>DCONDS.includes(x)),cur:c.id===S.cur};
     if(kind==="foe"){fi++;if(!c.show){o.name="";o.n=foeNums()[c.id].n}if(S.showBand!==false)o.band=bandOf(c)}
     else if(kind==="env")o.name="";
     else if(kind==="ally")o.band=bandOf(c);
-    else{const lv=liveView(c),v=lv||c;if(lv)o.conds=lv.conds.filter(x=>CONDS.includes(x));if(Number.isFinite(v.hp)&&v.max>0){o.hp=Math.max(0,v.hp);o.max=v.max}o.band=bandOf(v)}return o});
+    else{const lv=liveView(c),v=lv||c;if(lv)o.conds=lv.conds.filter(x=>DCONDS.includes(x));if(Number.isFinite(v.hp)&&v.max>0){o.hp=Math.max(0,v.hp);o.max=v.max}o.band=bandOf(v)}return o});
   return{ini:iniOn()&&S.iniId?{id:S.iniId,who:iniWho().map(c=>iniKey(linkOf(c)))}:null,active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,topHit:S.active?topHitOf(S.cid):null,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
     intro:S.active&&S.round<=1&&S.scene&&S.scene.pc?{id:S.scene.pcId||"x",es:String(S.scene.pc.es||""),en:String(S.scene.pc.en||S.scene.pc.es||"")}:null,at:Date.now()}}
 /* ===== Reloj de turno (opcional): S.clockOn, S.clockLim (0, 60, 90 o 120 s), S.turnAt (inicio del turno). Nunca pasa el turno solo: al llegar al límite se pone rojo.
@@ -565,7 +575,7 @@ function syncOut(){if(typeof sorted!=="function")return;
 /* PV en vivo de cada jugador (state/{personaje}) y de Fluffy (state/sungsopp.comp) */
 function liveView(c){const l=isDM&&linkOf(c),s=l&&LIVE.state[l.char];if(!s)return null;
   if(l.kind==="pet"){const k=s.comp||{};return Number.isFinite(k.hp)?{hp:k.hp,temp:k.temp||0,conds:c.conds,max:c.max}:null}
-  return Number.isFinite(s.hp)?{hp:s.hp,temp:s.temp||0,conds:Array.isArray(s.conds)?s.conds.filter(x=>CONDS.includes(x)):[],max:s.maxHp||c.max}:null}
+  return Number.isFinite(s.hp)?{hp:s.hp,temp:s.temp||0,conds:Array.isArray(s.conds)?s.conds.filter(x=>DCONDS.includes(x)):[],max:s.maxHp||c.max}:null}
 /* PV máximos al subir de nivel: los manda el teléfono del jugador (state.maxHp) o la aprobación del DM (progress.maxHp) */
 function liveMax(){let ch=false;for(const c of S.list){const l=linkOf(c);if(!l||l.kind!=="pc")continue;
   const m=(LIVE.state[l.char]||{}).maxHp||(LIVE.prog[l.char]||{}).maxHp;if(Number.isInteger(m)&&m>0&&m!==c.max){c.hp=c.max==null?m:Math.min(c.hp,m);c.max=m;ch=true}}if(ch)save()}
@@ -583,12 +593,13 @@ async function cloudInit(){
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
+      unsubs.push(F.onSnapshot(F.collection(db,"players"),q=>{PLY=q.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn("cuentas",e)));
       PNL=[];PNERR=false;unsubs.push(F.onSnapshot(F.collection(db,"pnotes"),q=>{PNL=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).filter(n=>typeof n.title==="string"&&typeof n.body==="string");render()},e=>{console.warn("notas",e);PNERR=true;render()}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
         if(v&&v.B&&Array.isArray(v.B.list)&&(v.at||0)>(BEST.at||0)&&!d.metadata.hasPendingWrites){BEST={...v.B,pre:1};if(bestMig())saveBest();else store.set("dm:best",BEST);render()}
         if(firstBest){firstBest=false;if(!v||(BEST.at||0)>(v.at||0))bestOut()}}));
       unsubs.push(F.onSnapshot(F.collection(db,"state"),q=>{q.forEach(d=>LIVE.state[d.id]=d.data());liveMax();render()}));
-      unsubs.push(F.onSnapshot(F.collection(db,"progress"),q=>{q.forEach(d=>LIVE.prog[d.id]=d.data());liveMax();render()}))}
+      unsubs.push(F.onSnapshot(F.collection(db,"progress"),q=>{q.forEach(d=>{LIVE.prog[d.id]=d.data();if(CHARS_SRC[d.id])PROG[d.id]=cleanProg(d.id,d.data())});localize();liveMax();render()}))}
     render()})}
 /* max null: personaje sin hoja todavía */
 function band(c){if(c.max==null)return"pend";if(c.hp<=0)return"ko";const p=c.hp/c.max;return p>.5?"ok":p>.25?"mid":"low"}
@@ -597,13 +608,11 @@ const BAND={ok:["s-ok",{es:"Sano",en:"Healthy"}],mid:["s-mid",{es:"Herido",en:"H
 function staticT(){document.querySelectorAll("[data-en]").forEach(el=>{el.dataset.es??=el.textContent;el.textContent=tx(el.dataset.es,el.dataset.en)});
   document.querySelectorAll("[data-enph]").forEach(el=>{el.dataset.esph??=el.placeholder;el.placeholder=tx(el.dataset.esph,el.dataset.enph)});
   document.querySelectorAll("[data-entitle]").forEach(el=>{el.dataset.estitle??=el.title;el.title=tx(el.dataset.estitle,el.dataset.entitle)})}
-function onLook(){staticT();render()}
+function onLook(){localize();staticT();render()}
 
 /* Misma lógica que la macro del Excel: el daño va primero a los PV temporales */
 function applyDamage(c,n){if(n>=c.temp){n-=c.temp;c.temp=0;c.hp-=n}else c.temp-=n;if(c.hp<0)c.hp=0}
 /* Tipos de daño (los mismos que index.html) y nombre completo: "daño cortante" / "daño de fuego" */
-const DMG=["contundente","perforante","cortante","fuego","frío","rayo","trueno","ácido","veneno","necrótico","radiante","fuerza","psíquico","oscuridad","luz"];
-const DMG_EN={cortante:"slashing",perforante:"piercing",contundente:"bludgeoning",fuego:"fire",frío:"cold",rayo:"lightning",trueno:"thunder",fuerza:"force",necrótico:"necrotic",radiante:"radiant",ácido:"acid",veneno:"poison",psíquico:"psychic",oscuridad:"darkness",luz:"light"};
 const dmgName=ty=>!ty?tx("daño","damage"):tx(/^(contundente|perforante|cortante|necrótico|radiante|psíquico)$/.test(ty)?"daño "+ty:"daño de "+ty,DMG_EN[ty]+" damage");
 /* Resultado en tercera persona, solo en este teléfono (nunca se publica) */
 function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div");d.id="dmt";d.setAttribute("role","status");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
@@ -611,8 +620,8 @@ function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div")
 function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
-function navDepth(){return(open&&SEC==="combat"&&!WIDE.matches?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)}
-function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"&&!WIDE.matches){open=null;armed=null;render();return}secGo("home")}
+function navDepth(){return(open&&SEC==="combat"&&!WIDE.matches?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)+(SEC==="crew"&&CHD?1:0)}
+function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"&&!WIDE.matches){open=null;armed=null;render();return}if(SEC==="crew"&&CHD){crewClick({char:""});return}secGo("home")}
 /* ===================== SECCIONES DEL PANEL =====================
    SEC: sección visible (home, combat, crew, world, inbox, table, log). SHT: hoja de abajo abierta (menu: herramientas del combate, add: agregar criaturas). WT y AT: pestañas de Mundo y de Agregar */
 let SEC="home",SHT="",WT="enc",AT="crew";const SECY={};
@@ -659,24 +668,193 @@ function addCrewHtml(){const have=new Set(S.list.map(c=>c.name.toLowerCase())),L
   return`<div class="list">${L.map(s=>`<div class="wsec bev">${sqr(s.name,s.type)}<span class="t"><b>${esc(s.name)}</b><small>${have.has(s.name.toLowerCase())?tx("Ya está en el combate","Already in combat"):tx("Falta","Missing")}</small></span></div>`).join("")}</div>
   <button class="btn primary big" style="width:100%;margin-top:10px" data-do="crew" ${miss.length?"":"disabled"}>${miss.length?tx(`Agregar a los que faltan (${miss.length})`,`Add those missing (${miss.length})`):tx("Toda la tripulación está en el combate","The whole crew is in combat")}</button>`}
 const addBestHtml=()=>`<div class="list">${BEST.list.map(b=>`<div class="wsec bev">${sqr(short(b.name),b.type)}<span class="t"><b>${esc(short(b.name))}</b><small>${[b.cr!==""&&b.cr!=null?tx("VD","CR")+" "+esc(b.cr):"",b.type==="env"?tl(TYPE.env):`${b.hp} ${tx("PV","HP")}`].filter(Boolean).join(" · ")}</small></span>${b.type==="env"?"":`<input id="aq-${b.id}" type="number" inputmode="numeric" min="1" max="20" value="1" style="width:58px;text-align:center" aria-label="${tx(`Cantidad de ${esc(short(b.name))}`,`Quantity of ${esc(short(b.name))}`)}">`}<button class="btn primary" data-addb="${b.id}">${tx("Agregar","Add")}</button></div>`).join("")||`<p class="note">${tx("No hay hojas guardadas.","No saved sheets.")}</p>`}</div>`;
+/* ===================== TRIPULACIÓN =====================
+   Antes era la vista Mesa de index.html. Usa ficha.js: CHARS (fichas calculadas con PROG), merge (estado en vivo) y los formularios de objetos.
+   CTAB: pestaña · CHD: personaje abierto · T: panel de los formularios (show lo abre en el diálogo #pan) */
+let CTAB="chars",CHD=null,BER=false,PLY=[],PLYERR=false,RV={},lvTarget="all",prOpen=null,T=null,cur="udon";
+const C=()=>CHARS[CHD]||CHARS.udon,GRO=new Set();
+localize();
+const crewM=k=>merge(CHARS[k],LIVE.state[k]?JSON.parse(JSON.stringify(LIVE.state[k])):null);
+function show(t){T=t;if(t.html==null){dmToast(t.warn?"d":"h",`<b>${t.title}</b>${t.warn||t.tip?" · "+(t.warn||t.tip):""}`);return}panOpen({k:"it",title:t.title})}
+const itHtml=()=>panTop(T.title)+`<div class="itp">${T.html}</div>`;
+const itRedraw=()=>itForm(T.itf),trayDone=()=>{T=null;panClose()},cbToast=h=>dmToast("h",h);
+/* Escribe en progress/{k}; full reemplaza el documento (al aprobar una subida). La escucha de Firestore trae el cambio enseguida, también sin conexión */
+function progWrite(k,data,full){if(!fb||!isDM){noDm();return Promise.resolve()}const ref=fb.F.doc(fb.db,"progress",k);
+  return(full?fb.F.setDoc(ref,data):fb.F.setDoc(ref,data,{merge:true})).catch(e=>{console.warn("No se pudo guardar el progreso",e);dmToast("d",tx("No se pudo guardar: ","Couldn't save: ")+esc(e.code||String(e)))})}
+/* No hay un dato de presencia: se usa la última vez que su teléfono guardó el estado (state.at). shortcut: quien no toca nada en 15 minutos aparece sin conexión; si molesta, guardar un latido en el estado */
+const seenAt=k=>{const a=(LIVE.state[k]||{}).at;return a&&a.toMillis?a.toMillis():typeof a==="number"?a:0};
+const agoT=m=>{const n=Math.floor((Date.now()-m)/6e4);return n<1?tx("ahora","now"):n<60?tx(`hace ${n} min`,`${n} min ago`):n<1440?tx(`hace ${Math.floor(n/60)} h`,`${Math.floor(n/60)} h ago`):tx(`hace ${Math.floor(n/1440)} d`,`${Math.floor(n/1440)} d ago`)};
+function onHtml(k){const a=seenAt(k),on=a&&Date.now()-a<15*6e4;return`<span class="onl ${on?"on":""}">${on?tx("En la app","In the app"):tx("Sin conexión","Offline")}${a&&!on?`<br>${agoT(a)}`:""}</span>`}
+const clsT=c=>`${c.cls[0].toUpperCase()+c.cls.slice(1)} ${c.level}`;
+const crewSub=c=>clsT(c)+(c.role?" · "+c.role.name:"");
+/* Estados activos y recursos: los de la tarjeta (all=false) o todos (en el detalle) */
+function crewChips(k,c,s,all){const G=[],st=s.conds.map(condT);if(s.hp<=0)st.unshift(tx("Inconsciente","Unconscious"));if(s.exh)st.push(tx("Agotamiento","Exhaustion")+" "+s.exh);if(s.sea)st.push(tx("Sin fruta","No fruit"));
+  if(s.conc.id){const o=concOf(c,s.conc.id);G.push(tx("Concentrado: ","Concentrating: ")+(o?o.n:""))}
+  if(c.companion&&(PROG[k]||{}).pet!=="gone")G.push(`${c.companion.name} ${s.comp.hp}/${c.companion.hp}${all&&c.companion.heads?tx(`, ${s.comp.heads} cabezas`,`, ${s.comp.heads} heads`):""}`);
+  for(const r of c.resources)if(all||["cargas","furia"].includes(r.id))G.push(`${r.name} ${s.res[r.id]}/${r.max}`);
+  if(c.caster)G.push(all?tx("Espacios ","Slots ")+s.slots.map((v,i)=>`${tx("N","L")}${i+1} ${v}/${c.caster.slots[i]}`).join(", "):tx("Espacios ","Slots ")+s.slots.reduce((a,b)=>a+b,0)+"/"+c.caster.slots.reduce((a,b)=>a+b,0));
+  G.push(`${tx("Sueño","Dream")} ${s.dream}/${c.level}`);
+  if(s.hard>0)G.push(`${tx("Haki activo","Haki active")} (${s.hard} t.)`);if(s.form&&c.forms)G.push(c.forms[s.form].name);if(s.frenzy)G.push(c.frenzy.label);if(s.trans&&c.transform)G.push(c.transform.name);if(s.mw&&c.fruit)G.push(c.fruit.weapons[s.mw].name);
+  return st.map(x=>`<span class="cd">${esc(x)}</span>`).join("")+G.map(x=>`<span class="cdn">${esc(x)}</span>`).join("")}
+function crewCard(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k],m=mhp(c,s),todo=[P.buy&&P.buy.st==="pend"?tx("Compra pendiente","Pending purchase"):"",P.pending?tx("Subida por aprobar","Level-up to approve"):""].filter(Boolean);
+  return`<button class="ccd bev" data-char="${k}"><span class="cc1">${sqr(c.name)}<span class="t"><b>${esc(c.name)}</b><small>${esc(crewSub(c))}</small></span><span class="cc2">${onHtml(k)}<span class="pst">${prestOf(k)} ★</span></span></span>
+   ${live?`<span class="cc1"><span class="cca">${tx("CA","AC")} ${s.sea&&c.seaAC||c.ac}</span>${hpBar(s.hp,m,s.temp)}<b>${s.hp}/${m}</b>${s.temp?`<em>+${s.temp}</em>`:""}</span><span class="conds">${crewChips(k,c,s)}</span>`:`<small class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</small>`}
+   ${todo.length?`<span class="conds">${todo.map(x=>`<span class="tag foe">${x}</span>`).join("")}</span>`:""}</button>`}
+const wths=k=>Object.keys(CHARS_SRC[k].weapons||{}).filter(w=>!NOIMG.has(`imagenes/armas/${k}-${w}.jpg`)).map(w=>{const src=`imagenes/armas/${k}-${w}.jpg`;return`<a href="${src}" target="_blank" rel="noopener" aria-label="${tx("Ver arma: ","View weapon: ")}${esc(CHARS[k].weapons[w]?CHARS[k].weapons[w].name:w)}"><img src="${src}" width="44" height="44" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.parentNode.remove()"></a>`}).join("");
+function crewDet(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k],m=mhp(c,s),p=prestOf(k),gs=(P.grants||[]).slice(0,GRO.has("gr")?30:5),up=!P.event&&!P.pending&&c.level<20,ak="lvup:"+k;
+  return`<header class="hd"><button class="bk" data-char="">‹ ${tl(SECN.crew)}</button><h1 style="text-align:right">${esc(c.name)}</h1></header>
+  <div class="card"><div class="cc1">${sqr(c.name,"pc",54)}<span class="t"><b>${esc(crewSub(c))}</b><small>${live?`${tx("PV","HP")} ${s.hp}/${m}${s.temp?` +${s.temp} temp`:""} · `:""}${tx("CA","AC")} ${s.sea&&c.seaAC||c.ac}</small></span>${onHtml(k)}</div>
+   ${live?`${hpBar(s.hp,m,s.temp)}<div class="conds">${crewChips(k,c,s,true)}</div>${s.log[0]?`<p class="note">${tx("Último","Latest")}: ${s.log[0]}</p>`:""}`:`<p class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</p>`}
+   <p class="note"><b>Haki</b> · ${hakiLine(k)}</p><div class="wths">${wths(k)}</div></div>
+  <div class="g2"><a class="btn" href="index.html?as=${k}">${tx("Ver como jugador","View as player")}</a><a class="btn" href="index.html?edit=${k}">${tx("Editar ficha real","Edit real sheet")}</a></div>
+  <h2 class="sec">${tx("Prestigio","Prestige")} · ${p} ★</h2>
+  <div class="prr"><button class="btn" data-pr="${k}" data-n="-1" ${p?"":"disabled"} aria-label="${tx("Quitar 1 de prestigio","Remove 1 prestige")}">−1</button><input id="pn-${k}" maxlength="80" placeholder="${tx("Motivo (se ve en la celebración)","Reason (shown in the celebration)")}" aria-label="${tx("Motivo","Reason")}"><button class="btn primary" data-pr="${k}" data-n="1" aria-label="${tx("Dar 1 de prestigio","Give 1 prestige")}">+1</button></div>
+  ${buyDm(k)}
+  <button class="btn" data-prbuy="${k}" aria-expanded="${prOpen===k}">${tx("Comprar un avance en su nombre","Buy an advancement on their behalf")}</button>${prOpen===k?`<p class="note">${tx("Escribe arriba qué avance es. Descuenta los puntos y queda en el historial.","Type above which advancement it is. It deducts the points and stays in the history.")}</p><div class="g2">${RARITY.map(([n,v,r])=>`<button class="btn" data-pr="${k}" data-n="${-v}" data-r="${r}" ${p<v?"disabled":""}>${n} · ${v}</button>`).join("")}</div>`:""}
+  ${dtl("pl",tx("Historial de prestigio","Prestige history"),plogHtml(k,30)||`<p class="note">${tx("Sin movimientos.","No entries.")}</p>`)}
+  <h2 class="sec">${tx("Entregar","Give")}</h2>
+  <div class="g2"><button class="btn" data-ber="1" aria-expanded="${BER}">Berries</button><button class="btn" data-itgive="1">${tx("Objeto por tipo","Item by type")}</button></div>
+  ${BER?`<div class="card"><label>${tx("Berries","Berries")}<input id="gm-${k}" type="number" inputmode="numeric" min="0" placeholder="฿"></label><div class="prr" style="grid-template-columns:minmax(0,1fr) 72px"><input id="gi-${k}" maxlength="60" placeholder="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}" aria-label="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}"><input id="gq-${k}" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="${tx("Cantidad","Quantity")}"></div>
+   <input id="gn-${k}" maxlength="80" placeholder="${tx("Nota (opcional): botín, compra…","Note (optional): loot, purchase…")}" aria-label="${tx("Nota (opcional)","Note (optional)")}"><div class="g2"><button class="btn" data-give="${k}" data-s="-1">${tx("Quitar","Take")}</button><button class="btn primary" data-give="${k}" data-s="1">${tx("Dar","Give")}</button></div></div>`:""}
+  <span class="lbl">${tx("Últimas entregas","Latest deliveries")}</span>
+  <div class="card gls">${gs.map(g=>{const ok=s.gotG.includes(g.id);return`<div><span>${grantTxt(g)||(g.ab?tx("Habilidades de ","Abilities of ")+esc(g.n):"—")}${g.note?" · "+esc(g.note):""}</span><span class="${ok?"ok":""}">${ok?tx("Recibida","Received"):tx("Pendiente","Pending")}</span></div>`}).join("")||`<p class="note">${tx("Todavía no le entregaste nada.","You haven't given them anything yet.")}</p>`}</div>
+  ${(P.grants||[]).length>5?`<button class="btn" data-gro="gr">${GRO.has("gr")?tx("Ver menos","Show less"):tx("Ver todas","Show all")}</button>`:""}
+  ${dtl("inv",`${tx("Inventario","Inventory")} · ฿${fmtB(s.inv.money)} · ${s.inv.items.length}`,(s.inv.items.map(x=>`<div class="invr"><span class="t"><b>${esc(nmOf(x))} ×${x.q}</b><small>${[x.eq?tx("equipado","equipped"):"",x.ra?(x.atn?tx("sintonizado","attuned"):tx("requiere sintonización","requires attunement")):"",...(x.ab||[]).map(a=>esc(a.name))].filter(Boolean).join(" · ")}</small></span><button class="btn" data-iabed="${k}:${esc(x.id)}">${tx("Habilidades","Abilities")}</button></div>`).join("")||`<p class="note">${tx("Sin objetos","No items")}</p>`)+(s.ilog.length?`<p class="lbl">${tx("Historial","History")}</p>${s.ilog.slice(0,8).map(ilogRow).join("")}`:""))}
+  <h2 class="sec">${tx("Nivel","Level")}</h2>
+  ${up?`<button class="wsec bev" data-lvdm="up" data-t="${k}"><span class="t"><b>${armed===ak?tx("Toca para confirmar","Tap to confirm"):tx(`Subir a nivel ${c.level+1}`,`Raise to level ${c.level+1}`)}</b><small>${tx("El jugador elige sus mejoras en la app y tú las apruebas aquí","The player picks their improvements in the app and you approve them here")}</small></span><span aria-hidden="true">›</span></button>`:""}
+  <div class="card lvc">${lvDmCard(k,c)}</div>
+  ${c.companion?`<h2 class="sec">${esc(c.companion.name)}</h2><button class="wsec bev" data-do="pet"><span class="t"><b>${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</b><small>${petGone()?tx("Ahora está con su dueño","It's with its owner now"):tx("Ahora está en la tripulación","It's in the crew now")}</small></span><span aria-hidden="true">›</span></button>`:""}`}
+function crewHtml(){if(CHD)return crewDet(CHD);const opts=v=>`<option value="">${tx("Sin asignar","Unassigned")}</option>`+Object.entries(CHARS).map(([k,c])=>`<option value="${k}" ${k===v?"selected":""}>${c.name}</option>`).join(""),P=PLY.filter(p=>!user||p.id!==user.uid);
+  return`<header class="hd"><h1>${tl(SECN.crew)}</h1><button class="ib bev" data-lvp="1" aria-expanded="${GRO.has("lv")}">${tx("Subir de nivel","Level up")}</button></header>
+  <div class="seg">${segH("ctab",[["chars",tx("Personajes","Characters")],["acc",tx("Cuentas","Accounts")],["test",tx("Prueba","Test")]],CTAB)}</div>
+  ${GRO.has("lv")?lvPanel():""}
+  ${CTAB==="chars"?(isDM?"":`<p class="note">${tx("Inicia sesión como DM para ver los datos en vivo.","Sign in as the DM to see live data.")}</p>`)+`<div class="list">${Object.keys(CHARS).map(crewCard).join("")}</div>`
+  :CTAB==="acc"?`<p class="note">${tx("Un personaje por cuenta.","One character per account.")}</p><div class="card gls">${P.map(p=>`<div class="acr"><span class="t"><b>${esc(p.name||p.email)}</b><small>${esc(p.email)}</small></span><select data-assign="${esc(p.id)}" aria-label="${tx("Personaje de","Character for")} ${esc(p.name||p.email)}">${opts(p.char)}</select></div>`).join("")||`<p class="note">${!isDM?tx("Inicia sesión como DM para ver las cuentas.","Sign in as the DM to see the accounts."):tx("Todavía no ha entrado ningún jugador. Pídeles que abran la app y creen su cuenta.","No player has signed in yet. Ask them to open the app and create their account.")}</p>`}</div>`
+  :testPanel()}`}
+function invGive(k,s){const v=id=>(($(id+"-"+k)||{}).value||"").trim(),m=parseInt(v("gm"),10)||0,n=v("gi").slice(0,60),q=Math.min(999,parseInt(v("gq"),10)||1),note=v("gn").slice(0,80);
+  if(m<0||m>1e12||q<1||!m&&!n)return show({title:tx("Nada que entregar","Nothing to send"),tip:tx("Escribe una cantidad de berries, un objeto o las dos cosas.","Enter an amount of berries, an item or both.")});
+  const {g,patch}=grantPatch(PROG[k],s*m,n,s*q,note); // entregas.js (lo mismo que las Recompensas de dm.html)
+  for(const id of ["gm","gi","gn"])$(id+"-"+k).value="";$("gq-"+k).value="1";
+  progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name}: ${grantTxt(g)}`,`Sent to ${CHARS[k].name}: ${grantTxt(g)}`))}
+/* Objeto por tipo: el mismo formulario de la app (ficha.js); se envía como entrega con sus campos en it */
+function itGive(){const F=T.itf,x=itBuild(F),w=$("itw"),er=itBad(F,x);if(er){w.textContent=er[0];w.hidden=false;const e=er[1]&&$(er[1]);if(e)e.focus();return}
+  const {id,n,q,ab,ra,atn,...it}=x,k=CHD,{g,patch}=grantPatch(PROG[k],0,n,Math.max(1,q),"",undefined,{it,...(ab?{ab}:{}),...(ra?{ra}:{})});
+  trayDone();progWrite(k,patch);cbToast(tx(`Enviado a ${CHARS[k].name}: ${grantTxt(g)}`,`Sent to ${CHARS[k].name}: ${grantTxt(g)}`))}
+/* Mesa (DM): habilidades de un objeto del inventario de un jugador; se envían como entrega (grants con ab y ra) */
+const AB_F=["name","cost","uses","rest","dc","hit","dmg","type","note"];
+function iabForm(k,id,rows){const s=merge(CHARS[k],LIVE.state[k]),x=((s.inv||{}).items||[]).find(y=>y.id===id);if(!x)return;const L=rows||x.ab||[],ra=rows&&T&&T.ab?T.ab.ra:!!x.ra;
+  const sel=(i,f,opts,v)=>`<select class="hpin" id="ab-${i}-${f}" style="width:auto">${opts.map(([o,n])=>`<option value="${o}" ${o===v?"selected":""}>${n}</option>`).join("")}</select>`;
+  const row=(a,i)=>`<fieldset class="box2" style="margin:8px 0"><legend>${tx("Habilidad","Ability")} ${i+1}</legend>${txtIn(`ab-${i}-name`,tx("Nombre","Name"),esc(a.name||""),40)}
+    <div class="hp" style="flex-wrap:wrap">${sel(i,"cost",ABC.map(c=>[c,COST[c]]),a.cost||"accion")}<label class="tip">${tx("Usos (0 = sin límite)","Uses (0 = unlimited)")} <input class="hpin" id="ab-${i}-uses" type="number" min="0" max="20" value="${a.uses||0}" style="width:64px"></label>
+    ${sel(i,"rest",ABR.map(r=>[r,restT(r)]),a.rest||"long")}</div>
+    <div class="hp" style="flex-wrap:wrap"><label class="tip">${tx("CD","DC")} <input class="hpin" id="ab-${i}-dc" type="number" min="0" max="30" value="${a.dc||""}" style="width:64px"></label><label class="tip">${tx("Ataque","Attack")} <input class="hpin" id="ab-${i}-hit" type="number" min="-5" max="20" value="${a.hit??""}" style="width:64px"></label>
+    <label class="tip">${tx("Daño","Damage")} <input class="hpin" id="ab-${i}-dmg" type="text" maxlength="12" value="${esc(a.dmg||"")}" placeholder="2d6+3" style="width:90px"></label>${sel(i,"type",[["",tx("Tipo","Type")],...DMG.map(d=>[d,dmgT(d)])],a.type||"")}</div>
+    ${txtIn(`ab-${i}-note`,tx("Qué hace","What it does"),esc(a.note||""),160)}<label class="lvck"><input type="checkbox" id="ab-${i}-att" ${a.needsAttune?"checked":""}><span>${tx("Pide sintonización","Needs attunement")}</span></label>
+    <button class="btn danger" data-abdel="${i}">${tx("Borrar habilidad","Delete ability")}</button></fieldset>`;
+  show({title:tx(`Habilidades: ${nmOf(x)}`,`Abilities: ${nmOf(x)}`),sheet:true,html:`<p class="note">${tx(`De ${CHARS[k].name}. El jugador las ve sin poder cambiarlas; le llegan como una entrega.`,`${CHARS[k].name}'s. The player sees them without being able to change them; they arrive as a delivery.`)}</p>
+    <label class="lvck"><input type="checkbox" id="ab-ra" ${ra?"checked":""}><span>${tx("Requiere sintonización","Requires attunement")}</span></label>${L.map(row).join("")}
+    <div class="trayact"><button class="btn" data-do="abadd">${tx("Agregar habilidad","Add ability")}</button><button class="btn primary use" data-do="absave">${tx("Guardar y enviar","Save and send")}</button></div>`});T.ab={k,id,n:L.length,ra}}
+function abRead(){const t=T.ab,L=[];for(let i=0;i<t.n;i++){const v=f=>(($(`ab-${i}-${f}`)||{}).value||"").trim(),num=f=>v(f)===""?undefined:parseInt(v(f),10);
+  L.push({id:"a"+i,name:v("name"),cost:v("cost"),uses:num("uses")||0,rest:v("rest"),dc:num("dc"),hit:num("hit"),dmg:v("dmg"),type:v("type"),note:v("note"),needsAttune:!!($(`ab-${i}-att`)||{}).checked})}t.ra=!!($("ab-ra")||{}).checked;return L}
+function abSave(){const t=T.ab,s=merge(CHARS[t.k],LIVE.state[t.k]),x=((s.inv||{}).items||[]).find(y=>y.id===t.id);if(!x)return;const ab=abClean(abRead());
+  const {g,patch}=grantPatch(PROG[t.k],0,isTxt(x.n)?x.n.es:x.n,0,tx("Habilidades del objeto","Item abilities"),x.w,{ab,ra:t.ra});
+  progWrite(t.k,patch);trayDone();cbToast(tx(`Enviado a ${CHARS[t.k].name}: ${nmOf(x)} con ${ab.length} habilidades`,`Sent to ${CHARS[t.k].name}: ${nmOf(x)} with ${ab.length} abilities`))}
+/* Mesa: el DM revisa la solicitud (y fija el número de los avances que usaban Voluntad) */
+function buyDm(k){const P=PROG[k]||{},b=P.buy;let h=`<label class="lvck"><input type="checkbox" data-king="${k}" ${P.king||(CHARS_SRC[k]||{}).king?"checked":""}><span>${tx("Cualidades de un rey (puede comprar Haki del Rey Supremo)","Qualities of a King (can buy Supreme King Haki)")}</span></label>`;
+  if(!b||b.st!=="pend")return h;const e=hakiE(b.id);if(!e)return h;const [rn,cost]=rarOf(e.r),p=prestOf(k),sug=hakiSug(e,CHARS[k].level),why=hakiWhy(k,e).replace(tx("Ya tienes una solicitud pendiente","You already have a pending request"),"");
+  return h+`<div class="lvrv"><b>${tx("Solicitud de Haki","Haki request")}: ${tl(e.n)}${hint(e.n.en)}</b><p class="note">${tl(HAKI_COLORS[e.c])} · ${rn} · ${cost} ${tx("puntos","points")} · ${tx(`tiene ${p}`,`has ${p}`)}</p>
+    <p class="note">${hakiSum(e,sug)}</p>${why?`<div class="warn">${why}</div>`:""}
+    ${e.wf?`<div class="hp"><label class="tip" for="hw-${k}" style="flex:1">${tx(`Revisar: el Haki no usa Voluntad. Número fijo para {HW} (sugerido ${sug})`,`Review: Haki doesn't use Willpower. Fixed number for {HW} (suggested ${sug})`)}</label><input class="hpin" id="hw-${k}" type="number" inputmode="numeric" min="0" max="40" value="${sug}"></div>`:""}
+    <input class="hpin" id="hn-${k}" type="text" maxlength="120" placeholder="${tx("Nota para el jugador (opcional)","Note for the player (optional)")}" style="width:100%;text-align:left;font-size:calc(15px*var(--fs,1))">
+    <div class="trayact"><button class="btn primary" data-hok="${k}" ${p<cost?"disabled":""}>${tx("Aprobar","Approve")}</button><button class="btn" data-hno="${k}">${tx("Rechazar","Reject")}</button></div></div>`}
+function buyDecide(k,ok){const P=PROG[k]||{},b=P.buy,e=b&&hakiE(b.id);if(!e)return;const note=(($("hn-"+k)||{}).value||"").trim().slice(0,120);
+  if(!ok)return progWrite(k,{buy:{...b,st:"no",note,at:Date.now()}});
+  const [,cost,code]=rarOf(e.r),p=prestOf(k);if(p<cost)return;const n=e.wf?Math.max(0,Math.min(40,parseInt(($("hw-"+k)||{}).value,10)||hakiSug(e,CHARS[k].level))):null;
+  progWrite(k,{prestige:p-cost,plog:[{at:Date.now(),n:-cost,r:code,note:tl(e.n)},...(P.plog||[])].slice(0,30),haki:[...(P.haki||[]),e.id],hakiN:{...(P.hakiN||{}),...(n!=null?{[e.id]:n}:{})},buy:{...b,st:"ok",note,at:Date.now()}})}
+function testPanel(){const L=(k,q,n)=>`<a class="btn" href="index.html?${q}=${k}">${n}</a>`;return`<p class="note">${tx("Nada se guarda ni se avisa a los jugadores.","Nothing is saved and players aren't notified.")}</p><div class="card"><div class="prr" style="grid-template-columns:minmax(0,1fr) auto 72px"><select id="tm-k" aria-label="${tx("Personaje","Character")}">${Object.entries(CHARS).map(([k,c])=>`<option value="${k}">${c.name} (${tx("nivel","level")} ${c.level})</option>`).join("")}</select>
+    <label for="tm-l">${tx("a nivel","to level")}</label><input id="tm-l" type="number" inputmode="numeric" min="2" max="20" value="8"></div>
+  <button class="btn" data-tm="lvtest">${tx("Probar subida de nivel","Test level-up")}</button><button class="btn" data-tm="as">${tx("Ver como jugador","View as player")}</button><button class="btn" data-tm="turn">${tx("Simular turno","Simulate turn")}</button></div>`}
+function lvDmCard(k,c){const P=PROG[k]||{},pd=P.pending;let h=`<p class="note"><b>${tx("Nivel","Level")} ${c.level}</b>${P.event&&!pd?` · ${P.event.rej?tx("propuesta rechazada, esperando otra","proposal rejected, waiting for a new one"):tx(`esperando al jugador (nivel ${P.event.to})`,`waiting for the player (level ${P.event.to})`)}`:""}</p>`;
+  if(P.event&&!pd)h+=`<button class="btn" data-lvdm="cancel" data-k="${k}">${tx("Anular la subida","Cancel the level-up")}</button>`;
+  if(pd){const ch=lvChoices(k,pd.from,pd.to),prev=ch.some(x=>x.review),e=RV[k]||(RV[k]={die:pd.die,asi:true,feat:true,picks:!prev,fury:true,ok:[]}),hd=lvCl(k).hd,fe=pd.feat&&featById(pd.feat.id);
+    const ck=(f,on,label,id="")=>`<label class="lvck"><input type="checkbox" data-rvck="${k}" data-f="${f}" data-id="${id}" ${on?"checked":""}><span>${label}</span></label>`;
+    h+=`<div class="lvrv"><b>${tx("Propuesta","Proposal")}: ${tx("nivel","level")} ${pd.from} → ${pd.to}</b>
+      <div class="hp"><label class="tip" for="rv-${k}" style="flex:1">${tx("Dado de PV","HP die")} (1d${hd}${pd.mode==="avg"?tx(", eligió el promedio",", chose the average"):""})</label><input class="hpin" id="rv-${k}" type="number" inputmode="numeric" min="1" max="${hd}" value="${e.die}" data-rvdie="${k}"></div>
+      ${lvAsiTxt(pd.asi)?ck("asi",e.asi,tx("Mejora de característica: ","Ability Score Improvement: ")+lvAsiTxt(pd.asi)):""}
+      ${fe?ck("feat",e.feat,`${tx("Dote","Feat")}: ${fe.n}${pd.feat.ab?` (+1 ${abT(pd.feat.ab)})`:""} — ${tx(fe.es,fe.en)}${(fe.req||[]).includes("dm")?" "+tx("(requiere tu permiso)","(needs your permission)"):""}`):""}
+      ${lvPickTxt(pd.picks)?ck("picks",e.picks,(prev?tx("Revisar · ","Review · "):"")+tx("Elecciones: ","Choices: ")+lvPickTxt(pd.picks)):""}
+      ${pd.fury.length?ck("fury",e.fury,tx("Técnicas de furia: ","Fury features: ")+furyNames(pd.fury)):""}
+      ${lvReviews(k,pd.to).map(f=>ck("ok",e.ok.includes(f.id),`${tx("Revisar","Review")} · <b>${tl(f.n)}</b>: ${tl(f.sum)} <i>${tl(f.why)}</i>`,f.id)).join("")}
+      <ul class="lvsum">${lvDiff(c,buildChar(k,lvApply(P,pd,e))).map(l=>`<li>${l}</li>`).join("")}</ul>
+      <div class="trayact"><button class="btn primary" data-lvdm="ok" data-k="${k}">${tx("Aprobar","Approve")}</button><button class="btn" data-lvdm="no" data-k="${k}">${tx("Rechazar","Reject")}</button></div></div>`}
+  /* Técnicas de furia: el DM puede dejar que el jugador las cambie fuera de una subida (una vez por desbloqueo) */
+  if(furyN(c)){const s=LIVE.state[k]||{},wait=P.furyOpen&&s.furyDone!==P.furyOpen;
+    h+=`<p class="note"><b>${tx("Técnicas de furia","Fury features")}</b>: ${Array.isArray(s.fury)?furyNames(s.fury):"—"}${wait?" · "+tx("puede cambiarlas: esperando al jugador","may change them: waiting for the player"):""}</p>${wait?"":`<button class="btn" data-lvdm="fury" data-k="${k}">${tx("Permitir cambiar técnicas de furia","Allow changing fury features")}</button>`}`}
+  if(P.hist&&P.hist.length)h+=`<details class="lvhist"><summary>${tx("Historial de niveles","Level history")} (${P.hist.length})</summary>${P.hist.map(x=>lvHist(k,x)).reverse().join("")}</details>`;
+  return h}
+function lvPanel(){return`<section><h2>${tx("Subir de nivel","Level Up")}</h2><div class="box2"><div class="hp"><select id="lvtarget" aria-label="${tx("A quién","Who")}">${[["all",tx("Todo el grupo","Whole party")],...Object.entries(CHARS).map(([k,c])=>[k,`${c.name} (${tx("nivel","level")} ${c.level})`])].map(([k,n])=>`<option value="${k}" ${lvTarget===k?"selected":""}>${n}</option>`).join("")}</select>
+  <button class="btn ${armed==="lvup"?"arm":""}" data-lvdm="up">${armed==="lvup"?tx("Toca para confirmar","Tap to confirm"):tx("Subir de nivel","Level up")}</button></div>
+  <p class="note">${tx("Cada jugador ve la celebración, elige sus mejoras y te envía la propuesta. Apruébala, edítala o recházala en su tarjeta.","Each player sees the celebration, picks their improvements and sends you the proposal. Approve, edit or reject it on their card.")}</p></div></section>`}
+function lvDmClick(ds){const k=ds.k,P=k&&(PROG[k]||{});
+  if(ds.lvdm==="up"){const tg=ds.t||lvTarget,ak=ds.t?"lvup:"+ds.t:"lvup";if(armed!==ak){armed=ak;render();return}armed=null;const done=[],skip=[];
+    for(const t of tg==="all"?Object.keys(CHARS):[tg]){const Q=PROG[t]||{},L=CHARS[t].level;
+      if(Q.event||Q.pending||L>=20){skip.push(CHARS[t].name);continue}
+      progWrite(t,{event:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),from:L,to:L+1}});done.push(`${CHARS[t].name} ${L} → ${L+1}`)}
+    show({title:tx("Subida de nivel enviada","Level-up sent"),tip:(done.length?done.join(" · "):tx("A nadie.","To nobody."))+(skip.length?" "+tx(`Sin cambios (ya tienen una subida en curso o están en nivel 20): ${skip.join(", ")}.`,`Unchanged (a level-up is already in progress or level 20): ${skip.join(", ")}.`):"")});render();return}
+  if(ds.lvdm==="fury"){progWrite(k,{furyOpen:Date.now()});return}
+  if(ds.lvdm==="cancel"){progWrite(k,{event:null});return}
+  if(ds.lvdm==="no"){delete RV[k];progWrite(k,{pending:null,event:{...P.event,rej:true}});return}
+  if(ds.lvdm==="ok"&&P.pending){const e=RV[k]||{},np=lvApply(P,P.pending,e),h=np.hist[np.hist.length-1];
+    np.maxHp=buildChar(k,np).maxHp;h.hp=np.maxHp-CHARS[k].maxHp;delete RV[k];progWrite(k,np,true)}} // maxHp: lo lee dm.html
+/* n: +1, −1 o −coste del avance (r = rareza 1–4); se anota con la fecha */
+function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note);if(p){progWrite(k,p);if(n>0&&!r&&fb)prAnnounce(fb.F,fb.db,k,CHARS[k].name,n,note,PRMAP)}} // entregas.js; el anuncio público: prestigio.js
+function crewClick(d){
+  if(d.char!=null){CHD=d.char||null;BER=false;prOpen=null;armed=null;if(SEC!=="crew")secGo("crew",0);else{if(CHD)SECY.list=scrollY;render();scrollTo(0,CHD?0:SECY.list||0)}return true}
+  if(d.ctab){CTAB=d.ctab;render();return true}
+  if(d.lvp||d.gro){const k=d.gro||"lv";GRO.has(k)?GRO.delete(k):GRO.add(k);render();return true}
+  if(d.ber){BER=!BER;render();return true}
+  if(d.tm){location.href=`index.html?${d.tm}=${$("tm-k").value}&to=${parseInt($("tm-l").value,10)||8}`;return true}
+  if(d.lvdm){lvDmClick(d);return true}
+  if(d.hok||d.hno){buyDecide(d.hok||d.hno,!!d.hok);return true}
+  if(d.prbuy){prOpen=prOpen===d.prbuy?null:d.prbuy;render();return true}
+  if(d.pr){const k=d.pr,n=+d.n,r=+d.r||0,el=$("pn-"+k),note=el?el.value.trim():"";if(r)prOpen=null;if(el&&fb&&isDM)el.value="";prestGive(k,n,r,note);render();return true}
+  if(d.give){invGive(d.give,+d.s);return true}
+  if(d.iabed){const [k,...id]=d.iabed.split(":");iabForm(k,id.join(":"));return true}
+  if(d.abdel){const L=abRead();L.splice(+d.abdel,1);iabForm(T.ab.k,T.ab.id,L);return true}
+  if(d.do==="abadd"){const L=abRead();if(L.length<8)L.push({name:"",cost:"accion",uses:0,rest:"long"});iabForm(T.ab.k,T.ab.id,L);return true}
+  if(d.do==="absave"){abSave();return true}
+  if(d.itgive){itPick();return true}
+  if(d.ittype){itNew(d.ittype);T.itf.to=C().name;T.itf.eq=false;itRedraw();return true}
+  if(d.itset){itSet(d.itset,["true","false"].includes(d.v)?d.v==="true":d.v);itRedraw();return true}
+  if(d.itprop){const p=T.itf.wp.props;itSet("wp.props",p.includes(d.itprop)?p.filter(y=>y!==d.itprop):[...p,d.itprop]);itRedraw();return true}
+  if(d.itabdel){T.itf.ab.splice(+d.itabdel,1);itRedraw();return true}
+  if(d.do==="itabadd"){T.itf.ab.push({id:"e"+Date.now().toString(36).slice(-6),name:"",cost:"accion",uses:0,rest:"long",dc:"",hit:"",dmg:"",type:"",note:""});itRedraw();return true}
+  if(d.do==="itsave"){itGive();return true}
+  return false}
+document.addEventListener("input",e=>{const t=e.target,p=t.dataset&&t.dataset.itf;if(!p||!T||!T.itf)return;itSet(p,t.value);if(p==="ar.kind"){const a=T.itf.ar;[a.ac,a.dex]={lig:[11,"full"],med:[13,"max2"],pes:[16,"no"],esc:[2,"no"]}[t.value]}if(p==="ar.kind"||p==="wp.vers")itRedraw();else itRefresh()});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
+  if(t.id==="lvtarget"){lvTarget=t.value;return}
+  if(d.king){progWrite(d.king,{king:t.checked});return}
+  if(d.rvdie){const n=parseInt(t.value,10);if(RV[d.rvdie]&&n>=1&&n<=lvCl(d.rvdie).hd)RV[d.rvdie].die=n;render();return}
+  if(d.rvck){const x=RV[d.rvck];if(x){if(d.f==="ok")x.ok=t.checked?[...x.ok,d.id]:x.ok.filter(y=>y!==d.id);else x[d.f]=t.checked}render();return}
+  if(d.assign!=null&&fb&&isDM)fb.F.updateDoc(fb.F.doc(fb.db,"players",d.assign),{char:t.value||null}).catch(err=>dmToast("d",tx("No se pudo asignar: ","Couldn't assign: ")+esc(err.code||String(err))))});
 function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do="look"':`data-sec="${k}"`} ${SEC===k?'aria-current="page"':""}>${wi(WI[k])}${lb||tl(SECN[k])}${k==="inbox"?bdg(n):""}</button>`;
   $("nav").setAttribute("aria-label",tx("Secciones del DM","DM sections"));$("side").setAttribute("aria-label",tx("Secciones del DM","DM sections"));
   $("nav").innerHTML=["home","combat","crew","world","inbox"].map(k=>item(k)).join("");
   $("side").innerHTML=`<div><b>${tx("Panel del DM","DM Panel")}</b><span>${tx("Sesión","Session")} ${sessN()}</span></div>`+["home","combat","crew","world","inbox","log","table"].map(k=>item(k)).join("")+item("look",tx("Ajustes","Settings"));
   for(const k in SECN)$("p-"+k).hidden=SEC!==k;
-  put($("home"),homeHtml());put($("table"),tableHtml());put($("crew"),`<header class="hd"><h1>${tl(SECN.crew)}</h1></header><a class="btn primary" href="index.html">${tx("Abrir la vista Mesa en la app","Open the Table view in the app")}</a>`);$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
+  put($("home"),homeHtml());put($("table"),tableHtml());put($("crew"),crewHtml());$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
   $("worldh").innerHTML=`<h1>${tl(SECN.world)}</h1>`;$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
   document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
   $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
   document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
   for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
-function secClick(d){
+function secClick(d){if(crewClick(d))return true;
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
   if(d.wt){WT=d.wt;if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
   if(d.atab){AT=d.atab;render();return true}
   if(d.sess){sessGo(+d.sess);return true}
-  if(d.char){secGo("crew",0);return true}
   if(d.cex){CEX=!CEX;render();return true}
   if(d.goto){const i=$(d.goto);if(i){i.scrollIntoView({block:"center"});i.focus({preventScroll:true})}return true}
   if(d.cardo){CARDO.has(d.cardo)?CARDO.delete(d.cardo):CARDO.add(d.cardo);render();return true}
@@ -1007,7 +1185,7 @@ function detHtml(c0){if(!c0)return`<p class="note">${tx("Toca una criatura para 
   ${env?"":pend?`<p class="note">${tx("Ponle CA y PV máx. en «Editar».","Set AC and max HP under “Edit”.")}</p>`:lv?`<div class="btn3"><button class="bev glass-dmg" data-goto="sh-n-${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" disabled>${tx("Curación","Healing")}</button><button class="bev glass-temp" disabled>Temp.</button></div><p class="note">${own?tx("Sus PV y estados los cambia el jugador en su app. Daño le envía un golpe.","The player changes HP and conditions in their app. Damage sends them a hit."):tx("Sus PV los cambia su dueño en la app. Daño le envía un golpe.","Its owner changes its HP in the app. Damage sends them a hit.")}</p>`
     :`<div class="amt"><input type="number" inputmode="numeric" min="0" id="n-${c.id}" placeholder="0" aria-label="${tx(`Cantidad para ${esc(c.name)}`,`Amount for ${esc(c.name)}`)}"><select id="ty-${c.id}" aria-label="${tx(`Tipo de daño para ${esc(c.name)}`,`Damage type for ${esc(c.name)}`)}"><option value="">${tx("Daño sin tipo","Untyped damage")}</option>${DMG.map(t=>`<option value="${t}">${tx(t[0].toUpperCase()+t.slice(1),DMG_EN[t][0].toUpperCase()+DMG_EN[t].slice(1))}</option>`).join("")}</select></div>
      ${(b||{}).resNm?`<label class="ck"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<div class="btn3"><button class="bev glass-dmg" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" data-heal="${c.id}">${tx("Curación","Healing")}</button><button class="bev glass-temp" data-temp="${c.id}">Temp.</button></div>`}
-  ${env?"":own?(c.conds.length?`<div class="conds">${c.conds.map(x=>`<span class="cd">${condT(x)}</span>`).join("")}</div>`:""):`<div class="chips">${[...c.conds.filter(x=>!CTOP.includes(x)),...CTOP,...CONDS.filter(x=>!CTOP.includes(x)&&!c.conds.includes(x))].map(x=>`<button class="bev" data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}" ${CEX||CTOP.includes(x)||c.conds.includes(x)?"":"hidden"}>${condT(x)}</button>`).join("")}<button class="bev mas" data-cex="1" aria-expanded="${CEX}">${CEX?tx("Menos","Less"):tx("+ Estado","+ Condition")}</button></div>`}
+  ${env?"":own?(c.conds.length?`<div class="conds">${c.conds.map(x=>`<span class="cd">${condT(x)}</span>`).join("")}</div>`:""):`<div class="chips">${[...c.conds.filter(x=>!CTOP.includes(x)),...CTOP,...DCONDS.filter(x=>!CTOP.includes(x)&&!c.conds.includes(x))].map(x=>`<button class="bev" data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}" ${CEX||CTOP.includes(x)||c.conds.includes(x)?"":"hidden"}>${condT(x)}</button>`).join("")}<button class="bev mas" data-cex="1" aria-expanded="${CEX}">${CEX?tx("Menos","Less"):tx("+ Estado","+ Condition")}</button></div>`}
   ${c.type==="foe"?condLine(c0):""}${env?"":liveBadges(c0)+pwBadge(c0)+moraleWarn(c0)+fxHtml(c0,lv)}
   ${bestCard(c0)}
   ${c.type==="foe"?`<div class="g2"><button class="btn" data-rq="leave" data-by="${c.id}">${tx("Sale del alcance de…","Leaves the reach of…")}</button><button class="btn" data-rq="cast" data-by="${c.id}">${tx("Lanza un conjuro / técnica","Casts a spell / technique")}</button></div>`:""}
@@ -1060,8 +1238,7 @@ function num(id){const el=$(id),v=el?parseInt(el.value,10):NaN;return isNaN(v)?n
    res, imm (tipos de daño), flavor (línea épica de la crónica), morale, moraleHp (umbral de PV), lr (resistencias legendarias por día), la (acciones legendarias por ronda), cards}.
    Carta: {id, k atk|save|feat|react|leg, n, hit, dmg, ty, xd, xty, ab, dc, half, area, uses (0 = sin límite), per dia|desc, rech (5 = recarga 5–6), cost, sea, note}.
    Los textos pueden ser texto simple o {es,en}. Cada copia en combate guarda bid (su hoja) y sus contadores: u (usos), rch (recarga lista), lr, la */
-const ABS=["FUE","DES","CON","INT","SAB","CAR"],AB_EN={FUE:"STR",DES:"DEX",CON:"CON",INT:"INT",SAB:"WIS",CAR:"CHA"};
-const abT=a=>tx(a,AB_EN[a]||a),sgn=n=>(n>=0?"+":"−")+Math.abs(n),tl2=v=>v==null?"":typeof v==="string"?v:tl(v);
+const tl2=v=>v==null?"":typeof v==="string"?v:tl(v);
 const tyT=t=>!t?"":DMG.includes(t)?tx(t,DMG_EN[t]):t;
 const setL=(old,v)=>old&&typeof old==="object"?{...old,[look.lang]:v}:v; // al editar un texto en dos idiomas cambia solo el del idioma activo
 const d20=()=>1+Math.floor(Math.random()*20);
@@ -1305,7 +1482,7 @@ function panOpen(p){PANEL=p;let d=$("pan");
   if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
-function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml,aw:awPanHtml}[PANEL.k]()}</div>`)}
+function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml,aw:awPanHtml,it:itHtml}[PANEL.k]()}</div>`)}
 const panTop=t=>`<div class="lk-top"><b>${t}</b><button class="btn" data-pan="close">${tx("Cerrar","Close")}</button></div>`;
 const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${DMG.map(t=>`<option value="${t}" ${t===v?"selected":""}>${tyT(t)[0].toUpperCase()+tyT(t).slice(1)}</option>`).join("")}</select>`;
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
@@ -1337,7 +1514,7 @@ function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button 
   <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="sv.${a}" type="number" inputmode="numeric" value="${b.sv[a]??""}" placeholder="${sgn(Math.floor(((b.ab[a]??10)-10)/2))}"></label>`).join("")}</div>
   <h3>${tx("Resistencias","Resistances")}</h3>${chips("res")}<h3>${tx("Resistencias solo a daño no mágico","Resistances to nonmagical damage only")}</h3>${chips("resNm")}
   <h3>${tx("Inmunidades","Immunities")}</h3>${chips("imm")}<h3>${tx("Vulnerabilidades (el doble)","Vulnerabilities (double)")}</h3>${chips("vul")}
-  <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${CONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>
+  <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${DCONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>
   <div class="fgrid">${inp("lr",tx("Resist. legendarias al día","Legendary resist. per day"),1)}${inp("la",tx("Acciones legendarias por ronda","Legendary actions per round"),1)}
     ${inp("morale",tx("Moral (nota)","Morale (note)"),0,"w2")}${inp("moraleHp",tx("Avisar bajo estos PV","Warn below this HP"),1)}${inp("flavor",tx("Línea épica (crónica)","Epic line (chronicle)"),0,"w2")}</div>
   <h3>${tx("Avisos de PV (porcentaje)","HP alerts (percentage)")}</h3>
@@ -1952,7 +2129,7 @@ document.addEventListener("click",e=>{
     else if(d.heal){const h0=c.hp;applyHeal(c,n);clog({k:"heal",target:c.name,n:c.hp-h0});dmToast("h",tx(`${nm} recuperó <b>${c.hp-h0}</b> PV · Ahora tiene ${c.hp} / ${c.max} PV`,`${nm} regained <b>${c.hp-h0}</b> HP · Now at ${c.hp} / ${c.max} HP`))}
     else{c.temp=n;clog({k:"temp",target:c.name,n});dmToast("t",tx(`${nm} tiene <b>${n}</b> PV temporales`,`${nm} has <b>${n}</b> temporary HP`))}save();render();return}
   if(d.fxadd){const c=find(d.fxadd),n=$("fxn-"+c.id).value.trim().slice(0,40),v=$("fxd-"+c.id).value,own=$("fxo-"+c.id).value;if(!n)return;
-    const cond=CONDS.find(x=>x.toLowerCase()===n.toLowerCase()||(CONDS_EN[x]||"").toLowerCase()===n.toLowerCase());
+    const cond=DCONDS.find(x=>x.toLowerCase()===n.toLowerCase()||(CONDS_EN[x]||"").toLowerCase()===n.toLowerCase());
     const x={id:nid(),n,own,...(v[0]==="r"?{t:"r",left:+v.slice(1)}:v==="end"?{t:"end",ends:S.cur===own?2:1}:{t:v}),...(cond?{cond}:{})};
     c.fx=[...(c.fx||[]),x];if(cond&&!c.conds.includes(cond))c.conds.push(cond);clog({k:"fx",target:c.name,n,on:true});$("fxn-"+c.id).value="";save();render();return}
   if(d.fxdel){const c=find(d.fxdel),x=c&&(c.fx||[]).find(y=>y.id===d.x);if(x){c.fx=c.fx.filter(y=>y!==x);if(x.cond)c.conds=c.conds.filter(y=>y!==x.cond)}save();render();return}
