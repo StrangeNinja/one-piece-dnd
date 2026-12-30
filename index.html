@@ -472,7 +472,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:41";
+const APP_VERSION="2026-12-29 22:45";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -2990,7 +2990,7 @@ const pnPlain=b=>b.replace(/^\[[ x]\] /gm,"").replace(/\*\*([^*\n]+)\*\*/g,"$1")
 function pnBody(b,own){return b.split("\n").map((l,i)=>{const m=/^\[([ x])\] ?(.*)$/.exec(l);if(!m)return`<p>${pnB(l)||"<br>"}</p>`;const d=m[1]==="x",t=`<i class="ck" aria-hidden="true"></i><span>${pnB(m[2])}</span>`;
   return own?`<button class="pnk${d?" done":""}" role="checkbox" aria-checked="${d}" data-pnk="${i}">${t}</button>`:`<p class="pnk${d?" done":""}">${t}<span class="sro">${d?tx("(hecho)","(done)"):""}</span></p>`}).join("")}
 console.assert(pnPlain("[x] a **b**\n\n[ ] c")==="a b c"&&!pnB("<img>**<i>**").includes("<i")&&pnTags([" a ","a",1,"b"]).length===2,"notas");
-function pnView(){const me=pnMe(),A=pnAll(),ss=Math.max(0,...A.map(n=>n.sess||0)),F=[["all",tx("Todas","All")],["priv",tx("Mis privadas","My private")],["pub",tx("Públicas","Public")],...(ss?[["sess",tx(`Sesión ${ss}`,`Session ${ss}`)]]:[])];if(!F.some(f=>f[0]===PNF))PNF="all";
+function pnView(){const me=pnMe(),A=pnAll(),ss=SESSN||Math.max(0,...A.map(n=>n.sess||0)),F=[["all",tx("Todas","All")],["priv",tx("Mis privadas","My private")],["pub",tx("Públicas","Public")],...(ss?[["sess",tx(`Sesión ${ss}`,`Session ${ss}`)]]:[])];if(!F.some(f=>f[0]===PNF))PNF="all";
   const L=A.filter(n=>PNF==="priv"?!n.pub&&(n.uid===me||SANDBOX):PNF==="pub"?n.pub:PNF==="sess"?n.sess===ss:true);
   return`<div class="pnf" role="group" aria-label="${tx("Filtrar notas","Filter notes")}">${F.map(([k,n])=>`<button class="chip bev" data-pnf="${k}" aria-pressed="${PNF===k}">${n}</button>`).join("")}</div>
   ${PNERR?`<p class="warn">${tx("No se pudieron cargar las notas de la nube.","The notes couldn't be loaded from the cloud.")}</p>`:""}
@@ -2999,7 +2999,7 @@ function pnView(){const me=pnMe(),A=pnAll(),ss=Math.max(0,...A.map(n=>n.sess||0)
   <p class="note pnz">${tx("Privada: solo tú y el DM · Pública: todos los jugadores","Private: only you and the DM · Public: all players")}</p>
   ${pnCan()?`<button class="pnadd bev" data-do="pnnew"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${tx("Nueva nota","New note")}</button>`:`<p class="note pnz">${admin||SANDBOX?tx("Solo los jugadores escriben notas.","Only players write notes."):tx("Para escribir notas necesitas conexión y tu sesión iniciada.","To write notes you need a connection and to be signed in.")}</p>`}`}
 /* ---- Editor a pantalla completa. ed: se ve el cuadro de texto; si no, el texto con sus casillas ---- */
-function pnOpen(id){const n=id?pnAll().find(x=>x.id===id):{id:fb.F.doc(fb.F.collection(fb.db,"pnotes")).id,uid:pnMe(),char:cur,title:"",body:"",tags:[],pub:false,pin:false,at:0,up:0,isNew:true};if(!n)return;
+function pnOpen(id){const n=id?pnAll().find(x=>x.id===id):{id:fb.F.doc(fb.F.collection(fb.db,"pnotes")).id,uid:pnMe(),char:cur,title:"",body:"",tags:[],pub:false,pin:false,...(SESSN?{sess:SESSN}:{}),at:0,up:0,isNew:true};if(!n)return;
   PNE={...n,tags:n.tags.slice(),own:n.uid===pnMe()&&pnCan(),ed:!id,dirty:!!n.fail,saved:!!id&&!n.fail,st:n.fail?"ko":""};let d=$("pne");
   if(!d){d=document.createElement("div");d.id="pne";d.className="pne";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);pnInit(d)}
   $("tray").classList.add("hide");d.hidden=false;pnDraw();pnFit();navLater();if(!id)$("pnt").focus()}
@@ -3103,7 +3103,9 @@ function awShow(){if(!AWARDS||!AWARDS.list.length||!S||admin||view!=="char"||sto
     <div class="list">${AWARDS.list.map(awCard).join("")}</div><button class="btn primary big" data-do="awok">${tx("¡Genial!","Awesome!")}</button></div>`;d.setAttribute("aria-label",tx("Premios de la sesión","Session awards"));d.hidden=false;buzz([80,60,80])}
 const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills diario" ${logOpen?"open":""}><summary><h2><span>${tx("Diario de a bordo","Logbook")}</span><small>${LOGB.length} ${LOGB.length>1?tx("crónicas","chronicles"):tx("crónica","chronicle")}</small></h2></summary>
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact">${x.ranking?`<button class="btn gold" data-rkx="${i}">${tx("Resultados del combate","Combat results")}</button>`:""}<button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
-function onCron(v){prCron(v&&v.prestige);rkCron(v&&v.ranking);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+/* Sesión actual (combat/chronicle.sess.n, la pone el DM): etiqueta de las notas nuevas y filtro de Notas; 0 si el DM no la fijó */
+let SESSN=0;
+function onCron(v){SESSN=v&&v.sess&&isInt(v.sess.n,1,999)?v.sess.n:0;prCron(v&&v.prestige);rkCron(v&&v.ranking);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)notify("cron",tx(`Nueva crónica: ${CRON.title}`,`New chronicle: ${CRON.title}`),"profile");if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>(RANK?`<div class="trayact"><button class="btn gold" data-rkx="live">${tx("Resultados del último combate","Results of the last combat")}</button></div>`:"")+(CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"");

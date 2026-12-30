@@ -248,7 +248,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:41";
+const APP_VERSION="2026-12-29 22:45";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -668,7 +668,19 @@ function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=
     .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
   <h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
   <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
-const tableHtml=()=>`<header class="hd"><h1>${tl(SECN.table)}</h1></header><p class="note">${tx("Para una tele o tableta en horizontal: solo muestra, no se toca.","For a TV or tablet in landscape: display only.")}</p><a class="btn primary big" href="mesa.html" target="_blank" rel="noopener">${tx("Abrir pantalla de la mesa","Open table screen")}</a>`;
+const tableHtml=()=>`<header class="hd"><h1>${tl(SECN.table)}</h1></header><p class="note">${tx("Para una tele o tableta en horizontal: solo muestra, no se toca.","For a TV or tablet in landscape: display only.")}</p><a class="btn primary big" href="mesa.html" target="_blank" rel="noopener">${tx("Abrir pantalla de la mesa","Open table screen")}</a>
+  <h2 class="sec">${tx("Qué muestra","What it shows")}</h2>${tableRows().map(([a,b,on])=>`<div class="wsec bev"><span class="t"><b>${a}</b><small>${b}</small></span>${on?`<span class="on">${tx("Ahora","Now")}</span>`:""}</div>`).join("")}
+  <h2 class="sec">${tx("Controles","Controls")}</h2><div class="row">${bandBtn()}</div><div class="advt">${clockCtl()}</div><p class="note">${tx("El nombre de cada enemigo se muestra u oculta en su ficha, en Combate.","Each enemy's name is shown or hidden on its sheet, in Combat.")}</p>`;
+/* Lo que hoy muestra mesa.html y si se ve ahora mismo */
+function tableRows(){const cu=S.active&&S.list.find(c=>c.id===S.cur),th=S.active&&topHitOf(S.cid);return[
+  [tx("Combate","Combat"),cu?tx(`Ronda ${S.round} · turno de ${esc(cu.name)}`,`Round ${S.round} · ${esc(cu.name)}'s turn`):tx("Sin combate: la pantalla espera","No combat: the screen is waiting"),!!cu],
+  [tx("Orden de iniciativa y últimas jugadas","Initiative order and latest plays"),tx("Los enemigos sin PV ni CA","Enemies without HP or AC"),!!cu],
+  [tx("Récord de daño","Damage record"),th?`${esc(th.name)} · ${th.n}`:tx("Aparece con el primer golpe del combate","Appears with the first hit of the combat"),!!th],
+  [tx("Celebración del prestigio","Prestige celebration"),tx("6 segundos cuando das prestigio","6 seconds when you give prestige"),false],
+  [tx("Resultados del combate","Combat results"),tx("Al terminar el combate","When the combat ends"),false],
+  [tx("Premios de la sesión","Session awards"),tx("15 segundos cuando los compartes","15 seconds when you share them"),false]]}
+const bandBtn=()=>`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button>`;
+const clockCtl=()=>`<b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}`;
 const segH=(attr,L,v)=>L.map(([k,n])=>`<button data-${attr}="${k}" aria-pressed="${k===v}">${n}</button>`).join("");
 /* Agregar: quién de la tripulación falta y hojas del bestiario con su cantidad */
 function addCrewHtml(){const have=new Set(S.list.map(c=>c.name.toLowerCase())),L=SEED.list.filter(s=>!(s.owner&&petGone())),miss=L.filter(s=>!have.has(s.name.toLowerCase()));
@@ -1183,9 +1195,9 @@ function topHtml(L,cur){const i=L.indexOf(cur),nx=[];for(let k=1;cur&&k<L.length
 function toolsHtml(){const arm=(k,t)=>`<button class="btn ${k==="crew"?"":"danger"} ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`;
   return`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
    +`<button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
-   +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><button class="btn" data-sec="table">${tl(SECN.table)}</button>`
+   +bandBtn()+`<button class="btn" data-sec="table">${tl(SECN.table)}</button>`
    +`<button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+arm("crew",tx("Agregar tripulación","Add crew"))
-   +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
+   +`<div class="advt">${clockCtl()}</div>`
    +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`
    +arm("heal",tx("Restaurar PV de todos","Restore everyone's HP"))+arm("foes",tx("Quitar enemigos","Remove enemies"))+arm("reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)"))+arm("end",tx("Terminar combate","End combat"))}
 /* Fila de la iniciativa: tocarla abre su ficha (det). Lo que pide una respuesta (concentración, fase, muerte) queda a la vista en la fila */
