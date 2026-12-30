@@ -765,13 +765,14 @@ const d20Box=(l,mod,m,cmin)=>({l,v:`1d20 ${sgnS(mod)}`,s:advTxt(m)+(cmin?" · "+
 const dmgE=(i,expr,cls,extra="")=>({i,cls,norm:recipe(expr),crit:recipe(expr,true)+extra,normS:CRIT_()+recipe(expr,true)+extra,critS:tx("dados dobles por crítico","dice doubled for the critical")});
 function setD20(n){const t=T,p=t&&t.p;if(!p||t.d20==null)return;
   /* Vacía o inválida: vuelve a la receta de antes de anotar (sin total, sin crítico ni pifia) */
-  if(!(n>=1&&n<=20)){const o=t.o0;if(!o)return;t.boxes[t.d20]={...o.b};t.nat=null;t.raw=o.raw;t.crit=false;t.o0=null;
+  if(!(n>=1&&n<=20)){const o=t.o0;if(!o)return;t.boxes[t.d20]={...o.b};t.nat=null;t.raw=o.raw;t.crit=false;t.o0=null;clogCrit(t,false);
     for(const e of p.dmg){const x=t.boxes[e.i];if(!x||x.fixed)continue;x.v=(e.plus?"+":"")+e.norm;x.s=e.normS;x.cls=e.cls||""}
     if(t.logLine!==o.line){const i=S.log.indexOf(t.logLine);if(i>=0)S.log[i]=o.line;t.logLine=o.line}
     const r=$("trayres");if(r)r.innerHTML=boxesHtml(t);save();render();return}
   if(!t.o0)t.o0={b:{...t.boxes[t.d20]},line:t.logLine,raw:t.raw};
   const crit=p.cmin?n>=p.cmin:false,fail=n===1,tot=n+p.mod+(t.bonus||0),b=t.boxes[t.d20];
-  t.nat=n;t.raw=n;t.crit=crit;if(crit&&t.atkRoll&&!t.euCrit){t.euCrit=true;euAdd(1,tx("sacaste un crítico","you scored a critical hit"))} // Hoja del Coloso: un crítico da euforia
+  t.nat=n;t.raw=n;t.crit=crit;if(p.cmin&&phys())clogCrit(t,crit); // con dados físicos el crítico se sabe al anotar el d20
+  if(crit&&t.atkRoll&&!t.euCrit){t.euCrit=true;euAdd(1,tx("sacaste un crítico","you scored a critical hit"))} // Hoja del Coloso: un crítico da euforia
   b.v=tot;b.s=`d20 ${n} ${sgn(p.mod)}${t.bonus?` + ${t.bonus}`:""}${crit?tx(" · ¡CRÍTICO!"," · CRITICAL!"):fail?tx(" · pifia"," · fumble"):n===20?tx(" · 20 natural"," · natural 20"):""}`;b.cls=crit?"crit":fail?"fail":"";
   for(const e of p.dmg){const x=t.boxes[e.i];if(!x||x.fixed)continue;x.v=(e.plus?"+":"")+(crit?e.crit:e.norm);x.s=crit?e.critS:e.normS;x.cls=crit?"crit":(e.cls||"")}
   if(p.onSet)p.onSet(b,n,tot);
@@ -797,6 +798,8 @@ function clogLine(t,ev){if(ev)return clogAdd(ev);const num=x=>{const m=/(\d+)/.e
   for(const [p,k] of[[DS_(),"ds"],[DREAMS_(),"dream"],[DP_(),"dp"]])if(t.startsWith(p))return clogAdd({k,n:num(t.slice(p.length))});
   const m=/^<b>([^<]{1,60})<\/b>(.*)$/.exec(t);if(!m||m[1]===INIT_())return;const r=m[2],tot=/^:\s*(\d+)/.exec(r),dm=/·\s*(\d+)\s+([^\s·<]+)/.exec(r);
   clogAdd({k:"use",m:m[1],...(tot?{tot:+tot[1]}:{}),...(dm?{dmg:+dm[1],ty:dm[2]}:{}),...(/crític|critical/.test(r)?{crit:true}:{}),...(phys()?{ph:true}:{})})}
+/* Marca (o desmarca) el crítico en el último uso de la crónica: tc = cuándo se anotó. Lo leen los premios y el destello de la mesa */
+function clogCrit(t,on){if(!CB||!CB.cid||!S||!Array.isArray(S.clog)||S.ccid!==CB.cid)return;const e=t.clogT?S.clog.find(x=>x.t===t.clogT):S.clog.filter(x=>x.k==="use"&&x.tid===CB.turnId).pop();if(!e||!!e.crit===on)return;t.clogT=e.t;if(on){e.crit=true;e.tc=Date.now()}else{delete e.crit;delete e.tc}}
 /* Caer a 0 PV y levantarse: se compara al guardar (HPW: PV de la última vez) */
 let HPW=null;
 function clogHp(){if(!S)return;const h=[S.hp,S.comp&&S.comp.hp];

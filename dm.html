@@ -545,6 +545,12 @@ function rkBuild(cid){const E=cronEvents(cid),st=awStats(cid,E),start=E.find(e=>
     const R=L.map(r=>({name:r.name,char:r.char,v:id==="acc"?Math.round(r[id]*1000)/1000:r[id],place:1+L.filter(x=>x[id]>r[id]).length})).filter(r=>r.place<=3);return{id,es,en,u,ue,pct:id==="acc",rows:R}}).filter(Boolean);
   return{cid,at:Date.now(),cats,top:topHitOf(cid),totals:rows.map(r=>({name:r.name,char:r.char,dealt:r.dealt,taken:r.taken,heal:r.heal,steps:r.steps,finals:r.finals,crits:r.crits,acc:r.acc,rx:r.rx,downs:r.downs}))}}
 function rkPub(R){S.rk=R;if(!fb||!isDM)return;fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{ranking:R},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudieron publicar los resultados","Couldn't publish the results"))})}
+/* Crítico de un jugador o de su mascota (state.clog, con crit): la mesa lo muestra 3 segundos (combat/live.lastCrit = {char, pet, name, dmg, at}; nada de los enemigos).
+   Los que ya estaban al abrir el panel no se avisan */
+let LASTC=null,CRK=null;
+function critWatch(){const first=!CRK;CRK=CRK||new Set();let n=null;for(const ch of CHAR_KEYS){const s=LIVE.state[ch];if(!s||s.ccid!==S.cid||!Array.isArray(s.clog))continue;
+    for(const e of s.clog.slice(-12)){if(!e||e.k!=="use"||e.crit!==true)continue;const k=ch+":"+e.t;if(CRK.has(k))continue;CRK.add(k);if(!first&&S.active&&Date.now()-(+e.tc||+e.t)<3e5){const nm=CHARS[ch].name,pet=!!e.a&&e.a!==nm;n={char:ch,pet,name:pet?String(e.a).slice(0,40):nm,dmg:Number.isInteger(e.dmg)?e.dmg:0,at:Date.now()}}}}
+  if(n){LASTC=n;syncOut()}}
 function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx=null;
   for(let k=1;k<L.length;k++){const c=L[(i+k)%L.length];if(turnable(c)){nx=c;break}}
   const pub=c=>{if(!c)return null;if(c.type==="foe")return{kind:"foe",char:null,name:""};if(c.type==="env")return{kind:"env",char:null,name:""};const l=linkOf(c);return{kind:l?l.kind:"ally",char:l?l.char:null,name:c.name}};
@@ -556,7 +562,7 @@ function liveOf(){const L=sorted(),i=L.findIndex(c=>c.id===S.cur),cu=L[i];let nx
     else if(kind==="env")o.name="";
     else if(kind==="ally")o.band=bandOf(c);
     else{const lv=liveView(c),v=lv||c;if(lv)o.conds=lv.conds.filter(x=>DCONDS.includes(x));if(Number.isFinite(v.hp)&&v.max>0){o.hp=Math.max(0,v.hp);o.max=v.max}o.band=bandOf(v)}return o});
-  return{ini:iniOn()&&S.iniId?{id:S.iniId,who:iniWho().map(c=>iniKey(linkOf(c)))}:null,active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,topHit:S.active?topHitOf(S.cid):null,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
+  return{ini:iniOn()&&S.iniId?{id:S.iniId,who:iniWho().map(c=>iniKey(linkOf(c)))}:null,active:!!S.active&&!!cu,cid:S.active&&S.cid||"",round:S.round,turnId:S.turnId||0,cur:pub(cu),next:pub(nx),fallen,alerts:S.alerts||[],adv:S.adv||null,order,lastCrit:S.active?LASTC:null,topHit:S.active?topHitOf(S.cid):null,ticker:S.active&&cu?tickerOf():[],turnAt:S.active&&S.clockOn&&S.turnAt||0,clock:S.clockOn?S.clockLim||0:0,
     intro:S.active&&S.round<=1&&S.scene&&S.scene.pc?{id:S.scene.pcId||"x",es:String(S.scene.pc.es||""),en:String(S.scene.pc.en||S.scene.pc.es||"")}:null,at:Date.now()}}
 /* ===== Reloj de turno (opcional): S.clockOn, S.clockLim (0, 60, 90 o 120 s), S.turnAt (inicio del turno). Nunca pasa el turno solo: al llegar al límite se pone rojo.
    La duración de cada turno queda en la crónica (tdur, en segundos) y el epílogo dice el turno más rápido y el promedio ===== */
@@ -618,7 +624,7 @@ async function cloudInit(){
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
         if(v&&v.B&&Array.isArray(v.B.list)&&(v.at||0)>(BEST.at||0)&&!d.metadata.hasPendingWrites){BEST={...v.B,pre:1};if(bestMig())saveBest();else store.set("dm:best",BEST);render()}
         if(firstBest){firstBest=false;if(!v||(BEST.at||0)>(v.at||0))bestOut()}}));
-      unsubs.push(F.onSnapshot(F.collection(db,"state"),q=>{q.forEach(d=>LIVE.state[d.id]=d.data());liveMax();render()}));
+      unsubs.push(F.onSnapshot(F.collection(db,"state"),q=>{q.forEach(d=>LIVE.state[d.id]=d.data());critWatch();liveMax();render()}));
       unsubs.push(F.onSnapshot(F.collection(db,"progress"),q=>{q.forEach(d=>{LIVE.prog[d.id]=d.data();if(CHARS_SRC[d.id])PROG[d.id]=cleanProg(d.id,d.data())});localize();liveMax();render()}))}
     render()})}
 /* max null: personaje sin hoja todavía */
