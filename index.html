@@ -481,7 +481,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:15";
+const APP_VERSION="2026-12-29 23:48";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -2197,10 +2197,10 @@ function emptyState(k){return`<div class="empty" role="note"><svg viewBox="0 0 6
 /* --- Esqueletos (cajas grises con la forma del contenido) --- */
 const skel=(n=3,h=64)=>`<div class="skel" aria-busy="true" aria-label="${tx("Cargando…","Loading…")}">${Array.from({length:n},(_,i)=>`<i style="height:${i?h:28}px;width:${i?100:60}%"></i>`).join("")}</div>`;
 /* --- Centro de avisos: lo que importó, en tu estado (S.notes, los últimos 100), con lo no leído (S.ntAt) --- */
-const NT_K=["hit","save","atk","react","grant","level","shop","rep","cron","prest","msg"];
+const NT_K=["hit","save","atk","react","grant","level","shop","rep","cron","prest","msg","rest"];
 function notify(k,t,go){if(!S||admin||SANDBOX)return;S.notes=[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),k,t:String(t).replace(/<[^>]*>?/g,"").slice(0,160),go:go||""},...(S.notes||[])].slice(0,100);save()}
 const ntUnread=()=>(S.notes||[]).filter(n=>n.at>(S.ntAt||0)).length;
-const NT_ICO={hit:"reaccion",save:"reaccion",atk:"reaccion",react:"reaccion",grant:"bag",level:"profile",shop:"profile",rep:"profile",cron:"log",prest:"gratis",msg:"gratis"};
+const NT_ICO={hit:"reaccion",save:"reaccion",atk:"reaccion",react:"reaccion",grant:"bag",level:"profile",shop:"profile",rep:"profile",cron:"log",prest:"gratis",msg:"gratis",rest:"gratis"};
 function ntOpen(){const L=S.notes||[],last=S.ntAt||0;S.ntAt=Date.now();save();render();
   show({title:tx("Avisos","Notifications"),sheet:true,html:L.length?`<div class="list">${L.map(n=>`<button class="act nt${n.at>last?" new":""}" data-ntgo="${esc(n.go)}"><span class="n">${svgI(NT_ICO[n.k]||"gratis",20)} ${esc(n.t)}</span><span class="d">${new Date(n.at).toLocaleString(look.lang,{dateStyle:"short",timeStyle:"short"})}${n.at>last?` · <b>${tx("nuevo","new")}</b>`:""}</span></button>`).join("")}</div>`:emptyState("bell")})}
 function ntGo(go){$("tray").classList.add("hide");if(!go)return;const [m,ct]=go.split(":");tabGo(m);if(m==="turn"&&ct)ctGo(ct)}
@@ -3791,12 +3791,12 @@ function hdGo(c){const l=hdLeft(c),n=parseInt(($("hdn")||{}).value,10);if(!isInt
   log(tx(`<b>Dados de golpe</b>: gastaste ${n} y recuperas ${S.hp-h0} PV${why}`,`<b>Hit Dice</b>: you spent ${n} and recover ${S.hp-h0} HP${why}`));save();
   show({title:tx("Dados de golpe","Hit Dice"),tip:tx(`Recuperas ${S.hp-h0} PV · tienes ${S.hp} / ${mhp(c)} · te quedan ${hdLeft(c)} dados de golpe`,`You recover ${S.hp-h0} HP · you have ${S.hp} / ${mhp(c)} · ${hdLeft(c)} Hit Dice left`)});render()}
 /* Resumen (y, en el descanso corto, los dados de golpe). Si se abrió Vistazo al futuro para anotar los presagios, el resumen va encima */
-function restShow(c,kind,txt,o={me:true}){const h=`<p class="csum">${txt}</p>`+(kind==="short"&&o.me?hdHtml(c):"");
-  if(trayOn()&&T&&T.apply){T.html=h+(T.html||"");drawTray()}else show({title:kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest"),sheet:kind==="short",html:h})}
+function restShow(c,kind,txt,o={me:true},dm){const h=`<p class="csum">${txt}</p>`+(kind==="short"&&o.me?hdHtml(c):"");
+  if(trayOn()&&T&&T.apply){T.html=h+(T.html||"");drawTray()}else show({title:dm?kind==="long"?tx("El DM: descanso largo","DM: long rest"):tx("El DM: descanso corto","DM: short rest"):kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest"),sheet:kind==="short",html:h})}
 /* Descanso del DM: progress/{p}.rest = {id, kind, at, me, pet}; una vez por id (S.restAck, que también ve el DM, y mc:restseen) y solo si tiene menos de 48 horas */
 function dmRest(r){if(!r||typeof r!=="object"||typeof r.id!=="string"||!["short","long"].includes(r.kind)||!S||admin||view!=="char")return;const id=r.id.replace(/[^\w-]/g,"").slice(0,24);
   if(S.restAck===id||!seenAdd("mc:restseen",id))return;const c=C(),o={me:r.me!==false,pet:r.pet!==false};
-  if(isInt(r.at,0,1e14)&&Date.now()-r.at<1728e5){buzz(120);const t=restRun(c,r.kind,o);S.restAck=id;save();if(fb&&user)push();render();restShow(c,r.kind,tx("El DM los hizo descansar. ","The DM called a rest. ")+t,o)}
+  if(isInt(r.at,0,1e14)&&Date.now()-r.at<1728e5){buzz(120);const t=restRun(c,r.kind,o);S.restAck=id;notify("rest",r.kind==="long"?tx("El DM: descanso largo","DM: long rest"):tx("El DM: descanso corto","DM: short rest"),"turn");save();if(fb&&user)push();render();restShow(c,r.kind,tx("El DM los hizo descansar. ","The DM called a rest. ")+t,o,true)}
   else{S.restAck=id;save()}}
 /* Deshacer: después del toque, si cambió el estado (ver DESHACER) */
 document.addEventListener("click",e=>{const el=e.target.closest("button"),p=preU;preU=null;

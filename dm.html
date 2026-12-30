@@ -218,6 +218,7 @@ body{padding-bottom:110px}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
 /* Tripulación */
+.rsr input{flex:none;width:24px;height:24px;accent-color:var(--gold)}.rsr{cursor:pointer;min-height:60px}.rsi{padding:10px 12px;background:var(--sunken)}
 .ccd{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:var(--surface);text-align:left}.cc1{display:flex;align-items:center;gap:10px;width:100%}.cc1>.bar{flex:1}.cc1>b{font-size:calc(15px*var(--fs,1))}.cc1 em{font-style:normal;color:var(--temp-ink);font-size:calc(13px*var(--fs,1))}.cca{font-size:calc(13px*var(--fs,1));color:var(--muted);white-space:nowrap}.cc2{display:flex;flex-direction:column;align-items:flex-end}
 .onl{font-size:calc(13px*var(--fs,1));color:var(--muted);text-align:right;line-height:1.25}.onl.on{color:var(--heal-ink)}.pst{font-size:calc(14px*var(--fs,1));color:var(--gold);font-weight:700}
 .bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,#crew .card input:not([type=checkbox]),#jour input:not([type=checkbox]),#jour select,#crew .card select{width:100%;min-width:0}
@@ -248,7 +249,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:15";
+const APP_VERSION="2026-12-29 23:48";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -718,7 +719,7 @@ function crewChips(k,c,s,all){const G=[],st=s.conds.map(condT);if(s.hp<=0)st.uns
 function crewCard(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k],m=mhp(c,s),todo=[P.buy&&P.buy.st==="pend"?tx("Compra pendiente","Pending purchase"):"",P.pending?tx("Subida por aprobar","Level-up to approve"):""].filter(Boolean);
   return`<button class="ccd bev" data-char="${k}"><span class="cc1">${sqr(c.name)}<span class="t"><b>${esc(c.name)}</b><small>${esc(crewSub(c))}</small></span><span class="cc2">${onHtml(k)}<span class="pst">${prestOf(k)} ★</span></span></span>
    ${live?`<span class="cc1"><span class="cca">${tx("CA","AC")} ${s.sea&&c.seaAC||c.ac}</span>${hpBar(s.hp,m,s.temp)}<b>${s.hp}/${m}</b>${s.temp?`<em>+${s.temp}</em>`:""}</span><span class="conds">${crewChips(k,c,s)}</span>`:`<small class="note">${tx("Sin datos todavía: aparecerán cuando su jugador abra la app.","No data yet: it will show up when their player opens the app.")}</small>`}
-   ${todo.length?`<span class="conds">${todo.map(x=>`<span class="tag foe">${x}</span>`).join("")}</span>`:""}</button>`}
+   ${todo.length||restTag(k)?`<span class="conds">${todo.map(x=>`<span class="tag foe">${x}</span>`).join("")}${restTag(k)}</span>`:""}</button>`}
 const wths=k=>Object.keys(CHARS_SRC[k].weapons||{}).filter(w=>!NOIMG.has(`imagenes/armas/${k}-${w}.jpg`)).map(w=>{const src=`imagenes/armas/${k}-${w}.jpg`;return`<a href="${src}" target="_blank" rel="noopener" aria-label="${tx("Ver arma: ","View weapon: ")}${esc(CHARS[k].weapons[w]?CHARS[k].weapons[w].name:w)}"><img src="${src}" width="44" height="44" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.parentNode.remove()"></a>`}).join("");
 function crewDet(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k],m=mhp(c,s),p=prestOf(k),gs=(P.grants||[]).slice(0,GRO.has("gr")?30:5),up=!P.event&&!P.pending&&c.level<20,ak="lvup:"+k;
   return`<header class="hd"><button class="bk" data-char="">‹ ${tl(SECN.crew)}</button><h1 style="text-align:right">${esc(c.name)}</h1></header>
@@ -744,7 +745,8 @@ function crewDet(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k]
   <div class="card lvc">${lvDmCard(k,c)}</div>
   ${c.companion?`<h2 class="sec">${esc(c.companion.name)}</h2><button class="wsec bev" data-do="pet"><span class="t"><b>${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</b><small>${petGone()?tx("Ahora está con su dueño","It's with its owner now"):tx("Ahora está en la tripulación","It's in the crew now")}</small></span><span aria-hidden="true">›</span></button>`:""}`}
 function crewHtml(){if(CHD)return crewDet(CHD);const opts=v=>`<option value="">${tx("Sin asignar","Unassigned")}</option>`+Object.entries(CHARS).map(([k,c])=>`<option value="${k}" ${k===v?"selected":""}>${c.name}</option>`).join(""),P=PLY.filter(p=>!user||p.id!==user.uid);
-  return`<header class="hd"><h1>${tl(SECN.crew)}</h1><button class="ib bev" data-lvp="1" aria-expanded="${GRO.has("lv")}">${tx("Subir de nivel","Level up")}</button></header>
+  return`<header class="hd"><h1>${tl(SECN.crew)}</h1></header>
+  <div class="g2"><button class="btn" data-lvp="1" aria-expanded="${GRO.has("lv")}">${tx("Subir de nivel","Level up")}</button><button class="btn" data-do="restp" data-k="short">${tx("Descanso","Rest")}</button></div>
   <div class="seg">${segH("ctab",[["chars",tx("Personajes","Characters")],["acc",tx("Cuentas","Accounts")],["test",tx("Prueba","Test")]],CTAB)}</div>
   ${GRO.has("lv")?lvPanel():""}
   ${CTAB==="chars"?(isDM?"":`<p class="note">${tx("Inicia sesión como DM para ver los datos en vivo.","Sign in as the DM to see live data.")}</p>`)+`<div class="list">${Object.keys(CHARS).map(crewCard).join("")}</div>`
@@ -830,6 +832,7 @@ function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note);if(p){p
 function crewClick(d){
   if(d.char!=null){CHD=d.char||null;BER=false;prOpen=null;armed=null;if(SEC!=="crew")secGo("crew",0);else{if(CHD)SECY.list=scrollY;render();scrollTo(0,CHD?0:SECY.list||0)}return true}
   if(d.ctab){CTAB=d.ctab;render();return true}
+  if(d.restk){PANEL.kind=d.restk;drawPan();return true}
   if(d.lvp||d.gro){const k=d.gro||"lv";GRO.has(k)?GRO.delete(k):GRO.add(k);render();return true}
   if(d.ber){BER=!BER;render();return true}
   if(d.tm){location.href=`index.html?${d.tm}=${$("tm-k").value}&to=${parseInt($("tm-l").value,10)||8}`;return true}
@@ -906,15 +909,27 @@ function petGo(){const gone=!petGone(),z=$("pet-z")&&$("pet-z").checked,{patch}=
   dmToast("h",gone?tx("Fluffy se fue con su dueño · Sungsopp recibe Fama","Fluffy left with its owner · Sungsopp receives Fame"):tx("Fluffy vuelve a la tripulación","Fluffy rejoins the crew"))}
 /* ===== Descansos para todos: progress/{p}.rest = {id, kind, at, me, pet} (me: el personaje, pet: Fluffy). Cada teléfono lo aplica una vez y responde state.restAck = id ===== */
 const capN=k=>k[0].toUpperCase()+k.slice(1);
-const restHtml=()=>{const P=PANEL;return panTop(P.kind==="long"?tx("Descanso largo para todos","Long rest for everyone"):tx("Descanso corto para todos","Short rest for everyone"))
-  +`<p class="note">${P.kind==="long"?tx("Cada teléfono recupera PV, usos, cargas, espacios y reacciones especiales, como con su propio botón.","Each phone recovers HP, uses, charges, slots and special reactions, just like its own button."):tx("Cada teléfono recupera lo de descanso corto y pregunta cuántos dados de golpe gasta.","Each phone recovers short-rest features and asks how many Hit Dice to spend.")}</p>
-  <div class="list">${CHAR_KEYS.map(k=>`<label class="ck"><input type="checkbox" data-rk="${k}" ${P.who[k]!==false?"checked":""}>${capN(k)}</label>`).join("")}${petGone()?"":`<label class="ck"><input type="checkbox" data-rk="pet" ${P.who.pet!==false?"checked":""}>Fluffy</label>`}</div>
-  <div class="row"><button class="btn primary big" data-pan="restgo">${tx("Confirmar","Confirm")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`};
-function restGo(){const P=PANEL,on=k=>{const i=document.querySelector(`[data-rk="${k}"]`);return!!i&&i.checked},pet=!petGone()&&on("pet");
-  if(!fb||!isDM){noDm();return}const id="r"+nid(),at=Date.now(),who=[];
-  for(const k of CHAR_KEYS){const me=on(k),pp=k==="sungsopp"&&pet;if(!me&&!pp)continue;if(progMerge(k,{rest:{id,kind:P.kind,at,me,pet:k==="sungsopp"?pet:false}}))who.push(k)}
+/* Qué recupera cada uno, en una línea: de los mismos recursos que usa el botón de descanso de la app (CHARS) y sus dados de golpe */
+function restWhat(k,kind){try{const c=CHARS[k],s=crewM(k),L=c.resources.filter(r=>r.rest==="short"||kind==="long"&&r.rest==="long").map(r=>tl2(r.name)),hd=Math.max(0,c.level-(s.hd||0)),o=[];
+    if(kind==="long")o.push(tx("todos sus PV","all HP"));o.push(...L.slice(0,3));if(L.length>3)o.push(tx(`${L.length-3} más`,`${L.length-3} more`));
+    if(kind==="long"&&(c.caster))o.push(tx("espacios de conjuro","spell slots"));o.push(tx("reacciones especiales","special reactions"));
+    if(kind==="short")o.push(hd?tx(`hasta ${hd} dados de golpe`,`up to ${hd} Hit Dice`):tx("sin dados de golpe","no Hit Dice left"));
+    const t=o.join(", ");return t[0].toUpperCase()+t.slice(1)+(k==="sungsopp"&&!petGone()?kind==="long"?tx(". Fluffy: todos sus PV",". Fluffy: all its HP"):tx(". Fluffy va con él",". Fluffy goes along"):"")}
+  catch(e){console.warn(e);return kind==="long"?tx("Recupera lo de su descanso largo","Recovers its long-rest features"):tx("Recupera lo de su descanso corto","Recovers its short-rest features")}}
+const restHtml=()=>{const P=PANEL,n=CHAR_KEYS.filter(k=>P.who[k]!==false).length;return panTop(tx("Descanso para todos","Rest for everyone"))
+  +`<div class="seg bev">${segH("restk",[["short",tx("Corto · 1 hora","Short · 1 hour")],["long",tx("Largo · 8 horas","Long · 8 hours")]],P.kind)}</div>
+  <p class="lbl">${tx("Quiénes descansan","Who rests")}</p>
+  <div class="list">${CHAR_KEYS.map(k=>`<label class="wsec bev rsr">${sqr(capN(k))}<span class="t"><b>${capN(k)}${k==="sungsopp"&&!petGone()?tx(" y Fluffy"," and Fluffy"):""}</b><small>${esc(restWhat(k,P.kind))}</small></span><input type="checkbox" data-rk="${k}" ${P.who[k]!==false?"checked":""} aria-label="${capN(k)}"></label>`).join("")}</div>
+  <p class="note rsi">${tx("Cada teléfono aplica el descanso con sus propias reglas, igual que si el jugador lo tocara. En el descanso corto, cada jugador elige cuántos dados de golpe gasta.","Each phone applies the rest with its own rules, just as if the player had tapped it. On a short rest, each player chooses how many Hit Dice to spend.")}</p>
+  <button class="btn primary big" data-pan="restgo" ${n?"":"disabled"}>${tx(`Descansar · ${n} ${n===1?"personaje":"personajes"}`,`Rest · ${n} ${n===1?"character":"characters"}`)}</button>`};
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.rk;if(k&&PANEL&&PANEL.k==="rest"){PANEL.who[k]=e.target.checked;drawPan()}});
+function restGo(){const P=PANEL;if(!fb||!isDM){noDm();return}const id="r"+nid(),at=Date.now(),who=[];
+  for(const k of CHAR_KEYS)if(P.who[k]!==false&&progMerge(k,{rest:{id,kind:P.kind,at,me:true,pet:k==="sungsopp"&&!petGone()}}))who.push(k);
   S.lastRest={id,kind:P.kind,at,who};panClose();save();render();
   dmToast("h",(P.kind==="long"?tx("Descanso largo enviado: ","Long rest sent: "):tx("Descanso corto enviado: ","Short rest sent: "))+who.map(capN).join(", "))}
+/* Estado del último descanso en la tarjeta de cada personaje */
+function restTag(k){const R=S.lastRest;if(!R||Date.now()-R.at>432e5||!R.who.includes(k))return"";const ok=(LIVE.state[k]||{}).restAck===R.id;
+  return`<span class="tag ${ok?"live":""}">${ok?tx("Descanso aplicado","Rest applied"):tx("Descanso pendiente","Rest pending")}</span>`}
 function restLine(){const R=S.lastRest;if(!R||Date.now()-R.at>432e5||!R.who.length)return"";
   return`<div class="advt"><b>${R.kind==="long"?tx("Descanso largo","Long rest"):tx("Descanso corto","Short rest")}</b>${R.who.map(k=>{const ok=(LIVE.state[k]||{}).restAck===R.id;return`<span class="tag ${ok?"live":""}">${capN(k)} · ${ok?tx("Descansado ✓","Rested ✓"):tx("pendiente","pending")}</span>`}).join("")}</div>`}
 /* ===================== BITÁCORA (journal) =====================
