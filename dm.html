@@ -211,10 +211,16 @@ body{padding-bottom:110px}
   .side button[aria-current]{background:var(--surface-2);color:var(--ink);box-shadow:inset 3px 0 0 var(--dmg)}
   .sheet{left:calc(240px + (100% - 240px)/2 - 290px);right:auto;width:580px;bottom:0}.undo{bottom:20px}#offc{bottom:12px!important}.big1{max-width:900px}
 }
+/* Mundo y Bandeja */
+#worldh{flex-wrap:wrap}#worldh input{flex:1 0 100%}
+.enc.sel{box-shadow:inset 3px 0 0 var(--gold)}.ench{display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;text-align:left}.ench b{font-size:calc(17px*var(--fs,1))}.vd{flex:none;color:var(--gold);font-weight:700;font-size:calc(14px*var(--fs,1))}.encb2{grid-template-columns:1fr 1.3fr}.encb2 button{min-height:50px}.encb2 .glass-dmg{font-family:var(--f-display);font-weight:700;font-size:calc(17px*var(--fs,1))}.encb2 button:disabled{opacity:.45}
+.infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
+.inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
+.lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
 /* Tripulación */
 .ccd{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:var(--surface);text-align:left}.cc1{display:flex;align-items:center;gap:10px;width:100%}.cc1>.bar{flex:1}.cc1>b{font-size:calc(15px*var(--fs,1))}.cc1 em{font-style:normal;color:var(--temp-ink);font-size:calc(13px*var(--fs,1))}.cca{font-size:calc(13px*var(--fs,1));color:var(--muted);white-space:nowrap}.cc2{display:flex;flex-direction:column;align-items:flex-end}
 .onl{font-size:calc(13px*var(--fs,1));color:var(--muted);text-align:right;line-height:1.25}.onl.on{color:var(--heal-ink)}.pst{font-size:calc(14px*var(--fs,1));color:var(--gold);font-weight:700}
-.bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,.card input,.card select{width:100%;min-width:0}
+.bk{min-height:44px;padding:0 6px 0 0;color:var(--muted);font-size:calc(17px*var(--fs,1));font-weight:600}.prr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.prr .btn{min-width:48px}.prr input,#crew .card input:not([type=checkbox]),#crew .card select{width:100%;min-width:0}
 .gls{gap:0;padding:4px 12px}.gls>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface-2);font-size:calc(15px*var(--fs,1))}.gls>div:last-child{border-bottom:0}.gls .ok{color:var(--heal-ink)}.gls>div>span:last-child:not(.t):not(.ok){color:var(--muted)}.gls>div>span:first-child{color:var(--ink)}.acr select{flex:0 1 150px}
 .invr{display:flex;align-items:center;gap:10px;padding:4px 0}.wths{display:flex;flex-wrap:wrap;gap:6px}.wths:empty{display:none}.wths a,.wths img{display:block;width:44px;height:44px;object-fit:cover}
 .lvc:empty{display:none}.lvrv{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--turn-tint);box-shadow:inset 3px 0 0 var(--gold)}.lvck{display:flex;gap:10px;align-items:flex-start;font-size:calc(15px*var(--fs,1));line-height:1.35;min-height:44px;padding:6px 0}.lvck input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.lvsum{margin:0;padding-left:18px;font-size:calc(14px*var(--fs,1))}.lvhist summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-weight:700}.log>div{padding:4px 0;font-size:calc(14px*var(--fs,1))}
@@ -242,7 +248,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:38";
+const APP_VERSION="2026-12-29 22:41";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -367,10 +373,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
   <section class="pane" id="p-crew" hidden><div class="pane" id="crew"></div></section>
   <section class="pane" id="p-world" hidden><header class="hd" id="worldh"></header><div class="seg" id="worldt"></div>
     <div data-w="best"><div id="best"></div></div><div data-w="enc"><div id="enc"></div></div><div data-w="jour"><div id="jour"></div></div></section>
-  <section class="pane" id="p-inbox" hidden><header class="hd"><h1 data-en="Inbox">Bandeja</h1></header>
-    <h2 class="sec"><span data-en="Reports">Reportes</span> <span id="repn"></span></h2><div id="reps"></div>
-    <h2 class="sec" data-en="Player notes">Notas de los jugadores</h2><div class="list" id="pnl"></div>
-    <h2 class="sec" data-en="Prestige messages">Mensajes del prestigio</h2><div class="list" id="prmsgs"></div></section>
+  <section class="pane" id="p-inbox" hidden><div class="pane" id="inbox"></div></section>
   <section class="pane" id="p-table" hidden><div class="pane" id="table"></div></section>
   <section class="pane" id="p-log" hidden><header class="hd" id="logh"></header>
     <h2 class="sec" data-en="Logbook">Diario de a bordo</h2><div id="logb"></div>
@@ -647,7 +650,11 @@ let SESS=store.get("dm:sess");const sessN=()=>SESS&&Number.isInteger(SESS.n)?SES
 function sessGo(d){const n=Math.max(1,Math.min(999,sessN()+d));if(!fb||!isDM){noDm();return}SESS={n,at:Date.now()};store.set("dm:sess",SESS);render();
   fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{sess:SESS},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar la sesión","Couldn't save the session"))})}
 /* Lo pendiente de la Bandeja */
-const inboxN=()=>isDM?REPS().filter(r=>r.st==="nuevo").length:0;
+const inboxN=()=>inItems().filter(x=>x.un).length;
+/* Buscar en Mundo (WQ): filtra hojas, encuentros o personajes por nombre, sin acentos ni mayúsculas */
+let WQ="",WQON=false;const wNorm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const wHit=n=>!WQ.trim()||wNorm(n&&typeof n==="object"?n.es+" "+n.en:n||"").includes(wNorm(WQ.trim()));
+document.addEventListener("input",e=>{if(e.target.id==="wq"){WQ=e.target.value.slice(0,40);render()}});
 const syncHtml=()=>!fb?tx("Solo en este teléfono","This phone only"):!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
   :isDM?tx("En la nube: los jugadores ven los turnos","In the cloud: players see the turns"):`${tx("Esta cuenta no es del DM","This account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`;
 const bdg=n=>n?`<span class="bdg">${n}</span>`:"";
@@ -657,7 +664,7 @@ function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=
   <div class="sync">${syncHtml()}</div>
   <h2 class="sec">${tx("Tripulación","Crew")}</h2><div class="card">${CHAR_KEYS.map(k=>{const c=crewSt(k),x=c.hp<=0?tx("A 0 PV","At 0 HP"):c.conds.length?condT(c.conds[0])+(c.conds.length>1?" +"+(c.conds.length-1):""):"";
     return`<button class="crow" data-char="${k}">${sqr(c.name)}<span class="nm">${c.name}</span><span class="mid">${x?`<span class="cd">${esc(x)}</span>`:""}${hpBar(c.hp,c.max,c.temp)}</span><span class="hv">${c.hp}<i>/${c.max}</i></span></button>`}).join("")}</div>
-  <div class="g2">${[["inbox",rn?tx(`${rn} ${rn===1?"reporte nuevo":"reportes nuevos"}`,`${rn} new ${rn===1?"report":"reports"}`):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
+  <div class="g2">${[["inbox",rn?(L=>Object.entries({buy:[["compra","compras"],["purchase","purchases"]],rep:[["reporte","reportes"],["report","reports"]],note:[["nota","notas"],["note","notes"]],msg:[["mensaje","mensajes"],["message","messages"]]}).map(([k,[a,b]])=>{const n=L.filter(x=>x.t===k).length;return n?`${n} ${tx(a[+(n>1)],b[+(n>1)])}`:""}).filter(Boolean).join(" · "))(inItems().filter(x=>x.un)):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
     .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
   <h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
   <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
@@ -764,7 +771,7 @@ function buyDm(k){const P=PROG[k]||{},b=P.buy;let h=`<label class="lvck"><input 
   if(!b||b.st!=="pend")return h;const e=hakiE(b.id);if(!e)return h;const [rn,cost]=rarOf(e.r),p=prestOf(k),sug=hakiSug(e,CHARS[k].level),why=hakiWhy(k,e).replace(tx("Ya tienes una solicitud pendiente","You already have a pending request"),"");
   return h+`<div class="lvrv"><b>${tx("Solicitud de Haki","Haki request")}: ${tl(e.n)}${hint(e.n.en)}</b><p class="note">${tl(HAKI_COLORS[e.c])} · ${rn} · ${cost} ${tx("puntos","points")} · ${tx(`tiene ${p}`,`has ${p}`)}</p>
     <p class="note">${hakiSum(e,sug)}</p>${why?`<div class="warn">${why}</div>`:""}
-    ${e.wf?`<div class="hp"><label class="tip" for="hw-${k}" style="flex:1">${tx(`Revisar: el Haki no usa Voluntad. Número fijo para {HW} (sugerido ${sug})`,`Review: Haki doesn't use Willpower. Fixed number for {HW} (suggested ${sug})`)}</label><input class="hpin" id="hw-${k}" type="number" inputmode="numeric" min="0" max="40" value="${sug}"></div>`:""}
+    ${e.wf?`<div class="hp"><label class="tip" for="hw-${k}" style="flex:1">${tx(`Revisar: el Haki no usa Voluntad. Número fijo (sugerido ${sug})`,`Review: Haki doesn't use Willpower. Fixed number (suggested ${sug})`)}</label><input class="hpin" id="hw-${k}" type="number" inputmode="numeric" min="0" max="40" value="${sug}"></div>`:""}
     <input class="hpin" id="hn-${k}" type="text" maxlength="120" placeholder="${tx("Nota para el jugador (opcional)","Note for the player (optional)")}" style="width:100%;text-align:left;font-size:calc(15px*var(--fs,1))">
     <div class="trayact"><button class="btn primary" data-hok="${k}" ${p<cost?"disabled":""}>${tx("Aprobar","Approve")}</button><button class="btn" data-hno="${k}">${tx("Rechazar","Reject")}</button></div></div>`}
 function buyDecide(k,ok){const P=PROG[k]||{},b=P.buy,e=b&&hakiE(b.id);if(!e)return;const note=(($("hn-"+k)||{}).value||"").trim().slice(0,120);
@@ -844,15 +851,16 @@ function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do=
   $("side").innerHTML=`<div><b>${tx("Panel del DM","DM Panel")}</b><span>${tx("Sesión","Session")} ${sessN()}</span></div>`+["home","combat","crew","world","inbox","log","table"].map(k=>item(k)).join("")+item("look",tx("Ajustes","Settings"));
   for(const k in SECN)$("p-"+k).hidden=SEC!==k;
   put($("home"),homeHtml());put($("table"),tableHtml());put($("crew"),crewHtml());$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
-  $("worldh").innerHTML=`<h1>${tl(SECN.world)}</h1>`;$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
+  put($("worldh"),`<h1>${tl(SECN.world)}</h1><button class="ib bev" data-wq="1" aria-expanded="${WQON}" aria-label="${tx("Buscar","Search")}">${wi(WI.find)}</button>${WQON?`<input id="wq" type="search" maxlength="40" value="${esc(WQ)}" placeholder="${WT==="enc"?tx("Buscar encuentro","Search encounters"):WT==="jour"?tx("Buscar personaje","Search characters"):tx("Buscar criatura","Search creatures")}" aria-label="${tx("Buscar en Mundo","Search World")}">`:""}`);$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
   document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
   $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
   document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
   for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
-function secClick(d){if(crewClick(d))return true;
+function secClick(d){if(crewClick(d)||inClick(d))return true;
+  if(d.wq){WQON=!WQON;WQ="";render();const i=$("wq");if(i)i.focus();return true}
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
-  if(d.wt){WT=d.wt;if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
+  if(d.wt){WT=d.wt;WQ="";if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
   if(d.atab){AT=d.atab;render();return true}
   if(d.sess){sessGo(+d.sess);return true}
   if(d.cex){CEX=!CEX;render();return true}
@@ -976,7 +984,7 @@ function recapHtml(){const R=S.jour.recap;return`<div class="card recap"><b>${tx
   <p class="note">${R?tx(`Publicado el ${new Date(R.at).toLocaleString()}: cada teléfono lo muestra una vez al abrir la app.`,`Published on ${new Date(R.at).toLocaleString()}: each phone shows it once when the app opens.`):tx("Sin publicar.","Not published.")}</p></div>`}
 function jourHtml(){jourEnsure();const K=JK[JT],L=S.jour[JT];
   return recapHtml()+`<p class="note">${tx(`${L.length} personajes · los visibles aparecen en la Bitácora de la app`,`${L.length} characters · the visible ones appear in the app's Crew log`)}</p>
-  <div class="list">${L.map((e,i)=>`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
+  <div class="list">${L.map((e,i)=>!wHit([tl2(e[K.f]),tl2(e.full),tl2(e.group)].join(" "))?"":`<div class="card jrow${e.show===false?" jhid":""}"><div class="fgrid">
     <label class="w4">${JT==="missions"?tx("Misión","Mission"):JT==="npcs"?tx("Nombre","Name"):tx("Lugar","Place")}<input id="j-${e.id}-t" data-jid="${e.id}" data-jf="${K.f}" maxlength="80" value="${esc(tl2(e[K.f]))}"></label>
     <label class="w2">${JT==="places"?tx("Visitado","Visited"):tx("Estado","Status")}${K.opts?`<select data-jid="${e.id}" data-jf="${K.st}">${K.opts.map(o=>`<option value="${o}" ${e[K.st]===o?"selected":""}>${tl(JOPT[o])}</option>`).join("")}</select>`:`<select data-jid="${e.id}" data-jf="visited"><option value="1" ${e.visited?"selected":""}>${tx("Sí","Yes")}</option><option value="" ${e.visited?"":"selected"}>${tx("No","No")}</option></select>`}</label>
     ${JT==="npcs"?`<label class="w4">${tx("Nombre completo","Full name")}<input id="j-${e.id}-f" data-jid="${e.id}" data-jf="full" maxlength="80" value="${esc(tl2(e.full))}"></label>
@@ -1003,12 +1011,40 @@ function jourClick(d){if(d.pndel){pnDel(d.pndel);return true}if(d.prdel){prDel(d
 const REPS=()=>CHAR_KEYS.flatMap(k=>{const s=LIVE.state[k]||{},st=s.rstat&&typeof s.rstat==="object"?s.rstat:{};return(Array.isArray(s.reports)?s.reports:[]).filter(r=>r&&typeof r.id==="string"&&typeof r.text==="string").slice(0,20).map(r=>({...r,k,st:["nuevo","visto","resuelto"].includes(st[r.id])?st[r.id]:"nuevo"}))}).sort((a,b)=>(b.at||0)-(a.at||0));
 const repCtxL=r=>{const x=r.ctx||{};return[[tx("Personaje","Character"),capN(r.k)],[tx("Pestaña","Tab"),x.tab],[tx("Ficha abierta","Open sheet"),x.sheet],[tx("Versión","Version"),x.ver],[tx("Idioma","Language"),x.lang],[tx("Dados","Dice"),x.dice==="dig"?tx("digitales","digital"):tx("físicos","physical")],[tx("Combate","Combat"),x.combat?tx("sí","yes"):tx("no","no")],[tx("Hora","Time"),r.at?new Date(r.at).toLocaleString():""]].filter(([,v])=>v)};
 function repClaude(r){const x=r.ctx||{};return`Reporte de un jugador de Mesa de Combate (app web de combate de D&D; index.html).\n\n¿Qué pasó?\n${r.text}\n\n¿Qué esperaba?\n${r.expected||"(no lo dijo)"}\n\nContexto:\n${repCtxL(r).map(([k,v])=>"- "+k+": "+v).join("\n")}\n\nÚltimas jugadas (la más nueva primero):\n${(x.log||[]).map(l=>"- "+String(l).replace(/<[^>]*>?/g,"")).join("\n")||"(ninguna)"}`}
-function repHtml(){const L=REPS();if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para ver los reportes.","Sign in as the DM to see the reports.")}</p>`;
-  if(!L.length)return`<p class="note">${tx("Sin reportes.","No reports.")}</p>`;
-  return`<div class="list">${L.map(r=>`<div class="card rep ${r.st}"><div class="row"><b>${esc(capN(r.k))}</b><span class="tag ${r.st==="nuevo"?"foe":r.st==="resuelto"?"live":""}">${{nuevo:tx("Nuevo","New"),visto:tx("Visto","Seen"),resuelto:tx("Resuelto","Resolved")}[r.st]}</span></div>
-    <p>${esc(r.text)}</p>${r.expected?`<p class="note"><b>${tx("Esperaba","Expected")}:</b> ${esc(r.expected)}</p>`:""}
-    <details><summary>${tx("Contexto","Context")}</summary><ul class="note">${repCtxL(r).map(([k,v])=>`<li>${k}: ${esc(String(v))}</li>`).join("")}</ul>${(r.ctx&&r.ctx.log||[]).length?`<ol class="note">${r.ctx.log.map(l=>`<li>${esc(String(l))}</li>`).join("")}</ol>`:""}</details>
-    <div class="row"><button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="visto" ${r.st==="visto"?"disabled":""}>${tx("Visto","Seen")}</button><button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="resuelto" ${r.st==="resuelto"?"disabled":""}>${tx("Resuelto","Resolved")}</button><button class="btn" data-repc="${r.k}" data-rid="${esc(r.id)}">${tx("Copiar para Claude","Copy for Claude")}</button></div></div>`).join("")}</div>`}
+/* ===================== BANDEJA =====================
+   Compras de Haki por decidir, reportes, notas de los jugadores y mensajes del prestigio en una sola lista, lo más nuevo primero. INF: filtro.
+   dm:inbox-read: ids ya leídos en este dispositivo (los últimos 500); la insignia del menú cuenta lo no leído */
+let INF="all",INR=new Set(store.get("dm:inbox-read")||[]);const inRead=ids=>{const n=INR.size;ids.forEach(i=>INR.add(i));if(INR.size>n){INR=new Set([...INR].slice(-500));store.set("dm:inbox-read",[...INR])}};
+const INK=()=>({buy:tx("Compras","Purchases"),rep:tx("Reportes","Reports"),note:tx("Notas","Notes"),msg:tx("Mensajes","Messages")});
+function inItems(){if(!isDM)return[];const L=[];
+  for(const k of CHAR_KEYS){const b=(PROG[k]||{}).buy;if(b&&b.st==="pend"&&hakiE(b.id))L.push({t:"buy",id:"b:"+k+":"+b.at,at:b.at,k,b})}
+  for(const r of REPS())L.push({t:"rep",id:"r:"+r.k+":"+r.id,at:r.at||0,r,done:r.st!=="nuevo"});
+  for(const n of PNL)L.push({t:"note",id:"n:"+n.id,at:pnMs(n.up)||pnMs(n.at),n});
+  for(const e of PRL)for(const m of PRM[e.id]||[])L.push({t:"msg",id:"m:"+e.id+":"+m.uid,at:m.at||e.at,e,m});
+  return L.map(x=>({...x,un:!x.done&&!INR.has(x.id)})).sort((a,b)=>b.at-a.at)}
+const inWhen=at=>{if(!at)return"";const d=new Date(at),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5);return k<=0?agoT(at):k===1?tx("ayer","yesterday"):d.toLocaleDateString(look.lang,{day:"numeric",month:"short"})};
+function inCard(x){const top=(l,extra="")=>`<div class="inh"><span class="lbl">${l}</span>${extra}<span class="note">${inWhen(x.at)}</span></div>`,cls=`card inb ${x.un?"un":""}`;
+  if(x.t==="buy"){const e=hakiE(x.b.id),[rn,cost]=rarOf(e.r),p=prestOf(x.k),why=hakiWhy(x.k,e).replace(tx("Ya tienes una solicitud pendiente","You already have a pending request"),"");
+    return`<div class="${cls}">${top(tx("Compra de Haki","Haki purchase"))}<p>${esc(CHARS[x.k].name)} ${tx("pide","asks for")} <b>${tl(e.n)}</b> (${rn} · ${cost} ★). ${tx(`Tiene ${p} ★.`,`Has ${p} ★.`)}</p>${why?`<p class="warn">${why}</p>`:""}${e.wf?`<p class="note">${tx(`Al aprobar aquí se usa el número sugerido (${hakiSug(e,CHARS[x.k].level)}). Para cambiarlo o dejar una nota, abre su ficha.`,`Approving here uses the suggested number (${hakiSug(e,CHARS[x.k].level)}). To change it or leave a note, open their page.`)} <button class="lnk" data-char="${x.k}">${tx("Abrir ficha","Open page")}</button></p>`:""}
+     <div class="g2"><button class="btn" data-inno="${x.k}">${tx("Rechazar","Reject")}</button><button class="btn primary" data-inok="${x.k}" ${p<cost?"disabled":""}>${tx("Aprobar","Approve")}</button></div></div>`}
+  if(x.t==="rep"){const r=x.r;return`<div class="${cls} rep ${r.st}">${top(tx("Reporte","Report"),r.st==="nuevo"?"":`<span class="tag ${r.st==="resuelto"?"live":""}">${r.st==="visto"?tx("Visto","Seen"):tx("Resuelto","Resolved")}</span>`)}<b>${esc(capN(r.k))}</b><p>${esc(r.text)}</p>${r.expected?`<p class="note"><b>${tx("Esperaba","Expected")}:</b> ${esc(r.expected)}</p>`:""}
+    <details class="dt"><summary>${tx("Contexto","Context")}</summary><ul class="note">${repCtxL(r).map(([k,v])=>`<li>${k}: ${esc(String(v))}</li>`).join("")}</ul>${(r.ctx&&r.ctx.log||[]).length?`<ol class="note">${r.ctx.log.map(l=>`<li>${esc(String(l))}</li>`).join("")}</ol>`:""}</details>
+    <div class="row">${r.st==="nuevo"?`<button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="visto">${tx("Visto","Seen")}</button>`:""}<button class="btn" data-rep="${r.k}" data-rid="${esc(r.id)}" data-st="resuelto" ${r.st==="resuelto"?"disabled":""}>${tx("Resuelto","Resolved")}</button><button class="btn" data-repc="${r.k}" data-rid="${esc(r.id)}">${tx("Copiar para Claude","Copy for Claude")}</button></div></div>`}
+  if(x.t==="note"){const n=x.n;return`<details class="${cls} pnl" data-pnl="${esc(n.id)}" data-inid="${esc(x.id)}" ${PNO.has(n.id)?"open":""}><summary>${top(n.pub===true?tx("Nota pública","Public note"):tx("Nota privada","Private note"))}<p>${esc(n.char?capN(String(n.char)):"?")} ${tx("escribió","wrote")} <b>${esc(n.title.trim()||tx("Sin título","Untitled"))}</b></p>
+    ${n.sess||Array.isArray(n.tags)&&n.tags.length?`<span class="note">${[n.sess?tx("Sesión","Session")+" "+esc(String(n.sess)):"",...(n.tags||[]).filter(t=>!/^(sesión|session) \d+$/i.test(t)).map(t=>esc(String(t)))].filter(Boolean).join(" · ")}</span>`:""}</summary>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</p><button class="btn danger ${armed==="pndel:"+n.id?"arm":""}" data-pndel="${esc(n.id)}">${armed==="pndel:"+n.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></details>`}
+  const {e,m}=x,dk="prdel:"+e.id+":"+m.uid;return`<div class="${cls}">${top(tx("Mensaje del prestigio","Prestige message"))}<p>${esc(capN(m.char))} ${tx("a","to")} ${esc(e.name)}: «${esc(m.text)}»</p><div class="row"><button class="btn danger ${armed===dk?"arm":""}" data-prdel="${esc(e.id)}:${esc(m.uid)}">${armed===dk?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`}
+function inboxHtml(){const L=inItems(),F=INK(),n=t=>L.filter(x=>x.un&&(t==="all"||x.t===t)).length,V=L.filter(x=>INF==="all"||x.t===INF),chip=(k,l)=>`<button class="bev" data-inf="${k}" aria-pressed="${INF===k}">${l}${n(k)?" · "+n(k):""}</button>`;
+  return`<header class="hd"><h1>${tl(SECN.inbox)}</h1><button class="ib bev" data-inall="1" ${n("all")?"":"disabled"}>${tx("Marcar leído","Mark as read")}</button></header>
+  ${!isDM?`<p class="note">${tx("Inicia sesión como DM para ver la bandeja.","Sign in as the DM to see the inbox.")}</p>`:`<div class="chips infl">${chip("all",tx("Todo","All"))}${Object.entries(F).map(([k,l])=>chip(k,l)).join("")}</div>
+  ${PNERR&&["all","note"].includes(INF)?`<p class="note">${tx("No se pudieron cargar las notas. Revisa que las reglas de Firestore estén publicadas.","The notes couldn't be loaded. Check that the Firestore rules are published.")}</p>`:""}
+  <div class="list" id="reps">${V.map(inCard).join("")||`<p class="note">${INF==="all"?tx("Nada nuevo. Aquí llegan las compras de Haki, los reportes, las notas de los jugadores y los mensajes del prestigio.","Nothing new. Haki purchases, reports, player notes and prestige messages arrive here."):tx("Nada por aquí.","Nothing here.")}</p>`}</div>`}`}
+document.addEventListener("toggle",e=>{const i=e.target.dataset&&e.target.dataset.inid;if(i&&e.target.open&&!INR.has(i)){PNO.add(e.target.dataset.pnl);inRead([i]);render()}},true);
+function inClick(d){
+  if(d.inf){INF=d.inf;render();return true}
+  if(d.inall){inRead(inItems().filter(x=>x.un).map(x=>x.id));render();return true}
+  if(d.inok||d.inno){buyDecide(d.inok||d.inno,!!d.inok);return true}
+  return false}
 function repClick(d){if(d.repc){const r=REPS().find(x=>x.k===d.repc&&x.id===d.rid);if(r)copyTxt(repClaude(r));return true}
   if(d.rep){if(!fb||!isDM){noDm();return true}const k=d.rep,id=String(d.rid||"").replace(/[^\w-]/g,"").slice(0,24),st=d.st==="resuelto"?"resuelto":"visto";if(!CHAR_KEYS.includes(k)||!id)return true;
     fb.F.setDoc(fb.F.doc(fb.db,"state",k),{rstat:{[id]:st}},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar","Couldn't save"))});
@@ -1097,25 +1133,15 @@ function prDmWatch(){if(!fb||!isDM)return;const {F,db}=fb;for(const e of PRL)if(
   if(PRON&&PRON.id===e.id)PRM[e.id].forEach(prBubble);render()},()=>{})}
 /* Notas de los jugadores (pnotes): el DM las lee todas, también las privadas, y puede borrarlas; no las edita */
 let PNL=[],PNERR=false;const PNO=new Set();document.addEventListener("toggle",e=>{const i=e.target.dataset&&e.target.dataset.pnl;if(i)PNO[e.target.open?"add":"delete"](i)},true);const pnMs=v=>v&&v.toMillis?v.toMillis():+v||0;
-function pnHtml(){if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para ver las notas.","Sign in as the DM to see the notes.")}</p>`;
-  if(PNERR)return`<p class="note">${tx("No se pudieron cargar las notas. Revisa que las reglas de Firestore estén publicadas.","The notes couldn't be loaded. Check that the Firestore rules are published.")}</p>`;
-  if(!PNL.length)return`<p class="note">${tx("Los jugadores todavía no escribieron notas.","The players haven't written any notes yet.")}</p>`;
-  return[...PNL].sort((a,b)=>pnMs(b.up)-pnMs(a.up)).map(n=>`<details class="card pnl" data-pnl="${esc(n.id)}" ${PNO.has(n.id)?"open":""}><summary><b>${esc(n.title.trim()||tx("Sin título","Untitled"))}</b> <span class="tag">${n.pub===true?tx("Pública","Public"):tx("Privada","Private")}</span>
-    <span class="note">${tx("por","by")} ${esc(n.char?capN(String(n.char)):"?")}${n.sess?" · "+tx("Sesión","Session")+" "+esc(String(n.sess)):""} · ${new Date(pnMs(n.up)).toLocaleDateString(look.lang)}${Array.isArray(n.tags)&&n.tags.length?" · "+n.tags.map(t=>esc(String(t))).join(", "):""}</span></summary>
-    <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</p><button class="btn danger ${armed==="pndel:"+n.id?"arm":""}" data-pndel="${esc(n.id)}">${armed==="pndel:"+n.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></details>`).join("")}
 function pnDel(id){if(armed!=="pndel:"+id){armed="pndel:"+id;render();return}armed=null;if(!fb||!isDM)return;
   fb.F.deleteDoc(fb.F.doc(fb.db,"pnotes",id)).then(()=>dmToast("h",tx("Nota borrada","Note deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
-function prHtml(){const L=PRL.filter(e=>Date.now()-e.at<2*864e5);if(!isDM)return`<p class="note">${tx("Inicia sesión como DM para ver los mensajes.","Sign in as the DM to see the messages.")}</p>`;
-  if(!L.length)return`<p class="note">${tx("Cuando des prestigio, aquí verás los mensajes que le dejan sus compañeros.","When you give prestige, the messages from their crewmates show up here.")}</p>`;
-  return L.map(e=>`<div class="card"><b>${esc(e.name)} · +${e.n}</b>${e.reason?`<span class="note">${esc(e.reason)}</span>`:""}
-    ${(PRM[e.id]||[]).map(m=>`<div class="fxadd"><span class="note"><b>${esc(capN(m.char))}</b>: ${esc(m.text)}</span><button class="btn danger ${armed==="prdel:"+e.id+":"+m.uid?"arm":""}" data-prdel="${esc(e.id)}:${esc(m.uid)}">${armed==="prdel:"+e.id+":"+m.uid?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div>`).join("")||`<p class="note">${tx("Sin mensajes todavía.","No messages yet.")}</p>`}</div>`).join("")}
 function prDel(k){const [id,uid]=k.split(":");if(armed!=="prdel:"+k){armed="prdel:"+k;render();return}armed=null;if(!fb||!isDM)return;
   fb.F.deleteDoc(fb.F.doc(fb.db,"cheers",id,"msgs",uid)).then(()=>dmToast("h",tx("Mensaje borrado","Message deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
   $("top").innerHTML=topHtml(L,cur);
-  put($("jour"),jourHtml());put($("books"),booksHtml());put($("prmsgs"),prHtml());put($("pnl"),pnHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
+  put($("jour"),jourHtml());put($("books"),booksHtml());put($("inbox"),inboxHtml());put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   secDraw();
   const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+`<div class="lh"><span class="t"><span class="lbl">${tx("Orden de iniciativa","Initiative order")} · ${L.length}</span><small>${tx("Toca para daño, estados y cartas","Tap for damage, conditions and cards")}</small></span><button class="btn primary" data-sht="add">+ ${tx("Agregar","Add")}</button></div>`+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas con «+ Agregar».","No creatures in combat. Add them with “+ Add”.")}</div>`));
  $("tools").innerHTML=toolsHtml();put($("dice"),diceHtml());detDraw();
@@ -1466,14 +1492,14 @@ function bestCard(c){const b=sheetOf(c);if(!b)return"";
     ${c.type==="env"?"":`<div class="row">${["flee","surr"].map(f=>`<button class="btn ${armed===f+c.id?"arm":""}" data-flee="${c.id}" data-f="${f}">${armed===f+c.id?tx("Toca para confirmar","Tap to confirm"):f==="flee"?tx("Huye","Flees"):tx("Se rinde","Surrenders")}</button>`).join("")}</div>`}</div>`}
 /* Sección Bestiario: lista de hojas; al tocar una, Agregar al combate (cantidad e iniciativa), Editar, Duplicar y Borrar */
 let bOpen=null;
-function bestHtml(){return`<div class="list">${BEST.list.map(b=>{const o=bOpen===b.id;return`<div class="card"><div class="head"><button class="name" data-bx="open" data-b="${b.id}" aria-expanded="${o}"><b>${esc(tl2(b.name))}</b>
+function bestHtml(){const L=BEST.list.filter(b=>wHit(b.name));return`<div class="list">${L.map(b=>{const o=bOpen===b.id;return`<div class="card"><div class="head"><button class="name" data-bx="open" data-b="${b.id}" aria-expanded="${o}"><b>${esc(tl2(b.name))}</b>
     <span><span class="tag ${b.type==="foe"?"foe":""}">${tl(TYPE[b.type]||TYPE.foe)}</span> · ${tx("CA","AC")} ${b.ac??"–"} · ${b.hp} ${tx("PV","HP")} · ${tx("Inic.","Init.")} ${sgn(b.init||0)} · ${b.cards.length} ${tx("cartas","cards")}</span></button></div>
     ${o?`<div class="more">${b.flavor?`<p class="note"><i>${esc(tl2(b.flavor))}</i></p>`:""}<div class="fgrid g3"><label>${tx("Cant.","Qty.")}<input id="bq-${b.id}" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
       <label class="w2">${tx("Iniciativa (vacío: d20","Initiative (empty: d20")} ${sgn(b.init||0)})<input id="bi-${b.id}" type="number" inputmode="numeric" placeholder="–"></label></div>
       <button class="btn primary big" data-bx="add" data-b="${b.id}">${tx("Agregar al combate","Add to combat")}</button>
       <div class="row"><button class="btn" data-bx="edit" data-b="${b.id}">${tx("Editar","Edit")}</button><button class="btn" data-bx="dup" data-b="${b.id}">${tx("Duplicar","Duplicate")}</button>
       <button class="btn ${armed==="bdel"+b.id?"arm":""}" data-bx="del" data-b="${b.id}">${armed==="bdel"+b.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`:""}</div>`}).join("")}
-    ${BEST.list.length?"":`<div class="empty">${tx("No hay hojas guardadas.","No saved sheets.")}</div>`}</div><button class="btn" data-bx="new" style="margin-top:8px">${tx("Nueva hoja","New sheet")}</button>`}
+    ${L.length?"":`<div class="empty">${WQ?tx("Ninguna criatura con ese nombre.","No creature with that name."):tx("No hay hojas guardadas.","No saved sheets.")}</div>`}</div><button class="btn" data-bx="new" style="margin-top:8px">${tx("Nueva hoja","New sheet")}</button>`}
 
 /* ===================== PANEL (diálogo): editor de hojas, daño en área y crónica =====================
    PANEL.k: edit | aoe | cron. Cuenta como un nivel para el gesto Atrás (navDepth) */
@@ -1734,17 +1760,19 @@ function bestMig(){let ch=false;const CR={"b-zahir":"11","b-lysander":"6","b-gri
   if(!BEST.pre2){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSheets2().filter(b=>b.type!=="env"&&!have.has(b.id)));BEST.pre2=1;ch=true}
   BEST.enc=BEST.enc||[];return ch}
 let eOpen=null,encPet=false;
-function encHtml(){const E=BEST.enc||[];return`<div class="list">${E.map(e=>{const o=eOpen===e.id,xp=encXp(e),{k}=diffOf(xp,party(encPet)),n=encN(e),ph=encPh(e);
-    return`<div class="card"><div class="head"><button class="name" data-ex="open" data-e="${e.id}" aria-expanded="${o}"><b>${esc(tl2(e.name))}</b>
-      <span>${n} ${tx("criaturas","creatures")}${ph>1?` · ${tx(`${ph} fases`,`${ph} phases`)}`:""} · ${nfmt(xp)} ${tx("PX","XP")} · <b style="color:${DIFFC[k]}">${tl(DIFF[k])}</b></span></button></div>
-    ${o?`<div class="more"><p class="note">${e.items.map(it=>{const b=BEST.list.find(x=>x.id===it.bid);return`${it.q}× ${esc(b?short(b.name):"?")}`}).join(" · ")}</p>
-      ${e.note?`<p class="note"><b>${tx("Escenario","Scenario")}:</b> ${esc(tl2(e.note))}</p>`:""}${e.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(tl2(e.loot))}</p>`:""}${encBar(xp,encPet)}
-      <button class="btn primary big" data-ex="go" data-e="${e.id}">${tx("Lanzar","Launch")}</button>
+/* VD de un encuentro: la más alta de sus criaturas */
+const encVd=e=>e.items.map(it=>(BEST.list.find(b=>b.id===it.bid)||{}).cr).filter(c=>c!==""&&c!=null&&CR_XP[c]!=null).sort((a,b)=>CR_XP[b]-CR_XP[a])[0];
+const encSum=e=>e.items.map(it=>{const b=BEST.list.find(x=>x.id===it.bid),n=esc(b?short(b.name):"?");return it.q>1?`${it.q} ${n}`:n}).join(" + ");
+function encHtml(){const E=(BEST.enc||[]).filter(e=>wHit(e.name)),sel=E.find(e=>e.id===eOpen);return`<div class="list">${E.map(e=>{const o=eOpen===e.id,xp=encXp(e),{k}=diffOf(xp,party(encPet)),n=encN(e),ph=encPh(e),vd=encVd(e);
+    return`<div class="card enc ${o?"sel":""}"><button class="ench" data-ex="open" data-e="${e.id}" aria-expanded="${o}"><span class="t"><b>${esc(tl2(e.name))}</b><small>${encSum(e)}</small></span>${vd!=null?`<span class="vd">${tx("VD","CR")} ${esc(vd)}</span>`:""}</button>
+      <span class="conds"><span class="cdn">${n} ${n===1?tx("criatura","creature"):tx("criaturas","creatures")}${ph>1?` · ${tx(`${ph} fases`,`${ph} phases`)}`:""}</span><span class="cdn">${nfmt(xp)} ${tx("PX","XP")} · <span style="color:${DIFFC[k]};font-weight:700">${tl(DIFF[k])}</span></span>${e.loot?`<span class="cdn">${tx("Botín","Loot")}</span>`:""}${e.intro?`<span class="cdn">${tx("Aviso a los jugadores","Notice to the players")}</span>`:""}${e.arena?`<span class="cdn">${tx("Arena","Arena")}</span>`:""}</span>
+    ${o?`<div class="more">${e.note?`<p class="note"><b>${tx("Escenario","Scenario")}:</b> ${esc(tl2(e.note))}</p>`:""}${e.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(tl2(e.loot))}</p>`:""}${encBar(xp,encPet)}
       <div class="row"><button class="btn" data-ex="edit" data-e="${e.id}">${tx("Editar","Edit")}</button><button class="btn" data-ex="dup" data-e="${e.id}">${tx("Duplicar","Duplicate")}</button>
-      <button class="btn ${armed==="edel"+e.id?"arm":""}" data-ex="del" data-e="${e.id}">${armed==="edel"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`:""}</div>`}).join("")}
-  ${E.length?"":`<div class="empty">${tx("No hay encuentros guardados.","No saved encounters.")}</div>`}</div>
+      <button class="btn danger ${armed==="edel"+e.id?"arm":""}" data-ex="del" data-e="${e.id}">${armed==="edel"+e.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`:""}</div>`}).join("")}
+  ${E.length?"":`<div class="empty">${WQ?tx("Ningún encuentro con ese nombre.","No encounter with that name."):tx("No hay encuentros guardados.","No saved encounters.")}</div>`}</div>
   ${petGone()?"":`<label class="ck"><input type="checkbox" data-encpet ${encPet?"checked":""}>${tx("Contar a Fluffy como personaje","Count Fluffy as a character")}</label>`}
-  <button class="btn" data-ex="new" style="margin-top:8px">${tx("Nuevo encuentro","New encounter")}</button>`}
+  <div class="g2 encb2"><button class="btn" data-ex="new">+ ${tx("Nuevo encuentro","New encounter")}</button><button class="bev glass-dmg" data-ex="go" data-e="${sel?sel.id:""}" ${sel?"":"disabled"}>${tx("Iniciar combate","Start combat")}</button></div>
+  <p class="note" style="text-align:center">${sel?"":tx("Toca un encuentro para elegirlo. ","Tap an encounter to choose it. ")}${tx("Iniciar agrega a la tripulación y las criaturas del encuentro, tira la iniciativa de cada una y abre Combate.","Start adds the crew and the encounter's creatures, rolls initiative for each one and opens Combat.")}</p>`}
 /* Editor (diálogo): nombre, cantidad por hoja, notas y la dificultad en vivo */
 let EE=null;
 function encEdOpen(e){EE=JSON.parse(JSON.stringify(e||{id:"",name:"",items:[],note:"",loot:""}));panOpen({k:"enc",title:tx("Encuentro","Encounter")})}
@@ -1770,10 +1798,13 @@ const arenaHtml=()=>S.scene&&S.scene.arena?`<details class="scene arena" data-ar
   <p class="note">${tx("Caer: Escombros de abajo 30 pies (3d6); subir: Atletismo CD 15, 2 turnos","Falling: Rubble below 30 ft. (3d6); climbing back: DC 15 Athletics, 2 turns")}</p></details>`:"";
 const sceneHtml=()=>arenaHtml()+(S.scene&&S.scene.intro?`<div class="scene intro"><div><b>${tx("Al empezar","At the start")}</b><p class="note">${esc(S.scene.intro)}</p></div><button class="btn" data-do="introx" aria-label="${tx("Ocultar el recordatorio","Hide the reminder")}">✕</button></div>`:"")
   +(S.scene&&(S.scene.note||S.scene.loot)?`<div class="scene"><div><b>${esc(S.scene.name)}</b>${S.scene.note?`<p class="note">${esc(S.scene.note)}</p>`:""}${S.scene.loot?`<p class="note"><b>${tx("Botín","Loot")}:</b> ${esc(S.scene.loot)}</p>`:""}</div><button class="btn" data-do="scenex" aria-label="${tx("Ocultar el escenario","Hide the scenario")}">✕</button></div>`:"");
+/* Agrega a los de la tripulación que falten; devuelve los agregados */
+function crewAdd(){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase())&&!(s.owner&&petGone()));
+  for(const s of add)S.list.push({...s,id:nid(),hp:s.max,temp:0,conds:[],init:null});return add}
 function encClick(d){
   if(d.ex){const a=d.ex,e=(BEST.enc||[]).find(x=>x.id===d.e);if(a==="new"){encEdOpen(null);return true}if(!e)return true;
     if(a==="open"){eOpen=eOpen===e.id?null:e.id;armed=null;render();return true}
-    if(a==="go"){encGo(e);return true}
+    if(a==="go"){crewAdd();encGo(e);if(!S.active){S.cur=sorted()[0].id;save()}secGo("combat",0);return true}
     if(a==="edit"){encEdOpen(e);return true}
     if(a==="dup"){const n=JSON.parse(JSON.stringify(e));n.id="e"+nid();n.name=setL(n.name,tl2(n.name)+tx(" (copia)"," (copy)"));BEST.enc.splice(BEST.enc.indexOf(e)+1,0,n);eOpen=n.id;saveBest();render();return true}
     if(a==="del"){if(armed!=="edel"+e.id){armed="edel"+e.id;render();return true}armed=null;BEST.enc=BEST.enc.filter(x=>x!==e);eOpen=null;saveBest();render();return true}
@@ -2168,8 +2199,7 @@ document.addEventListener("click",e=>{
   if(act==="pet"){panOpen({k:"pet",title:tx("Fluffy","Fluffy"),z:true});return}
   if(act==="awards"){panOpen({k:"aw",title:tx("Premios de la sesión","Session awards"),awp:{}});return}
   if(act==="restp"){panOpen({k:"rest",title:tx("Descanso","Rest"),kind:d.k==="long"?"long":"short",who:{}});return}
-  if(act==="crew"){const have=new Set(S.list.map(c=>c.name.toLowerCase())),add=SEED.list.filter(s=>!have.has(s.name.toLowerCase())&&!(s.owner&&petGone()));
-    for(const s of add)S.list.push({...s,id:nid(),hp:s.max,temp:0,conds:[],init:null});
+  if(act==="crew"){const add=crewAdd();
     dmToast("h",add.length?tx("Se agregaron: ","Added: ")+esc(add.map(s=>s.name).join(", ")):tx("La tripulación ya está en el combate","The crew is already in combat"));
     if(!S.cur&&S.list.length)S.cur=sorted()[0].id;save();render();return}
   if(["end","heal","foes","reset"].includes(act)){
