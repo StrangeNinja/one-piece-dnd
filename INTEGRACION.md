@@ -406,6 +406,19 @@ Crónica del último combate que el DM comparte: `{cid, title, text, at, list}`;
 
 Libros para la búsqueda de la app (`libro`: `eh` Expanded Handbook, `old` Player's Handbook antiguo, `dmg` Guía del DM). `books/{libro}` = `{title, version (hora de la subida), pageCount, chunks, bytes}`; `chunks/{n}` (`n` desde 0) = `{pages: [{n, page (número impreso), chapter, text}]}`, unas 20 páginas y menos de 900 KB cada uno. Solo el DM los escribe (desde `dm.html`, sección Libros, con los JSON de `scripts/books-split.mjs`); los trozos se suben primero y `books/{libro}` al final. Los leen las cuentas con documento en `players` y el DM. La app los baja una vez a IndexedDB (`mc-books`) y vuelve a bajarlos solo si cambia `version`.
 
+### 3.13 `combat/show` (Mostrar a la mesa)
+
+La imagen que el DM está mostrando. Lo escribe `dm.html` (sin `merge`); lo leen `index.html` y `mesa.html`, que lo validan con `showClean` (`prestigio.js`).
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `on` | sí o no | `false` = dejó de mostrar (entonces solo van `at` e `id`) |
+| `src` | texto | Imagen de la app: empieza con `imagenes/`, termina en .jpg, .jpeg, .png o .webp, hasta 120 caracteres, sin `..` |
+| `img` | texto | En lugar de `src`: foto subida, data URL JPEG de 1600 px como máximo y hasta 700 000 caracteres |
+| `title` | texto | Opcional, hasta 60 caracteres |
+| `to` | `"all"` o `"mesa"` | Mesa y teléfonos, o solo la mesa |
+| `at`, `id` | hora del servidor, texto | `id` cambia con cada imagen |
+
 ### 3.10 `cheers/{premio}` y `cheers/{premio}/msgs/{uid}` (28-12-2026)
 
 `cheers/{premio}` = `{char, name, n, reason, at}`: lo escribe el DM al dar prestigio (el mismo `id` que en `combat/chronicle.prestige`); lo usan las reglas para que el ganador no se escriba. `msgs/{uid}` = `{char (personaje del que escribe), text (1 a 120 caracteres), at (hora del servidor, `serverTimestamp()`)}`: un mensaje por cuenta y premio; se puede corregir durante 5 minutos con el mismo `at`. Los leen los jugadores y el DM; solo el DM los borra.
@@ -536,6 +549,7 @@ El DM controla el orden; los teléfonos reaccionan a `combat/live`.
 ### 4.17 Descansos para todos (mejoras de la mesa)
 
 - `dm.html` (herramientas): **Descanso corto** / **Descanso largo** con casillas (los 5 y Fluffy, todos marcados). Escribe `progress/{p}.rest` con `merge`.
+- `rest = {id, kind: "short"|"long", at, me, pet}`. En Tripulación hay además un botón **Descanso** (la misma hoja, con lo que recupera cada uno), y cada tarjeta dice "Descanso aplicado" o "Descanso pendiente" durante 12 horas. El aviso queda en el centro de avisos (`S.notes`, tipo `rest`).
 - Cada teléfono lo aplica una vez (`restAck`, `mc:restseen`; si tiene más de 48 horas solo se marca) con la misma función que su propio botón (`restRun`) y muestra el resumen en segunda persona. El corto pregunta cuántos dados de golpe gastar (total anotado o tirada de la app). `dm.html` muestra "Descansado ✓" cuando `state/{p}.restAck` es el id.
 
 ### 4.18 Reportar un problema (mejoras de la mesa)
@@ -576,6 +590,16 @@ Un arma con `eq: true` sale como ataque en Combate → Acción: FUE cuerpo a cue
 - **Bandeja**: una lista con las compras de Haki pendientes (`progress.buy`), los reportes (`state.reports`), las notas (`pnotes`, solo leer y borrar) y los mensajes del prestigio (`cheers`). Lo leído se guarda solo en ese dispositivo (`dm:inbox-read`).
 - **Dados secretos** (Combate): solo en el dispositivo del DM (`dm:dice`); nunca van a Firestore.
 - **Libros** (`index.html`): lista, índice de capítulos con buscador del libro y lector. El texto se muestra tal como se subió: **no se traduce ni se guarda ninguna copia traducida**. Con la app en español, cada página termina con En el glosario (hasta 8 términos de `glosario.js`).
+
+### 4.24 Mostrar a la mesa
+
+`dm.html` escribe `combat/show`. En la app (`onShow`, `showTick`) la imagen se abre sola a pantalla completa, con acercamiento, si `to` es `"all"`; espera a que terminen las celebraciones y los avisos de combate, y se cierra sola con `on: false`. Cerrarla con ✕ la descarta solo en ese teléfono (`mc:showseen`). `mesa.html` la muestra siempre, encima de lo demás.
+
+### 4.25 Respaldo y restauración
+
+- Archivo: `{app: "mesa-de-combate", v: 1, at, appVersion, docs: {"colección/id": datos, "cheers/id/msgs/uid": datos}}`. Colecciones: `players`, `progress`, `state`, `combat`, `avatars`, `pnotes` y `cheers`. Ni `books` ni `admins`. Los Timestamps van como `{"__ts": milisegundos}`.
+- Restaurar baja antes un respaldo de lo actual y escribe sin `merge`. No restaura `pnotes`, los mensajes de `cheers` ni cuentas que ya no existen (las reglas solo dejan crearlas a su dueño). Lo que no está en el archivo no se toca.
+- `progress/{p}.restore = {at}` va en el mismo lote que `state/{p}`. El teléfono (`rstDrop`) deja de subir, descarta su copia, lee el estado del servidor y avisa. Una vez por `at` (`mc:restored`).
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -689,7 +713,7 @@ Lo más seguro para una app nueva: mostrar los números que ya escribe la app de
 
 ## 6. Reglas de Firestore
 
-Copia exacta de lo publicado (Firebase → Firestore Database → Reglas):
+Copia de `firestore.rules`. **Falta publicar** la lectura de `combat/show` (Firebase → Firestore Database → Reglas): sin ella, los jugadores no ven las imágenes que muestra el DM; todo lo demás sigue igual.
 
 ```
 rules_version = '2';
@@ -742,9 +766,10 @@ service cloud.firestore {
     // combat/live: ronda, turno actual y siguiente, sin datos de enemigos; lo leen los jugadores con cuenta.
     // combat/dm: el combate completo (PV y CA de enemigos); solo el DM.
     // combat/chronicle: la crónica del último combate que comparte el DM; la leen los jugadores con cuenta. combat/bestiary: hojas de criaturas; solo el DM.
+    // combat/show: la imagen que el DM muestra a la mesa; la leen los jugadores con cuenta.
     match /combat/{docId} {
       allow read: if isDM()
-        || ((docId == "live" || docId == "chronicle") && signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)));
+        || ((docId == "live" || docId == "chronicle" || docId == "show") && signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)));
       allow write: if isDM();
     }
 
@@ -892,6 +917,10 @@ service cloud.firestore {
 | `mc:aptuse` | `index.html` | Cuántas veces se tiró cada aptitud (las 4 más usadas van arriba). |
 | `mc:bmk` | `index.html` | Marcadores de los libros (`"<libro>:<n>"`). |
 | `mc:bklast` | `index.html` | Última página leída: `{last: "<libro>:<n>", <libro>: n}`. |
+| `dm:shown` | `dm.html` | Las últimas 12 imágenes mostradas (de las fotos subidas, solo la miniatura). |
+| `dm:backupAt` | `dm.html` | Cuándo se descargó el último respaldo. |
+| `mc:showseen` | `index.html` | Última imagen del DM que se cerró en este teléfono. |
+| `mc:restored` | `index.html` | Última restauración aplicada, por personaje. |
 | `dm:sess` | `dm.html` | Copia de la sesión actual, para verla sin conexión. |
 | `dm:inbox-read` | `dm.html` | Ids ya leídos de la Bandeja (los últimos 500). |
 | `dm:dice` | `dm.html` | Dados secretos del DM (solo en este dispositivo). |
