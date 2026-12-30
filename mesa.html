@@ -66,13 +66,19 @@ button{cursor:pointer;border:0;background:none}
 .awbig{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px;text-align:center}
 .awbig h2{font-size:calc(clamp(32px,4vw,56px)*var(--fs,1));margin:0;color:var(--gold)}.awbig .awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:1200px}
 .awi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:2px solid var(--line)}.awi img{width:96px;height:96px;border-radius:50%}.awi b{font-size:calc(26px*var(--fs,1))}.awi span{font-size:calc(20px*var(--fs,1));color:var(--muted)}
+.bossx,.critx{position:fixed;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink)}.bossx{inset:0;z-index:70;flex-direction:column;gap:clamp(12px,2.4vh,28px);padding:24px;background:radial-gradient(circle at 50% 40%,var(--dmg-tint),var(--bg) 70%);animation:bosf 6s ease both}
+.fxi{position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--dmg-tint);box-shadow:inset 0 0 0 4px var(--dmg);font-family:"Cinzel",var(--f-display);color:var(--dmg-ink)}.fxi i{font-style:normal}.fxi img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover}
+.bossx .fxi{width:min(52vh,70vw);height:min(52vh,70vw);font-size:26vh;animation:bosz 6s ease-out both}.bossx b,.critx b{font-family:"Cinzel",var(--f-display);line-height:1.1;overflow-wrap:anywhere}.bossx b{font-size:calc(clamp(36px,7vw,104px)*var(--fs,1))}.bossx em,.critx em{font-style:normal}.bossx em{font-size:calc(clamp(22px,3vw,46px)*var(--fs,1));color:var(--gold)}
+.critx{left:0;right:0;top:50%;transform:translateY(-50%);z-index:65;gap:clamp(16px,3vw,48px);padding:clamp(16px,4vh,40px) 24px;background:var(--surface);border-block:3px solid var(--gold);box-shadow:0 0 0 100vmax color-mix(in srgb,var(--bg) 72%,transparent);animation:crif 3s ease both}.critx .fxi{width:clamp(96px,20vh,220px);height:clamp(96px,20vh,220px);font-size:10vh;background:var(--surface-2);box-shadow:inset 0 0 0 4px var(--gold);color:var(--gold)}.critx span:last-child{display:flex;flex-direction:column;gap:6px}.critx b{font-size:calc(clamp(40px,8vw,120px)*var(--fs,1));color:var(--gold)}.critx em{font-size:calc(clamp(22px,3vw,44px)*var(--fs,1))}
+@keyframes bosf{0%{opacity:0}14%,86%{opacity:1}100%{opacity:0}}@keyframes bosz{from{transform:scale(.92)}to{transform:scale(1.05)}}@keyframes crif{0%{opacity:0;filter:brightness(2)}10%{opacity:1;filter:brightness(1.4)}25%,85%{opacity:1;filter:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bossx,.bossx .fxi,.critx{animation:none}}
 .showb{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px}.showb[hidden]{display:none}.showb img{flex:1;min-height:0;max-width:100%;object-fit:contain}.showb b{flex:none;font-family:var(--f-display);font-size:calc(clamp(28px,3.4vw,56px)*var(--fs,1));line-height:1.15;color:var(--gold);text-align:center;overflow-wrap:anywhere}
 .thm{position:fixed;right:20px;bottom:20px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.thl{margin:0;padding:6px 14px;border-radius:999px;background:var(--gold);color:var(--bg);font-weight:800;font-size:calc(20px*var(--fs,1))}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:11";
+const APP_VERSION="2026-12-30 00:14";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -241,10 +247,20 @@ function awBig(v){if(!v||typeof v!=="object"||typeof v.id!=="string"||!Array.isA
   d.innerHTML=`<h2>${tx("¡Premios de la sesión!","Session awards!")}</h2><div class="awg">${v.list.slice(0,10).map(a=>`<div class="awi">${(Array.isArray(a.ch)?a.ch:[]).slice(0,3).map(k=>/^[a-z]+$/.test(k)?`<img src="${avSrc(k)||`imagenes/${k}-mini.jpg`}" alt="" width="96" height="96" onerror="this.remove()">`:"").join("")}<b>${s(tx(a.es,a.en||a.es),40)}</b><span>${(Array.isArray(a.who)?a.who:[]).map(w=>s(w,30)).join(", ")}</span></div>`).join("")}</div>`;
   d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},15000)}
 /* Lo que muestra el DM (combat/show): tapa la pantalla hasta que deja de mostrarlo; debajo sigue lo de antes */
-function onShow(v){const s=showClean(v);let d=$("showb");if(!s){if(d)d.hidden=true;return}
+/* Efectos a pantalla completa, uno tras otro: presentación de un jefe (6 s) y crítico (3 s) */
+let FXL=[],FXON=false,BOSSEEN=null,CRSEEN=null;
+function fxRun(){if(FXON||!FXL.length)return;const [h,ms,cls]=FXL.shift(),d=document.createElement("div");FXON=true;d.className=cls;d.setAttribute("role","status");d.innerHTML=h;document.body.append(d);setTimeout(()=>{d.remove();FXON=false;fxRun()},ms)}
+const fxImg=(s,n)=>`<span class="fxi"><i>${esc((n||"?")[0])}</i>${s?`<img src="${esc(s)}" alt="" onerror="this.remove()">`:""}</span>`;
+/* Una vez por id; al abrir la página, solo si es de hace menos de un minuto */
+function bossIn(s,at){const first=BOSSEEN===null;if(s.id===BOSSEEN)return;BOSSEEN=s.id;if(first&&Date.now()-(at&&at.toMillis?at.toMillis():+at||0)>6e4)return;
+  FXL.push([`${fxImg(s.src,s.title)}<b>${esc(s.title)}</b>${s.sub?`<em>${esc(s.sub)}</em>`:""}`,6000,"bossx"]);fxRun()}
+/* Crítico de un jugador o de Fluffy (combat/live.lastCrit): una vez por at; el que ya estaba al abrir no se muestra */
+function critIn(c){const at=c&&+c.at||0,first=CRSEEN===null;if(first||at<=CRSEEN){CRSEEN=Math.max(CRSEEN||0,at);return}CRSEEN=at;if(!/^[a-z]{1,20}$/.test(c.char||""))return;const n=String(c.name||prName(c.char)).slice(0,40),k=c.pet?"":c.char;
+  FXL.push([`${fxImg(k&&(avSrc(k)||`imagenes/${k}-retrato.jpg`),n)}<span><b>${tx("¡CRÍTICO!","CRITICAL!")}</b><em>${esc(n)}${c.dmg>0?` · ${+c.dmg} ${tx("de daño","damage")}`:""}</em></span>`,3000,"critx"]);fxRun()}
+function onShow(v){let s=showClean(v),d=$("showb");if(s&&s.kind==="boss"){bossIn(s,v.at);s=null}else if(BOSSEEN===null&&v)BOSSEEN="";if(!s){if(d)d.hidden=true;return}
   if(!d){d=document.createElement("div");d.id="showb";d.className="showb";d.setAttribute("role","img");document.body.append(d)}
   d.setAttribute("aria-label",s.title||tx("Imagen","Image"));d.innerHTML=`<img src="${s.src}" alt="">${s.title?`<b>${esc(s.title)}</b>`:""}`;d.hidden=false}
-function onLive(v){const L=cleanLive(v),was=LIVE;LIVE=L;if(L&&L.active&&was&&was.active&&L.turnId!==lastTid){const c=L.order.find(o=>o.cur);if(c)bigTurn(c)}lastTid=L&&L.turnId;render()}
+function onLive(v){critIn(v&&v.lastCrit);const L=cleanLive(v),was=LIVE;LIVE=L;if(L&&L.active&&was&&was.active&&L.turnId!==lastTid){const c=L.order.find(o=>o.cur);if(c)bigTurn(c)}lastTid=L&&L.turnId;render()}
 const gateHtml=()=>`<div class="gate"><h1>${tx("Mesa de Combate","Combat Table")}</h1><p class="note">${tx("Inicia sesión con tu cuenta de la app para ver la mesa.","Sign in with your app account to see the table.")}</p>
   <button class="btn primary" data-do="google">${tx("Iniciar sesión con Google","Sign in with Google")}</button>
   <form id="mf" class="gate" style="margin:0"><input id="me" type="email" autocomplete="email" placeholder="${tx("Correo","Email")}" aria-label="${tx("Correo","Email")}" required><input id="mp" type="password" autocomplete="current-password" placeholder="${tx("Contraseña","Password")}" aria-label="${tx("Contraseña","Password")}" required>

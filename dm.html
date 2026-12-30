@@ -263,7 +263,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:11";
+const APP_VERSION="2026-12-30 00:14";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -612,7 +612,7 @@ async function cloudInit(){
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}SUMR=v&&v.sumReq&&CHAR_KEYS.includes(v.sumReq.char)&&v.sumReq.at>0?v.sumReq:null;prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>{SHOWN=showClean(d.exists()?d.data():null);render()},()=>{}));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>{SHRAW=d.exists()?d.data():null;SHOWN=showClean(SHRAW);if(SHOWN&&SHOWN.kind)SHOWN=null;render()},()=>{}));
       unsubs.push(F.onSnapshot(F.collection(db,"players"),q=>{PLY=q.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn("cuentas",e)));
       PNL=[];PNERR=false;unsubs.push(F.onSnapshot(F.collection(db,"pnotes"),q=>{PNL=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).filter(n=>typeof n.title==="string"&&typeof n.body==="string");render()},e=>{console.warn("notas",e);PNERR=true;render()}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
@@ -755,6 +755,14 @@ const lookExtra=()=>`<h3>${tl(SECN.backup)}</h3><button class="btn" data-lkx="ba
 function lookExtraClick(){document.getElementById("lk").close();secGo("backup")}
 /* ===== Mostrar a la mesa: combat/show = {on, src | img, title, to, at, id}. Fotos subidas: se achican aquí (1600 px, hasta 700 000 caracteres).
    dm:shown: las últimas 12 (de las fotos subidas solo queda la miniatura; la foto entera, en SHI mientras el panel siga abierto) ===== */
+/* Presentación de un jefe (hoja con boss): 6 segundos en la mesa, uno tras otro si son varios; al terminar vuelve la imagen que se estaba mostrando, si había */
+let SHRAW=null,BQ=[],BQT=0,SHPREV=null;
+const shPut=d=>fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),d).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo mostrar en la mesa","It couldn't be shown on the table"))});
+function bossShow(b){if(!fb||!isDM)return false;BQ.push(b);if(!BQT)bossNext();return true}
+function bossNext(){const b=BQ.shift();if(!b){BQT=0;shPut(SHPREV||{on:false,at:fb.F.serverTimestamp(),id:"s"+nid()});SHPREV=null;return}
+  if(!SHPREV&&SHRAW&&SHRAW.on===true&&SHRAW.kind!=="boss")SHPREV=SHRAW;
+  shPut({on:true,kind:"boss",to:"mesa",title:short(b.name).slice(0,60),sub:tl2(b.epithet).slice(0,80),...(showSrc(b.img)?{src:b.img}:{}),at:fb.F.serverTimestamp(),id:"s"+nid()});BQT=setTimeout(bossNext,6000)}
+const bossStop=()=>{BQ=[];clearTimeout(BQT);BQT=0;SHPREV=null}; // el DM eligió mostrar o quitar otra cosa
 let SHOWN=null,SH={tab:"rec",sel:null,to:"all",busy:false};const SHI={};
 const shThumb=(s,n)=>NOIMG.has(s)?`<span class="shn">${esc(n[0]||"?")}</span>`:`<img src="${esc(s)}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));shMiss(this)">`;
 function shMiss(i){const b=i.closest(".shi");if(b)b.remove();else i.remove()}
@@ -780,13 +788,13 @@ function shLoad(f){if(!f)return;const u=URL.createObjectURL(f),i=new Image();SH.
   i.onerror=()=>{URL.revokeObjectURL(u);SH.busy=false;render();dmToast("d",tx("No se pudo abrir esa imagen. Prueba con otra (JPG o PNG).","That image couldn't be opened. Try another one (JPG or PNG)."))};
   i.onload=()=>{const key="u"+nid(),img=shFit(i,1600,SHOW_MAX),th=shFit(i,160,20000);URL.revokeObjectURL(u);SHI[key]=img;SH.busy=false;SH.sel={key,up:true,th,name:tx("Foto subida","Uploaded photo")};render()};i.src=u}
 function shPick(cam){let i=$("sh-f");if(i)i.remove();i=document.createElement("input");i.id="sh-f";i.type="file";i.accept="image/*";i.hidden=true;if(cam)i.setAttribute("capture","environment");i.addEventListener("change",()=>{shLoad(i.files[0]);i.remove()});document.body.append(i);i.click()}
-function shSend(){const q=SH.sel;if(!q)return;if(!fb||!isDM){noDm();return}
+function shSend(){const q=SH.sel;if(!q)return;if(!fb||!isDM){noDm();return}bossStop();
   const t=$("sh-t"),title=t.value.trim().slice(0,60),id="s"+nid(),key=q.key||id,img=q.up?SHI[q.key]:"";
   t.value="";SH.sel=null;const d={on:true,...(q.up?{img}:{src:q.src}),title,to:SH.to,id,at:fb.F.serverTimestamp()};
   fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),d).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo mostrar la imagen","The image couldn't be shown"))});
   const one=q.up?{id:key,th:q.th,name:title||q.name}:{id:key,src:q.src,name:title||q.name};
   store.set("dm:shown",[one,...(store.get("dm:shown")||[]).filter(x=>x.id!==key&&!(q.src&&x.src===q.src))].slice(0,12));render();scrollTo(0,0)}
-function shOff(){if(!fb||!isDM){noDm();return}fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),{on:false,at:fb.F.serverTimestamp(),id:"s"+nid()}).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo quitar la imagen","The image couldn't be removed"))})}
+function shOff(){if(!fb||!isDM){noDm();return}bossStop();fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),{on:false,at:fb.F.serverTimestamp(),id:"s"+nid()}).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo quitar la imagen","The image couldn't be removed"))})}
 function shClick(d){if(d.shtab){SH.tab=d.shtab;render();return true}if(d.shto){SH.to=d.shto;render();return true}if(d.shup){shPick(d.shup==="1");return true}if(d.shgo){shSend();return true}if(d.shoff){shOff();return true}
   if(d.shs){if(SH.sel&&(SH.sel.key||SH.sel.src)===d.shs)SH.sel=null;else{const x=shList(SH.tab).find(x=>(x.key||x.src)===d.shs);if(!x)return true;
       if(!x.src&&!SHI[x.key]){dmToast("d",tx("De esa foto solo quedó la miniatura. Vuelve a subirla.","Only the thumbnail of that photo was kept. Upload it again."));return true}
@@ -1432,7 +1440,7 @@ function detHtml(c0){if(!c0)return`<p class="note">${tx("Toca una criatura para 
      ${(b||{}).resNm?`<label class="ck"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<div class="btn3"><button class="bev glass-dmg" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" data-heal="${c.id}">${tx("Curación","Healing")}</button><button class="bev glass-temp" data-temp="${c.id}">Temp.</button></div>`}
   ${env?"":own?(c.conds.length?`<div class="conds">${c.conds.map(x=>`<span class="cd">${condT(x)}</span>`).join("")}</div>`:""):`<div class="chips">${[...c.conds.filter(x=>!CTOP.includes(x)),...CTOP,...DCONDS.filter(x=>!CTOP.includes(x)&&!c.conds.includes(x))].map(x=>`<button class="bev" data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}" ${CEX||CTOP.includes(x)||c.conds.includes(x)?"":"hidden"}>${condT(x)}</button>`).join("")}<button class="bev mas" data-cex="1" aria-expanded="${CEX}">${CEX?tx("Menos","Less"):tx("+ Estado","+ Condition")}</button></div>`}
   ${c.type==="foe"?condLine(c0):""}${env?"":liveBadges(c0)+pwBadge(c0)+moraleWarn(c0)+fxHtml(c0,lv)}
-  ${bestCard(c0)}${c0.bid&&b?`<button class="btn" data-bx="edit" data-b="${b.id}">${tx("Editar hoja del bestiario","Edit bestiary sheet")}</button>`:""}
+  ${bestCard(c0)}${b&&b.boss?`<button class="bev glass-turn hrev" data-boss="${c0.id}">${tx("Presentar en la mesa","Introduce on the table")}</button>`:""}${c0.bid&&b?`<button class="btn" data-bx="edit" data-b="${b.id}">${tx("Editar hoja del bestiario","Edit bestiary sheet")}</button>`:""}
   ${c.type==="foe"?`<div class="g2"><button class="btn" data-rq="leave" data-by="${c.id}">${tx("Sale del alcance de…","Leaves the reach of…")}</button><button class="btn" data-rq="cast" data-by="${c.id}">${tx("Lanza un conjuro / técnica","Casts a spell / technique")}</button></div>`:""}
   ${lk?linkForms(c0):""}
   ${env||own?"":dtl("fx",tx("Efecto con duración","Effect with duration"),fxForm(c0))}
@@ -1655,6 +1663,7 @@ function addFromSheet(b,qty,init){qty=Math.min(20,Math.max(1,qty||1));const nm=s
   const env=b.type==="env";if(env)qty=1;
   for(let k=1;k<=qty;k++)S.list.push({id:nid(),name:qty>1?`${nm} ${k}`:nm,type:b.type||"foe",init:b.obj?null:init!=null?init:env?b.init||0:d20()+(b.init||0),mod:b.init||0,ac:env?null:b.ac,max:env?null:b.hp,hp:env?null:b.hp,temp:0,conds:[],fx:[],
     bid:b.id,u:Object.fromEntries(b.cards.filter(x=>x.uses>0).map(x=>[x.id,x.uses])),rch:Object.fromEntries(b.cards.filter(x=>x.rech).map(x=>[x.id,true])),lr:b.lr||0,la:b.la||0});
+  if(b.boss)bossShow(b);
   if(!S.cur)S.cur=sorted()[0].id;dmToast("h",tx(`Se agregó ${esc(nm)}${qty>1?" ×"+qty:""} al combate`,`${esc(nm)}${qty>1?" ×"+qty:""} added to combat`))}
 /* Inicio del turno de una criatura del bestiario: vuelven sus acciones legendarias y tira d6 para cada recarga gastada */
 function bTurnStart(c){const b=sheetOf(c);if(!b)return;c.la=b.la||0;const L=[];
@@ -1767,6 +1776,7 @@ function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button 
   ${det("more",tx("Más opciones: tipo, salvaciones, legendarias, moral y avisos","More options: type, saves, legendary, morale and alerts"),`<div class="fgrid"><label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option><option value="env" ${b.type==="env"?"selected":""}>${tl(TYPE.env)}</option></select></label>
     ${inp("size",tx("Tamaño (opcional)","Size (optional)"),0)}
     <label>${tx("Fase siguiente","Next phase")}<select data-ef="next"><option value="">${tx("Ninguna","None")}</option>${BEST.list.filter(x=>x.id!==b.id&&x.type!=="env").map(x=>`<option value="${x.id}" ${x.id===b.next?"selected":""}>${esc(short(x.name))}</option>`).join("")}</select></label>
+    <label class="ck w2"><input type="checkbox" data-ef="boss" ${b.boss?"checked":""}>${tx("Jefe: se presenta en la mesa al agregarlo","Boss: introduced on the table when added")}</label>${inp("epithet",tx("Título del jefe","Boss title"),0,"w2")}<label class="w2">${tx("Imagen (opcional)","Picture (optional)")}<input data-ef="img" maxlength="120" placeholder="imagenes/npc/hammer.jpg" value="${esc(b.img||"")}"></label>
     <label class="ck w2"><input type="checkbox" data-ef="obj" ${b.obj?"checked":""}>${tx("Objeto: sin turno ni PX (una antena, una puerta…)","Object: no turn or XP (an antenna, a door…)")}</label></div>
   <p class="note">${tx("Salvaciones competentes (vacío: el modificador)","Proficient saves (empty: the modifier)")}</p>
   <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="sv.${a}" type="number" inputmode="numeric" value="${b.sv[a]??""}" placeholder="${sgn(Math.floor(((b.ab[a]??10)-10)/2))}"></label>`).join("")}</div>
@@ -1786,7 +1796,7 @@ const edCards=b=>b.cards.map((x,i)=>{const d=[x.k==="save"||x.ab?[x.ab&&abT(x.ab
 function edSet(path,el){const ks=path.split("."),last=ks.pop();let o=ED;if(ks[0]==="abm"){const n=parseInt(el.value,10);if(!isNaN(n)&&n!==Math.floor(((ED.ab[last]??10)-10)/2))ED.ab[last]=10+2*Math.max(-5,Math.min(10,n));return} // el editor muestra modificadores; la hoja guarda puntuaciones
   for(const k of ks)o=o[k];const f=last,raw=el.type==="checkbox"?el.checked:el.value;
   if(el.type==="checkbox")o[f]=raw;else if(NUMF.includes(f)||ks[0]==="ab"||ks[0]==="sv"){const n=parseInt(raw,10);if(isNaN(n))delete o[f];else o[f]=n}
-  else o[f]=["name","speed","flavor","morale","n","note","area","size","text"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
+  else o[f]=["name","speed","flavor","morale","n","note","area","size","text","epithet"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
 
 /* ----- Daño en área: varias criaturas, salvación opcional, mitad si supera, kairoseki y fuente. Las enlazadas (jugadores y Fluffy) reciben el golpe en su teléfono ----- */
 function aoeOpen(o={}){panOpen({k:"aoe",title:tx("Daño en área","Area damage"),src:o.src||"",n:o.n??"",ty:o.ty||"",ab:o.ab||"",dc:o.dc??"",half:o.half!==false,sea:!!o.sea,energy:!!o.energy,rec:o.rec||"",by:o.by||"",cx:o.cx||"",sel:{},sv:{},roll:{},cast:false,c5:{}})}
@@ -2288,6 +2298,7 @@ function bestClick(d,find){
     if(a==="close"){panClose();return true}
     if(a==="edsave"||a==="edadd"){if(!tl2(ED.name).trim()||!(ED.hp>0)&&ED.type!=="env"){dmToast("d",tx("La hoja necesita nombre y PV máx.","The sheet needs a name and max HP"));return true}
       ED.cr=String(ED.cr??"").trim();if(ED.cr&&!crOk(ED.cr)){dmToast("d",tx("VD no válido: usa 0, 1/8, 1/4, 1/2 o de 1 a 30","Invalid CR: use 0, 1/8, 1/4, 1/2 or 1 to 30"));return true}
+      ED.img=String(ED.img||"").trim();if(!ED.img)delete ED.img;else if(!showSrc(ED.img)){dmToast("d",tx("Esa imagen no vale: usa una ruta de la app, como imagenes/npc/hammer.jpg","That picture isn't valid: use a path from the app, like imagenes/npc/hammer.jpg"));return true}
       if(!ED.id)ED.id="b"+nid();ED.cards.forEach(x=>{if(!x.id)x.id=nid()});const i=BEST.list.findIndex(b=>b.id===ED.id);if(i>=0)BEST.list[i]=ED;else BEST.list.push(ED);
       if(ED===EDN)EDN=null;bOpen=ED.id;saveBest();panClose();if(a==="edadd"){addFromSheet(ED,1,null);SHT="";save()}else dmToast("h",tx("Hoja guardada en el bestiario","Sheet saved to the bestiary"));render();return true}
     if(a==="aoego"){aoeGo();return true}
@@ -2314,6 +2325,7 @@ function bestClick(d,find){
   if(d.phase){const c=find(d.phase);if(c){phaseGo(c);save();render()}return true}
   if(d.isl){S.scene.isl=Math.max(0,Math.min(4,(S.scene.isl??4)+ +d.isl));save();render();return true}
   if(d.edt){const L=ED[d.edt]=ED[d.edt]||[],i=L.indexOf(d.t);if(i>=0)L.splice(i,1);else L.push(d.t);drawPan();return true}
+  if(d.boss){const b=sheetOf(find(d.boss));if(b)bossShow(b)?dmToast("h",tx(`Presentando a ${esc(short(b.name))} en la mesa`,`Introducing ${esc(short(b.name))} on the table`)):noDm();return true}
   if(d.edpick&&PANEL){PANEL.pick=PANEL.pick===d.edpick?"":d.edpick;drawPan();return true}
   if(d.edcopy){const b=BEST.list.find(x=>x.id===d.edcopy);if(b)edFill({...b,name:setL(b.name,tl2(b.name)+tx(" (copia)"," (copy)"))});return true}
   if(d.edcr){edFill(crSheet(d.edcr,CRQ[d.edcr],ED.name,""));return true}

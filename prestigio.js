@@ -76,6 +76,7 @@ console.assert(avOk("data:image/jpeg;base64,/9j/4AA=")&&!avOk('data:image/jpeg;b
 const SHOW_MAX=700000,showSrc=s=>typeof s==="string"&&s.length<=120&&/^imagenes\/[^\s"'<>\\?#]+\.(jpe?g|png|webp)$/i.test(s)&&!s.includes("..");
 function showClean(v){if(!v||typeof v!=="object"||v.on!==true||typeof v.id!=="string"||!/^[\w-]{1,40}$/.test(v.id))return null;
   const src=showSrc(v.src)?v.src:"",img=!src&&typeof v.img==="string"&&v.img.length<=SHOW_MAX&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img)?v.img:"";
+  const cl=(x,n)=>String(x||"").replace(/<[^>]*>?/g,"").slice(0,n);if(v.kind==="boss")return cl(v.title,60)?{id:v.id,kind:"boss",src,up:false,title:cl(v.title,60),sub:cl(v.sub,80),to:"mesa"}:null; // presentación de un jefe: la imagen es opcional y solo va a la mesa
   return src||img?{id:v.id,src:src||img,up:!!img,title:String(v.title||"").replace(/<[^>]*>?/g,"").slice(0,60),to:v.to==="mesa"?"mesa":"all"}:null}
 console.assert(showClean({on:true,id:"a",src:"imagenes/npc/fate.jpg"})&&!showClean({on:true,id:"a",src:"https://x/y.jpg"})&&!showClean({on:true,id:"a",src:"imagenes/../x.jpg"})&&!showClean({on:false,id:"a",src:"imagenes/a.jpg"}),"mostrar: validación");
 const prPic=(k,kind)=>{const s=kind==="mini"?32:160;return`<span class="prav" style="width:${s}px;height:${s}px"><i>${prEsc((k||"?")[0].toUpperCase())}</i><img src="${avSrc(k)||`imagenes/${encodeURIComponent(k)}-${kind==="mini"?"mini":"retrato"}.jpg`}" width="${s}" height="${s}" alt="" onerror="this.remove()"></span>`};
