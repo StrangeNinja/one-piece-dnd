@@ -245,6 +245,8 @@ body.kb .tabbar{display:none}
 .bkc{display:flex;align-items:stretch;width:100%;min-height:104px;padding:0 14px 0 0;background:var(--surface);color:var(--ink);text-align:left}.bkc:disabled{opacity:.6}.bkc .cov{width:70px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--cv),var(--sunken));box-shadow:inset -2px 0 0 var(--gold);font-family:var(--f-display);font-size:calc(26px*var(--fs,1));font-weight:700;color:var(--gold)}.bkc .t{padding:12px 14px;justify-content:center;gap:3px}.bkc b{font-family:var(--f-display);font-size:calc(18px*var(--fs,1))}.bkc small{color:var(--muted);font-size:calc(15px*var(--fs,1))}.bkc .g{color:var(--gold);font-size:calc(14px*var(--fs,1))}.bkc .chv{align-self:center}
 .bkch i{flex:none;width:28px;font:700 calc(16px*var(--fs,1)) var(--f-display);color:var(--gold)}
 #sec-books.rd{padding:0 4px calc(84px + env(safe-area-inset-bottom,0px))}.bktext{font-size:calc(17px*var(--fs,1));line-height:1.5;overflow-wrap:anywhere}mark{background:var(--turn-tint-2);color:var(--turn-ink);border-radius:2px;padding:0 2px}
+.bktext .bkt1{margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);font:700 calc(20px*var(--fs,1))/1.25 "Cinzel",var(--f-display);letter-spacing:.04em;text-transform:none;color:var(--turn-ink)}.bktext .bkt1::after{content:none}.bktext .bkt1{display:block;border-radius:0;clip-path:none}.bktext .bkt2{margin:16px 0 4px;padding-left:10px;box-shadow:inset 3px 0 0 var(--accent);font:700 calc(19px*var(--fs,1))/1.25 "Barlow Condensed",var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink)}.bktext .bkt1,.bktext .bkt2{scroll-margin-top:calc(var(--hdr,0px) + 8px)}.bktext>:first-child{margin-top:0}.bkpre{margin:0 0 6px;font-size:calc(14px*var(--fs,1));font-style:italic;color:var(--muted)}.bkrun{font-weight:700;color:var(--turn-ink)}
+.bktoc>span{color:var(--muted);font-size:calc(14px*var(--fs,1))}.bktoc>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:4px}.bktoc>div::-webkit-scrollbar{display:none}.bktoc button{flex:none;min-height:44px;padding:0 14px;background:var(--surface-2);color:var(--ink);font-weight:600;font-size:calc(15px*var(--fs,1))}
 .bkgl{background:var(--surface);padding:10px 12px;box-shadow:inset 3px 0 0 var(--gold)}.bkgl .lbl{color:var(--gold);text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:calc(13px*var(--fs,1))}.bkgl p{margin:3px 0 0;font-size:calc(15px*var(--fs,1));color:var(--muted)}.bkgl b{color:var(--ink)}
 .bkft{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px max(16px,calc((100vw - 760px)/2)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}.bkft .btn{min-height:46px;font-size:calc(16px*var(--fs,1))}.bkft span{text-align:center;color:var(--muted);font-size:calc(15px*var(--fs,1))}
 .mtop .bkh{font-size:calc(17px*var(--fs,1));white-space:normal;line-height:1.2}.mtop.bkrd{grid-template-columns:auto minmax(0,1fr) auto auto}.mtop.bkrd .note{margin:0;text-align:center}.mtop .st{color:var(--gold);font-size:calc(20px*var(--fs,1))}.bkr .bks{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -479,7 +481,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:48";
+const APP_VERSION="2026-12-29 23:15";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1902,8 +1904,28 @@ const ACC={a:"aáàäâã",e:"eéèëê",i:"iíìïî",o:"oóòöôõ",u:"uúù�
 /* Palabras completas; si el texto tiene la frase seguida, solo la frase (así no se marca cada "the" y "of") */
 const bkWx=w=>[...w].map(ch=>ACC[ch]?`[${ACC[ch]}]`:ch).join("");
 function bkRe(q,t){const W=bkToks(q);if(!W.length)return null;const mk=x=>new RegExp("(^|[^a-z0-9])("+x+")(?![a-z0-9])","gi"),f=mk(W.map(bkWx).join("[^a-z0-9]+"));if(W.length===1||f.test(t)){f.lastIndex=0;return f}return mk([...new Set(W)].map(bkWx).join("|"))}
-const bkMark=(t,q)=>{const e=esc(t),r=bkRe(q,e);return r?e.replace(r,"$1<mark>$2</mark>"):e};
-function bkSnip(p,q){const t=p.text.replace(/\s+/g," "),r=bkRe(q,t),m=r&&r.exec(t),i=m?m.index:0,a=Math.max(0,i-90),b=Math.min(t.length,i+160);return(a?"…":"")+bkMark(t.slice(a,b),q)+(b<t.length?"…":"")}
+const bkMark=(t,q)=>{const e=esc(t),r=bkRe(q,e);return r?e.replace(r,(_,a,m)=>a+"<mark>"+m.replace(/\n/g,"</mark>\n<mark>")+"</mark>"):e}; // una frase partida entre dos líneas se marca en cada una
+/* Títulos del lector: se detectan al mostrar la página, el texto guardado no cambia */
+const BKH_SM=/^(of|the|a|an|and|or|to|in|on|with|for)$/i,BKH_NO=/^(You|The|A|An|If|When|Your|This|It|As|At|On|In)$/;
+/* Lo que parece título y no lo es: datos de criaturas y barcos, precios, dados, encabezados y filas de tabla */
+const BKH_DATA=/\b(STR|DEX|CON|INT|WIS|CHA)\b|฿|\bd\d|\d$|\bXP\)|\. \S|, (unaligned|neutral|lawful|chaotic|any|Common|Uncommon|Rare|Very Rare|Legendary)\b|^(Armor Class|Hit Points?|Speed|Skills|Senses|Languages|Challenge|Saving Throws|(Damage|Condition) (Resistances?|Immunit\w+|Vulnerabilit\w+)|Cost|Duration|Range|Casting Time|Components?|Maximum Range|Type|Prerequisites?)\b:? ?\(?[A-Za-z+\d]|^Level [A-Z]|^CR \d|\+\d+ to |^Hit:|^V, S|^(Acrobatics|Animal Handling|Arcana|Athletics|Deception|History|Insight|Intimidation|Investigation|Medicine|Nature|Perception|Performance|Persuasion|Religion|Stealth|Survival), |^Class Subclass$|(,[^,]+){3}/;
+const bkPre=/^Prerequisites?:/i,BKH_RUN=/^((?:[A-Z][\w’'\/&-]*)(?: (?:of|the|a|an|and|or|to|in|on|with|for|[A-Z][\w’'\/&-]*)){0,4}(?: \([^)]{1,30}\))?\.) \S/;
+/* Clase de cada línea: 1 sección, 2 tema, "p" requisito, "r" párrafo con título al inicio, 0 texto */
+function bkLines(text){const L=text.split("\n").map(s=>s.trim()),I=L.map((l,i)=>l?i:-1).filter(i=>i>=0),K=L.map(()=>0);
+  I.forEach((i,j)=>{const l=L[i],p=j?I[j-1]:-1,nx=L[I[j+1]]||"",end=p<0||K[p]===1||K[p]===2||/[.!?:)]$/.test(L[p]);
+    if(bkPre.test(l)){if(K[p]===1||K[p]===2)K[i]="p";return}
+    const m=BKH_RUN.exec(l);if(m&&(end||/\d$/.test(L[p])||/^(Component|Upgrade|Armor Class|Hit Points)\b/.test(l))&&!BKH_NO.test(m[1].slice(0,-1))){K[i]="r";return}
+    if(l.length<2||l.length>60||BKH_NO.test(l)||BKH_DATA.test(l)||/^[+-]\s*\d/.test(l)||(l.match(/ {2,}/g)||[]).length>=3)return;
+    if(/^[A-Z0-9 &'’\-,:|]+$/.test(l)&&/[A-Z]{3}/.test(l)||/^Chapter \d+: [A-Z].* (?!a$)\S+$/.test(l)&&end){K[i]=1;return}
+    const w=l.split(/\s+/),sig=w.filter(x=>!BKH_SM.test(x)),up=sig.filter(x=>/^[(\["'“]?[A-Z0-9]/.test(x)).length;
+    if(l.length<=45&&w.length<=6&&/^[A-Z]/.test(l)&&!/[.,;:!?]$/.test(l)&&!BKH_SM.test(w[w.length-1])&&up>sig.length/2&&end&&!/^[a-z]/.test(nx)&&(l.match(/\(/g)||[]).length===(l.match(/\)/g)||[]).length)K[i]=2});
+  /* 4 o más temas seguidos sin texto entre ellos son una lista o una tabla: queda solo el primero */
+  for(let j=0;j<I.length;j++){let e=j;while(e<I.length&&K[I[e]]===2)e++;if(e-j>=4)for(let x=j+1;x<e;x++)K[I[x]]=0;if(e>j)j=e}
+  return L.map((l,i)=>[l,K[i]])}
+/* Si lo buscado está en un título, el fragmento empieza ahí y muestra el título en negrita */
+function bkSnip(p,q){const W=[...new Set(bkToks(q))],H=W.length?bkLines(p.text):[],h=H.findIndex(([l,k])=>(k===1||k===2)&&W.every(w=>bkToks(l).includes(w)));
+  if(h>=0){const r=H.slice(h+1).map(x=>x[0]).join(" ").trim();return`<b>${bkMark(H[h][0],q)}</b> · ${esc(r.slice(0,170))}${r.length>170?"…":""}`}
+  const t=p.text.replace(/\s+/g," "),r=bkRe(q,t),m=r&&r.exec(t),i=m?m.index:0,a=Math.max(0,i-90),b=Math.min(t.length,i+160);return(a?"…":"")+bkMark(t.slice(a,b),q)+(b<t.length?"…":"")}
 const bmk=()=>store.get("mc:bmk")||[];
 function bkResHtml(q,f=BKF){const R=bkSearch(q,f);if(!R.length)return`<p class="note">${tx("No encontré esas palabras en los libros.","Those words aren't in the books.")}</p>`;
   return`<div class="list srl" role="list">${R.map(r=>`<button class="act sres bkr" data-bkp="${r.k}" role="listitem"><span class="n">${esc(bkName(r.k.split(":")[0]))} · ${tx("pág.","p.")} ${r.p.page}</span><span class="d">${esc(bkChT(r.p.chapter))}</span><span class="d bks">${bkSnip(r.p,q)}</span></button>`).join("")}</div>`}
@@ -1939,8 +1961,15 @@ function bkIdx(){const b=BKV.b,q=BKQ.trim(),l=bkLast()[b],lk=b+":"+l,B=bkMarks(b
   return`<input class="hpin srch" id="bkq" type="search" enterkeyhint="search" autocomplete="off" value="${esc(BKQ)}" placeholder="${tx("Buscar en este libro","Search this book")}" aria-label="${tx("Buscar en este libro","Search this book")}">`
    +(q?bkResHtml(q,b):(BKS?`<h2 class="sec">${tx("Marcadores","Bookmarks")}</h2>${B.map(k=>bkRow(k)).join("")||emptyState("bmk")}`:"")+(l&&bkPage(lk)?`<h2 class="sec">${tx("Seguir leyendo","Keep reading")}</h2>${bkRow(lk)}`:"")
     +`<h2 class="sec">${tx("Capítulos","Chapters")}</h2>${bkChaps(b).map(c=>`<button class="card bkch" data-bkp="${b}:${c.at}"><i>${c.n}</i><span class="t"><b>${esc(bkCh(c.ch).name)}</b></span><small>${tx("pág.","p.")} ${bkPage(b+":"+c.at).page}</small></button>`).join("")}`)}
+function bkBody(text,q){const H=bkMark(text,q).split("\n"),L=bkLines(text),o=[],T=[];let buf=[];
+  const flush=()=>{while(buf.length&&!buf[0].trim())buf.shift();while(buf.length&&!buf[buf.length-1].trim())buf.pop();if(buf.length)o.push(`<div>${buf.join("<br>")}</div>`);buf=[]};
+  L.forEach(([l,k],i)=>{const x=H[i];if(k===1||k===2){flush();T.push([i,l]);o.push(`<h${k+1} class="bkt${k}" id="bkh-${i}">${x}</h${k+1}>`)}
+    else if(k==="p"){flush();o.push(`<p class="bkpre">${x}</p>`)}
+    else if(k==="r"){const n=BKH_RUN.exec(l)[1].length;buf.push(x.replace(new RegExp("^(?:(?:<[^>]+>)*(?:&[^;]+;|[^<])){"+n+"}(?:</mark>)?"),m=>`<b class="bkrun">${m}</b>`))}
+    else buf.push(x)});flush();
+  return(T.length>1?`<nav class="bktoc" aria-label="${tx("En esta página","On this page")}"><span>${tx("En esta página","On this page")}</span><div>${T.map(([i,l])=>`<button data-bkh="${i}">${esc(l)}</button>`).join("")}</div></nav>`:"")+`<div class="bktext" lang="en">${o.join("")}</div>`}
 function bkReader(){const {b,n,q}=BKV,k=b+":"+n,p=bkPage(k),L=BK.pages[b],G=look.lang==="es"?bkGloss(p.text):[],mx=Math.max(...L.map(x=>x.page));
-  return`<div class="bktext" lang="en">${bkMark(p.text,q||"").replace(/\n/g,"<br>")}</div>${G.length?`<div class="bkgl bev"><span class="lbl">En el glosario</span><p>${G.map(g=>`<span>${esc(g.en)} = <b>${esc(g.es)}</b></span>`).join(" · ")}</p></div>`:""}
+  return`${bkBody(p.text,q||"")}${G.length?`<div class="bkgl bev"><span class="lbl">En el glosario</span><p>${G.map(g=>`<span>${esc(g.en)} = <b>${esc(g.es)}</b></span>`).join(" · ")}</p></div>`:""}
    <div class="bkft"><button class="btn" data-bkgo="${b}:${n-1}" ${n>1?"":"disabled"}>‹ ${tx("Anterior","Previous")}</button><span>${tx(`pág. ${p.page} de ${mx}`,`p. ${p.page} of ${mx}`)}</span><button class="btn" data-bkgo="${b}:${n+1}" ${n<L.length?"":"disabled"}>${tx("Siguiente","Next")} ›</button></div>`}
 function booksTab(){if(TAB!=="books")return"";if(BKV&&!(BK.pages[BKV.b]&&(!BKV.n||bkPage(BKV.b+":"+BKV.n))))BKV=null;
   return`<section id="sec-books" class="${BKV&&BKV.n?"rd":""}">${BKV?BKV.n?bkReader():bkIdx():(bkReady()?"":bkGate())+bkLand()}</section>`}
@@ -1954,9 +1983,10 @@ function bkView(k,q){const [b,n]=k.split(":");if(!bkPage(k))return;const at=SRCH
 function bkBack(){if(!BKV)return;if(BKV.n&&BKV.srch){TAB=BKV.srch;BKV=null;srchOpen();return}
   if(BKV.n){BKV={b:BKV.b};render();scrollTo(0,BKY)}else{BKV=null;BKQ="";BKY=0;BKS=false;render();scrollTo(0,0)}navLater()}
 {let x0=null,y0=0,t0=0;const M=document.getElementById("main"),on=()=>TAB==="books"&&!SRCH&&BKV&&BKV.n&&!trayOn(); // deslizar en el lector: página siguiente o anterior
-  M.addEventListener("touchstart",e=>{x0=null;if(!on()||e.touches.length>1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  M.addEventListener("touchstart",e=>{x0=null;if(!on()||e.touches.length>1||e.target.closest(".bktoc"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   M.addEventListener("touchend",e=>{if(x0==null||!on())return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dy)<45&&Date.now()-t0<700)bkView(BKV.b+":"+(BKV.n+(dx<0?1:-1)),BKV.q)},{passive:true})}
 console.assert(bkCh("Chapter 3 · CHARACTER CLASSES").n===3&&bkTitle("MAKING A CHARACTER")==="Making a Character"&&bkGloss("the THRILL OF\nTHE FIGHT")[0].en==="Thrill of the Fight"&&!bkGloss("executed").length,"libros");
+console.assert(bkLines("FEATS\nSharkskin\nPrerequisite: Fish-man\nYour skin is\nTough Like Stone\nand hard.\nArmor Class 17 (natural armor)\nShield Master\nRampage. When you hit").map(x=>x[1]).join()==="1,2,p,0,0,0,0,2,r","títulos del lector");
 /* Estados vacíos (Parte 4 los dibuja); aquí, al menos el texto */
 bkOpen().then(()=>{if(S&&view==="char"&&booksOn())render()});
 if(typeof emptyState!=="function")var emptyState=k=>`<p class="note">${{bmk:tx("Sin marcadores todavía.","No bookmarks yet.")}[k]||""}</p>`;
@@ -3427,6 +3457,7 @@ document.addEventListener("click",e=>{
   if(ds.story!=null){storyOpen(+ds.story);return}if(ds.ntgo!=null){ntGo(ds.ntgo);return}if(ds.do==="bell"){ntOpen();return}
   if(ds.mv){S.turn.mv=(S.turn.mv||0)+(+ds.mv);clogAdd({k:"mv",n:+ds.mv});save();render();return}if(ds.mvdash!=null){S.turn.dash=!S.turn.dash;save();render();return}
   if(ds.rkx!=null){const x=ds.rkx==="live"?RANK:rkClean((LOGB[+ds.rkx]||{}).ranking);if(x)rkOpen(x);return}if(ds.do==="thshow"&&CB&&CB.topHit){const t=CB.topHit;show({title:tx("Récord de daño","Damage record"),tip:tx(`${t.name}: ${t.n} de daño de un golpe${t.src?" con "+t.src:""}.`,`${t.name}: ${t.n} damage in one blow${t.src?" with "+t.src:""}.`)});return}
+  if(ds.bkh){$("bkh-"+ds.bkh).scrollIntoView({block:"start",behavior:reduceM()?"auto":"smooth"});return}
   if(ds.bkp){bkView(ds.bkp,TAB==="books"&&!SRCH?BKQ:SQ);return}if(ds.bkgo){bkView(ds.bkgo,BKV?BKV.q:"");return}if(ds.bko){BKV={b:ds.bko};BKQ="";BKS=false;render();scrollTo(0,0);navLater();return}
   if(ds.do==="bkback"){bkBack();return}if(ds.do==="bkstars"){BKS=!BKS;BKQ="";render();scrollTo(0,0);return}if(ds.do==="bkfind"){BKV={b:BKV.b};render();scrollTo(0,0);navLater();$("bkq").focus();return}
   if(ds.bkstar){const k=ds.bkstar,B=bmk();store.set("mc:bmk",B.includes(k)?B.filter(x=>x!==k):[k,...B].slice(0,50));render();return}
