@@ -72,6 +72,12 @@ function avTake(L){let ch=false;const seen={};for(const [k,d] of L){if(!/^[a-z]{
 const avListen=(F,db,onCh)=>F.onSnapshot(F.collection(db,"avatars"),q=>{if(avTake(q.docs.map(d=>[d.id,d.data()])))onCh()},()=>{});
 console.assert(avOk("data:image/jpeg;base64,/9j/4AA=")&&!avOk('data:image/jpeg;base64,x" onerror="1')&&!avOk("data:text/html;base64,AAAA"),"fotos de perfil");
 /* Retrato o inicial y nombre por omisión (cada página puede dar los suyos en PRX) */
+/* Mostrar a la mesa (combat/show, lo escribe dm.html): una imagen de imagenes/ (src) o una foto subida (img). Aquí se valida para las tres páginas; null = no se muestra nada */
+const SHOW_MAX=700000,showSrc=s=>typeof s==="string"&&s.length<=120&&/^imagenes\/[^\s"'<>\\?#]+\.(jpe?g|png|webp)$/i.test(s)&&!s.includes("..");
+function showClean(v){if(!v||typeof v!=="object"||v.on!==true||typeof v.id!=="string"||!/^[\w-]{1,40}$/.test(v.id))return null;
+  const src=showSrc(v.src)?v.src:"",img=!src&&typeof v.img==="string"&&v.img.length<=SHOW_MAX&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img)?v.img:"";
+  return src||img?{id:v.id,src:src||img,up:!!img,title:String(v.title||"").replace(/<[^>]*>?/g,"").slice(0,60),to:v.to==="mesa"?"mesa":"all"}:null}
+console.assert(showClean({on:true,id:"a",src:"imagenes/npc/fate.jpg"})&&!showClean({on:true,id:"a",src:"https://x/y.jpg"})&&!showClean({on:true,id:"a",src:"imagenes/../x.jpg"})&&!showClean({on:false,id:"a",src:"imagenes/a.jpg"}),"mostrar: validación");
 const prPic=(k,kind)=>{const s=kind==="mini"?32:160;return`<span class="prav" style="width:${s}px;height:${s}px"><i>${prEsc((k||"?")[0].toUpperCase())}</i><img src="${avSrc(k)||`imagenes/${encodeURIComponent(k)}-${kind==="mini"?"mini":"retrato"}.jpg`}" width="${s}" height="${s}" alt="" onerror="this.remove()"></span>`};
 const prName=k=>k?k[0].toUpperCase()+k.slice(1):"";
 /* Estilos (los mismos en las tres páginas; usan los tokens de la paleta con el dorado como acento) */

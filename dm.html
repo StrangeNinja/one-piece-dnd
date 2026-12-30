@@ -217,6 +217,10 @@ body{padding-bottom:110px}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
+/* Mostrar a la mesa */
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.shg:empty::after{content:attr(data-empty);grid-column:1/-1;color:var(--muted);font-size:calc(15px*var(--fs,1));padding:10px 0}
+.shi{display:flex;flex-direction:column;padding:0;background:var(--surface);text-align:left}.shi img,.shn{display:block;width:100%;height:96px;object-fit:cover;object-position:50% 20%}.shn{display:grid;place-items:center;color:var(--gold);font-family:var(--f-display);font-size:26px}.shi span:last-child{padding:6px 8px;font-size:calc(14px*var(--fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+#table .seg button{padding:6px 2px}.shi[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);padding:2px}.shnow{display:flex;align-items:center;gap:12px;padding:10px 12px}.shnow img{flex:none;width:64px;height:64px;object-fit:cover}.shnow .t b{font-size:calc(18px*var(--fs,1));overflow-wrap:anywhere}.shnow small{color:inherit}.shnow .lbl{color:var(--gold)}
 /* Tripulación */
 .rsr input{flex:none;width:24px;height:24px;accent-color:var(--gold)}.rsr{cursor:pointer;min-height:60px}.rsi{padding:10px 12px;background:var(--sunken)}
 .ccd{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:var(--surface);text-align:left}.cc1{display:flex;align-items:center;gap:10px;width:100%}.cc1>.bar{flex:1}.cc1>b{font-size:calc(15px*var(--fs,1))}.cc1 em{font-style:normal;color:var(--temp-ink);font-size:calc(13px*var(--fs,1))}.cca{font-size:calc(13px*var(--fs,1));color:var(--muted);white-space:nowrap}.cc2{display:flex;flex-direction:column;align-items:flex-end}
@@ -249,7 +253,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:48";
+const APP_VERSION="2026-12-29 23:51";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -597,6 +601,7 @@ async function cloudInit(){
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>{SHOWN=showClean(d.exists()?d.data():null);render()},()=>{}));
       unsubs.push(F.onSnapshot(F.collection(db,"players"),q=>{PLY=q.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn("cuentas",e)));
       PNL=[];PNERR=false;unsubs.push(F.onSnapshot(F.collection(db,"pnotes"),q=>{PNL=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).filter(n=>typeof n.title==="string"&&typeof n.body==="string");render()},e=>{console.warn("notas",e);PNERR=true;render()}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","bestiary"),d=>{const v=d.exists()&&d.data();
@@ -665,11 +670,51 @@ function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=
   <div class="sync">${syncHtml()}</div>
   <h2 class="sec">${tx("Tripulación","Crew")}</h2><div class="card">${CHAR_KEYS.map(k=>{const c=crewSt(k),x=c.hp<=0?tx("A 0 PV","At 0 HP"):c.conds.length?condT(c.conds[0])+(c.conds.length>1?" +"+(c.conds.length-1):""):"";
     return`<button class="crow" data-char="${k}">${sqr(c.name)}<span class="nm">${c.name}</span><span class="mid">${x?`<span class="cd">${esc(x)}</span>`:""}${hpBar(c.hp,c.max,c.temp)}</span><span class="hv">${c.hp}<i>/${c.max}</i></span></button>`}).join("")}</div>
-  <div class="g2">${[["inbox",rn?(L=>Object.entries({buy:[["compra","compras"],["purchase","purchases"]],rep:[["reporte","reportes"],["report","reports"]],note:[["nota","notas"],["note","notes"]],msg:[["mensaje","mensajes"],["message","messages"]]}).map(([k,[a,b]])=>{const n=L.filter(x=>x.t===k).length;return n?`${n} ${tx(a[+(n>1)],b[+(n>1)])}`:""}).filter(Boolean).join(" · "))(inItems().filter(x=>x.un)):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
+  <div class="g2">${[["inbox",rn?(L=>Object.entries({buy:[["compra","compras"],["purchase","purchases"]],rep:[["reporte","reportes"],["report","reports"]],note:[["nota","notas"],["note","notes"]],msg:[["mensaje","mensajes"],["message","messages"]]}).map(([k,[a,b]])=>{const n=L.filter(x=>x.t===k).length;return n?`${n} ${tx(a[+(n>1)],b[+(n>1)])}`:""}).filter(Boolean).join(" · "))(inItems().filter(x=>x.un)):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",SHOWN?tx("Mostrando: ","Showing: ")+esc(SHOWN.title||tx("una imagen","an image")):on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
     .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
   <h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
   <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
-const tableHtml=()=>`<header class="hd"><h1>${tl(SECN.table)}</h1></header><p class="note">${tx("Para una tele o tableta en horizontal: solo muestra, no se toca.","For a TV or tablet in landscape: display only.")}</p><a class="btn primary big" href="mesa.html" target="_blank" rel="noopener">${tx("Abrir pantalla de la mesa","Open table screen")}</a>
+/* ===== Mostrar a la mesa: combat/show = {on, src | img, title, to, at, id}. Fotos subidas: se achican aquí (1600 px, hasta 700 000 caracteres).
+   dm:shown: las últimas 12 (de las fotos subidas solo queda la miniatura; la foto entera, en SHI mientras el panel siga abierto) ===== */
+let SHOWN=null,SH={tab:"rec",sel:null,to:"all",busy:false};const SHI={};
+const shThumb=(s,n)=>NOIMG.has(s)?`<span class="shn">${esc(n[0]||"?")}</span>`:`<img src="${esc(s)}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));shMiss(this)">`;
+function shMiss(i){const b=i.closest(".shi");if(b)b.remove();else i.remove()}
+function shList(t){if(t==="rec")return(store.get("dm:shown")||[]).filter(x=>x&&(showSrc(x.src)||x.th)).map(x=>({key:x.id,src:x.src||"",th:x.th||"",name:x.name}));
+  if(t==="npc")return S.jour.npcs.map(e=>({src:showSrc(e.img)?e.img:`imagenes/npc/${e.id.replace(/^jn-/,"")}.jpg`,name:tl2(e.name)}));
+  if(t==="arm")return CHAR_KEYS.flatMap(k=>Object.keys(CHARS[k].weapons||{}).map(w=>({src:`imagenes/armas/${k}-${w}.jpg`,name:tl2(CHARS[k].weapons[w].name)})));
+  return CHAR_KEYS.flatMap(k=>[{src:`imagenes/${k}-retrato.jpg`,name:capN(k)},{src:`imagenes/${k}-cartel.jpg`,name:tx("Se busca: ","Wanted: ")+capN(k)}])}
+const shTo=to=>{if(to==="mesa")return tx("Solo en la pantalla de la mesa","Only on the table screen");const n=CHAR_KEYS.filter(k=>seenAt(k)&&Date.now()-seenAt(k)<15*6e4).length;
+  return n?tx(`En la pantalla de la mesa y en ${n} ${n===1?"teléfono":"teléfonos"}`,`On the table screen and ${n} ${n===1?"phone":"phones"}`):tx("En la pantalla de la mesa y en los teléfonos","On the table screen and the phones")};
+const showHtml=()=>{const N=SHOWN,L=shList(SH.tab).filter(x=>!NOIMG.has(x.src)),q=SH.sel;
+  return`${N?`<div class="bev glass-turn shnow"><img src="${N.src}" alt=""><span class="t"><span class="lbl">${tx("Mostrando ahora","Showing now")}</span><b>${esc(N.title||tx("Sin título","Untitled"))}</b><small>${shTo(N.to)}</small></span></div><button class="btn" data-shoff="1">${tx("Dejar de mostrar","Stop showing")}</button>`:`<p class="note rsi">${tx("No estás mostrando nada","You aren't showing anything")}</p>`}
+  <div class="g2"><button class="btn primary" data-shup="0" ${SH.busy?"disabled":""}>${tx("Subir imagen","Upload image")}</button><button class="btn" data-shup="1" ${SH.busy?"disabled":""}>${tx("Tomar foto","Take photo")}</button></div>
+  <div class="seg bev">${segH("shtab",[["rec",tx("Recientes","Recent")],["per",tx("Personajes","Characters")],["npc","NPC"],["arm",tx("Armas","Weapons")]],SH.tab)}</div>
+  <div class="shg" data-empty="${SH.tab==="rec"?tx("Aquí quedan las últimas imágenes que muestres.","The latest images you show appear here."):tx("Todavía no hay imágenes aquí.","There are no images here yet.")}">${q&&q.up&&!L.some(x=>x.key===q.key)?`<button class="shi bev" aria-pressed="true" data-shs="${esc(q.key)}"><img src="${q.th}" alt=""><span>${esc(q.name)}</span></button>`:""}${L.map(x=>`<button class="shi bev" data-shs="${esc(x.key||x.src)}" aria-pressed="${!!q&&(q.key||q.src)===(x.key||x.src)}">${shThumb(x.th||x.src,x.name)}<span>${esc(x.name)}</span></button>`).join("")}</div>
+  <h2 class="sec">${tx("Antes de mostrar","Before showing")}</h2>
+  <input class="fin" id="sh-t" maxlength="60" placeholder="${tx("Título (opcional)","Title (optional)")}" aria-label="${tx("Título (opcional)","Title (optional)")}">
+  <div class="seg bev">${segH("shto",[["all",tx("Mesa y teléfonos","Table and phones")],["mesa",tx("Solo la mesa","Table only")]],SH.to)}</div>
+  <button class="btn primary big" data-shgo="1" ${q?"":"disabled"}>${tx("Mostrar","Show")}</button>${q?"":`<p class="note">${tx("Elige una imagen primero.","Choose an image first.")}</p>`}`};
+/* Achica una foto: lado mayor hasta max px; baja la calidad y, si no alcanza, el tamaño */
+function shFit(i,max,cap){let m=max;for(;;){const k=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas"),g=c.getContext("2d");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
+    g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(i,0,0,c.width,c.height);for(let q=.86;q>.3;q-=.1){const u=c.toDataURL("image/jpeg",q);if(u.length<=cap)return u}m=Math.round(Math.min(m,Math.max(c.width,c.height))*.8)}}
+function shLoad(f){if(!f)return;const u=URL.createObjectURL(f),i=new Image();SH.busy=true;render();
+  i.onerror=()=>{URL.revokeObjectURL(u);SH.busy=false;render();dmToast("d",tx("No se pudo abrir esa imagen. Prueba con otra (JPG o PNG).","That image couldn't be opened. Try another one (JPG or PNG)."))};
+  i.onload=()=>{const key="u"+nid(),img=shFit(i,1600,SHOW_MAX),th=shFit(i,160,20000);URL.revokeObjectURL(u);SHI[key]=img;SH.busy=false;SH.sel={key,up:true,th,name:tx("Foto subida","Uploaded photo")};render()};i.src=u}
+function shPick(cam){let i=$("sh-f");if(i)i.remove();i=document.createElement("input");i.id="sh-f";i.type="file";i.accept="image/*";i.hidden=true;if(cam)i.setAttribute("capture","environment");i.addEventListener("change",()=>{shLoad(i.files[0]);i.remove()});document.body.append(i);i.click()}
+function shSend(){const q=SH.sel;if(!q)return;if(!fb||!isDM){noDm();return}
+  const t=$("sh-t"),title=t.value.trim().slice(0,60),id="s"+nid(),key=q.key||id,img=q.up?SHI[q.key]:"";
+  t.value="";SH.sel=null;const d={on:true,...(q.up?{img}:{src:q.src}),title,to:SH.to,id,at:fb.F.serverTimestamp()};
+  fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),d).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo mostrar la imagen","The image couldn't be shown"))});
+  const one=q.up?{id:key,th:q.th,name:title||q.name}:{id:key,src:q.src,name:title||q.name};
+  store.set("dm:shown",[one,...(store.get("dm:shown")||[]).filter(x=>x.id!==key&&!(q.src&&x.src===q.src))].slice(0,12));render();scrollTo(0,0)}
+function shOff(){if(!fb||!isDM){noDm();return}fb.F.setDoc(fb.F.doc(fb.db,"combat","show"),{on:false,at:fb.F.serverTimestamp(),id:"s"+nid()}).catch(e=>{console.warn("mostrar",e);dmToast("d",tx("No se pudo quitar la imagen","The image couldn't be removed"))})}
+function shClick(d){if(d.shtab){SH.tab=d.shtab;render();return true}if(d.shto){SH.to=d.shto;render();return true}if(d.shup){shPick(d.shup==="1");return true}if(d.shgo){shSend();return true}if(d.shoff){shOff();return true}
+  if(d.shs){if(SH.sel&&(SH.sel.key||SH.sel.src)===d.shs)SH.sel=null;else{const x=shList(SH.tab).find(x=>(x.key||x.src)===d.shs);if(!x)return true;
+      if(!x.src&&!SHI[x.key]){dmToast("d",tx("De esa foto solo quedó la miniatura. Vuelve a subirla.","Only the thumbnail of that photo was kept. Upload it again."));return true}
+      SH.sel=x.src?{src:x.src,name:x.name}:{key:x.key,up:true,th:x.th,name:x.name}}render();return true}
+  return false}
+const tableHtml=()=>`<header class="hd"><h1>${tx("Mostrar a la mesa","Show to the table")}</h1></header>${showHtml()}
+  <h2 class="sec">${tl(SECN.table)}</h2><p class="note">${tx("Para una tele o tableta en horizontal: solo muestra, no se toca.","For a TV or tablet in landscape: display only.")}</p><a class="btn primary big" href="mesa.html" target="_blank" rel="noopener">${tx("Abrir pantalla de la mesa","Open table screen")}</a>
   <h2 class="sec">${tx("Qué muestra","What it shows")}</h2>${tableRows().map(([a,b,on])=>`<div class="wsec bev"><span class="t"><b>${a}</b><small>${b}</small></span>${on?`<span class="on">${tx("Ahora","Now")}</span>`:""}</div>`).join("")}
   <h2 class="sec">${tx("Controles","Controls")}</h2><div class="row">${bandBtn()}</div><div class="advt">${clockCtl()}</div><p class="note">${tx("El nombre de cada enemigo se muestra u oculta en su ficha, en Combate.","Each enemy's name is shown or hidden on its sheet, in Combat.")}</p>`;
 /* Lo que hoy muestra mesa.html y si se ve ahora mismo */
@@ -871,7 +916,7 @@ function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do=
   $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
   document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
   for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
-function secClick(d){if(crewClick(d)||inClick(d))return true;
+function secClick(d){if(crewClick(d)||inClick(d)||shClick(d))return true;
   if(d.wq){WQON=!WQON;WQ="";render();const i=$("wq");if(i)i.focus();return true}
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}

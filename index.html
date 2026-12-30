@@ -358,6 +358,8 @@ button.lab,.linkbtn,.pip{position:relative}button.lab::after,.linkbtn::after{con
 .wv{position:fixed;inset:0;z-index:80;background:rgb(0 0 0 / .94);display:flex;flex-direction:column;align-items:center}.wv[hidden]{display:none}
 .wvs{flex:1;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.wvs img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none}
 .wvx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:1;width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255 / .16);color:#fff;font-size:calc(22px*var(--fs,1));cursor:pointer}
+.wvh{flex:none;width:100%;padding:calc(14px + env(safe-area-inset-top,0px)) 72px 10px 16px;display:flex;flex-direction:column;gap:2px;color:#fff;text-align:left}.wvh small{font-size:calc(13px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e8c98a}.wvh b{font-family:var(--f-display);font-size:calc(21px*var(--fs,1));line-height:1.2;overflow-wrap:anywhere}
+.wvc.wvm{font-weight:500;color:#c4ccd4;font-size:calc(14px*var(--fs,1))}
 .wvc{color:#fff;font-weight:700;margin:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
 .btn.lnk{min-height:44px;background:none;border:0;color:var(--accent);text-decoration:underline;padding:0 6px;font-weight:700}
 .eut{width:100%;border-collapse:collapse;font-size:calc(14px*var(--fs,1));margin:6px 0}.eut th,.eut td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.eut tr.now td{background:var(--chip);font-weight:700}.eut tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
@@ -481,7 +483,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:48";
+const APP_VERSION="2026-12-29 23:51";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -647,14 +649,22 @@ function wBtn(k,w,small){const c=CHARS[k];if(!w||!c||!c.weapons||!c.weapons[w])r
   return`<button class="btn wimg${small?" sm":""}" data-wview="${k}" data-w="${w}" data-wsrc="${s}" ${WOK.has(s)?"":"hidden"} aria-label="${tx(`Ver arma: ${esc(nm)}`,`See weapon: ${esc(nm)}`)}"><img src="${s}" width="40" height="40" alt="" loading="lazy">${small?"":`<span>${tx("Ver arma","See weapon")}</span>`}</button>`}
 let WV=null;
 function wView(k,w){imgView(wSrc(k,w),CHARS[k].weapons[w].name)}
-function imgView(s,nm){let d=$("wv");
+function imgView(s,nm,dm){let d=$("wv");
   if(!d){d=document.createElement("div");d.id="wv";d.className="wv";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);wvInit(d)}
-  d.setAttribute("aria-label",nm);d.innerHTML=`<button class="wvx" data-wvx aria-label="${tx("Cerrar","Close")}">✕</button><div class="wvs"><img src="${s}" alt="${esc(nm)}" draggable="false"></div><p class="wvc">${esc(nm)}</p>`;
-  WV={z:1,x:0,y:0};d.hidden=false;d.querySelector(".wvx").focus();navLater()}
-function wvClose(){const d=$("wv");if(d)d.hidden=true;WV=null;navLater()}
+  d.setAttribute("aria-label",nm);d.innerHTML=`<button class="wvx" data-wvx aria-label="${tx("Cerrar","Close")}">✕</button>${dm?`<div class="wvh"><small>${tx("El DM muestra","The DM shows")}</small><b>${esc(nm)}</b></div>`:""}<div class="wvs"><img src="${s}" alt="${esc(nm)}" draggable="false"></div><p class="wvc${dm?" wvm":""}">${dm?tx("Pellizca para acercar · se cierra sola si el DM deja de mostrarla","Pinch to zoom · closes by itself when the DM stops showing it"):esc(nm)}</p>`;
+  WV={z:1,x:0,y:0,dm};d.hidden=false;d.querySelector(".wvx").focus();navLater()}
+/* Lo que muestra el DM (combat/show, para "all"): se abre sola, espera a que terminen las celebraciones y los avisos de combate, y se cierra cuando el DM deja de mostrarla.
+   Cerrarla con ✕ o Atrás la descarta en este teléfono (mc:showseen) */
+let SHOWV=null,SHOWT=0;
+function onShow(v){const s=showClean(v);SHOWV=s&&s.to==="all"?s:null;showTick()}
+function showTick(){clearTimeout(SHOWT);const want=SHOWV&&!admin&&!SANDBOX&&store.get("mc:showseen")!==SHOWV.id,at=WV&&WV.dm,wait=!!PRON||PRQ.length>0||PRX.busy();
+  if(at&&(!want||wait||at!==SHOWV.id))wvClose(true);
+  if(want&&!wait&&!WV)imgView(SHOWV.src,SHOWV.title||tx("Imagen","Image"),SHOWV.id);
+  if(want)SHOWT=setTimeout(showTick,700)}
+function wvClose(auto){if(WV&&WV.dm&&auto!==true)store.set("mc:showseen",WV.dm);const d=$("wv");if(d)d.hidden=true;WV=null;navLater()}
 function wvApply(){const i=document.querySelector("#wv img");if(i&&WV)i.style.transform=`translate(${WV.x}px,${WV.y}px) scale(${WV.z})`}
 function wvInit(d){const P=new Map();let d0=0,z0=1,last=0;
-  d.addEventListener("click",e=>{const t=e.target;if(t.closest("[data-wvx]")||t===d||t.classList.contains("wvs")||t.classList.contains("wvc"))wvClose()});
+  d.addEventListener("click",e=>{const t=e.target;if(t.closest("[data-wvx]")||WV&&!WV.dm&&(t===d||t.classList.contains("wvs")||t.classList.contains("wvc")))wvClose()});
   d.addEventListener("pointerdown",e=>{if(e.target.tagName!=="IMG"||!WV)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.target.setPointerCapture(e.pointerId)}catch(x){}
     if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=WV.z;last=0}
     else{const t=Date.now();if(t-last<320){WV.z=WV.z>1?1:2.5;WV.x=WV.y=0;wvApply();last=0}else last=t}});
@@ -2514,6 +2524,7 @@ async function signedIn(u){
   try{admin=(await F.getDoc(F.doc(db,"admins",u.uid))).exists()}catch(e){}
   CBLOAD=true;unsub.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onCombat(d.exists()?d.data():null),()=>onCombat(null)));
   unsub.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>onCron(d.exists()?d.data():null),()=>{}));
+  unsub.push(F.onSnapshot(F.doc(db,"combat","show"),d=>onShow(d.exists()?d.data():null),()=>{}));
   unsub.push(avListen(F,db,render));
   pnListen(F,db,admin);
   unsub.push(F.onSnapshot(F.collection(db,"books"),q=>onBooks(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}));
