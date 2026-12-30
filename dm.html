@@ -219,6 +219,7 @@ body{padding-bottom:110px}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
 /* Criatura rápida y editor a pantalla completa */
 #addt button{padding:6px 2px;font-size:calc(15px*var(--fs,1))}.qk1{grid-template-columns:2fr 1fr}.qkb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px;background:var(--sunken);text-align:center}.qkb input{width:100%;min-height:44px;padding:0;border:0;border-bottom:1.5px solid var(--line);background:none;text-align:center;font-size:calc(21px*var(--fs,1));font-weight:700;appearance:textfield;-moz-appearance:textfield}.qkb input::-webkit-inner-spin-button{display:none}.qkb .note{grid-column:1/-1;margin:4px 0 0}#qk-crs button{min-width:44px;min-height:44px}.ck input#qk-s{width:22px;height:22px;accent-color:var(--gold)}
+.pan.full input:not([type=checkbox]),.pan.full select{font-size:max(16px,calc(17px*var(--fs,1)));letter-spacing:0}.edc:not([open]){display:block}
 .pan.full{width:100vw;height:100dvh;max-height:none;margin:0 auto;border:0;border-radius:0;background:var(--bg)}.pan.full::before{display:none}.pan.full .lk-in{min-height:100%;max-width:900px;margin:0 auto;padding-bottom:0}.edh{padding:0}.ed4{grid-template-columns:repeat(4,minmax(0,1fr))}.ed4 .e3{grid-column:span 3}.ed6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ed6 label{display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:var(--surface);font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--muted)}.ed6 input{width:100%;min-height:40px;padding:0;border:0;background:none;text-align:center;font-size:calc(18px*var(--fs,1));font-weight:700;color:var(--ink);appearance:textfield;-moz-appearance:textfield}.ed6 input::-webkit-inner-spin-button{display:none}
 .pan .chl .chip{min-height:44px}.edf{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--gold);display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.edf .btn{min-height:50px}
 /* Respaldo */
@@ -1019,7 +1020,7 @@ function secClick(d){if(crewClick(d)||inClick(d)||shClick(d)||bkClick(d))return 
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
   if(d.wt){WT=d.wt;WQ="";if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
-  if(d.atab){if(d.atab==="full")edOpen(null,1);else{AT=d.atab;render()}return true}
+  if(d.atab){if(d.atab==="full")edOpen(null);else{AT=d.atab;render()}return true}
   if(d.qkcr){const x=$("qk-crs").scrollLeft;QK=d.qkcr;render();$("qk-crs").scrollLeft=x;return true}
   if(d.qkgo){fastGo();return true}
   if(d.sess){sessGo(+d.sess);return true}
@@ -1385,7 +1386,7 @@ function detHtml(c0){if(!c0)return`<p class="note">${tx("Toca una criatura para 
      ${(b||{}).resNm?`<label class="ck"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<div class="btn3"><button class="bev glass-dmg" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" data-heal="${c.id}">${tx("Curación","Healing")}</button><button class="bev glass-temp" data-temp="${c.id}">Temp.</button></div>`}
   ${env?"":own?(c.conds.length?`<div class="conds">${c.conds.map(x=>`<span class="cd">${condT(x)}</span>`).join("")}</div>`:""):`<div class="chips">${[...c.conds.filter(x=>!CTOP.includes(x)),...CTOP,...DCONDS.filter(x=>!CTOP.includes(x)&&!c.conds.includes(x))].map(x=>`<button class="bev" data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}" ${CEX||CTOP.includes(x)||c.conds.includes(x)?"":"hidden"}>${condT(x)}</button>`).join("")}<button class="bev mas" data-cex="1" aria-expanded="${CEX}">${CEX?tx("Menos","Less"):tx("+ Estado","+ Condition")}</button></div>`}
   ${c.type==="foe"?condLine(c0):""}${env?"":liveBadges(c0)+pwBadge(c0)+moraleWarn(c0)+fxHtml(c0,lv)}
-  ${bestCard(c0)}
+  ${bestCard(c0)}${c0.bid&&b?`<button class="btn" data-bx="edit" data-b="${b.id}">${tx("Editar hoja del bestiario","Edit bestiary sheet")}</button>`:""}
   ${c.type==="foe"?`<div class="g2"><button class="btn" data-rq="leave" data-by="${c.id}">${tx("Sale del alcance de…","Leaves the reach of…")}</button><button class="btn" data-rq="cast" data-by="${c.id}">${tx("Lanza un conjuro / técnica","Casts a spell / technique")}</button></div>`:""}
   ${lk?linkForms(c0):""}
   ${env||own?"":dtl("fx",tx("Efecto con duración","Effect with duration"),fxForm(c0))}
@@ -1680,7 +1681,7 @@ function panOpen(p){PANEL=p;let d=$("pan");
   if(!d){d=document.createElement("dialog");d.id="pan";d.className="lk pan";document.body.append(d);d.addEventListener("close",()=>{if(!d.open)PANEL=null;navLater()})}
   drawPan();if(!d.open)d.showModal();navLater()}
 function panClose(){const d=$("pan");PANEL=null;if(d&&d.open)d.close()}
-function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml,aw:awPanHtml,it:itHtml}[PANEL.k]()}</div>`)}
+function drawPan(){const d=$("pan");if(!d||!PANEL)return;d.classList.toggle("full",PANEL.k==="edit");d.setAttribute("aria-label",PANEL.title||"");put(d,`<div class="lk-in">${{edit:edHtml,aoe:aoeHtml,cron:cronHtml,atk:akHtml,enc:encEdHtml,pet:petHtml,rq:rqHtml,rest:restHtml,aw:awPanHtml,it:itHtml}[PANEL.k]()}</div>`)}
 const panTop=t=>`<div class="lk-top"><b>${t}</b><button class="btn" data-pan="close">${tx("Cerrar","Close")}</button></div>`;
 const tySel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${DMG.map(t=>`<option value="${t}" ${t===v?"selected":""}>${tyT(t)[0].toUpperCase()+tyT(t).slice(1)}</option>`).join("")}</select>`;
 const abSel=(attr,v,none)=>`<select ${attr}><option value="">${none}</option>${ABS.map(a=>`<option value="${a}" ${a===v?"selected":""}>${abT(a)}</option>`).join("")}</select>`;
@@ -1690,8 +1691,10 @@ const EF={atk:["hit","dmg","ty","xd","xty","area","ranged","uses","per","note"],
 const EFL={hit:L2("Bono de ataque","Attack bonus"),dmg:L2("Daño (dados + mod.)","Damage (dice + mod.)"),ty:L2("Tipo","Type"),xd:L2("Daño extra","Extra damage"),xty:L2("Tipo extra","Extra type"),ab:L2("Salvación","Save"),dc:L2("CD","DC"),
   half:L2("Mitad si supera","Half on a success"),area:L2("Alcance o área","Reach or area"),ranged:L2("A distancia, rayo o proyectil","Ranged, ray or projectile"),energy:L2("Es energía: haz, rayo, láser o fuego","It's energy: beam, lightning, laser or fire"),special:L2("Reacción especial de jefe (1 por ronda)","Boss special reaction (1 per round)"),uses:L2("Usos (0: sin límite)","Uses (0: unlimited)"),per:L2("Por","Per"),rech:L2("Recarga (5 = 5–6)","Recharge (5 = 5–6)"),cost:L2("Coste (1–3)","Cost (1–3)"),sea:L2("Kairoseki si falla","Seastone on a failure"),note:L2("Nota","Note")};
 const NUMF=["hit","dc","uses","rech","cost","ac","hp","init","lr","la","moraleHp","pct"];
-let ED=null,EDO=new Set();
-function edOpen(b){ED=JSON.parse(JSON.stringify(b||blank()));EDO=new Set();panOpen({k:"edit",title:tx("Hoja de criatura","Creature sheet")})}
+let ED=null,EDO=new Set(),EDN=null; // EDN: la criatura nueva sin guardar; si el editor se cierra sin querer, vuelve
+function edOpen(b){if(b)ED=JSON.parse(JSON.stringify(b));else ED=EDN=EDN||blank();EDO=new Set();panOpen({k:"edit",title:b?tx("Editar hoja","Edit sheet"):tx("Nueva criatura","New creature")})}
+/* Prellenar una nueva: copia de una hoja del bestiario o los números de un VD */
+function edFill(b){ED=EDN=JSON.parse(JSON.stringify(b));ED.id="";ED.cards.forEach(x=>x.id=nid());PANEL.pick="";EDO=new Set();$("pan").innerHTML="";drawPan()}
 function edField(path,f,x){const v=x[f],a=`data-ef="${path}.${f}"`,lb=tl(EFL[f]);
   if(f==="ty"||f==="xty")return`<label>${lb}${tySel(a,v,tx("Sin tipo","No type"))}</label>`;
   if(f==="ab")return`<label>${lb}${abSel(a,v,tx("Ninguna","None"))}</label>`;
@@ -1701,31 +1704,41 @@ function edField(path,f,x){const v=x[f],a=`data-ef="${path}.${f}"`,lb=tl(EFL[f])
   return`<label>${lb}<input ${a} ${NUMF.includes(f)?`type="number" inputmode="numeric"`:`placeholder="1d8+3"`} value="${v??""}"></label>`}
 function edHtml(){const b=ED,chips=k=>`<div class="chips">${DMG.map(t=>`<button data-edt="${k}" data-t="${t}" aria-pressed="${(b[k]||[]).includes(t)}">${tyT(t)}</button>`).join("")}</div>`;
   const inp=(f,lb,num,w)=>`<label class="${w||""}">${lb}<input data-ef="${f}" ${num?`type="number" inputmode="numeric"`:""} value="${esc(num?b[f]??"":tl2(b[f]))}"></label>`;
-  return panTop(b.id?tx("Editar hoja","Edit sheet"):tx("Nueva hoja","New sheet"))+`
-  <div class="fgrid">${inp("name",tx("Nombre","Name"),0,"w2")}<label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option><option value="env" ${b.type==="env"?"selected":""}>${tl(TYPE.env)}</option></select></label>
-    ${inp("cr",tx("VD (0, 1/8, 1/4, 1/2, 1–30)","CR (0, 1/8, 1/4, 1/2, 1–30)"),0)}${inp("ac",tx("CA","AC"),1)}${inp("hp",tx("PV máx.","Max HP"),1)}${inp("init",tx("Mod. de iniciativa","Initiative mod."),1)}${inp("speed",tx("Velocidad","Speed"),0,"w2")}${inp("size",tx("Tamaño (opcional)","Size (optional)"),0)}
+  const P=PANEL,mod=a=>Math.floor(((b.ab[a]??10)-10)/2),tags=[["res",tx("Res.","Res.")],["resNm",tx("Res. no mágico","Res. nonmagical")],["imm",tx("Inm.","Imm.")],["vul",tx("Vuln.","Vuln.")],["cimm",tx("Inm.","Imm.")]].flatMap(([k,p])=>(b[k]||[]).map(t=>`<button class="chip" data-edt="${k}" data-t="${t}" aria-label="${tx("Quitar","Remove")} ${p} ${k==="cimm"?condT(t):tyT(t)}">${p} ${k==="cimm"?condT(t):tyT(t)} ✕</button>`)).join(""),det=(k,t,h)=>`<details class="edc" data-edo="${k}" ${EDO.has(k)?"open":""}><summary>${t}</summary>${h}</details>`;
+  return`<header class="hd edh"><button class="bk" data-pan="close">‹ ${tl(SECN[SEC])}</button><h1>${b.id?tx("Editar hoja","Edit sheet"):tx("Nueva criatura","New creature")}</h1></header>
+  ${b.id?"":`<div class="g2"><button class="btn" data-edpick="copy" aria-expanded="${P.pick==="copy"}">${tx("Copiar de una del bestiario","Copy one from the bestiary")}</button><button class="btn" data-edpick="cr" aria-expanded="${P.pick==="cr"}">${tx("Partir de un VD","Start from a CR")}</button></div>
+  ${P.pick==="copy"?`<div class="chl">${BEST.list.map(x=>`<button class="chip" data-edcopy="${x.id}">${esc(short(x.name))}</button>`).join("")}</div>`:P.pick==="cr"?`<div class="chl">${CRS.map(c=>`<button class="chip" data-edcr="${c}">${c}</button>`).join("")}</div>`:""}`}
+  <div class="fgrid ed4">${inp("name",tx("Nombre","Name"),0,"e3")}${inp("cr",tx("VD","CR"),0)}${inp("ac",tx("CA","AC"),1)}${inp("hp",tx("PV","HP"),1)}${inp("speed",tx("Velocidad","Speed"),0)}${inp("init",tx("Inic.","Init."),1)}</div>
+  <span class="lbl">${tx("Características (modificador)","Abilities (modifier)")}</span>
+  <div class="ed6">${ABS.map(a=>`<label class="bev">${abT(a)}<input data-ef="abm.${a}" type="number" inputmode="numeric" value="${mod(a)}"></label>`).join("")}</div>
+  <span class="lbl">${tx("Resistencias · inmunidades · estados","Resistances · immunities · conditions")}</span>
+  ${tags?`<div class="chl">${tags}</div>`:""}
+  ${det("tags",tx("+ Agregar","+ Add"),`<h3>${tx("Resistencias","Resistances")}</h3>${chips("res")}<h3>${tx("Resistencias solo a daño no mágico","Resistances to nonmagical damage only")}</h3>${chips("resNm")}
+  <h3>${tx("Inmunidades","Immunities")}</h3>${chips("imm")}<h3>${tx("Vulnerabilidades (el doble)","Vulnerabilities (double)")}</h3>${chips("vul")}
+  <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${DCONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>`)}
+  <h2 class="sec">${tx("Cartas","Cards")} (${b.cards.length})</h2>
+  ${edCards(b)}
+  ${det("more",tx("Más opciones: tipo, salvaciones, legendarias, moral y avisos","More options: type, saves, legendary, morale and alerts"),`<div class="fgrid"><label>${tx("Tipo","Type")}<select data-ef="type"><option value="foe" ${b.type!=="ally"?"selected":""}>${tl(TYPE.foe)}</option><option value="ally" ${b.type==="ally"?"selected":""}>${tl(TYPE.ally)}</option><option value="env" ${b.type==="env"?"selected":""}>${tl(TYPE.env)}</option></select></label>
+    ${inp("size",tx("Tamaño (opcional)","Size (optional)"),0)}
     <label>${tx("Fase siguiente","Next phase")}<select data-ef="next"><option value="">${tx("Ninguna","None")}</option>${BEST.list.filter(x=>x.id!==b.id&&x.type!=="env").map(x=>`<option value="${x.id}" ${x.id===b.next?"selected":""}>${esc(short(x.name))}</option>`).join("")}</select></label>
     <label class="ck w2"><input type="checkbox" data-ef="obj" ${b.obj?"checked":""}>${tx("Objeto: sin turno ni PX (una antena, una puerta…)","Object: no turn or XP (an antenna, a door…)")}</label></div>
-  <h3>${tx("Características y salvaciones","Ability scores and saves")}</h3>
-  <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="ab.${a}" type="number" inputmode="numeric" value="${b.ab[a]??10}"></label>`).join("")}</div>
   <p class="note">${tx("Salvaciones competentes (vacío: el modificador)","Proficient saves (empty: the modifier)")}</p>
   <div class="fgrid g3">${ABS.map(a=>`<label>${abT(a)}<input data-ef="sv.${a}" type="number" inputmode="numeric" value="${b.sv[a]??""}" placeholder="${sgn(Math.floor(((b.ab[a]??10)-10)/2))}"></label>`).join("")}</div>
-  <h3>${tx("Resistencias","Resistances")}</h3>${chips("res")}<h3>${tx("Resistencias solo a daño no mágico","Resistances to nonmagical damage only")}</h3>${chips("resNm")}
-  <h3>${tx("Inmunidades","Immunities")}</h3>${chips("imm")}<h3>${tx("Vulnerabilidades (el doble)","Vulnerabilities (double)")}</h3>${chips("vul")}
-  <h3>${tx("Inmune a estados","Condition immunities")}</h3><div class="chips">${DCONDS.filter(x=>x!=="Concentrado").map(t=>`<button data-edt="cimm" data-t="${t}" aria-pressed="${(b.cimm||[]).includes(t)}">${condT(t)}</button>`).join("")}</div>
   <div class="fgrid">${inp("lr",tx("Resist. legendarias al día","Legendary resist. per day"),1)}${inp("la",tx("Acciones legendarias por ronda","Legendary actions per round"),1)}
     ${inp("morale",tx("Moral (nota)","Morale (note)"),0,"w2")}${inp("moraleHp",tx("Avisar bajo estos PV","Warn below this HP"),1)}${inp("flavor",tx("Línea épica (crónica)","Epic line (chronicle)"),0,"w2")}</div>
   <h3>${tx("Avisos de PV (porcentaje)","HP alerts (percentage)")}</h3>
   ${(b.alerts||[]).map((a,i)=>`<div class="fgrid"><label>%<input data-ef="alerts.${i}.pct" type="number" inputmode="numeric" min="1" max="100" value="${a.pct??""}"></label>
     <label class="w2">${tx("Aviso","Alert")}<input data-ef="alerts.${i}.text" maxlength="300" value="${esc(tl2(a.text))}"></label><button class="btn" data-edal="${i}">${tx("Quitar aviso","Remove alert")}</button></div>`).join("")}
   <button class="btn" data-edal="add">+ ${tx("Aviso de PV","HP alert")}</button>
-  <h3>${tx("Cartas","Cards")} (${b.cards.length})</h3>
-  ${b.cards.map((x,i)=>`<details class="edc" data-edo="${i}" ${EDO.has(i)?"open":""}><summary>${esc(tl2(x.n)||"?")} · ${tl(KIND[x.k])}</summary><div class="fgrid">
+`)}
+  <footer class="edf">${b.id?`<button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button><button class="btn primary" data-pan="edsave">${tx("Guardar hoja","Save sheet")}</button>`:`<button class="btn" data-pan="edsave">${tx("Solo guardar","Save only")}</button><button class="btn primary" data-pan="edadd">${tx("Guardar y agregar","Save and add")}</button>`}</footer>`}
+const edCards=b=>b.cards.map((x,i)=>{const d=[x.k==="save"||x.ab?[x.ab&&abT(x.ab),x.dc].filter(Boolean).join(" "):x.hit!=null&&x.hit!==""?sgn(+x.hit):"",x.dmg?x.dmg+(x.ty?" "+tyT(x.ty):""):"",x.rech?tx("recarga ","recharge ")+x.rech+(x.rech<6?"–6":""):""].filter(Boolean).join(" · ");
+  return`<details class="edc" data-edo="${i}" ${EDO.has(i)?"open":""}><summary><span class="t"><b>${esc(tl2(x.n)||"?")}</b><small>${tl(KIND[x.k])}${d?" · "+esc(d):""}</small></span></summary><div class="fgrid">
     <label class="w2">${tx("Nombre","Name")}<input data-ef="cards.${i}.n" value="${esc(tl2(x.n))}" maxlength="60"></label>${EF[x.k].map(f=>edField("cards."+i,f,x)).join("")}</div>
-    <button class="btn" data-edx="${i}">${tx("Quitar carta","Remove card")}</button></details>`).join("")}
-  <div class="row">${Object.keys(KIND).map(k=>`<button class="btn" data-edadd="${k}">+ ${tl(KIND[k])}</button>`).join("")}</div>
-  <div class="row"><button class="btn primary big" data-pan="edsave">${tx("Guardar hoja","Save sheet")}</button><button class="btn" data-pan="close">${tx("Cancelar","Cancel")}</button></div>`}
-function edSet(path,el){const ks=path.split("."),last=ks.pop();let o=ED;for(const k of ks)o=o[k];const f=last,raw=el.type==="checkbox"?el.checked:el.value;
+    <button class="btn" data-edx="${i}">${tx("Quitar carta","Remove card")}</button></details>`}).join("")
+  +`<p class="note">+ ${tx("Carta","Card")}</p><div class="chl">${Object.keys(KIND).map(k=>`<button class="chip" data-edadd="${k}">+ ${tl(KIND[k])}</button>`).join("")}</div>`;
+function edSet(path,el){const ks=path.split("."),last=ks.pop();let o=ED;if(ks[0]==="abm"){const n=parseInt(el.value,10);if(!isNaN(n)&&n!==Math.floor(((ED.ab[last]??10)-10)/2))ED.ab[last]=10+2*Math.max(-5,Math.min(10,n));return} // el editor muestra modificadores; la hoja guarda puntuaciones
+  for(const k of ks)o=o[k];const f=last,raw=el.type==="checkbox"?el.checked:el.value;
   if(el.type==="checkbox")o[f]=raw;else if(NUMF.includes(f)||ks[0]==="ab"||ks[0]==="sv"){const n=parseInt(raw,10);if(isNaN(n))delete o[f];else o[f]=n}
   else o[f]=["name","speed","flavor","morale","n","note","area","size","text"].includes(f)?setL(o[f],raw.slice(0,300)):raw}
 
@@ -2227,10 +2240,10 @@ function bestClick(d,find){
   if(encClick(d)||logClick(d))return true;
   if(d.pan){const a=d.pan;
     if(a==="close"){panClose();return true}
-    if(a==="edsave"){if(!tl2(ED.name).trim()||!(ED.hp>0)&&ED.type!=="env"){dmToast("d",tx("La hoja necesita nombre y PV máx.","The sheet needs a name and max HP"));return true}
+    if(a==="edsave"||a==="edadd"){if(!tl2(ED.name).trim()||!(ED.hp>0)&&ED.type!=="env"){dmToast("d",tx("La hoja necesita nombre y PV máx.","The sheet needs a name and max HP"));return true}
       ED.cr=String(ED.cr??"").trim();if(ED.cr&&!crOk(ED.cr)){dmToast("d",tx("VD no válido: usa 0, 1/8, 1/4, 1/2 o de 1 a 30","Invalid CR: use 0, 1/8, 1/4, 1/2 or 1 to 30"));return true}
       if(!ED.id)ED.id="b"+nid();ED.cards.forEach(x=>{if(!x.id)x.id=nid()});const i=BEST.list.findIndex(b=>b.id===ED.id);if(i>=0)BEST.list[i]=ED;else BEST.list.push(ED);
-      bOpen=ED.id;saveBest();panClose();render();return true}
+      if(ED===EDN)EDN=null;bOpen=ED.id;saveBest();panClose();if(a==="edadd"){addFromSheet(ED,1,null);SHT="";save()}else dmToast("h",tx("Hoja guardada en el bestiario","Sheet saved to the bestiary"));render();return true}
     if(a==="aoego"){aoeGo();return true}
     if(a==="petgo"){petGo();return true}
     if(a==="restgo"){restGo();return true}
@@ -2255,6 +2268,9 @@ function bestClick(d,find){
   if(d.phase){const c=find(d.phase);if(c){phaseGo(c);save();render()}return true}
   if(d.isl){S.scene.isl=Math.max(0,Math.min(4,(S.scene.isl??4)+ +d.isl));save();render();return true}
   if(d.edt){const L=ED[d.edt]=ED[d.edt]||[],i=L.indexOf(d.t);if(i>=0)L.splice(i,1);else L.push(d.t);drawPan();return true}
+  if(d.edpick&&PANEL){PANEL.pick=PANEL.pick===d.edpick?"":d.edpick;drawPan();return true}
+  if(d.edcopy){const b=BEST.list.find(x=>x.id===d.edcopy);if(b)edFill({...b,name:setL(b.name,tl2(b.name)+tx(" (copia)"," (copy)"))});return true}
+  if(d.edcr){edFill(crSheet(d.edcr,CRQ[d.edcr],ED.name,""));return true}
   if(d.c5&&PANEL&&PANEL.k==="aoe"){PANEL.c5[d.c5]=!PANEL.c5[d.c5];drawPan();return true}
   if(d.rq){const c=find(d.by);if(c)panOpen({k:"rq",title:tx("Aviso de reacción","Reaction prompt"),by:c.id,t:d.rq,sel:{}});return true}
 
@@ -2305,7 +2321,7 @@ document.addEventListener("input",e=>{if(e.target.type!=="checkbox"&&e.target.ta
 document.addEventListener("change",e=>{const pw=e.target.dataset&&e.target.dataset.pw;if(pw){const c=S.list.find(x=>x.id===pw);if(c){c.pw=e.target.value||null;c.pwOff=false;save();render()}return}
   const sh=e.target.dataset&&e.target.dataset.show;if(sh){const c=S.list.find(x=>x.id===sh);if(c){c.show=e.target.checked;foeNums();save();render()}return}if(e.target.dataset&&e.target.dataset.encpet!=null){encPet=e.target.checked;render();return}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")panInput(e)});
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.arena!=null&&S.scene){S.scene.arx=!e.target.open;store.set("dm:combat2",S);return}
-  const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){if(e.target.open)EDO.add(+o);else EDO.delete(+o)}},true);
+  const o=e.target.dataset&&e.target.dataset.edo;if(o!=null){const k=isNaN(+o)?o:+o;if(e.target.open)EDO.add(k);else EDO.delete(k)}},true);
 /* Partes de la tarjeta: "enviado" hasta que cambian los PV en vivo, aviso de moral y salvación de concentración pendiente */
 function sentTag(c,lv){const s=SENT[c.id];if(!s)return"";const l=linkOf(c),a=l&&(LIVE.state[l.char]||{}).hitAck;if(a&&s.at&&(+a.at||0)>s.at){delete SENT[c.id];return""}if(lv&&s.hp!=null&&lv.hp!==s.hp){delete SENT[c.id];return""}return`<div class="conds"><span class="tag live">${tx("Golpe enviado","Hit sent")}</span></div>`}
 /* Estados (CONDITION_RULES de explicaciones.js): recordatorio en la tarjeta de un enemigo y pista de ventaja o desventaja en Atacar a… */
