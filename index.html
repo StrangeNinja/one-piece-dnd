@@ -366,6 +366,7 @@ button.lab,.linkbtn,.pip{position:relative}button.lab::after,.linkbtn::after{con
 .eut{width:100%;border-collapse:collapse;font-size:calc(14px*var(--fs,1));margin:6px 0}.eut th,.eut td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.eut tr.now td{background:var(--chip);font-weight:700}.eut tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .cbar .pclk{font-weight:700;padding:0 8px;border-radius:8px;background:var(--surface);color:var(--ink)!important}.cbar .pclk.over{background:var(--bad);color:var(--bg)!important}
 .cbar.me{background:var(--accent);color:var(--accent-ink)} .cbar.me b,.cbar.me span{color:var(--accent-ink)!important}
+.yt.pulse{animation:ytp .5s ease-in-out 2}@keyframes ytp{50%{transform:scale(1.04);filter:brightness(1.35)}}@media(prefers-reduced-motion:reduce){.yt.pulse{animation:none}}
 .yt{position:fixed;left:0;right:0;top:0;z-index:58;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;
   padding:calc(22px + env(safe-area-inset-top,0px)) 20px 20px;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 30px var(--shadow);animation:ytin .35s ease-out}
 .yt b{font-family:var(--f-display);font-size:calc(clamp(28px,8vw,44px)*var(--fs,1));line-height:1.1} .yt span{font-size:calc(15px*var(--fs,1));font-weight:700;max-width:30em} .yt small{font-size:calc(12px*var(--fs,1));opacity:.8}
@@ -484,7 +485,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:10";
+const APP_VERSION="2026-12-30 00:11";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1717,7 +1718,7 @@ const DMQ=new URLSearchParams(location.search),DMGOT={};
 function dmLink(w){DMGOT[w]=1;if(!DMGOT.s||!DMGOT.p||!admin||DMGOT.done)return;const g=n=>CHARS[DMQ.get(n)]?DMQ.get(n):"",k=g("as")||g("edit")||g("lvtest")||g("turn");DMGOT.done=1;if(!k)return;
   history.replaceState(history.state,"",location.pathname);
   if(g("edit"))openChar(k);else if(g("as"))sandboxOpen(k);else if(g("lvtest"))lvTest(k,parseInt(DMQ.get("to"),10)||8);
-  else{const ch=CHARS[k];buzz([220,90,220]);cbBanner(tx(`¡Es tu turno, ${esc(ch.name)}!`,`It's your turn, ${esc(ch.name)}!`),tx("Simulación: así lo ve el jugador. No cambia nada.","Simulation: this is what the player sees. Nothing changes."))}}
+  else{const ch=CHARS[k];buzz(120);cbBanner(tx(`¡Es tu turno, ${esc(ch.name)}!`,`It's your turn, ${esc(ch.name)}!`),tx("Simulación: así lo ve el jugador. No cambia nada.","Simulation: this is what the player sees. Nothing changes."))}}
 function sandboxExit(){const s=SANDBOX;SANDBOX=null;const u=$("undo");if(u){u.hidden=true;u._p=null}admin=s.admin;view="mesa";W=null;lvDraw();$("tray").classList.add("hide");render();scrollTo(0,0)}
 function lvTest(k,to){const b=CHARS_SRC[k],from=Math.max(b.level,Math.min(19,to-1));to=from+1;const st=merge(CHARS[k],JSON.parse(JSON.stringify(mesa.state[k]||null)));
   TESTW={k,ev:{id:"test",from,to},test:true,P:{level:from},c:buildChar(k,{level:from}),s:st,step:0,die:null,mode:"",kind:"asi",asi:{},feat:null,picks:{cantrips:[],fury:[]},fury:[...st.fury]};
@@ -2883,7 +2884,7 @@ const fresh10=v=>v&&typeof v==="object"&&typeof v.id==="string"&&isInt(v.at,0,1e
 function dmHit(h){if(h&&h.pet===true&&!C().companion)return;if(h&&h.kind==="attack")return dmAtk(h);if(h&&h.kind==="react")return trayOn()?rxLater(h):dmReact(h);
   if(h&&Array.isArray(h.more))for(const m of h.more.slice(0,4))if(m&&m.kind==="react")rxLater(m);if(!fresh10(h)||!seenAdd("mc:hitseen",h.id))return;const c=C(),pet=h.pet===true&&!!c.companion,n=isInt(h.n,0,9999)?h.n:0,ty=DMG.includes(h.type)?h.type:"",
     ab=ABS.includes(h.save)&&isInt(h.dc,1,40)?h.save:"",src=String(h.src||"").replace(/[<>&"]/g,"").slice(0,40),sv=ab?`${SVT_(ab)} ${tx("CD","DC")} ${h.dc}`:"";
-  buzz([200,80,200]);NAVSRC=false;tabAuto(true);
+  buzz([80,60,80]);NAVSRC=false;tabAuto(true);
   cbBanner(pet?tx(`¡${src||"Un golpe"} alcanza a ${esc(c.companion.name)}!`,`${src||"A hit"} hits ${esc(c.companion.name)}!`):h.crit===true?tx(`¡Golpe crítico${src?" de "+src:""}!`,`Critical hit${src?" from "+src:""}!`):tx(`¡Te alcanza ${src||"un golpe"}!`,`${src||"A hit"} hits you!`),
     sv||`${n} ${ty?dmgT(ty):tx("de daño","damage")}`);
   notify(ab?"save":"hit",(pet?c.companion.name+": ":"")+(ab?tx(`${src||"El DM"} te pide ${sv}`,`${src||"The DM"} asks for ${sv}`):tx(`${src||"Un golpe"}: ${n} de daño${ty?" "+ty:""}`,`${src||"A hit"}: ${n} ${ty?dmgT(ty)+" ":""}damage`)),"turn:reaccion");
@@ -2914,7 +2915,7 @@ function dmAtk(h){if(!fresh10(h))return;const c=C(),L=[h,...(Array.isArray(h.mor
 /* El siguiente de la cola se abre cuando se cierra la bandeja (así no tapa las reacciones del golpe anterior) */
 function atkNext(wait){clearInterval(ATKW);ATKW=null;if(!ATKQ.length)return;
   if(wait&&trayOn()){ATKW=setInterval(()=>{if(!trayOn())atkNext(false)},600);return}
-  const x=ATKQ.shift(),c=C(),who=atkWho(x)||x.src||tx("Un enemigo","An enemy");buzz([200,80,200]);NAVSRC=false;tabAuto(true);
+  const x=ATKQ.shift(),c=C(),who=atkWho(x)||x.src||tx("Un enemigo","An enemy");buzz([80,60,80]);NAVSRC=false;tabAuto(true);
   cbBanner(x.pet?tx(`${esc(who)} ataca a ${esc(c.companion.name)}`,`${esc(who)} attacks ${esc(c.companion.name)}`):tx(`${esc(who)} te ataca`,`${esc(who)} attacks you`),
     tx(`${x.total} para golpear`,`${x.total} to hit`)+(x.nat===20?tx(" · ¡20 natural!"," · natural 20!"):x.nat===1?tx(" · 1 natural"," · natural 1"):""));
   atkShow(c,x)}
@@ -3445,15 +3446,18 @@ function onCombat(raw){CBLOAD=false;onFall(raw);const prev=CB;CB=cleanCB(raw);
     if(y&&!y.hidden)y.querySelector("small").insertAdjacentHTML("beforebegin",`<span class="intro">${esc(tl(CB.intro))}</span>`);else cbBanner(tx("Empieza el combate","The combat begins"),esc(tl(CB.intro)))}
   render()}
 const reduceM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // Android vibra; iPhone no tiene la función y no pasa nada
+const vibOn=()=>store.get("mc:vib")!==0; // Ajustes → Vibración (por teléfono, activada)
+const buzz=p=>{try{if(vibOn()&&document.visibilityState==="visible"&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+/* iPhone no puede vibrar desde una página: el aviso del turno late un momento */
+const turnPulse=()=>{const d=$("yt");if(!d||navigator.vibrate||!vibOn()||reduceM())return;d.classList.remove("pulse");void d.offsetWidth;d.classList.add("pulse")};
 function cbJump(id){requestAnimationFrame(()=>{const s=$(id);if(s)s.scrollIntoView({behavior:reduceM()?"auto":"smooth",block:"start"})})}
-function myTurn(c){book=false;const keep=trayOn()&&T&&T.sheet?{stk:STK.slice(),snap:navSnap()}:null;startTurn(c);save();buzz([220,90,220]);
+function myTurn(c){book=false;const keep=trayOn()&&T&&T.sheet?{stk:STK.slice(),snap:navSnap()}:null;startTurn(c);save();buzz(120);
   if(keep){STK=keep.stk;navRestore(keep.snap)}tabAuto(); // una ficha abierta sigue abierta (con los números del turno nuevo); al cerrarla, Turno
   cbBanner(tx(`¡Es tu turno, ${esc(c.name)}!`,`It's your turn, ${esc(c.name)}!`),tx(`Ronda ${CB.round} · tu turno ya empezó: acción, acción adicional y reacción listas`,`Round ${CB.round} · your turn has started: action, bonus action and reaction ready`));render();cbJump("sec-accion")}
-function petTurn(t){buzz(160);tabAuto();cbBanner(tx(`Turno de ${esc(t.name)}`,`${esc(t.name)}'s turn`),tx(`Ronda ${CB.round} · sus ataques no gastan tus acciones`,`Round ${CB.round} · its attacks don't use your actions`));render();cbJump("sec-mascota")}
+function petTurn(t){buzz(120);tabAuto();cbBanner(tx(`Turno de ${esc(t.name)}`,`${esc(t.name)}'s turn`),tx(`Ronda ${CB.round} · sus ataques no gastan tus acciones`,`Round ${CB.round} · its attacks don't use your actions`));render();cbJump("sec-mascota")}
 /* Aviso grande: se cierra al tocarlo o solo a los 6 segundos */
 function cbBanner(title,sub){let d=$("yt");if(!d){d=document.createElement("div");d.id="yt";d.className="yt";d.setAttribute("role","alert");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
-  d.innerHTML=`<b>${title}</b><span>${sub}</span><small>${tx("Toca para cerrar","Tap to close")}</small>`;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000)}
+  d.innerHTML=`<b>${title}</b><span>${sub}</span><small>${tx("Toca para cerrar","Tap to close")}</small>`;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000);turnPulse()}
 /* Aviso suave para el que sigue */
 function cbToast(text){let d=$("yn");if(!d){d=document.createElement("div");d.id="yn";d.className="yn";d.setAttribute("role","status");d.addEventListener("click",()=>d.hidden=true);document.body.append(d)}
   d.innerHTML=text;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,5000)}
@@ -3481,8 +3485,10 @@ function reactionsFor(c,t,all){const L=[];
 const rxMode=()=>["all","hit","off"].includes(store.get("mc:rx"))?store.get("mc:rx"):"all";
 /* Ajuste en Ajustes (el script de apariencia llama a lookExtra y lookExtraClick) */
 function lookExtra(){const m=rxMode();return`<h3>${tx("Avisos de reacciones","Reaction reminders")}</h3><div class="lk-mode">${[["all",tx("Todos","All")],["hit",tx("Solo cuando me atacan","Only when I'm attacked")],["off",tx("Apagados","Off")]].map(([k,n])=>`<button data-lkx="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>
-  <p class="note" style="margin-top:6px">${tx("En este teléfono. «Solo cuando me atacan» deja los avisos de golpes y del DM, sin la tira de reacciones ni el aviso del turno enemigo.","On this phone. “Only when I'm attacked” keeps the hit and DM prompts, without the reactions strip or the enemy-turn reminder.")}</p>`}
-function lookExtraClick(b){store.set("mc:rx",b.dataset.lkx);if(typeof render==="function"&&S)render()}
+  <p class="note" style="margin-top:6px">${tx("En este teléfono. «Solo cuando me atacan» deja los avisos de golpes y del DM, sin la tira de reacciones ni el aviso del turno enemigo.","On this phone. “Only when I'm attacked” keeps the hit and DM prompts, without the reactions strip or the enemy-turn reminder.")}</p>
+  <h3>${tx("Vibración","Vibration")}</h3><div class="lk-mode lk-two">${[["vib1",tx("Activada","On"),true],["vib0",tx("Desactivada","Off"),false]].map(([k,n,v])=>`<button data-lkx="${k}" aria-pressed="${vibOn()===v}">${n}</button>`).join("")}</div>
+  <p class="note" style="margin-top:6px">${navigator.vibrate?tx("En este teléfono: una vez cuando te toca y dos cuando te atacan.","On this phone: once on your turn and twice when you're attacked."):tx("Este teléfono no puede vibrar desde la app: el aviso de tu turno late un momento.","This phone can't vibrate from the app: your turn banner pulses for a moment.")}</p>`}
+function lookExtraClick(b){if(/^vib/.test(b.dataset.lkx)){store.set("mc:vib",b.dataset.lkx==="vib1"?1:0);buzz(120);return}store.set("mc:rx",b.dataset.lkx);if(typeof render==="function"&&S)render()}
 /* Tira "Reacciones listas" en la barra de combate: reacción, especiales y una ficha por reacción (apagada con el motivo si ahora no se puede) */
 function rxStrip(){if(!CB||!S||admin||view!=="char"||rxMode()!=="all"||cbMine(CB.cur))return"";const c=C(),L=reactionsFor(c,"*",true),r=S.turn.r>0,sr=S.turn.sr;
   return`<div class="rxs" role="group" aria-label="${tx("Reacciones listas","Reactions ready")}"><span class="rxc ${r?"ok":"off"}">${r?tx("Reacción ✓","Reaction ✓"):tx("Reacción usada","Reaction used")}</span><span class="rxc ${sr>0?"ok":"off"}">${tx("Especiales","Specials")} ${sr}/2</span>
@@ -3497,7 +3503,7 @@ function dmReact(h){if(!fresh10(h)||!seenAdd("mc:hitseen",h.id)||!["leave","cast
   if(rxMode()==="off"){cbToast(msg);return}
   const b=pet?(S.comp.hp>0?cp.attacks.filter(a=>!a.res&&a.atk).slice(0,1).map(a=>`<button class="btn primary" data-cact="${a.id}">${esc(cp.name)}: ${esc(a.n)}</button>`).join(""):"")
     :reactionsFor(c,h.trigger).map(x=>`<button class="btn primary" ${x.sr?`data-sr="${x.sr}"`:`data-act="${x.i}"`}>${esc(x.a.name)}${x.left!=null?` · ${tx(`te quedan ${x.left}`,`${x.left} left`)}`:""}</button>`).join("");
-  notify("react",msg,"turn:reaccion");buzz(120);NAVSRC=false;tabAuto(true);show({title:msg,html:`<div class="trayact">${b}<button class="btn" data-do="close">${tx("No","No")}</button></div>`,tip:b?"":tx("Ahora no tienes ninguna reacción para esto.","You don't have any reaction for this right now.")})}
+  notify("react",msg,"turn:reaccion");buzz([80,60,80]);NAVSRC=false;tabAuto(true);show({title:msg,html:`<div class="trayact">${b}<button class="btn" data-do="close">${tx("No","No")}</button></div>`,tip:b?"":tx("Ahora no tienes ninguna reacción para esto.","You don't have any reaction for this right now.")})}
 /* Varios avisos seguidos: el siguiente se abre cuando se cierra la bandeja */
 let RXQ=[],RXW=null;
 function rxLater(h){RXQ.push(h);if(RXW)return;RXW=setInterval(()=>{if(trayOn())return;clearInterval(RXW);RXW=null;const L=RXQ;RXQ=[];for(const x of L)dmReact(x)},600)}

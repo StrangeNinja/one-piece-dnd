@@ -37,7 +37,7 @@ function prShow(e){PRON=e;prSeenAdd(e.id);const X=typeof PRX!=="undefined"?PRX:{
     <span class="prn">${prTx(e.n===1?"+1 punto de prestigio":`+${e.n} puntos de prestigio`,e.n===1?"+1 prestige point":`+${e.n} prestige points`)}</span>
     ${e.reason?`<span class="prwhy">${prEsc(e.reason)}</span>`:""}${mine?`<span class="prcon">${prTx("¡Felicidades!","Congratulations!")}</span>`:""}
     ${X.canMsg&&!mine&&X.me?`<button class="btn prbtn" data-prmsg="${e.id}">${prTx("Dejar un mensaje","Leave a message")}</button>`:""}</div><div class="prbub" aria-live="polite"></div>`;
-  d.hidden=false;try{navigator.vibrate&&navigator.vibrate([90,60,90,60,220])}catch(err){}
+  d.hidden=false;try{localStorage.getItem("mc:vib")!=="0"&&navigator.vibrate&&navigator.vibrate([90,60,90,60,220])}catch(err){}
   if(!rm)prParticles(d.querySelector("canvas"));
   clearTimeout(PRT);PRT=setTimeout(prClose,(X.secs||5)*1000);if(X.onShow)X.onShow(e)}
 function prClose(){const d=document.getElementById("prc");if(d)d.hidden=true;const e=PRON;PRON=null;clearTimeout(PRT);if(typeof PRX!=="undefined"&&PRX.onClose)PRX.onClose(e);setTimeout(prNext,250)}
