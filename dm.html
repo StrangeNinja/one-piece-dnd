@@ -211,11 +211,29 @@ body{padding-bottom:110px}
   .side button[aria-current]{background:var(--surface-2);color:var(--ink);box-shadow:inset 3px 0 0 var(--dmg)}
   .sheet{left:calc(240px + (100% - 240px)/2 - 290px);right:auto;width:580px;bottom:0}.undo{bottom:20px}#offc{bottom:12px!important}.big1{max-width:900px}
 }
+/* Combate: parte fija, filas de iniciativa, ficha y dados secretos */
+#top{padding-block:8px 12px;border-bottom-color:var(--gold)}.tph{display:flex;align-items:center;gap:8px}.tph h1{flex:1;font-size:calc(22px*var(--fs,1))}.tps{display:flex;align-items:center;gap:10px;padding:10px 12px}.tps .t b{font-family:var(--f-display);font-size:calc(18px*var(--fs,1))}.tps .t small{color:inherit}
+.tpb{display:grid;grid-template-columns:1fr 2fr;gap:8px}.tpb .btn{min-height:48px;font-size:calc(16px*var(--fs,1))}.tpb .primary{font-family:var(--f-display)}
+#list{gap:6px}.lh{display:flex;align-items:center;gap:10px}
+.card.irow{padding:0 12px 0 6px;gap:8px;min-height:60px;justify-content:center}.card.irow.cur{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--gold)}.card.irow.cur .bar{background:var(--sunken)}.card.irow.ko .irw{opacity:.5}
+.irw{display:flex;align-items:center;gap:4px}.ini{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:none;text-align:center;font-family:var(--f-display);font-size:calc(16px*var(--fs,1));color:var(--muted)}input.ini{color:var(--ink);border-bottom:1.5px solid var(--line);height:44px;appearance:textfield;-moz-appearance:textfield}input.ini::-webkit-inner-spin-button{appearance:none}
+.irb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0;text-align:left}.irb .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.irb .mid b{font-size:calc(16px*var(--fs,1));line-height:1.2;overflow-wrap:anywhere}.irb .hv{flex:none;text-align:right;font-size:calc(16px*var(--fs,1));font-weight:700}.irb .hv small{display:block;font-size:calc(12px*var(--fs,1));font-weight:500;color:var(--muted)}.hv em,.hbl em{font-style:normal;color:var(--temp-ink);font-size:.85em;margin-left:3px}
+.irow>.btn,.irow>.conds,.irow>.aor{margin-bottom:10px}
+#det{z-index:20}#det.foe{border-top-color:var(--dmg)}.sht .t small{display:block}
+.hbx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:10px 12px;background:var(--sunken)}.hbx>div:first-child{display:flex;flex-direction:column;align-items:center}.hbx>div:first-child b{font-size:calc(26px*var(--fs,1));line-height:1.1}.hbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.hbl b{font-size:calc(22px*var(--fs,1))}.hbl i{font-style:normal;color:var(--muted)}.hbx small{display:block;margin-top:5px;font-size:calc(13px*var(--fs,1));color:var(--turn-ink)}
+.amt{display:grid;grid-template-columns:minmax(80px,1fr) 2fr;gap:8px}.amt input{text-align:center;font-size:calc(20px*var(--fs,1));font-weight:700}
+.btn3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.btn3 button{min-height:46px;font-size:calc(16px*var(--fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.btn3 button:disabled{opacity:.45;cursor:default}
+.chips button{font-size:calc(14px*var(--fs,1));padding:6px 12px}#det .chips button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink)}.chips .mas{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bcd{padding:0 12px}.bcd.off .bch{opacity:.5}.bch{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 0;text-align:left}.bx{flex:none;padding:2px 8px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:calc(16px*var(--fs,1));font-weight:700;white-space:nowrap}.dd{flex:0 1 auto;max-width:84px;text-align:right;font-size:calc(15px*var(--fs,1));font-weight:600}.bcd .row{padding-bottom:10px}.bcd .row .btn{flex:1;background:var(--surface)}.bcd .row .btn.primary{background:var(--accent)}.bcd>.note{padding-bottom:4px}
+.dt>summary{display:flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer;color:var(--muted)}.dt>summary::before{content:"›";margin-right:8px;color:var(--gold)}.dt[open]>summary::before{content:"⌄"}.dtb{display:flex;flex-direction:column;gap:8px}.dtb .fxadd{margin:0}.g2 .w2{grid-column:1/-1}
+.dres{display:flex;flex-direction:column;align-items:center;padding:10px;background:var(--sunken)}.dres b{font-family:var(--f-display);font-size:calc(52px*var(--fs,1));line-height:1.1;color:var(--gold)}.dres span{color:var(--muted)}.dgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dgr .btn{min-height:52px;font-size:calc(17px*var(--fs,1))}.dls div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:calc(15px*var(--fs,1))}
+@media (min-width:1024px){#top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding-block:14px}#top .sync{grid-column:1/-1}.tph{display:contents}.tph h1{order:0}.tps{order:1}.tpb{order:2;grid-template-columns:auto auto}.tph .ib{order:3}#top{grid-template-columns:auto minmax(0,1fr) auto 44px 44px}
+  .c2{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start}#det{position:sticky;top:104px;left:auto;width:auto;z-index:1;max-height:calc(100dvh - 120px);box-shadow:none;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}#det::before{display:none}.card.irow.sel{box-shadow:inset 0 0 0 1.5px var(--gold)}.sheet.sheet:not(#det){z-index:21}}
 </style>
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 22:24";
+const APP_VERSION="2026-12-29 22:29";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -336,7 +354,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <div class="wrap">
   <!-- Secciones del panel: secGo() muestra una y las demás quedan con hidden (siempre se dibujan todas) -->
   <section class="pane" id="p-home"><div class="pane" id="home"></div></section>
-  <section class="pane" id="p-combat" hidden><header id="top"></header><div class="list" id="list"></div></section>
+  <section class="pane" id="p-combat" hidden><header id="top"></header><div class="c2"><div class="list" id="list"></div><div class="sheet" id="det" role="dialog" hidden></div></div></section>
   <section class="pane" id="p-crew" hidden><div class="pane" id="crew"></div></section>
   <section class="pane" id="p-world" hidden><header class="hd" id="worldh"></header><div class="seg" id="worldt"></div>
     <div data-w="best"><div id="best"></div></div><div data-w="enc"><div id="enc"></div></div><div data-w="jour"><div id="jour"></div></div></section>
@@ -366,6 +384,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
       <button class="btn primary w6" type="submit" data-en="Add">Agregar</button>
       <p class="note w6" data-en="With a quantity above 1, numbered copies are created. With &quot;Mod.&quot; and no initiative, each copy rolls its own d20.">Con cantidad mayor a 1 se crean copias numeradas. Con "Mod." y sin iniciativa, cada copia tira su propio d20.</p>
     </form></div></div>
+<div class="sheet" id="s-dice" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Secret dice">Dados secretos</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div><div id="dice" class="pane"></div></div>
 <nav class="nav" id="nav"></nav>
 
 <script src="explicaciones.js"></script>
@@ -592,8 +611,8 @@ function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div")
 function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
-function navDepth(){return(open&&SEC==="combat"?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)}
-function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"){open=null;armed=null;render();return}secGo("home")}
+function navDepth(){return(open&&SEC==="combat"&&!WIDE.matches?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)}
+function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"&&!WIDE.matches){open=null;armed=null;render();return}secGo("home")}
 /* ===================== SECCIONES DEL PANEL =====================
    SEC: sección visible (home, combat, crew, world, inbox, table, log). SHT: hoja de abajo abierta (menu: herramientas del combate, add: agregar criaturas). WT y AT: pestañas de Mundo y de Agregar */
 let SEC="home",SHT="",WT="enc",AT="crew";const SECY={};
@@ -604,7 +623,7 @@ const WI={home:'<path d="M4 11l8-7 8 7v9H4z"/>',combat:'<path d="M4 4l11 11M20 4
 const SECN={home:{es:"Inicio",en:"Home"},combat:{es:"Combate",en:"Combat"},crew:{es:"Tripulación",en:"Crew"},world:{es:"Mundo",en:"World"},inbox:{es:"Bandeja",en:"Inbox"},log:{es:"Diario y libros",en:"Logbook & books"},table:{es:"Pantalla de la mesa",en:"Table screen"}};
 function secGo(s,y){if(!SECN[s])return;SECY[SEC]=scrollY;if(s!==SEC)armed=null;SEC=s;SHT="";render();scrollTo(0,y??SECY[s]??0)}
 function shtGo(k){SHT=k;armed=null;render();if(k){const e=$("s-"+k),b=e&&e.querySelector("button.x");if(e)e.scrollTop=0;if(b)b.focus({preventScroll:true})}}
-addEventListener("keydown",e=>{if(e.key==="Escape"&&SHT&&!PANEL&&!lkOpen()){e.preventDefault();shtGo("")}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!PANEL&&!lkOpen()&&(SHT||open&&SEC==="combat"&&!WIDE.matches)){e.preventDefault();navPop()}});
 /* Cuadro con la foto de perfil, el retrato oficial o la inicial (jugadores); enemigos y aliados, su inicial en su color */
 const sqr=(n,ty="pc",s=38)=>{const k=n.toLowerCase(),src=ty==="pc"&&CHAR_KEYS.includes(k)?avSrc(k)||`imagenes/${k}-retrato.jpg`:"";
   return`<span class="sq ${ty==="foe"||ty==="env"?"foe":ty==="ally"?"ally":""}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.45)}px">${esc(n[0]||"?")}${src&&!NOIMG.has(src)?`<img src="${src}" width="${s}" height="${s}" alt="" onerror="NOIMG.add(this.getAttribute('src'));this.remove()">`:""}</span>`};
@@ -624,7 +643,7 @@ const syncHtml=()=>!fb?tx("Solo en este teléfono","This phone only"):!user?`<bu
   :isDM?tx("En la nube: los jugadores ven los turnos","In the cloud: players see the turns"):`${tx("Esta cuenta no es del DM","This account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`;
 const bdg=n=>n?`<span class="bdg">${n}</span>`:"";
 function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=>c.type==="foe"&&c.hp>0).length,on=S.active&&cu,rn=inboxN();
-  return`<header class="hd"><h1>${tx("Panel del DM","DM Panel")}<small>${tx("Sesión","Session")} ${sessN()}</small></h1><button class="ib bev" data-do="look" aria-label="${tx("Ajustes","Settings")}">${wi(WI.look)}</button></header>
+  return`<header class="hd"><h1>${tx("Panel del DM","DM Panel")}<small>${tx("Sesión","Session")} ${sessN()}</small></h1><button class="ib bev" data-sht="dice" aria-label="${tx("Tirar dados en secreto","Roll dice in secret")}">${wi(WI.dice)}</button><button class="ib bev" data-do="look" aria-label="${tx("Ajustes","Settings")}">${wi(WI.look)}</button></header>
   <button class="bev glass-dmg big1" ${on||foes?'data-sec="combat"':'data-wt="enc"'}>${wi(WI.combat,30)}<span class="t"><b>${on?tx("Combate en curso","Combat in progress"):tx("Sin combate","No combat")}</b><small>${on?`${tx("Ronda","Round")} ${S.round} · ${tx("turno de","turn of")} ${esc(cu.name)} · ${tx(`${foes} ${foes===1?"enemigo":"enemigos"} en pie`,`${foes} ${foes===1?"enemy":"enemies"} standing`)}`:tx("Iniciar combate","Start combat")}</small></span><span aria-hidden="true" style="font-size:26px">›</span></button>
   <div class="sync">${syncHtml()}</div>
   <h2 class="sec">${tx("Tripulación","Crew")}</h2><div class="card">${CHAR_KEYS.map(k=>{const c=crewSt(k),x=c.hp<=0?tx("A 0 PV","At 0 HP"):c.conds.length?condT(c.conds[0])+(c.conds.length>1?" +"+(c.conds.length-1):""):"";
@@ -650,7 +669,7 @@ function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do=
   document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
   $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
   document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
-  $("scr").hidden=!SHT;for(const k of ["menu","add"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
+  for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
 function secClick(d){
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
@@ -658,6 +677,12 @@ function secClick(d){
   if(d.atab){AT=d.atab;render();return true}
   if(d.sess){sessGo(+d.sess);return true}
   if(d.char){secGo("crew",0);return true}
+  if(d.cex){CEX=!CEX;render();return true}
+  if(d.goto){const i=$(d.goto);if(i){i.scrollIntoView({block:"center"});i.focus({preventScroll:true})}return true}
+  if(d.cardo){CARDO.has(d.cardo)?CARDO.delete(d.cardo):CARDO.add(d.cardo);render();return true}
+  if(d.die){diceGo(+d.die);return true}
+  if(d.dmod){DC.m=Math.max(-20,Math.min(30,DC.m+ +d.dmod));store.set("dm:dice",DC);render();return true}
+  if(d.dadv!=null){DC.adv=+d.dadv;store.set("dm:dice",DC);render();return true}
   if(d.addb){const b=BEST.list.find(x=>x.id===d.addb);if(b){addFromSheet(b,b.type==="env"?1:num("aq-"+b.id)||1,null);save();render()}return true}
   return false}
 /* Antena → robot (c.pw = id del robot que alimenta): a 0 PV el robot queda incapacitado (c.pwOff); si la reparan (más de 0 PV), vuelve */
@@ -911,22 +936,11 @@ function prDel(k){const [id,uid]=k.split(":");if(armed!=="prdel:"+k){armed="prde
 function render(){navLater();
   watchFall();pwWatch();petOut();iniWatch();
   const L=sorted(),cur=L.find(c=>c.id===S.cur);document.title=tx("Panel del DM","DM Panel");
-  $("top").innerHTML=`<div class="toprow" style="align-items:center"><h1 style="flex:1">${tx("Ronda","Round")} ${S.round}</h1><button class="ib bev" data-sht="add">+ ${tx("Agregar","Add")}</button><button class="ib bev" data-sht="menu" aria-label="${tx("Más opciones","More options")}">⋯</button></div>
-    <div class="turnbar"><div class="now"><small>${tx("Turno de","Turn of")}</small><b>${cur?esc(cur.name):"—"}</b>${S.clockOn&&S.active&&S.turnAt?` <span class="dclk" id="dclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(S.turnAt)}</span>`:""}</div>
-    <button class="btn" data-do="prev" aria-label="${tx("Turno anterior","Previous turn")}">◀</button>
-    <button class="btn primary big" data-do="next">${tx("Siguiente","Next")}</button></div>
-    <div class="sync">${S.active?`<b>${tx("Combate en curso","Combat in progress")}</b>`:tx("Sin combate: «Siguiente» lo empieza","No combat: “Next” starts it")} · ${!fb?tx("solo en este teléfono","this phone only")
-      :!user?`<button class="btn" data-do="login">${tx("Entrar con Google para avisar los turnos","Sign in with Google to announce turns")}</button>`
-      :isDM?tx("en la nube: los jugadores ven los turnos","in the cloud: players see the turns"):`${tx("esta cuenta no es del DM","this account isn't the DM's")} <button class="btn" data-do="logout">${tx("Cerrar sesión","Sign out")}</button>`}</div>`;
+  $("top").innerHTML=topHtml(L,cur);
   put($("jour"),jourHtml());put($("books"),booksHtml());put($("prmsgs"),prHtml());put($("pnl"),pnHtml());put($("reps"),repHtml());{const n=isDM?REPS().filter(r=>r.st==="nuevo").length:0;$("repn").innerHTML=n?`<span class="tag foe">${n} ${n>1?tx("nuevos","new"):tx("nuevo","new")}</span>`:""}put($("best"),bestHtml());put($("enc"),encHtml());put($("logb"),logHtml());
   secDraw();
-  const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas con «+ Agregar».","No creatures in combat. Add them with “+ Add”.")}</div>`));
- $("tools").innerHTML=[["end",tx("Terminar combate","End combat")],["heal",tx("Restaurar PV de todos","Restore everyone's HP")],["foes",tx("Quitar enemigos","Remove enemies")],["crew",tx("Agregar tripulación","Add crew")],["reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)")]].map(([k,t])=>`<button class="btn ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`).join("")
-   +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><button class="btn" data-sec="table">${tl(SECN.table)}</button>`
-   +`<button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button><button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
-   +`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
-   +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
-   +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`;
+  const th=S.active?topHitOf(S.cid):null;thSeen(th);put($("list"),thHtml(th)+iniLine()+sceneHtml()+`<div class="lh"><span class="t"><span class="lbl">${tx("Orden de iniciativa","Initiative order")} · ${L.length}</span><small>${tx("Toca para daño, estados y cartas","Tap for damage, conditions and cards")}</small></span><button class="btn primary" data-sht="add">+ ${tx("Agregar","Add")}</button></div>`+(L.length?L.map(card).join(""):`<div class="empty">${tx("No hay criaturas en combate. Agrégalas con «+ Agregar».","No creatures in combat. Add them with “+ Add”.")}</div>`));
+ $("tools").innerHTML=toolsHtml();put($("dice"),diceHtml());detDraw();
 }
 /* ===== Caídos: aviso a todo el grupo =====
    Solo este panel publica (es el único que lee los PV de todos): compara los PV de cada jugador y de Fluffy con los de antes (FALLPREV)
@@ -955,45 +969,70 @@ function watchFall(){let ch=false;S.fall=S.fall||{};
 function canDie(c){const l=linkOf(c),f=l&&(S.fall||{})[fallKey(l)];if(!f||f==="dead")return false;const st=liveView(c)&&LIVE.state[l.char];
   return l.kind==="pet"||!st||st.dead===true||(st.ds&&st.ds.ko>=3)}
 /* Entorno (La arena de escombros): sin PV ni CA; su turno trae sus cartas */
-function envCard(c){const isOpen=open===c.id;return`<div class="card env ${S.cur===c.id?"cur":""}"><div class="head"><span class="init">${c.init??"–"}</span>
-  <button class="name" data-open="${c.id}" aria-expanded="${isOpen}"><b>${esc(c.name)}</b><span><span class="tag">${tl(TYPE.env)}</span> · ${tx("sin PV ni CA","no HP or AC")}</span></button></div>
-  ${isOpen?`<div class="more">${bestCard(c)}<div class="row"><button class="btn" data-turn="${c.id}">${tx("Darle el turno","Give it the turn")}</button>
-    <button class="btn ${armed==="del"+c.id?"arm":""}" data-del="${c.id}">${armed==="del"+c.id?tx("Toca para quitar","Tap to remove"):tx("Quitar","Remove")}</button></div></div>`:""}</div>`}
-function card(c0){if(c0.type==="env")return envCard(c0);
-  const lv=liveView(c0),c=lv?{...c0,...lv}:c0,b=band(c),pend=b==="pend",tot=c.max+c.temp,hpW=c.hp/tot*100,tW=c.temp/tot*100,isOpen=open===c.id,own=lv&&linkOf(c0).kind==="pc";
-  const lk=linkOf(c0),fs=lk&&(S.fall||{})[fallKey(lk)];
-  return `<div class="card ${S.cur===c.id?"cur":""} ${b==="ko"?"ko":""}">
-   <div class="head">
-     ${c.type==="pc"||c.type==="ally"?`<input class="init initin" type="number" inputmode="numeric" value="${c.init??""}" placeholder="–" id="i-${c.id}" data-initfor="${c.id}" aria-label="${c.type==="pc"?tx(`Iniciativa de ${esc(c.name)} (la tira el jugador)`,`${esc(c.name)}'s initiative (rolled by the player)`):tx(`Iniciativa de ${esc(c.name)} (la tiras tú)`,`${esc(c.name)}'s initiative (rolled by you)`)}">`:`<span class="init">${c.init??"–"}</span>`}${c.type==="ally"?`<button class="btn d20b" data-d20="${c.id}" aria-label="${tx(`Tirar iniciativa de ${esc(c.name)}`,`Roll ${esc(c.name)}'s initiative`)}">d20</button>`:""}${c.type==="pc"?pic(c.name):""}
-     <button class="name" data-open="${c.id}" aria-expanded="${isOpen}"><b>${esc(c.name)}${ROLES[c.name]?` <span class="tag role">${tl(ROLES[c.name])}</span>`:""}</b><span><span class="tag ${c.type==="foe"?"foe":""}">${tl(TYPE[c.type])}</span> · ${tx("CA","AC")} ${c.ac??"–"} · <span class="state ${BAND[b][0]}">${tl(BAND[b][1])}</span>${lv?` <span class="tag live">${tx("en vivo","live")}</span>`:""}${fs?` <span class="tag fall ${fs}">${tl(FALL_ST[fs])}</span>`:""}</span>${FRUITS[c.name]?`<span class="fr">${FRUIT_ICON}${FRUITS[c.name].map(x=>typeof x==="string"?x:tl(x)).join(" · ")}</span>`:""}${c.owner?`<span class="fr">${tx(`Mascota de ${esc(c.owner)}`,`${esc(c.owner)}'s companion`)}</span>`:""}</button>
-     <div class="hpnum">${pend?`<b>—</b><small>${tx("sin PV todavía","no HP yet")}</small>`:b==="ko"?`<b>KO</b><small>${tx(`de ${c.max} PV`,`of ${c.max} HP`)}</small>`:`<b>${c.hp}</b>${c.temp?` <span class="t">+${c.temp}</span>`:""}<small>${tx(`de ${c.max} PV`,`of ${c.max} HP`)}</small>`}</div>
-   </div>
-   ${pend?`<p class="note">${tx("Su hoja llega más adelante. Puedes ponerle CA y PV máx. tocando su nombre.","Their sheet comes later. You can set AC and max HP by tapping their name.")}</p>`:`<div class="track" aria-hidden="true"><i class="hp ${b==="mid"?"mid":b==="low"?"low":""}" style="width:${hpW}%"></i><i class="tp" style="width:${tW}%"></i></div>`}
-   ${c.conds.length?`<div class="conds">${c.conds.map(x=>`<b>${condT(x)}</b>`).join("")}</div>`:""}${c0.type==="foe"?condLine(c0):""}
-   ${liveBadges(c0)}${pwBadge(c0)}${sentTag(c0,lv)}${ackBadge(c0)}${moraleWarn(c0)}${concRow(c0)}
-   ${fxHtml(c0,lv)}
-   ${nextOf(sheetOf(c0))&&c0.hp<=0?`<button class="btn primary big phase" data-phase="${c.id}">${tx(`Fase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`,`Phase 2: ${esc(short(nextOf(sheetOf(c0)).name))}`)}</button>`:""}
-   ${canDie(c0)?`<div class="row"><button class="btn ${armed==="dead"+c.id?"arm":""}" data-dead="${c.id}">${armed==="dead"+c.id?tx("Toca para confirmar: avisa a todos","Tap to confirm: tells everyone"):tx("Confirmar muerte","Confirm death")}</button></div>`:""}
-   ${pend?"":lv?`<p class="note">${own?tx("PV y estados en vivo desde la app del jugador: los cambia el jugador.","Live HP and conditions from the player's app: the player changes them."):tx("PV en vivo desde la app de su dueño.","Live HP from the owner's app.")}</p>`:`<div class="ctrl"><input type="number" inputmode="numeric" min="0" id="n-${c.id}" placeholder="0" aria-label="${tx(`Cantidad para ${esc(c.name)}`,`Amount for ${esc(c.name)}`)}">
-     <select id="ty-${c.id}" aria-label="${tx(`Tipo de daño para ${esc(c.name)}`,`Damage type for ${esc(c.name)}`)}"><option value="">${tx("Daño sin tipo","Untyped damage")}</option>${DMG.map(t=>`<option value="${t}">${tx(t[0].toUpperCase()+t.slice(1),DMG_EN[t][0].toUpperCase()+DMG_EN[t].slice(1))}</option>`).join("")}</select>
-     ${(sheetOf(c0)||{}).resNm?`<label class="ck mg"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<button class="btn d" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="btn h" data-heal="${c.id}">${tx("Curar","Heal")}</button><button class="btn tb" data-temp="${c.id}">Temp.</button></div>`}
-   ${isOpen?`<div class="more">
-     ${own?"":`<div class="chips">${CONDS.map(x=>`<button data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}">${condT(x)}</button>`).join("")}</div>`}
-     ${c.type==="foe"?`<div class="row"><button class="btn" data-rq="leave" data-by="${c.id}">${tx("Sale del alcance de…","Leaves the reach of…")}</button><button class="btn" data-rq="cast" data-by="${c.id}">${tx("Lanza un conjuro / técnica","Casts a spell / technique")}</button></div>`:""}
-     ${c.type==="foe"?`<label class="ck"><input type="checkbox" data-show="${c.id}" ${c0.show?"checked":""}>${tx("Mostrar nombre en la mesa","Show name on the table")}</label>`:""}
-     ${own?"":fxForm(c0)}
-     ${bestCard(c0)}${linkOf(c0)?linkForms(c0):""}
-     <div class="edit">
-       <label>${tx("Nombre","Name")}<input id="e-name-${c.id}" value="${esc(c.name)}"></label>
-       <label>${tx("Iniciativa","Initiative")}<input id="e-init-${c.id}" type="number" inputmode="numeric" value="${c.init??""}"></label>
-       <label>${tx("CA","AC")}<input id="e-ac-${c.id}" type="number" inputmode="numeric" value="${c.ac??""}"></label>
-       <label>${tx("PV máx.","Max HP")}<input id="e-max-${c.id}" type="number" inputmode="numeric" value="${c.max??""}"></label>
-     </div>
-     <div class="row"><button class="btn primary" data-save="${c.id}">${tx("Guardar cambios","Save changes")}</button><button class="btn" data-turn="${c.id}">${tx("Darle el turno","Give them the turn")}</button>
-       <button class="btn ${armed==="del"+c.id?"arm":""}" data-del="${c.id}">${armed==="del"+c.id?tx("Toca para quitar","Tap to remove"):tx("Quitar","Remove")}</button></div>
-   </div>`:""}
-  </div>`;
-}
+/* Parte fija de Combate: ronda, dados secretos, herramientas, de quién es el turno y quiénes siguen */
+function topHtml(L,cur){const i=L.indexOf(cur),nx=[];for(let k=1;cur&&k<L.length&&nx.length<2;k++){const c=L[(i+k)%L.length];if(turnable(c))nx.push(c.name)}
+  return`<div class="tph"><h1>${tx("Ronda","Round")} ${S.round}</h1><button class="ib bev" data-sht="dice" aria-label="${tx("Tirar dados en secreto","Roll dice in secret")}">${wi(WI.dice)}</button><button class="ib bev" data-sht="menu" aria-label="${tx("Más opciones","More options")}">⋯</button></div>
+  <div class="tps bev glass-turn">${cur?sqr(cur.name,cur.type,44):""}<span class="t"><b>${cur?tx(`Turno de ${esc(cur.name)}`,`${esc(cur.name)}'s turn`):tx("Sin criaturas","No creatures")}</b><small>${S.active?(nx.length?tx("Luego: ","Next: ")+nx.map(esc).join(" · "):""):tx("Sin combate: «Siguiente turno» lo empieza","No combat: “Next turn” starts it")}</small></span>${S.clockOn&&S.active&&S.turnAt?`<span class="dclk" id="dclk" aria-label="${tx("Tiempo del turno","Turn time")}">${clkT(S.turnAt)}</span>`:""}</div>
+  <div class="tpb"><button class="btn" data-do="prev">‹ ${tx("Anterior","Previous")}</button><button class="btn primary big" data-do="next">${tx("Siguiente turno","Next turn")} ›</button></div>
+  ${fb&&!isDM?`<div class="sync">${syncHtml()}</div>`:""}`}
+/* Herramientas del combate (menú ⋯) */
+function toolsHtml(){const arm=(k,t)=>`<button class="btn ${k==="crew"?"":"danger"} ${armed===k?"arm":""}" data-do="${k}">${armed===k?tx("Toca para confirmar","Tap to confirm"):t}</button>`;
+  return`<button class="btn primary" data-do="aoe">${tx("Daño en área","Area damage")}</button><button class="btn" data-do="awards">${tx("Premios de la sesión","Session awards")}</button>`+(!S.active&&(S.clog||[]).length?`<button class="btn" data-do="cronshow">${tx("Crónica del último combate","Chronicle of the last combat")}</button>`:"")
+   +`<button class="btn" data-do="restp" data-k="short">${tx("Descanso corto","Short rest")}</button><button class="btn" data-do="restp" data-k="long">${tx("Descanso largo","Long rest")}</button>`+restLine()
+   +`<button class="btn" data-do="bandtog" aria-pressed="${S.showBand!==false}">${tx("Mostrar estado de los enemigos","Show enemy status")}: ${S.showBand!==false?tx("sí","yes"):tx("no","no")}</button><button class="btn" data-sec="table">${tl(SECN.table)}</button>`
+   +`<button class="btn" data-do="pet">${petGone()?tx("Fluffy vuelve","Fluffy comes back"):tx("Fluffy se va con su dueño","Fluffy leaves with its owner")}</button>`+arm("crew",tx("Agregar tripulación","Add crew"))
+   +`<div class="advt"><b>${tx("Reloj de turno","Turn clock")}</b><button class="btn" data-do="clock" aria-pressed="${!!S.clockOn}">${S.clockOn?tx("Activado","On"):tx("Desactivado","Off")}</button>${S.clockOn?[0,60,90,120].map(s=>`<button class="btn" data-do="clocklim" data-s="${s}" aria-pressed="${(S.clockLim||0)===s}">${s?s+" s":tx("Sin límite","No limit")}</button>`).join(""):""}</div>`
+   +`<div class="advt"><b>${tx("Avanzar tiempo","Advance time")}</b>${[1,10,60].map(m=>`<button class="btn" data-do="adv" data-m="${m}">+${m===60?"1 h":m+" min"}</button>`).join("")}</div>`
+   +arm("heal",tx("Restaurar PV de todos","Restore everyone's HP"))+arm("foes",tx("Quitar enemigos","Remove enemies"))+arm("reset",tx("Vaciar combate (también jugadores)","Clear combat (players too)"))+arm("end",tx("Terminar combate","End combat"))}
+/* Fila de la iniciativa: tocarla abre su ficha (det). Lo que pide una respuesta (concentración, fase, muerte) queda a la vista en la fila */
+function card(c0){const env=c0.type==="env",lv=env?null:liveView(c0),c=lv?{...c0,...lv}:c0,b=env?"":band(c),pend=b==="pend",lk=env?null:linkOf(c0),fs=lk&&(S.fall||{})[fallKey(lk)],nb=!env&&c0.hp<=0&&nextOf(sheetOf(c0)),sel=open===c.id;
+  const ini=c.type==="pc"||c.type==="ally"?`<input class="ini" type="number" inputmode="numeric" value="${c.init??""}" placeholder="–" id="i-${c.id}" data-initfor="${c.id}" aria-label="${c.type==="pc"?tx(`Iniciativa de ${esc(c.name)} (la tira el jugador)`,`${esc(c.name)}'s initiative (rolled by the player)`):tx(`Iniciativa de ${esc(c.name)} (la tiras tú)`,`${esc(c.name)}'s initiative (rolled by you)`)}">`:`<span class="ini">${c.init??"–"}</span>`;
+  const extra=env?"":sentTag(c0,lv)+ackBadge(c0)+concRow(c0)+(nb?`<button class="btn primary big phase" data-phase="${c.id}">${tx(`Fase 2: ${esc(short(nb.name))}`,`Phase 2: ${esc(short(nb.name))}`)}</button>`:"")
+    +(canDie(c0)?`<button class="btn danger ${armed==="dead"+c.id?"arm":""}" data-dead="${c.id}">${armed==="dead"+c.id?tx("Toca para confirmar: avisa a todos","Tap to confirm: tells everyone"):tx("Confirmar muerte","Confirm death")}</button>`:"");
+  const chips=(env?`<span class="cdn">${tl(TYPE.env)}</span>`:"")+(fs?`<span class="cd">${tl(FALL_ST[fs])}</span>`:"")+(c.conds||[]).map(x=>`<span class="cd">${condT(x)}</span>`).join("")+(c0.fx||[]).filter(x=>!x.cond).map(x=>`<span class="cdn">${esc(x.n||"?")}</span>`).join("");
+  return`<div class="card irow ${S.cur===c.id?"cur":""} ${b==="ko"&&c.type!=="pc"?"ko":""} ${sel?"sel":""}"><div class="irw">${ini}${c.type==="ally"&&c.init==null?`<button class="btn d20b" data-d20="${c.id}" aria-label="${tx(`Tirar iniciativa de ${esc(c.name)}`,`Roll ${esc(c.name)}'s initiative`)}">d20</button>`:""}
+    <button class="irb" data-open="${c.id}" aria-expanded="${sel}">${sqr(c.name,c.type)}<span class="mid"><b>${esc(c.name)}</b>${chips?`<span class="conds">${chips}</span>`:""}${env||pend?"":hpBar(c.hp,c.max,c.temp,c.type==="foe")}</span>
+    <span class="hv">${env?"":pend?"—":b==="ko"?`KO<i>/${c.max}</i>`:`${c.hp}${c.temp?`<em>+${c.temp}</em>`:""}<i>/${c.max}</i>`}${env?"":`<small>${tx("CA","AC")} ${c.ac??"–"}</small>`}</span></button></div>${extra}</div>`}
+/* ===== Ficha de una criatura o personaje (det): hoja en el teléfono, columna derecha en el computador (sin nada elegido, la del turno) ===== */
+const WIDE=matchMedia("(min-width:1024px)");WIDE.addEventListener("change",()=>render());
+let CEX=false,DETID=null;const CARDO=new Set(),DTO=new Set();
+const CTOP=["Derribado","Aturdido","Envenenado","Agarrado"];
+addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.dt;if(k)DTO[e.target.open?"add":"delete"](k)},true);
+const dtl=(k,t,h)=>`<details class="dt" data-dt="${k}" ${DTO.has(k)?"open":""}><summary>${t}</summary><div class="dtb">${h}</div></details>`;
+function detHtml(c0){if(!c0)return`<p class="note">${tx("Toca una criatura para ver su ficha.","Tap a creature to see its sheet.")}</p>`;
+  const env=c0.type==="env",lv=env?null:liveView(c0),c=lv?{...c0,...lv}:c0,b=sheetOf(c0),lk=env?null:linkOf(c0),own=lv&&lk.kind==="pc",pend=c.max==null,al=b&&(b.alerts||[]).map((a,i)=>[a,i]).filter(([a,i])=>a.pct>0&&!(c0.alf||[]).includes(i)).sort((x,y)=>y[0].pct-x[0].pct)[0];
+  const sub=[c.owner?tx(`Mascota de ${esc(c.owner)}`,`${esc(c.owner)}'s companion`):tl(TYPE[c.type]),ROLES[c.name]&&tl(ROLES[c.name]),b&&b.cr!==""&&b.cr!=null?tx("VD","CR")+" "+esc(b.cr):"",b&&!env?esc(tl2(b.speed)):""].filter(Boolean).join(" · ");
+  return`<div class="sht">${sqr(c.name,c.type,48)}<span class="t"><h2>${esc(c.name)}</h2><small>${sub}${lv?` <span class="tag live">${tx("en vivo","live")}</span>`:""}</small></span>${WIDE.matches?"":`<button class="x" data-open="${c.id}" aria-label="${tx("Cerrar","Close")}">✕</button>`}</div>
+  ${env?"":`<div class="hbx bev"><div><span class="lbl">${tx("CA","AC")}</span><b>${c.ac??"–"}</b></div><div><div class="hbl"><span class="lbl">${tx("Puntos de golpe","Hit points")}</span><span><b>${pend?"—":c.hp}</b>${c.temp?`<em>+${c.temp}</em>`:""}<i>/${c.max??"—"}</i></span></div>${pend?"":hpBar(c.hp,c.max,c.temp,c.type==="foe")}${al?`<small>${tx(`Aviso al ${al[0].pct} %: «${esc(tl2(al[0].text))}»`,`Alert at ${al[0].pct}%: “${esc(tl2(al[0].text))}”`)}</small>`:""}</div></div>`}
+  ${env?"":pend?`<p class="note">${tx("Ponle CA y PV máx. en «Editar».","Set AC and max HP under “Edit”.")}</p>`:lv?`<div class="btn3"><button class="bev glass-dmg" data-goto="sh-n-${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" disabled>${tx("Curación","Healing")}</button><button class="bev glass-temp" disabled>Temp.</button></div><p class="note">${own?tx("Sus PV y estados los cambia el jugador en su app. Daño le envía un golpe.","The player changes HP and conditions in their app. Damage sends them a hit."):tx("Sus PV los cambia su dueño en la app. Daño le envía un golpe.","Its owner changes its HP in the app. Damage sends them a hit.")}</p>`
+    :`<div class="amt"><input type="number" inputmode="numeric" min="0" id="n-${c.id}" placeholder="0" aria-label="${tx(`Cantidad para ${esc(c.name)}`,`Amount for ${esc(c.name)}`)}"><select id="ty-${c.id}" aria-label="${tx(`Tipo de daño para ${esc(c.name)}`,`Damage type for ${esc(c.name)}`)}"><option value="">${tx("Daño sin tipo","Untyped damage")}</option>${DMG.map(t=>`<option value="${t}">${tx(t[0].toUpperCase()+t.slice(1),DMG_EN[t][0].toUpperCase()+DMG_EN[t].slice(1))}</option>`).join("")}</select></div>
+     ${(b||{}).resNm?`<label class="ck"><input type="checkbox" id="mg-${c.id}">${tx("Mágico","Magical")}</label>`:""}<div class="btn3"><button class="bev glass-dmg" data-dmg="${c.id}">${tx("Daño","Damage")}</button><button class="bev glass-heal" data-heal="${c.id}">${tx("Curación","Healing")}</button><button class="bev glass-temp" data-temp="${c.id}">Temp.</button></div>`}
+  ${env?"":own?(c.conds.length?`<div class="conds">${c.conds.map(x=>`<span class="cd">${condT(x)}</span>`).join("")}</div>`:""):`<div class="chips">${[...c.conds.filter(x=>!CTOP.includes(x)),...CTOP,...CONDS.filter(x=>!CTOP.includes(x)&&!c.conds.includes(x))].map(x=>`<button class="bev" data-cond="${c.id}" data-c="${x}" aria-pressed="${c.conds.includes(x)}" ${CEX||CTOP.includes(x)||c.conds.includes(x)?"":"hidden"}>${condT(x)}</button>`).join("")}<button class="bev mas" data-cex="1" aria-expanded="${CEX}">${CEX?tx("Menos","Less"):tx("+ Estado","+ Condition")}</button></div>`}
+  ${c.type==="foe"?condLine(c0):""}${env?"":liveBadges(c0)+pwBadge(c0)+moraleWarn(c0)+fxHtml(c0,lv)}
+  ${bestCard(c0)}
+  ${c.type==="foe"?`<div class="g2"><button class="btn" data-rq="leave" data-by="${c.id}">${tx("Sale del alcance de…","Leaves the reach of…")}</button><button class="btn" data-rq="cast" data-by="${c.id}">${tx("Lanza un conjuro / técnica","Casts a spell / technique")}</button></div>`:""}
+  ${lk?linkForms(c0):""}
+  ${env||own?"":dtl("fx",tx("Efecto con duración","Effect with duration"),fxForm(c0))}
+  ${env?"":dtl("ed",tx("Editar","Edit"),`<div class="edit"><label>${tx("Nombre","Name")}<input id="e-name-${c.id}" value="${esc(c.name)}"></label><label>${tx("Iniciativa","Initiative")}<input id="e-init-${c.id}" type="number" inputmode="numeric" value="${c.init??""}"></label>
+    <label>${tx("CA","AC")}<input id="e-ac-${c.id}" type="number" inputmode="numeric" value="${c.ac??""}"></label><label>${tx("PV máx.","Max HP")}<input id="e-max-${c.id}" type="number" inputmode="numeric" value="${c.max??""}"></label></div>
+    ${c.type==="foe"?`<label class="ck"><input type="checkbox" data-show="${c.id}" ${c0.show?"checked":""}>${tx("Mostrar nombre en la mesa","Show name on the table")}</label>`:""}<button class="btn primary" data-save="${c.id}">${tx("Guardar cambios","Save changes")}</button>`)}
+  <div class="g2"><button class="btn" data-turn="${c.id}">${tx("Darle el turno","Give them the turn")}</button><button class="btn" data-sht="dice">${tx("Tirar en secreto","Roll in secret")}</button><button class="btn danger w2 ${armed==="del"+c.id?"arm":""}" data-del="${c.id}">${armed==="del"+c.id?tx("Toca para quitar","Tap to remove"):tx("Quitar del combate","Remove from combat")}</button></div>
+  ${WIDE.matches?liveCron():""}`}
+/* Crónica en vivo (solo en el computador): lo último del combate con los nombres reales; no se publica */
+function liveCron(){if(!S.active||!S.cid)return"";let L=[];try{L=buildCron(S.cid).text.split("\n").map(x=>x.trim()).filter(Boolean).slice(-6)}catch(e){}return L.length?`<h3 class="sec">${tx("Crónica","Chronicle")}</h3><div class="note" style="color:var(--ink)">${L.map(esc).join("<br>")}</div>`:""}
+function detDraw(){const e=$("det"),c=S.list.find(x=>x.id===open)||(WIDE.matches?S.list.find(x=>x.id===S.cur):null),on=!!c||WIDE.matches;e.hidden=!on;$("scr").hidden=!SHT&&!(open&&c&&!WIDE.matches&&SEC==="combat");if(!on){DETID=null;return}
+  e.className="sheet "+(c&&c.type==="foe"?"foe":"");e.setAttribute("aria-label",c?c.name:"");put(e,detHtml(c));const id=c&&c.id;if(id!==DETID){DETID=id;e.scrollTop=0;if(open&&!WIDE.matches){const x=e.querySelector("button.x");if(x)x.focus({preventScroll:true})}}}
+/* ===== Dados secretos: solo en este teléfono (dm:dice), nunca se publican ni se guardan en la nube ===== */
+let DC=store.get("dm:dice");if(!DC||!Array.isArray(DC.h))DC={m:0,adv:0,h:[]};
+function diceGo(s){const one=()=>1+Math.floor(Math.random()*s),r=DC.adv?[one(),one()]:[one()],v=DC.adv>0?Math.max(...r):DC.adv<0?Math.min(...r):r[0];
+  DC.h=[{s,r,m:DC.m,adv:DC.adv,t:v+DC.m,at:Date.now()},...DC.h].slice(0,10);store.set("dm:dice",DC);render()}
+const diceT=x=>`d${x.s}${x.m?" "+sgn(x.m):""} · ${x.r.join(", ")}${x.adv?" · "+(x.adv>0?tx("ventaja","advantage"):tx("desventaja","disadvantage")):""}`;
+function diceHtml(){const x=DC.h[0];return`<div class="dres bev" role="status">${x?`<b>${x.t}</b><span>${diceT(x)}</span>`:`<b>—</b><span>${tx("Toca un dado","Tap a die")}</span>`}</div>
+  <div class="dgr">${[4,6,8,10,12,20,100].map(s=>`<button class="btn" data-die="${s}">d${s}</button>`).join("")}</div>
+  <div class="cnt"><b>${tx("Modificador","Modifier")} ${sgn(DC.m)}</b><button class="btn" data-dmod="-1" aria-label="${tx("Modificador menos 1","Modifier minus 1")}">−</button><button class="btn" data-dmod="1" aria-label="${tx("Modificador más 1","Modifier plus 1")}">+</button></div>
+  <div class="seg">${[[1,tx("Ventaja","Advantage")],[0,tx("Normal","Normal")],[-1,tx("Desventaja","Disadvantage")]].map(([v,n])=>`<button data-dadv="${v}" aria-pressed="${DC.adv===v}">${n}</button>`).join("")}</div>
+  ${DC.h.length>1?`<h3 class="sec">${tx("Últimas tiradas","Last rolls")}</h3><div class="dls">${DC.h.slice(1).map(y=>`<div><span>${diceT(y)}</span><b>${y.t}</b></div>`).join("")}</div>`:""}
+  <p class="note">${tx("Solo tú las ves: quedan en este dispositivo.","Only you can see them: they stay on this device.")}</p>`}
 /* ===== Efectos con duración (enemigos y aliados) =====
    c.fx: {id, n, t ("r" rondas, "start" hasta el inicio de su próximo turno, "end" hasta el final de su próximo turno, "txt" sin límite), left, ends, own (en el turno de quién cuenta), cond (estado que se quita al terminar)}.
    Las rondas bajan al empezar el turno de own; "end" baja cuando termina el turno de own. Avanzar tiempo descuenta minutos (1 minuto = 10 rondas) y avisa a los jugadores (combat/live.adv).
@@ -1240,10 +1279,11 @@ function bestCard(c){const b=sheetOf(c);if(!b)return"";
     ${cnt("la",tx("Acciones legendarias","Legendary actions"),c.la??0,b.la)}${cnt("lr",tx("Resistencia legendaria","Legendary resistance"),c.lr??0,b.lr)}
     ${sp?`<p class="note"><b>${tx(`Reacción especial de jefe: ${spOff?0:1}/1 esta ronda`,`Boss special reaction: ${spOff?0:1}/1 this round`)}</b> · ${tx("aparte de su reacción normal","apart from its normal reaction")}</p>`:""}
     ${b.obj?`<label class="f">${tx("Alimenta a","Powers")}<select data-pw="${c.id}"><option value="">${tx("Nadie","Nobody")}</option>${sorted().filter(t=>t.id!==c.id&&t.type==="foe"&&!(sheetOf(t)||{}).obj).map(t=>`<option value="${t.id}" ${t.id===c.pw?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`:""}
-    ${b.cards.map(x=>{const left=x.uses>0?((c.u||{})[x.id]??x.uses):1,off=left<=0||x.rech&&(c.rch||{})[x.id]===false||x.k==="leg"&&(c.la??0)<(x.cost||1)||x.special&&spOff,can=Number.isFinite(x.hit)||!!x.dmg,r=recOf(x),u=usesT(c,x);
+    ${b.cards.length?`<h3 class="sec">${tx("Cartas","Cards")}</h3>`:""}${b.cards.map(x=>{const left=x.uses>0?((c.u||{})[x.id]??x.uses):1,off=left<=0||x.rech&&(c.rch||{})[x.id]===false||x.k==="leg"&&(c.la??0)<(x.cost||1)||x.special&&spOff,can=Number.isFinite(x.hit)||!!x.dmg,r=recOf(x),u=usesT(c,x);
       const lf=c.lastFx&&c.lastFx.cx===x.id?(c.lastFx.r===S.round?tx("usado esta ronda","used this round"):c.lastFx.r===S.round-1?tx("usado la ronda pasada","used last round"):""):"";
-      return`<div class="bcd"><div><b>${esc(tl2(x.n))}</b> <span class="tag">${tl(KIND[x.k])}</span>${lf?` <span class="tag foe">${lf}</span>`:""}${u?` <span class="tag">${esc(u)}</span>`:""}${r?`<span class="note" style="display:block">${esc(r)}</span>`:""}${x.note?`<span class="note" style="display:block">${esc(tl2(x.note))}</span>`:""}</div>
-        <div class="row"><button class="btn primary" data-bu="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Usar","Use")}</button>${can?`<button class="btn" data-bu="${c.id}" data-x="${x.id}" data-roll="1" ${off?"disabled":""}>${tx("Tirar","Roll")}</button>`:""}${Number.isFinite(x.hit)?`<button class="btn" data-ba="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Atacar a…","Attack…")}</button>`:""}</div></div>`}).join("")}
+      const ck=c.id+x.id,co=CARDO.has(ck),bx=Number.isFinite(x.hit)?sgn(x.hit):x.ab?`${abT(x.ab)} ${x.dc||"?"}`:"",dd=x.dmg?x.dmg+(x.xd?" + "+x.xd:""):"";
+      return`<div class="bcd ${off?"off":""}"><button class="bch" data-cardo="${ck}" aria-expanded="${co}"><span class="t"><b>${esc(tl2(x.n))}</b><small>${[tl(KIND[x.k]),r&&esc(r)].filter(Boolean).join(" · ")}</small>${lf||u?`<span class="conds">${lf?`<span class="cd">${lf}</span>`:""}${u?`<span class="cdn">${esc(u)}</span>`:""}</span>`:""}</span>${bx?`<span class="bx">${bx}</span>`:""}${dd?`<span class="dd">${esc(dd)}</span>`:""}</button>
+        ${x.note?`<span class="note" ${co?"":"hidden"}>${esc(tl2(x.note))}</span>`:""}<div class="row" ${co?"":"hidden"}><button class="btn primary" data-bu="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Usar","Use")}</button>${can?`<button class="btn" data-bu="${c.id}" data-x="${x.id}" data-roll="1" ${off?"disabled":""}>${tx("Tirar","Roll")}</button>`:""}${Number.isFinite(x.hit)?`<button class="btn" data-ba="${c.id}" data-x="${x.id}" ${off?"disabled":""}>${tx("Atacar a…","Attack…")}</button>`:""}</div></div>`}).join("")}
     ${b.morale?`<p class="note"><b>${tx("Moral","Morale")}:</b> ${esc(tl2(b.morale))}</p>`:""}
     ${(b.alerts||[]).length?`<p class="note"><b>${tx("Avisos de PV","HP alerts")}:</b> ${b.alerts.map((a,i)=>`${(c.alf||[]).includes(i)?"✓ ":""}${a.pct} % (${Math.floor((c.max||0)*a.pct/100)} ${tx("PV","HP")})`).join(" · ")}</p>`:""}
     ${c.type==="env"?"":`<div class="row">${["flee","surr"].map(f=>`<button class="btn ${armed===f+c.id?"arm":""}" data-flee="${c.id}" data-f="${f}">${armed===f+c.id?tx("Toca para confirmar","Tap to confirm"):f==="flee"?tx("Huye","Flees"):tx("Se rinde","Surrenders")}</button>`).join("")}</div>`}</div>`}
@@ -1901,7 +1941,7 @@ function concRow(c){if(!c.cs)return"";const m=svB(sheetOf(c),"CON");return`<div 
   <div class="row"><button class="btn" data-cs="${c.id}" data-r="roll">${tx("Tirar","Roll")} (${sgn(m)})</button><button class="btn" data-cs="${c.id}" data-r="ok">${tx("Superó","Saved")}</button><button class="btn" data-cs="${c.id}" data-r="ko">${tx("Falló","Failed")}</button></div></div>`}
 
 document.addEventListener("click",e=>{
-  if(e.target.id==="scr"){shtGo("");return}const el=e.target.closest("button");if(!el)return;const d=el.dataset;if(secClick(d))return;
+  if(e.target.id==="scr"){if(SHT)shtGo("");else{open=null;armed=null;render()}return}const el=e.target.closest("button");if(!el)return;const d=el.dataset;if(secClick(d))return;
   const find=id=>S.list.find(c=>c.id===id);
   if(bestClick(d,find))return;
   if(d.open){open=open===d.open?null:d.open;armed=null;render();return}
