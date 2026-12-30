@@ -483,7 +483,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:53";
+const APP_VERSION="2026-12-29 23:55";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1928,7 +1928,7 @@ function bkLines(text){const L=text.split("\n").map(s=>s.trim()),I=L.map((l,i)=>
     if(l.length<2||l.length>60||BKH_NO.test(l)||BKH_DATA.test(l)||/^[+-]\s*\d/.test(l)||(l.match(/ {2,}/g)||[]).length>=3)return;
     if(/^[A-Z0-9 &'’\-,:|]+$/.test(l)&&/[A-Z]{3}/.test(l)||/^Chapter \d+: [A-Z].* (?!a$)\S+$/.test(l)&&end){K[i]=1;return}
     const w=l.split(/\s+/),sig=w.filter(x=>!BKH_SM.test(x)),up=sig.filter(x=>/^[(\["'“]?[A-Z0-9]/.test(x)).length;
-    if(l.length<=45&&w.length<=6&&/^[A-Z]/.test(l)&&!/[.,;:!?]$/.test(l)&&!BKH_SM.test(w[w.length-1])&&up>sig.length/2&&end&&!/^[a-z]/.test(nx)&&(l.match(/\(/g)||[]).length===(l.match(/\)/g)||[]).length)K[i]=2});
+    if((l.length<=45&&w.length<=6||l.length<=60&&w.length<=9&&up===sig.length&&/: [A-Z]| \([A-Z][a-z]/.test(l)&&!/^Weapons?:|\bCost$|\) Level /.test(l))&&/^[A-Z]/.test(l)&&!/[.,;:!?]$/.test(l)&&!BKH_SM.test(w[w.length-1])&&up>sig.length/2&&end&&!/^[a-z]/.test(nx)&&(l.match(/\(/g)||[]).length===(l.match(/\)/g)||[]).length)K[i]=2});
   /* 4 o más temas seguidos sin texto entre ellos son una lista o una tabla: queda solo el primero */
   for(let j=0;j<I.length;j++){let e=j;while(e<I.length&&K[I[e]]===2)e++;if(e-j>=4)for(let x=j+1;x<e;x++)K[I[x]]=0;if(e>j)j=e}
   return L.map((l,i)=>[l,K[i]])}
