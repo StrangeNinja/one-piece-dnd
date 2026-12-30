@@ -299,6 +299,7 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .cmods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cm{font-size:calc(13px*var(--fs,1));font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.cm.adv{color:var(--good)}.cm.dis{color:var(--bad)}.csum{font-size:calc(16px*var(--fs,1));margin:4px 0 8px}li.on{font-weight:700}
 .recapc{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
 .recapc .rin{max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px}.recapc h2{font-size:calc(28px*var(--fs,1));margin:0;color:var(--accent)}.recapc small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sumx{align-items:safe center}.sumx .rin{text-align:center}.sumx small{color:var(--gold)}.sumx h2{color:var(--ink);font-size:calc(26px*var(--fs,1));line-height:1.2}.sumx p{margin:0}.sumx textarea{min-height:190px;width:100%;padding:12px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:calc(17px*var(--fs,1));line-height:1.45;resize:vertical;text-align:left}.sumx #sumn{text-align:right;margin:0}.sumc{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:12px;border:0;background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--gold)}.sumc small{color:var(--muted)}
 .recapc .rtx{white-space:pre-wrap;font-size:calc(18px*var(--fs,1));line-height:1.5}.recapc .btn{min-height:52px;font-size:calc(18px*var(--fs,1))}
 .rpt{width:100%;min-height:88px;font:inherit;resize:vertical}.replink{text-align:center;margin:10px 0 0}.replink .linkbtn{min-height:44px;color:var(--muted);font-size:calc(13px*var(--fs,1))}
 .repi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:calc(14px*var(--fs,1))}.repi span:first-child{min-width:0;overflow-wrap:anywhere}.repi.resuelto .tag{color:var(--good)}
@@ -483,7 +484,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:04";
+const APP_VERSION="2026-12-30 00:06";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -704,7 +705,7 @@ const ini=c=>c.init+(fdelta(c).DES||0);
 function acOf(c){if(S.sea&&c.fruit&&c.fruit.seaAC)return c.fruit.seaAC;const f=formOf(c);if(f&&f.ac)return f.ac;
   return c.ac+(c.acDex?fdelta(c).DES||0:0)+(S.stageAC&&c.stage?c.stage.ac:0)}
 console.assert(merge(CHARS.udon,{hp:"<i>",log:["<b>a</b><img src=x onerror=alert(1)"],conds:["Cegado","<x>"]}).log[0]==="<b>a</b>"&&merge(CHARS.udon,{hp:"<i>"}).hp===CHARS.udon.maxHp&&merge(CHARS.udon,{conds:["Cegado","<x>"]}).conds.join()==="Cegado","merge");
-function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;setTimeout(()=>{recapShow();awShow();if(!admin){jourNew();tabBar()}},0);const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
+function load(){S=merge(C(),store.get("mc2:"+cur));lastHit=null;sumWait();setTimeout(()=>{recapShow();awShow();if(!admin){jourNew();tabBar()}},0);const P=PROG[cur];if(P&&P.level>S.lvl&&!admin)lvApplied(buildChar(cur,progAt(P,S.lvl)),C(),P);if(P&&!admin)invGrants(P)}
 /* Buscar actualización (script de apariencia): en tu turno de combate pregunta antes de recargar; antes de recargar sube lo pendiente */
 function updBusy(){return !!(S&&!admin&&view==="char"&&CB&&cbMine(CB.cur)&&CB.cur.kind==="pc")}
 function updFlush(){if(S&&!SANDBOX&&cur)store.set("mc2:"+cur,S);if(pushT)push()}
@@ -1089,7 +1090,7 @@ function homeTab(c){const sn=store.get("mc:jourseen")||[],nn=BADGE.log?jIds().fi
     log:nn?(nn===1?tx("1 personaje nuevo","1 new character"):tx(`${nn} personajes nuevos`,`${nn} new characters`)):BADGE.log&&pnNew()?tx("Notas nuevas","New notes"):tx("Personajes y notas","Characters and notes"),books:tx("Buscar reglas","Search the rules"),profile:tx("Nivel, prestigio y ajustes","Level, prestige and settings")};
   const dot=k=>BADGE[k]?`<i class="dot" aria-label="${tx("hay algo nuevo","something new")}"></i>`:"",star=p?`<b class="star">${p} ★</b>`:"",grid=MLIST().filter(([k])=>k!=="turn"&&(k!=="profile"||!booksOn()));
   return`<section class="hhp bev">${shieldB(c)}<div class="hhpr">${hpNum(c)}<div class="crow">${condChips()||`<button class="note nost" data-do="conds">${tx("Sin estados","No conditions")}</button>`}</div></div></section>`
-    +(fall?`<div class="crow" role="status">${fall}</div>`:"")+storyRow()+chCard()+(CBLOAD?skel(1,40):"")
+    +(fall?`<div class="crow" role="status">${fall}</div>`:"")+sumCard()+storyRow()+chCard()+(CBLOAD?skel(1,40):"")
     +`<nav class="modes" aria-label="${tx("Modos","Modes")}"><button class="mode wide bev${CB?" glass-dmg":" off"}" data-mgo="turn" id="mb-turn">${svgI("turn",30)}<span><b>${tx("Combate","Combat")}</b><small>${cbState()}</small></span>${dot("turn")}<i class="go" aria-hidden="true">›</i></button>
     ${grid.map(([k,l])=>`<button class="mode sq bev" data-mgo="${k}" id="mb-${k}">${svgI(k,26)}<span><b>${tl(l)}</b><small>${sub[k]}</small></span>${dot(k)}${k==="profile"?star:""}</button>`).join("")}
     ${booksOn()?`<button class="mode wide bev" data-mgo="profile" id="mb-profile">${svgI("profile",26)}<span><b>${tx("Perfil","Profile")}</b><small>${sub.profile}</small></span>${dot("profile")}${star}</button>`:""}</nav>`}
@@ -3163,6 +3164,32 @@ function recapShow(force){const R=JOUR&&JOUR.recap;if(!R||!S||admin||view!=="cha
   let d=$("recap");if(!d){d=document.createElement("div");d.id="recap";d.className="recapc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d)}
   d.innerHTML=`<div class="rin"><small>${tx("Mesa de Combate","Combat Table")}</small><h2>${tx("La sesión pasada","Last session")}</h2><div class="rtx">${esc(R.text)}</div><button class="btn primary big" data-do="recapok">${tx("¡A jugar!","Let's play!")}</button></div>`;
   d.setAttribute("aria-label",tx("La sesión pasada","Last session"));d.hidden=false;d.querySelector("button").focus()}
+/* ===================== RESUMEN DE LA SESIÓN (combat/chronicle.sumReq = {char, sess, at}) =====================
+   El DM elige a un jugador: invitación a pantalla completa (después de las celebraciones, nunca en combate) y, si la deja para después (mc:sumlater), tarjeta en Inicio.
+   Publicar crea una nota pública en pnotes; mc:sumdone = at del pedido ya respondido; mc:sumdraft = lo escrito sin publicar */
+let SUMQ=null,SUMT=0;
+const sumClean=v=>v&&typeof v==="object"&&CHARS_SRC[v.char]&&isInt(v.sess,1,999)&&isInt(v.at,1,1e14)?{char:v.char,sess:v.sess,at:v.at}:null;
+const sumTags=n=>["Resumen","Sesión "+n];
+const sumMine=()=>SUMQ&&S&&view==="char"&&SUMQ.char===cur&&pnCan()&&store.get("mc:sumdone")!==SUMQ.at&&!pnAll().some(n=>n.uid===pnMe()&&n.sess===SUMQ.sess&&n.tags.includes("Resumen")&&n.at>=SUMQ.at-3e5);
+const sumWait=()=>{clearTimeout(SUMT);SUMT=setTimeout(sumTick,300)}; // después de lo que abran los demás avisos
+function sumTick(){clearTimeout(SUMT);const d=$("sumx"),on=d&&!d.hidden;if(!sumMine()){if(on)d.hidden=true;return}
+  if(on){if(CB)d.hidden=true} // empezó un combate: vuelve al terminar, con lo escrito
+  else{if(store.get("mc:sumlater")===SUMQ.at)return;
+    if(!(CB||PRON||PRQ.length||PRX.busy()||WV||TOURI>=0||trayOn()||[...document.querySelectorAll(".recapc")].some(x=>!x.hidden)))sumOpen()}
+  SUMT=setTimeout(sumTick,1500)}
+function sumOpen(){let d=$("sumx");if(!d){d=document.createElement("div");d.id="sumx";d.className="recapc sumx";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);
+    d.addEventListener("input",()=>{const v=$("sumt").value;$("sumn").textContent=v.length+" / 1500";store.set("mc:sumdraft",{at:SUMQ&&SUMQ.at,text:v})})}
+  const dr=store.get("mc:sumdraft"),t=dr&&dr.at===SUMQ.at?String(dr.text||"").slice(0,1500):"",n=SUMQ.sess;d.setAttribute("aria-label",tx("Resumen de la sesión","Session recap"));
+  d.innerHTML=`<div class="rin"><small>${tx(`Fin de la sesión ${n}`,`End of session ${n}`)}</small><h2>${tx("El DM te eligió para escribir el resumen","The DM chose you to write the recap")}</h2>
+    <p>${tx("Cuenta en pocas líneas qué pasó hoy. Quedará como nota pública para todos y el DM la usará para «La sesión pasada».","Tell in a few lines what happened today. It'll be a public note for everyone and the DM will use it for “Last session”.")}</p>
+    <textarea id="sumt" maxlength="1500" aria-label="${tx("Tu resumen","Your recap")}">${esc(t)}</textarea><span class="note" id="sumn">${t.length} / 1500</span>
+    <button class="btn primary big" data-do="sumpub">${tx("Publicar resumen","Publish recap")}</button><button class="btn" data-do="sumlater">${tx("Lo escribo después","I'll write it later")}</button></div>`;d.hidden=false}
+function sumClose(){if(SUMQ)store.set("mc:sumlater",SUMQ.at);const d=$("sumx");if(d)d.hidden=true;render()}
+function sumPub(){const t=$("sumt").value.trim().slice(0,1500),q=SUMQ;if(!q||!sumMine())return;if(!t){$("sumt").focus();cbToast(tx("Escribe el resumen primero","Write the recap first"));return}
+  const {F,db}=fb,ts=F.serverTimestamp();store.set("mc:sumdone",q.at);$("sumx").hidden=true;render();
+  F.setDoc(F.doc(F.collection(db,"pnotes")),{uid:pnMe(),char:cur,title:tx(`Resumen de la sesión ${q.sess}`,`Session ${q.sess} recap`),body:t,tags:sumTags(q.sess),pub:true,pin:false,sess:q.sess,at:ts,up:ts})
+    .then(()=>{store.set("mc:sumdraft",null);cbToast(tx("Resumen publicado: gracias por contarlo","Recap published: thanks for telling it"))},e=>{console.warn("resumen",e);store.set("mc:sumdone",0);store.set("mc:sumlater",q.at);cbToast(tx("No se pudo publicar. Tu texto sigue guardado: inténtalo otra vez desde Inicio.","Couldn't publish. Your text is still saved: try again from Home."));render()})}
+const sumCard=()=>sumMine()?`<button class="card bev sumc" data-do="sumopen"><b>${tx(`Escribe el resumen de la sesión ${SUMQ.sess}`,`Write the recap of session ${SUMQ.sess}`)}</b><small>${tx("El DM te eligió. Toca para escribirlo.","The DM chose you. Tap to write it.")}</small></button>`:"";
 /* ===================== REPORTAR UN PROBLEMA (Perfil y el enlace al final de cada ficha) ===================== */
 const repSt=r=>(S.rstat||{})[r.id]||r.status;
 const REP_T={nuevo:["Enviado","Sent"],visto:["Visto por el DM","Seen by the DM"],resuelto:["Resuelto ✓","Resolved ✓"]};
@@ -3207,7 +3234,7 @@ const logSec=()=>LOGB.length?`<section id="sec-diario"><details class="skills di
   ${LOGB.map((x,i)=>`<details class="lbe" data-i="${i}" ${LOGO.has(x.at)?"open":""}><summary><b>${esc(x.title||tx("Sin título","Untitled"))}</b> <small>${dateT(x.at)}</small></summary><div class="cron-t">${esc(x.text)}</div><div class="trayact">${x.ranking?`<button class="btn gold" data-rkx="${i}">${tx("Resultados del combate","Combat results")}</button>`:""}<button class="btn" data-do="logcopy" data-i="${i}">${tx("Copiar","Copy")}</button></div></details>`).join("")}</details></section>`:"";
 /* Sesión actual (combat/chronicle.sess.n, la pone el DM): etiqueta de las notas nuevas y filtro de Notas; 0 si el DM no la fijó */
 let SESSN=0;
-function onCron(v){SESSN=v&&v.sess&&isInt(v.sess.n,1,999)?v.sess.n:0;prCron(v&&v.prestige);rkCron(v&&v.ranking);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
+function onCron(v){SUMQ=sumClean(v&&v.sumReq);sumWait();SESSN=v&&v.sess&&isInt(v.sess.n,1,999)?v.sess.n:0;prCron(v&&v.prestige);rkCron(v&&v.ranking);LOGB=logClean(v&&v.list);JOUR=jourClean(v&&v.journal);jourNew();recapShow();AWARDS=awClean(v&&v.awards);awShow();const ok=v&&typeof v==="object"&&typeof v.text==="string"&&isInt(v.at,0,1e14);CRON=ok?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000),at:v.at}:null;
   if(CRON&&CRON.at!==store.get("mc:cronseen")){const was=store.get("mc:cronseen");store.set("mc:cronseen",CRON.at);if(was!=null&&Date.now()-CRON.at<36e5)notify("cron",tx(`Nueva crónica: ${CRON.title}`,`New chronicle: ${CRON.title}`),"profile");if(was!=null&&Date.now()-CRON.at<36e5)cbToast(tx(`Nueva crónica: <b>${esc(CRON.title)}</b>`,`New chronicle: <b>${esc(CRON.title)}</b>`))}
   if(view==="char")render()}
 const cronSec=()=>(RANK?`<div class="trayact"><button class="btn gold" data-rkx="live">${tx("Resultados del último combate","Results of the last combat")}</button></div>`:"")+(CRON?`<section id="sec-cron"><details class="skills cron" ${cronOpen?"open":""}><summary><h2><span>${tx("Crónica del último combate","Chronicle of the last combat")}</span><small>${esc(CRON.title)}</small></h2></summary><div class="cron-t">${esc(CRON.text)}</div></details></section>`:"");
@@ -3605,6 +3632,9 @@ document.addEventListener("click",e=>{
   if(act==="recap"){recapShow(true);return}
   if(act==="gloss"){tabGo("log");return}
   if(act==="report"){repOpen();return}
+  if(act==="sumopen"){if(sumMine())sumOpen();return}
+  if(act==="sumlater"){sumClose();return}
+  if(act==="sumpub"){sumPub();return}
   if(act==="awok"){if(AWARDS)store.set("mc:awseen",AWARDS.id);$("awx").hidden=true;return}
   if(act==="repsend"){repSend();return}
   if(act==="recapok"){if(JOUR&&JOUR.recap)store.set("mc:recapseen",JOUR.recap.at);$("recap").hidden=true;return}

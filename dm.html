@@ -262,7 +262,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:04";
+const APP_VERSION="2026-12-30 00:06";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -609,7 +609,7 @@ async function cloudInit(){
       unsubs.push(F.onSnapshot(F.doc(db,"combat","dm"),d=>{const v=d.exists()&&d.data();
         if(v&&v.S&&Array.isArray(v.S.list)&&(v.at||0)>(S.at||0)&&!d.metadata.hasPendingWrites){S=v.S;store.set("dm:combat2",S);render()}
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
-      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
+      unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}SUMR=v&&v.sumReq&&CHAR_KEYS.includes(v.sumReq.char)&&v.sumReq.at>0?v.sumReq:null;prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>{SHOWN=showClean(d.exists()?d.data():null);render()},()=>{}));
       unsubs.push(F.onSnapshot(F.collection(db,"players"),q=>{PLY=q.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn("cuentas",e)));
@@ -662,6 +662,13 @@ function crewSt(k){const c=S.list.find(x=>{const l=linkOf(x);return l&&l.kind===
   if(!v&&s&&Number.isFinite(s.hp))return{name:capN(k),hp:Math.max(0,s.hp),max:s.maxHp||sd.max||s.hp,temp:s.temp||0,conds:Array.isArray(s.conds)?s.conds:[],ac:sd.ac};
   const o=v||{hp:sd.max,max:sd.max,temp:0,conds:[]};return{name:capN(k),hp:o.hp??0,max:o.max||1,temp:o.temp||0,conds:o.conds||[],ac:(c||sd).ac}}
 /* Sesión actual (combat/chronicle.sess = {n, at}); copia en este teléfono para verla sin conexión */
+/* Resumen pedido a un jugador (combat/chronicle.sumReq): recibido cuando hay una nota suya con la etiqueta Resumen de esa sesión, posterior al pedido */
+let SUMR=null,SUMP=false;
+const msOf=v=>v&&typeof v.toMillis==="function"?v.toMillis():+v||0;
+const sumNote=()=>SUMR&&PNL.filter(n=>n.char===SUMR.char&&n.sess===SUMR.sess&&(n.tags||[]).includes("Resumen")&&(!n.at||msOf(n.at)>=SUMR.at-3e5)).sort((a,b)=>msOf(b.at)-msOf(a.at))[0];
+function sumSet(v){if(!fb||!isDM){noDm();return}SUMR=v;SUMP=false;render();fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{sumReq:v},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo enviar el pedido","Couldn't send the request"))})}
+function sumHtml(){const n=sumNote();return SUMR?`<div class="card"><span class="t"><b>${tx("Resumen pedido a","Recap requested from")} ${capN(SUMR.char)} · ${n?tx("recibido","received"):tx("pendiente","pending")}</b><small>${tx("Sesión","Session")} ${SUMR.sess}${n?" · "+esc(n.body.slice(0,90))+(n.body.length>90?"…":""):""}</small></span>${n?`<button class="btn primary" data-sum="use">${tx("Usar en «La sesión pasada»","Use in “Last session”")}</button>`:""}<button class="btn" data-sum="clear">${tx("Quitar el pedido","Clear the request")}</button></div>`
+  :`<button class="btn" data-sum="pick" aria-expanded="${SUMP}">${tx("Pedir resumen","Request a recap")}</button>${SUMP?`<div class="chips infl">${CHAR_KEYS.map(k=>`<button class="bev" data-sumch="${k}">${capN(k)}</button>`).join("")}</div>`:""}`}
 let SESS=store.get("dm:sess");const sessN=()=>SESS&&Number.isInteger(SESS.n)?SESS.n:1;
 function sessGo(d){const n=Math.max(1,Math.min(999,sessN()+d));if(!fb||!isDM){noDm();return}SESS={n,at:Date.now()};store.set("dm:sess",SESS);render();
   fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{sess:SESS},{merge:true}).catch(e=>{console.warn(e);dmToast("d",tx("No se pudo guardar la sesión","Couldn't save the session"))})}
@@ -682,7 +689,7 @@ function homeHtml(){const L=sorted(),cu=L.find(c=>c.id===S.cur),foes=L.filter(c=
     return`<button class="crow" data-char="${k}">${sqr(c.name)}<span class="nm">${c.name}</span><span class="mid">${x?`<span class="cd">${esc(x)}</span>`:""}${hpBar(c.hp,c.max,c.temp)}</span><span class="hv">${c.hp}<i>/${c.max}</i></span></button>`}).join("")}</div>
   <div class="g2">${[["inbox",rn?(L=>Object.entries({buy:[["compra","compras"],["purchase","purchases"]],rep:[["reporte","reportes"],["report","reports"]],note:[["nota","notas"],["note","notes"]],msg:[["mensaje","mensajes"],["message","messages"]]}).map(([k,[a,b]])=>{const n=L.filter(x=>x.t===k).length;return n?`${n} ${tx(a[+(n>1)],b[+(n>1)])}`:""}).filter(Boolean).join(" · "))(inItems().filter(x=>x.un)):tx("Compras, reportes, notas y mensajes","Purchases, reports, notes and messages")],["world",tx("Bestiario, encuentros, Bitácora","Bestiary, encounters, Crew log")],["table",SHOWN?tx("Mostrando: ","Showing: ")+esc(SHOWN.title||tx("una imagen","an image")):on?tx("Mostrando: combate","Showing: combat"):tx("En espera","Waiting")],["log",tx("Crónicas, premios, libros","Chronicles, awards, books")]]
     .map(([k,s])=>`<button class="tile bev" data-sec="${k}">${wi(WI[k])}<span class="t"><b>${tl(SECN[k])}</b><small>${s}</small></span>${k==="inbox"?bdg(rn):""}</button>`).join("")}</div>
-  ${bkCard()}<h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>
+  ${bkCard()}<h2 class="sec">${tx("Sesión","Session")}</h2><div class="card" style="flex-direction:row;align-items:center"><span class="t"><b>${tx("Sesión","Session")} ${sessN()}</b><small>${tx("Los jugadores la usan para etiquetar sus notas","Players use it to tag their notes")}</small></span><button class="btn" data-sess="-1" aria-label="${tx("Sesión anterior","Previous session")}">−</button><button class="btn" data-sess="1" aria-label="${tx("Sesión siguiente","Next session")}">+</button></div>${sumHtml()}
   <button class="bev glass-turn" style="min-height:46px;font-family:var(--f-display);font-weight:700;font-size:calc(16px*var(--fs,1))" data-wt="jour">${tx("Publicar «La sesión pasada»","Publish “Last session”")}</button>`}
 /* ===== Respaldo: descarga lo que el DM puede leer (menos libros y admins) en un JSON {app, v, at, appVersion, docs: {"colección/id[/msgs/id]": datos}}, con los Timestamps como {"__ts": ms}.
    Restaurar: valida, muestra qué cambia, baja antes un respaldo de lo actual y escribe con setDoc sin merge. Las reglas no dejan que el DM cree notas ni mensajes de otros, ni cuentas nuevas: esos se saltan ===== */
@@ -1026,6 +1033,8 @@ function secClick(d){if(crewClick(d)||inClick(d)||shClick(d)||bkClick(d))return 
   if(d.qkcr){const x=$("qk-crs").scrollLeft;QK=d.qkcr;render();$("qk-crs").scrollLeft=x;return true}
   if(d.qkgo){fastGo();return true}
   if(d.sess){sessGo(+d.sess);return true}
+  if(d.sumch){sumSet({char:d.sumch,sess:sessN(),at:Date.now()});return true}
+  if(d.sum){if(d.sum==="pick"){SUMP=!SUMP;render()}else if(d.sum==="clear")sumSet(null);else{const n=sumNote();if(n){jourEnsure();S.jour.draft=n.body.slice(0,3000);save();WT="jour";WQ="";secGo("world",0);setTimeout(()=>{const t=$("jr-txt");if(t){t.scrollIntoView({block:"center"});t.focus({preventScroll:true})}},60)}}return true}
   if(d.cex){CEX=!CEX;render();return true}
   if(d.goto){const i=$(d.goto);if(i){i.scrollIntoView({block:"center"});i.focus({preventScroll:true})}return true}
   if(d.cardo){CARDO.has(d.cardo)?CARDO.delete(d.cardo):CARDO.add(d.cardo);render();return true}
