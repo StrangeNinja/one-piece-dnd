@@ -217,6 +217,10 @@ body{padding-bottom:110px}
 .infl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.infl button{flex:none;font-size:calc(15px*var(--fs,1))}.infl button[aria-pressed="true"]{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .inb{gap:8px}.inb.un{box-shadow:inset 3px 0 0 var(--dmg)}.inb p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.35;overflow-wrap:anywhere}.inb p.note{font-size:calc(14px*var(--fs,1))}.inh{display:flex;align-items:baseline;gap:8px}.inh .lbl{color:var(--gold)}.inh .note{margin-left:auto;font-size:calc(13px*var(--fs,1))}.inb.resuelto>p,.inb.resuelto>b{opacity:.6}.inb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px}.inb>summary::-webkit-details-marker{display:none}.inb[open]>p{padding:8px 0}
 .lnk{min-height:44px;padding:0 4px;color:var(--turn-ink);text-decoration:underline;font-weight:700}
+/* Criatura rápida y editor a pantalla completa */
+#addt button{padding:6px 2px;font-size:calc(15px*var(--fs,1))}.qk1{grid-template-columns:2fr 1fr}.qkb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px;background:var(--sunken);text-align:center}.qkb input{width:100%;min-height:44px;padding:0;border:0;border-bottom:1.5px solid var(--line);background:none;text-align:center;font-size:calc(21px*var(--fs,1));font-weight:700;appearance:textfield;-moz-appearance:textfield}.qkb input::-webkit-inner-spin-button{display:none}.qkb .note{grid-column:1/-1;margin:4px 0 0}#qk-crs button{min-width:44px;min-height:44px}.ck input#qk-s{width:22px;height:22px;accent-color:var(--gold)}
+.pan.full{width:100vw;height:100dvh;max-height:none;margin:0 auto;border:0;border-radius:0;background:var(--bg)}.pan.full::before{display:none}.pan.full .lk-in{min-height:100%;max-width:900px;margin:0 auto;padding-bottom:0}.edh{padding:0}.ed4{grid-template-columns:repeat(4,minmax(0,1fr))}.ed4 .e3{grid-column:span 3}.ed6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ed6 label{display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:var(--surface);font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--muted)}.ed6 input{width:100%;min-height:40px;padding:0;border:0;background:none;text-align:center;font-size:calc(18px*var(--fs,1));font-weight:700;color:var(--ink);appearance:textfield;-moz-appearance:textfield}.ed6 input::-webkit-inner-spin-button{display:none}
+.pan .chl .chip{min-height:44px}.edf{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--gold);display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.edf .btn{min-height:50px}
 /* Respaldo */
 .bkd{font-size:calc(20px*var(--fs,1))}.bkn{font-size:calc(14px*var(--fs,1));color:var(--gold)}#backup .gls>div>span:last-child{text-align:right}
 /* Mostrar a la mesa */
@@ -255,7 +259,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-29 23:57";
+const APP_VERSION="2026-12-30 00:01";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -393,7 +397,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 <div class="sheet" id="s-menu" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Combat">Combate</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div><div class="tools" id="tools"></div></div>
 <div class="sheet" id="s-add" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Add to combat">Agregar al combate</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div>
   <div class="seg" id="addt"></div><div data-at="crew" id="addcrew"></div><div data-at="best" id="addbest"></div>
-  <div data-at="new"><form class="add" id="addf">
+  <div data-at="fast"><div id="addfast"></div><details class="dt"><summary data-en="Without a CR (player, ally or other)">Sin VD (jugador, aliado u otro)</summary><form class="add" id="addf">
       <label class="w3"><span data-en="Name">Nombre</span><input id="f-name" required placeholder="Marine raso" data-enph="Marine grunt"></label>
       <label class="w2"><span data-en="Type">Tipo</span><select id="f-type"><option value="foe" data-en="Enemy">Enemigo</option><option value="pc" data-en="Player">Jugador</option><option value="ally" data-en="Ally">Aliado</option></select></label>
       <label class="w1"><span data-en="Qty.">Cant.</span><input id="f-qty" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
@@ -403,7 +407,7 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
       <label class="w2"><span data-en="Max HP">PV máx.</span><input id="f-max" type="number" inputmode="numeric" min="1" required placeholder="30"></label>
       <button class="btn primary w6" type="submit" data-en="Add">Agregar</button>
       <p class="note w6" data-en="With a quantity above 1, numbered copies are created. With &quot;Mod.&quot; and no initiative, each copy rolls its own d20.">Con cantidad mayor a 1 se crean copias numeradas. Con "Mod." y sin iniciativa, cada copia tira su propio d20.</p>
-    </form></div></div>
+    </form></details></div></div>
 <div class="sheet" id="s-dice" role="dialog" aria-modal="true" hidden><div class="sht"><h2 data-en="Secret dice">Dados secretos</h2><button class="x" data-sht="" aria-label="Cerrar">✕</button></div><div id="dice" class="pane"></div></div>
 <nav class="nav" id="nav"></nav>
 
@@ -796,6 +800,36 @@ const segH=(attr,L,v)=>L.map(([k,n])=>`<button data-${attr}="${k}" aria-pressed=
 function addCrewHtml(){const have=new Set(S.list.map(c=>c.name.toLowerCase())),L=SEED.list.filter(s=>!(s.owner&&petGone())),miss=L.filter(s=>!have.has(s.name.toLowerCase()));
   return`<div class="list">${L.map(s=>`<div class="wsec bev">${sqr(s.name,s.type)}<span class="t"><b>${esc(s.name)}</b><small>${have.has(s.name.toLowerCase())?tx("Ya está en el combate","Already in combat"):tx("Falta","Missing")}</small></span></div>`).join("")}</div>
   <button class="btn primary big" style="width:100%;margin-top:10px" data-do="crew" ${miss.length?"":"disabled"}>${miss.length?tx(`Agregar a los que faltan (${miss.length})`,`Add those missing (${miss.length})`):tx("Toda la tripulación está en el combate","The whole crew is in combat")}</button>`}
+/* Criatura rápida: números propuestos por VD, el punto medio de la tabla de la Guía del DM. [CA, PV, ataque, daño por turno, CD de salvación] */
+const CRS=["0","1/8","1/4","1/2",...Array.from({length:30},(_,i)=>String(i+1))];
+const CRQ={"0":[13,4,3,1,13],"1/8":[13,21,3,3,13],"1/4":[13,43,3,5,13],"1/2":[13,60,3,7,13]};
+{const AC="13 13 13 14 15 15 15 16 16 17 17 17 18 18 18 18 19 19 19 19 19 19 19 19 19 19 19 19 19 19".split(" "),AT="3 3 4 5 6 6 6 7 7 7 8 8 8 8 8 9 10 10 10 10 11 11 11 12 12 12 13 13 13 14".split(" "),DC="13 13 13 14 15 15 15 16 16 16 17 17 18 18 18 18 19 19 19 19 20 20 20 21 21 21 22 22 22 23".split(" ");
+  for(let n=1;n<=30;n++)CRQ[n]=[+AC[n-1],n<20?63+15*n:n===20?378:423+45*(n-21),+AT[n-1],n<20?5+6*n:n===20?131:149+18*(n-21),+DC[n-1]]}
+console.assert(CRQ[3].join()==="13,108,4,23,13"&&CRQ[10].join()==="17,213,7,65,16"&&CRQ[30].join()==="19,828,14,311,23"&&CRS.every(c=>CRQ[c]&&CRQ[c].every(Number.isFinite)),"criatura rápida: tabla");
+/* "Lanza +5 · 2d8+5 perforante" → {n, hit, dmg, ty}; sin número de ataque o sin dados, los propuestos */
+function atkParse(t,hit,dpr){t=String(t||"").trim();const dm=/\d*d\d+(?:\s*[+-]\s*\d+)?/i.exec(t),rest=dm?t.replace(dm[0]," "):t,h=/(?:^|[\s·,:])([+-]\d+)/.exec(rest),fl=dm?null:/(?:^|[\s·,:])(\d+)(?=\s|$)/.exec(h?rest.replace(h[1]," "):rest),
+    ty=DMG.find(x=>[x,DMG_EN[x]].some(w=>new RegExp("(^|[^a-z])"+wNorm(w)+"([^a-z]|$)").test(wNorm(rest))))||"";
+  let n=rest.split(/[·,:|]/)[0];for(const w of [h&&h[1],fl&&fl[1]])if(w)n=n.replace(w," ");if(ty)n=n.replace(new RegExp("(^|\\s)("+ty+"|"+DMG_EN[ty]+")(?=\\s|$)","i")," ");
+  return{n:n.replace(/\s+/g," ").trim().slice(0,60)||tx("Ataque","Attack"),hit:h?+h[1]:hit,dmg:dm?dm[0].replace(/\s/g,""):fl?fl[1]:String(dpr),ty}}
+queueMicrotask(()=>{const a=atkParse("Lanza · 2d8+5 perforante",4,23),b=atkParse("Garra larga +7, 1d6 cortante",4,23),c=atkParse("",4,23),d=atkParse("Puño",3,9);
+  console.assert(a.n==="Lanza"&&a.hit===4&&a.dmg==="2d8+5"&&a.ty==="perforante"&&b.n==="Garra larga"&&b.hit===7&&b.dmg==="1d6"&&b.ty==="cortante"&&c.hit===4&&c.dmg==="23"&&d.n==="Puño"&&d.dmg==="9","criatura rápida: ataque")});
+let QK="1";
+function fastHtml(){const q=CRQ[QK],id=QK.replace("/","_"),n=Math.min(20,Math.max(1,num("qk-q")||1)),box=(k,lb,v)=>`<label><span class="lbl">${lb}</span><input id="qk-${k}-${id}" type="number" inputmode="numeric" value="${v}"></label>`; // el id lleva el VD: al cambiarlo, vuelven los números propuestos
+  return`<div class="itf"><div class="fgrid qk1"><label>${tx("Nombre","Name")}<input id="qk-n" class="fin" maxlength="40" placeholder="${tx("Guardia del cielo","Sky guard")}"></label><label>${tx("Cantidad","Quantity")}<input id="qk-q" class="fin" type="number" inputmode="numeric" min="1" max="20" value="1"></label></div>
+  <span class="lbl">${tx("Valor de desafío","Challenge rating")}</span><div class="chips infl" id="qk-crs">${CRS.map(c=>`<button class="bev" data-qkcr="${c}" aria-pressed="${c===QK}">${c}</button>`).join("")}</div>
+  <div class="qkb bev">${box("ac",tx("CA","AC"),q[0])}${box("hp",tx("PV","HP"),q[1])}${box("hit",tx("Ataque","Attack"),q[2])}${box("dpr",tx("Daño/T","Dmg/R"),q[3])}${box("dc",tx("CD","DC"),q[4])}<p class="note">${tx("Según la tabla de la Guía del DM · puedes cambiar cualquier número","From the DM's Guide table · you can change any number")}</p></div>
+  <div class="fgrid qk1"><label>${tx("Un ataque","One attack")}<input id="qk-a" class="fin" maxlength="80" placeholder="${tx("Lanza · 2d8+5 perforante","Spear · 2d8+5 piercing")}"></label><label>${tx("Iniciativa","Initiative")}<input id="qk-i" class="fin" type="number" inputmode="numeric" placeholder="+0"></label></div>
+  <p class="note">${tx("Cada copia tira su propia iniciativa: d20 + ese modificador.","Each copy rolls its own initiative: d20 + that modifier.")}</p>
+  <label class="ck"><input type="checkbox" id="qk-s" checked>${tx("Guardar también en el bestiario","Also save to the bestiary")}</label>
+  <button class="btn primary big" data-qkgo="1">${tx("Agregar","Add")} <span id="qk-t">${n}</span> ${tx("al combate","to combat")}</button></div>`}
+document.addEventListener("input",e=>{if(e.target.id==="qk-q")$("qk-t").textContent=Math.min(20,Math.max(1,num("qk-q")||1))});
+/* Hoja a partir de un VD (también la usa «Partir de un VD» del editor) */
+const crSheet=(cr,q,name,atk)=>({...blank(),name,cr,ac:q[0],hp:q[1],cards:[{id:nid(),k:"atk",uses:0,per:"dia",...atkParse(atk,q[2],q[3]),note:L2(`CD de salvación ${q[4]}`,`Save DC ${q[4]}`)}]});
+function fastGo(){const nm=$("qk-n").value.trim(),id=QK.replace("/","_"),q=["ac","hp","hit","dpr","dc"].map((k,i)=>num(`qk-${k}-${id}`)??CRQ[QK][i]);
+  if(!nm){dmToast("d",tx("Ponle nombre a la criatura","Give the creature a name"));$("qk-n").focus();return}if(!(q[1]>0)){dmToast("d",tx("Los PV tienen que ser más de 0","HP must be more than 0"));return}
+  const b=crSheet(QK,q,nm,$("qk-a").value),n0=S.list.length;b.id="b"+nid();b.init=num("qk-i")||0;b.cards.forEach(x=>{x.n=x.n.trim()});const keep=$("qk-s").checked;
+  addFromSheet(b,num("qk-q"),null);if(keep){BEST.list.push(b);saveBest()}else for(const c of S.list.slice(n0)){c.sh=b;c.bid=""} // sin guardar: la hoja va dentro de cada copia
+  for(const k of["qk-n","qk-a","qk-i"])$(k).value="";$("qk-q").value=1;save();render()}
 const addBestHtml=()=>`<div class="list">${BEST.list.map(b=>`<div class="wsec bev">${sqr(short(b.name),b.type)}<span class="t"><b>${esc(short(b.name))}</b><small>${[b.cr!==""&&b.cr!=null?tx("VD","CR")+" "+esc(b.cr):"",b.type==="env"?tl(TYPE.env):`${b.hp} ${tx("PV","HP")}`].filter(Boolean).join(" · ")}</small></span>${b.type==="env"?"":`<input id="aq-${b.id}" type="number" inputmode="numeric" min="1" max="20" value="1" style="width:58px;text-align:center" aria-label="${tx(`Cantidad de ${esc(short(b.name))}`,`Quantity of ${esc(short(b.name))}`)}">`}<button class="btn primary" data-addb="${b.id}">${tx("Agregar","Add")}</button></div>`).join("")||`<p class="note">${tx("No hay hojas guardadas.","No saved sheets.")}</p>`}</div>`;
 /* ===================== TRIPULACIÓN =====================
    Antes era la vista Mesa de index.html. Usa ficha.js: CHARS (fichas calculadas con PROG), merge (estado en vivo) y los formularios de objetos.
@@ -977,15 +1011,17 @@ function secDraw(){const n=inboxN(),item=(k,lb)=>`<button ${k==="look"?'data-do=
   put($("home"),homeHtml());put($("table"),tableHtml());put($("backup"),backupHtml());put($("crew"),crewHtml());$("logh").innerHTML=`<h1>${tl(SECN.log)}</h1>`;
   put($("worldh"),`<h1>${tl(SECN.world)}</h1><button class="ib bev" data-wq="1" aria-expanded="${WQON}" aria-label="${tx("Buscar","Search")}">${wi(WI.find)}</button>${WQON?`<input id="wq" type="search" maxlength="40" value="${esc(WQ)}" placeholder="${WT==="enc"?tx("Buscar encuentro","Search encounters"):WT==="jour"?tx("Buscar personaje","Search characters"):tx("Buscar criatura","Search creatures")}" aria-label="${tx("Buscar en Mundo","Search World")}">`:""}`);$("worldt").innerHTML=segH("wt",[["best",tx("Bestiario","Bestiary")],["enc",tx("Encuentros","Encounters")],["jour",tx("Bitácora","Crew log")]],WT);
   document.querySelectorAll("[data-w]").forEach(e=>e.hidden=e.dataset.w!==WT);
-  $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Del bestiario","Bestiary")],["new",tx("Nueva criatura","New creature")]],AT);
-  document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());
+  $("addt").innerHTML=segH("atab",[["crew",tx("Tripulación","Crew")],["best",tx("Bestiario","Bestiary")],["fast",tx("Rápida","Quick")],["full",tx("Completa","Full")]],AT);
+  document.querySelectorAll("[data-at]").forEach(e=>e.hidden=e.dataset.at!==AT);put($("addcrew"),addCrewHtml());put($("addbest"),addBestHtml());put($("addfast"),fastHtml());
   for(const k of ["menu","add","dice"]){const e=$("s-"+k);e.hidden=SHT!==k;e.querySelector(".x").setAttribute("aria-label",tx("Cerrar","Close"));e.setAttribute("aria-label",e.querySelector("h2").textContent)}}
 function secClick(d){if(crewClick(d)||inClick(d)||shClick(d)||bkClick(d))return true;
   if(d.wq){WQON=!WQON;WQ="";render();const i=$("wq");if(i)i.focus();return true}
   if(d.sec!=null){secGo(d.sec);return true}
   if(d.sht!=null){shtGo(d.sht);return true}
   if(d.wt){WT=d.wt;WQ="";if(SEC!=="world")secGo("world",0);else{render();scrollTo(0,0)}return true}
-  if(d.atab){AT=d.atab;render();return true}
+  if(d.atab){if(d.atab==="full")edOpen(null,1);else{AT=d.atab;render()}return true}
+  if(d.qkcr){const x=$("qk-crs").scrollLeft;QK=d.qkcr;render();$("qk-crs").scrollLeft=x;return true}
+  if(d.qkgo){fastGo();return true}
   if(d.sess){sessGo(+d.sess);return true}
   if(d.cex){CEX=!CEX;render();return true}
   if(d.goto){const i=$(d.goto);if(i){i.scrollIntoView({block:"center"});i.focus({preventScroll:true})}return true}
@@ -1553,7 +1589,7 @@ if(!BEST.pre){const have=new Set(BEST.list.map(b=>b.id));BEST.list.push(...preSh
 let bestT=null,firstBest=true;
 function saveBest(){BEST.at=Date.now();store.set("dm:best",BEST);bestOut()}
 function bestOut(){if(!fb||!isDM||firstBest)return;clearTimeout(bestT);bestT=setTimeout(()=>fb.F.setDoc(fb.F.doc(fb.db,"combat","bestiary"),{B:JSON.parse(JSON.stringify(BEST)),at:BEST.at||0}).catch(e=>console.warn("No se pudo guardar el bestiario",e)),300)}
-const sheetOf=c=>c&&c.bid?BEST.list.find(b=>b.id===c.bid)||null:null;
+const sheetOf=c=>c&&c.sh?c.sh:c&&c.bid?BEST.list.find(b=>b.id===c.bid)||null:null;
 const short=n=>tl2(n).split(",")[0].trim();
 const svB=(b,a)=>b&&b.sv&&Number.isFinite(b.sv[a])?b.sv[a]:b&&b.ab?Math.floor(((b.ab[a]??10)-10)/2):0;
 /* mag: daño mágico o con Haki (las resistencias resNm solo valen contra daño no mágico) */
