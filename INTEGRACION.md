@@ -333,6 +333,8 @@ Ejemplo:
 
 - Campo nuevo (28-12-2026): `topHit` = `{char, name, n, src, at}` o `null`: el récord de daño del combate (el golpe más grande de un jugador o de Fluffy a un enemigo, atribuido como en la crónica; `char` vacío para Fluffy). `src` es el nombre de la jugada del jugador; **nunca** lleva el objetivo ni datos de enemigos.
 
+- Campo nuevo (30-12-2026): `lastCrit` = `{char, pet, name, dmg, at}` o `null`: el último crítico de un jugador (o de su mascota, `pet: true`) en un ataque. `dmg` es `0` si no se conoce (dados físicos). Nunca lleva datos del enemigo. `mesa.html` lo muestra 3 segundos, una vez por `at`; el que ya estaba al abrir la página no se muestra. Sale de `state/{p}.clog` (usos con `crit`; `tc` = cuándo se anotó el 20 con dados físicos).
+
 ### 3.6 `combat/dm`
 
 El combate **completo** del DM (con enemigos, PV y CA). Sirve para que varios dispositivos del DM compartan el mismo combate: gana el que tenga `at` más nuevo.
@@ -386,10 +388,15 @@ Criatura de `list`:
 - Campos nuevos de `S` (2.0): `show` en cada enemigo (mostrar su nombre en la mesa), `showBand` (franjas de estado de los enemigos; predeterminado `true`), `scene` (`{name, note, loot, eid}` del encuentro lanzado), `clockOn`, `clockLim` y `turnAt` (reloj de turno). Eventos nuevos de `clog`: `atk` (ataque que falla contra una CA: `res`, `tot`, `ac`), `atks` (ataque enviado a un teléfono) y `tdur` (duración en segundos del turno que termina).
 - Campos nuevos de `S`: `cid` (id del combate), `clog` (crónica del panel, máx. 600 eventos `{t, r, tid, a, k, …}`; ver 4.11) y `lastUse` (última carta usada, para llenar "Enviar golpe"). Criaturas del bestiario: `bid` (id de su hoja), `u` (usos que quedan por carta), `rch` (recarga lista por carta), `lr` y `la` (resistencias y acciones legendarias que quedan) y `cs` (CD de concentración pendiente).
 
+- Campo nuevo en `S` (30-12-2026): `hidden` = `{"<id>": {char, gn, item}}`: lo real de cada objeto entregado sin identificar (`gn` = nombre genérico). **Solo vive aquí**: el jugador puede leer `progress`. Ver 4.27.
+- Una criatura rápida que no se guardó en el bestiario lleva su hoja en `c.sh`.
+
 ### 3.7 `combat/bestiary`
 
 Hojas de criaturas del DM: `{B: {list: hoja[], enc: encuentro[], at, pre, crv, encPre}, at}`. Hoja: también `cr` (VD: `"0"`, `"1/8"`, `"1/4"`, `"1/2"` o `"1"`…`"30"`). Encuentro: `{id, name, items: [{bid, q}], note, loot}` (textos como texto o `{es, en}`).
 - Campos nuevos (30-11-2026). Hoja: `size`, `vul` (vulnerable: el doble, también en el daño en área), `cimm` (estados a los que es inmune), `resNm` (resistencias solo a daño no mágico), `obj` (objeto: sin turno ni PX, como la antena), `type: "env"` (entorno: sin PV ni CA, iniciativa fija, va después de las criaturas con la misma), `next` (id de la hoja de la fase siguiente), `alerts` (`[{pct, text, rech}]`: avisos al bajar de ese % de PV, una vez cada uno; `rech` = carta que se recarga) y `hpWith` (PV de antes de "Ajustar a Zephrael sin Fluffy"). Carta: `ranged`, `energy` (efecto de energía) y `special` (reacción especial de jefe: 1 por ronda, aparte de la normal). Encuentro: `arena` (contador de islotes), `intro` (`{dm, pc}`: recordatorio del DM y aviso de los teléfonos) e `items[].pow` (`["hoja#copia", …]`: a quién alimenta cada copia; la antena 1 → `"b-robot-asalto#1"`). Marcas de precarga: `pre2`, `pre3` y `encPre2` (una sola vez; nunca pisan una hoja editada). Solo el DM (lo cubre la regla de `combat`). `dm.html` guarda una copia en `dm:best` y gana la más nueva (`at`). Hoja: `{id, name, type, ac, hp, init, speed, ab, sv, res, imm, flavor, morale, moraleHp, lr, la, cards}`; carta: `{id, k (atk | save | feat | react | leg), n, hit, dmg, ty, xd, xty, ab, dc, half, area, uses, per, rech, cost, sea, note}`. Los textos pueden ser texto o `{es, en}`.
+
+- Campos opcionales de cada hoja (30-12-2026): `boss` (sí o no), `epithet` (`{es, en}` o texto) e `img` (ruta `imagenes/…`, misma validación que `combat/show.src`). Ver `kind: "boss"` en 3.13.
 
 ### 3.8 `combat/chronicle`
 
@@ -401,6 +408,10 @@ Crónica del último combate que el DM comparte: `{cid, title, text, at, list}`;
 
 - Campos nuevos (28-12-2026): `prestige` = mapa `{"<char>-<id>": {id, char, name, n, reason, at}}` (el anuncio público cuando el DM da prestigio: solo nombre, cantidad y motivo; `dm.html` y Mesa borran con `deleteField` los de más de 2 días) y `ranking` = `{cid, at, cats: [{id: "dealt" | "taken" | "heal" | "steps" | "finals" | "crits" | "acc" | "rx" | "downs", es, en, u, ue, pct, rows: [{name, char, v, place (1 a 3; los empates comparten)}]}], top (como topHit), totals: [{name, char, dealt, taken, heal, steps, finals, crits, acc (0 a 1), rx, downs}]}` (los resultados del último combate, al confirmar Terminar combate). Cada entrada de `list` puede llevar su `ranking`.
 - Campo nuevo (29-12-2026): `sess` = `{n, at}`, la **sesión actual** (`n` entero de 1 a 999). La pone el DM con − / + en el Inicio de `dm.html` (`setDoc` con `merge`). La app la usa como `sess` de las notas nuevas (`pnotes`) y en el filtro Sesión N; sin `sess`, las notas nuevas van sin sesión y el filtro usa la más alta.
+- Campos nuevos (30-12-2026):
+  - `sumReq` = `{char, sess, at}` o `null`: el DM le pide el resumen de la sesión a un jugador. Ver 4.26.
+  - `journal.npcs[].links` = `[{to, kind: "npc" | "place", rel}]`: conexiones. Solo se publican las que el DM marcó como visibles y cuyo destino también es visible. Las ocultas quedan solo en `combat/dm` (`S.jour`, con `show`).
+  - `journal.places` = `[{id, name, note}]`: solo los lugares que aparecen en alguna conexión publicada.
 
 ### 3.9 `books/{libro}` y `books/{libro}/chunks/{n}` (28-12-2026)
 
@@ -417,6 +428,7 @@ La imagen que el DM está mostrando. Lo escribe `dm.html` (sin `merge`); lo leen
 | `img` | texto | En lugar de `src`: foto subida, data URL JPEG de 1600 px como máximo y hasta 700 000 caracteres |
 | `title` | texto | Opcional, hasta 60 caracteres |
 | `to` | `"all"` o `"mesa"` | Mesa y teléfonos, o solo la mesa |
+| `kind` | `"boss"` | Opcional: presentación de un jefe. `to` es siempre `"mesa"`, `title` es su nombre, `sub` su título (hasta 80 caracteres) y `src` es opcional. `mesa.html` la muestra 6 segundos, una vez por `id`; a los 6 segundos `dm.html` escribe `on: false` o repone la imagen que se estaba mostrando |
 | `at`, `id` | hora del servidor, texto | `id` cambia con cada imagen |
 
 ### 3.10 `cheers/{premio}` y `cheers/{premio}/msgs/{uid}` (28-12-2026)
@@ -600,6 +612,24 @@ Un arma con `eq: true` sale como ataque en Combate → Acción: FUE cuerpo a cue
 - Archivo: `{app: "mesa-de-combate", v: 1, at, appVersion, docs: {"colección/id": datos, "cheers/id/msgs/uid": datos}}`. Colecciones: `players`, `progress`, `state`, `combat`, `avatars`, `pnotes` y `cheers`. Ni `books` ni `admins`. Los Timestamps van como `{"__ts": milisegundos}`.
 - Restaurar baja antes un respaldo de lo actual y escribe sin `merge`. No restaura `pnotes`, los mensajes de `cheers` ni cuentas que ya no existen (las reglas solo dejan crearlas a su dueño). Lo que no está en el archivo no se toca.
 - `progress/{p}.restore = {at}` va en el mismo lote que `state/{p}`. El teléfono (`rstDrop`) deja de subir, descarta su copia, lee el estado del servidor y avisa. Una vez por `at` (`mc:restored`).
+
+### 4.26 Resumen de la sesión pedido a un jugador
+
+1. **DM**: escribe `combat/chronicle.sumReq = {char, sess, at}` (con `merge`; `null` = cancelar).
+2. **Jugador**: ve la invitación. Al publicar crea una nota **pública** normal en `pnotes` con el título "Resumen de la sesión N" y las etiquetas `Resumen` y `Sesión N`. No hay colección ni permiso nuevos.
+3. **DM**: la da por recibida cuando existe una nota de ese personaje con la etiqueta, posterior a `at`, y puede usarla en La sesión pasada.
+
+### 4.27 Objeto sin identificar
+
+- Entrega: `progress/{p}.grants[]` con `hid: "<id>"`, el nombre genérico en `n` y, si hay, una descripción visible en `it.note`. **Nunca** va el nombre real ni sus efectos. El objeto queda en `state/{p}.inv.items[]` con `hid`.
+- Revelar: otra entrega con `rev: "<id>"` y los datos reales. El teléfono completa el objeto que tiene ese `hid` y avisa. Si el jugador ya no lo tiene, no se le vuelve a dar.
+
+### 4.28 Sin conexión
+
+- `index.html` usa la caché persistente de Firestore (varias pestañas): lee de ella y pone en cola lo que se escribe.
+- `sw.js` guarda las páginas, los retratos ya vistos, la librería de Firebase (desde la primera visita) y las tipografías.
+- `mc:dirty` marca los cambios que el servidor todavía no confirmó; al volver a abrir, la app sube la copia del teléfono, que es el estado completo (repetirlo no duplica nada).
+- Sin conexión, la app no espera a saber si la cuenta es de DM: abre la ficha de `mc:acct`. Con mala señal espera 3 segundos.
 
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
@@ -932,7 +962,9 @@ service cloud.firestore {
 | `mc2:<personaje>` | `index.html` | Estado del personaje en este teléfono (igual que `state/<personaje>`). |
 | `mc:cur` | `index.html` | Último personaje abierto. |
 | `mc:acct` | `index.html` | Personaje del último jugador que entró (para abrir sin conexión). Se borra al cerrar sesión. |
-| `mc:dirty` | `index.html` | Personaje con cambios hechos sin conexión, pendientes de subir. |
+| `mc:dirty` | `index.html` | Personaje con cambios que el servidor todavía no confirmó. |
+| `mc:vib` | `index.html` | Vibración en este teléfono: `0` = desactivada. |
+| `mc:sumdone`, `mc:sumlater`, `mc:sumdraft` | `index.html` | Resumen pedido: ya publicado, dejado para después y borrador. |
 | `mc:prog` | `index.html` | Copia local de `progress` de cada personaje. |
 | `mc:lvseen` | `index.html` | Ids de subidas ya celebradas. |
 | `mc:turnseen` | `index.html` | Último `turnId` avisado. |
