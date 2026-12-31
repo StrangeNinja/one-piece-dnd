@@ -162,6 +162,7 @@ Campos principales (la app ignora o corrige cualquier campo desconocido o de tip
 | `ds` | `{ok, ko}` | Salvaciones de muerte: éxitos y fallos (0–3). |
 | `dead` | boolean | Falló "No abandonaré mis sueños" o quedó sin vida. |
 | `dream` | número | Puntos de sueño que le quedan. |
+| `dlog` | objeto[] | Historial de los puntos de sueño (30-12-2026), el más nuevo primero, hasta 60: `{at, n, t, sess?}`. `n` = −1 al gastar, +N al recuperar; `t` = en qué se usó ("+1d6 (4) al ataque · Katana principal"), en el idioma del teléfono; `sess` = número de la sesión, si se sabe. Quien ya tenía personaje empieza sin historial. |
 | `lvl` | número | Nivel que el teléfono ya aplicó (evita aplicar dos veces una subida). |
 | `res` | `{idRecurso: número}` | Usos que quedan de cada recurso (ids en `CHARS[...].resources`). |
 | `sr` | `{idEspecial: número}` | Usos de reacciones especiales (`contra`, `bloqueo`, `proyectil`, `paso`). |
@@ -247,7 +248,7 @@ Nivel, prestigio, Haki comprado, entregas del DM y el flujo de subida de nivel. 
 | `event` | `{id, from, to, rej?}` o `null` | DM | Subida en curso. `rej: true` = el DM rechazó la propuesta y el jugador debe rehacerla. |
 | `pending` | objeto o `null` | **Jugador** (solo para el `event` en curso) | Propuesta del jugador (ver 4.5). |
 | `prestige` | número ≥ 0 | DM | Puntos de prestigio. |
-| `plog` | objeto[] | DM | Historial de prestigio, el más nuevo primero, hasta 30: `{at, n, r, note}`. `n` = cambio (+1, −1, −costo). `r` = rareza si fue compra: 1 Poco común, 2 Raro, 3 Muy raro, 4 Legendario, 5 Común; 0 = sin rareza. |
+| `plog` | objeto[] | DM | Historial de prestigio, el más nuevo primero, hasta 60: `{at, n, r, note, sess?}`. `note` = el motivo o, en una compra, el nombre con color y rareza ("Golpe mejorado (Armadura, raro)"); quitar puntos a mano exige motivo. `sess` = sesión, si se sabe. `n` = cambio (+1, −1, −costo). `r` = rareza si fue compra: 1 Poco común, 2 Raro, 3 Muy raro, 4 Legendario, 5 Común; 0 = sin rareza. |
 | `haki` | string[] | DM | Avances de Haki comprados (ids de `HAKI`). |
 | `hakiN` | `{idHaki: número}` | DM | Número fijo que reemplaza a la Voluntad en avances que la usaban. |
 | `king` | boolean | DM | "Cualidades de un rey": habilita comprar Haki del Rey Supremo. |
@@ -458,6 +459,10 @@ Notas de los jugadores (Bitácora → Notas). No tienen relación con `state.not
 - Las reglas no filtran: un jugador tiene que leer con dos consultas, `where("pub","==",true)` y `where("uid","==",miUid)`, y juntarlas por id. El DM lee toda la colección.
 - Solo el autor crea y edita; la borran el autor o el DM. No se permite ningún campo fuera de la tabla.
 
+### 3.14 `shouts/{anuncio}` (30-12-2026)
+
+Anuncio épico: un jugador usó una habilidad de rol en área. `{char, ab, at}`: `char` = su personaje, `ab` = el id estable de la acción (`xid`, por ejemplo `b11`) y `at` = hora del servidor. Nada más: el texto sale de `ficha.js` en cada teléfono, en su idioma. Lo crea el jugador del personaje; nadie lo edita; solo el DM lo borra. Ver 4.29.
+
 ## 4. Flujos en tiempo real
 
 Todas las apps usan escuchas en vivo (`onSnapshot`). Resumen de quién escucha qué:
@@ -631,6 +636,12 @@ Un arma con `eq: true` sale como ataque en Combate → Acción: FUE cuerpo a cue
 - `mc:dirty` marca los cambios que el servidor todavía no confirmó; al volver a abrir, la app sube la copia del teléfono, que es el estado completo (repetirlo no duplica nada).
 - Sin conexión, la app no espera a saber si la cuenta es de DM: abre la ficha de `mc:acct`. Con mala señal espera 3 segundos.
 
+### 4.29 Anuncios épicos de rol
+
+- En `CHARS`, una acción del rol con `shout: 1` y `fx` (`{es, en}`, una línea con el efecto, sin números que dependan del nivel) se anuncia a toda la mesa. Hoy: Presencia de comandante y Grito de batalla (Udon) y Orden del capitán (Sungsopp). Solo habilidades de rol que afectan a varias criaturas.
+- Al usarla, el teléfono crea `shouts/{id}`. Todos los teléfonos y `mesa.html` lo muestran una vez, en la misma cola que la celebración del prestigio y sin tapar un aviso de combate; los anuncios viejos no se muestran al abrir la app. `dm.html` lo muestra como aviso, lo deja en la Bandeja (filtro Anuncios, donde se puede borrar) y en la crónica.
+- No anuncian: el Modo prueba, el DM editando una ficha real ni un teléfono sin conexión. Deshacer a tiempo lo cancela.
+
 ### 4.5 Subida de nivel (`event` → `pending` → aprobar o rechazar)
 
 1. **DM**: escribe `progress/{p}.event = {id, from, to}` (`id` = texto único corto, por ejemplo base36 de la fecha más algo aleatorio, máx. 20 caracteres; `to = from + 1`). No se abre si ya hay `event` o `pending`, o si está en nivel 20.
@@ -658,7 +669,7 @@ Calcular la ficha del nivel nuevo (PV, salvaciones, bonos) requiere el motor de 
 ### 4.6 Prestigio (solo el DM)
 
 - Vive en `progress/{p}.prestige` y `progress/{p}.plog`. El jugador **no** puede escribirlo (ni en `progress` ni en `state`).
-- Dar o quitar: `prestige = actual + n` (nunca negativo) y agregar `{at, n, r: 0, note}` al inicio de `plog` (máximo 30).
+- Dar o quitar: `prestige = actual + n` (nunca negativo) y agregar `{at, n, r: 0, note, sess?}` al inicio de `plog` (máximo 60). Al quitar, el motivo es obligatorio (hasta 80 caracteres).
 - Comprar un avance a mano: `n = −costo` y `r` = código de rareza. Costos de la casa: **Común 1 · Poco común 1 · Raro 2 · Muy raro 3 · Legendario 5**.
 - El teléfono del jugador muestra el aviso ("El DM te dio 1 de prestigio · Ahora tienes 3") comparando con su copia `mc:prog`, también si estaba cerrado.
 
@@ -874,6 +885,19 @@ service cloud.firestore {
         && okNote(request.resource.data) && request.resource.data.at == resource.data.at;
       allow delete: if isDM() || (isPlayer() && resource.data.uid == request.auth.uid);
     }
+
+    // Anuncios épicos: un jugador usa una habilidad de rol en área. Solo char (el suyo), ab (id de la habilidad) y at (hora del servidor).
+    // Los leen jugadores y DM; nadie los edita; solo el DM los borra.
+    match /shouts/{shoutId} {
+      allow read: if isDM() || isPlayer();
+      allow create: if isPlayer()
+        && request.resource.data.keys().hasOnly(["char", "ab", "at"])
+        && request.resource.data.keys().hasAll(["char", "ab", "at"])
+        && request.resource.data.char == myChar()
+        && request.resource.data.ab is string && request.resource.data.ab.size() <= 40
+        && request.resource.data.at == request.time;
+      allow delete: if isDM();
+    }
   }
 }
 ```
@@ -904,6 +928,7 @@ service cloud.firestore {
   - Crear y actualizar: el DM; o el jugador de ese personaje, siempre que el documento no tenga los campos `prestige` ni `plog`.
 - **`avatars/{charId}`**: leen los jugadores y el DM; escribe o borra el jugador de ese personaje o el DM, solo con `img` (JPEG o WebP, hasta 150 000 caracteres), `at` (hora del servidor) y `by` (su `uid`).
 - **`pnotes/{noteId}`**: el DM lee todas; un jugador, las públicas y las suyas. Crea y edita solo el autor (`uid` y `char` propios, `at` fijo, `up` hora del servidor); borran el autor o el DM.
+- **`shouts/{shoutId}`**: leen los jugadores y el DM; crea solo un jugador, con su propio `char`, `ab` (hasta 40 caracteres) y `at` hora del servidor; nadie edita; borra el DM.
 - **Todo lo demás está prohibido**: cualquier colección o documento sin `match` no se puede leer ni escribir.
 
 ### Lo que una app nueva NO debe hacer
@@ -932,7 +957,7 @@ service cloud.firestore {
 - Fechas en milisegundos (`Date.now()`), salvo `state.at` (`serverTimestamp`).
 - `kind` de `combat/live`: `pc`, `pet`, `ally`, `foe`. Estados de caído: `down`, `stable`, `up` (solo en avisos), `dead`.
 - `buy.st`: `pend`, `ok`, `no`. `pending.mode`: `roll`, `avg`. Códigos de rareza en `plog.r`: 1 Poco común, 2 Raro, 3 Muy raro, 4 Legendario, 5 Común.
-- Listas con orden "el más nuevo primero" y su límite: `plog` 30, `grants` 30, `alerts` 5, `ilog` 60, `hist` (el más viejo primero) 20.
+- Listas con orden "el más nuevo primero" y su límite: `plog` 60, `dlog` 60, `grants` 30, `alerts` 5, `ilog` 60, `hist` (el más viejo primero) 20.
 - Validaciones de la app al leer (si se excede, se descarta o se recorta): `progress.level` 7–20, `prestige` 0–9999, textos de notas hasta 80 caracteres (`buy.note` hasta 120), nombres hasta 40–60, `adv.min` 1–1440, avisos con `at` de menos de 3 minutos.
 
 ### Claves de `localStorage`
