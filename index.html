@@ -305,9 +305,9 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .awc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--chip)}.awc.me{outline:2px solid var(--gold)}.awc span:last-child{display:flex;flex-direction:column;min-width:0}.awc small{color:var(--muted)}.awpics{display:flex;gap:2px}.awpics img,.awpics .av{border-radius:50%}
 #awx{z-index:71}
 .jl{gap:6px}.jit{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit}
-.jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit img,.jit .av{border-radius:50%;flex:0 0 40px}
+.jit .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jit small{color:var(--muted)}.jit img{border-radius:50%}.jit .av{flex:0 0 40px}
 .jit .jfull,.jbig .jfull{color:var(--muted);font-size:calc(13px*var(--fs,1))}.jchips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.jbig .jchips{justify-content:center}
-.js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in}.jzoom:disabled{cursor:default}
+.js{display:inline-flex;align-items:center;gap:3px}.js.muerto,.js.desconocido{color:var(--muted)}.js.preso,.js.presuntamente-muerto{color:var(--warn)}.js.derrotado{color:var(--bad)}.jit.dead img,.jbig.dead img{filter:grayscale(1)}.av.npc img{transform:scale(1.15)}.jzoom{border:0;padding:0;background:none;cursor:zoom-in}.jzoom:disabled{cursor:default}
 .jlet{margin:10px 0 2px;font-size:calc(14px*var(--fs,1));color:var(--muted);scroll-margin-top:var(--hdr,0)}#sec-jour{scroll-margin-top:var(--hdr,0)}.proftop{margin:10px 0}
 .jgf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jgf .btn{min-height:44px}.jgf .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .att.aliado{color:var(--good)}.att.enemigo{color:var(--bad)}.att.desconocido{color:var(--muted)}.hidt{color:var(--temp-ink);background:var(--temp-tint)}.itr:has(.hidt){box-shadow:inset 3px 0 0 var(--temp)}.jlnk{align-items:center}.jlnk .jt{flex:1}.jrel{background:none;box-shadow:inset 0 0 0 1.5px currentColor}.jrel.dmg{color:var(--dmg-ink)}.jrel.heal{color:var(--heal-ink)}.jrel.turn{color:var(--turn-ink)}.jbig{text-align:center}.jbig img{border-radius:50%}
@@ -384,6 +384,7 @@ button.lab,.linkbtn,.pip{position:relative}button.lab::after,.linkbtn::after{con
 .econ.yt-b{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .econ.yt-b i{background:var(--accent-ink)}
 /* Retratos: imagen sobre la inicial (si falta el archivo, queda la inicial). Papel de cartel derivado de los tokens de la paleta */
 .av{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--chip);color:var(--muted);font-weight:700;font-size:calc(12px*var(--fs,1));line-height:1}
+.av:not(:has(img)){border-radius:0;background:var(--surface-2);color:var(--accent);font-family:var(--f-display);box-shadow:inset 0 0 0 1.5px var(--accent)}.av.npc{font-size:calc(var(--w)*.467)}.jbig .av:not(:has(img)){--w:120px!important;width:120px!important;height:120px!important}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pick button{display:inline-flex;align-items:center;gap:6px}
 /* Encabezado del personaje: retrato en dos filas; nombre y recuadros arriba; descripción abajo a lo ancho */
@@ -485,7 +486,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 21:01";
+const APP_VERSION="2026-12-30 21:05";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -538,15 +539,23 @@ function openLook(){let d=document.getElementById("lk");
   drawLook();d.showModal();navLater()}
 applyLook();darkQ.addEventListener("change",applyLook);
 /* Gesto Atrás del teléfono (botón de Android, deslizar desde el borde en iPhone): cada nivel abierto es una entrada del historial (pushState, sin cambiar la URL).
-   Niveles: Ajustes más los que cuente la página (navDepth); Atrás cierra uno (navPop). Cerrar varios a la vez retrocede el historial y HSKIP ignora ese popstate */
+   Niveles: Ajustes más los que cuente la página (navDepth); Atrás cierra uno (navPop). Cerrar varios a la vez retrocede el historial y HSKIP ignora ese popstate.
+   Cada entrada guarda {mc: nivel, char, screen, tab} (navAt de la página); lo que no cambia de nivel (personaje, pestaña) solo la reemplaza. Manda el nivel de la
+   entrada a la que se llega, no "un paso atrás": Adelante no cierra nada, porque lo cerrado no se vuelve a abrir */
 let HD=0,HSKIP=0,HT=0;
+const navSt=()=>({mc:HD,...(typeof navAt==="function"?navAt():{})});
 const lkOpen=()=>!!(document.getElementById("lk")||{}).open;
 function navSync(){HT=0;if(HSKIP)return;const d=(lkOpen()?1:0)+(typeof navDepth==="function"?navDepth():0);
-  if(d>HD)for(;HD<d;HD++)history.pushState({mc:HD+1},"");
-  else if(d<HD){HSKIP=1;history.go(d-HD);HD=d;setTimeout(()=>{if(HSKIP){HSKIP=0;navLater()}},1500)}}
+  if(d>HD)while(HD<d){HD++;history.pushState(navSt(),"")}
+  else if(d<HD){const n=d-HD;HD=d;navJump(n)}
+  else if(JSON.stringify(history.state)!==JSON.stringify(navSt()))history.replaceState(navSt(),"")}
+function navJump(n){HSKIP=1;history.go(n);setTimeout(()=>{if(HSKIP){HSKIP=0;navLater()}},1500)}
 function navLater(){if(!HT)HT=setTimeout(navSync,0)}
-addEventListener("popstate",()=>{if(HSKIP){HSKIP=0;navLater();return}if(!HD)return;HD--;
-  if(lkOpen())document.getElementById("lk").close();else if(typeof navPop==="function")navPop();navLater()});
+addEventListener("popstate",e=>{if(HSKIP){HSKIP=0;navLater();return}const to=(e.state||{}).mc||0;
+  if(to>HD){navJump(HD-to);return}
+  while(HD>to){HD--;if(lkOpen())document.getElementById("lk").close();else if(typeof navPop==="function")navPop()}navLater()});
+/* La página guardada entera por el teléfono (al volver desde el panel del DM) puede traer un historial y un personaje viejos */
+addEventListener("pageshow",e=>{if(!e.persisted)return;HD=(history.state||{}).mc||0;HSKIP=0;if(typeof navWake==="function")navWake();navLater()});
 if(history.state&&history.state.mc){HSKIP=1;history.go(-history.state.mc)} // recarga con niveles abiertos: vuelve a la entrada base
 /* App en el teléfono: sw.js (solo con http o https) guarda las páginas para abrirlas sin conexión. Versión nueva: aviso "Hay una versión nueva · Actualizar";
    solo recarga cuando se toca (nunca por sorpresa en medio de un turno). Sin conexión: ficha "Sin conexión: se guardará al volver" */
@@ -846,6 +855,7 @@ function tabGo(t,keepTray){if(t==="search"){srchOpen();return}if(t!=="home"&&!ML
   if(t===TAB){if(!keepTray)scrollTo({top:0,behavior:reduceM()?"auto":"smooth"});if(BADGE[t])BADGE[t]=false;render();navLater();return}
   TABY[TAB]=scrollY;if(!keepTray&&trayOn()&&T){TABSTK[TAB]={stk:STK.slice(),snap:navSnap()};$("tray").classList.add("hide")}
   if(t==="turn"&&!CB&&!keepTray)CT="apt"; // fuera de combate, Combate abre en Aptitudes
+  if(t==="home")SCRS=[];else if(!SBACK){const i=SCRS.indexOf(t);if(i>=0)SCRS.length=i;else if(TAB!=="home")SCRS.push(TAB)}
   TAB=t;if(BADGE[t])BADGE[t]=false;if(t==="log"){jourSeen();if(LOGV==="pn")pnSeen()}render();scrollTo(0,t==="profile"?0:TABY[t]||0);if(!keepTray&&TABSTK[t]){const v=TABSTK[t];delete TABSTK[t];STK=v.stk;navRestore(v.snap)}navLater()}
 /* Buscar: hoja a pantalla completa encima del modo actual (Atrás o ‹ la cierra) */
 function srchOpen(){if(SRCH)return;if(TAB==="books")SSCOPE="books";TABY["s:"+TAB]=scrollY;SRCH=true;render();scrollTo(0,0);navLater();setTimeout(()=>{const i=$("srch");if(i&&!SQ)i.focus()},0)}
@@ -1458,8 +1468,21 @@ function navRestore(f){T=f.t;$("tray").classList.toggle("full",!!T.full);RESTORE
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
-function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0)+(TAB==="books"&&BKV?BKV.n&&!BKV.srch?2:1:0):0)}
-function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB==="books"&&BKV)bkBack();else if(view==="char"&&TAB!=="home")tabGo("home")}
+/* Pantallas anteriores (SCRS): ir de un modo a otro sin pasar por Inicio suma un nivel y Atrás vuelve al de antes, siempre con el personaje actual */
+let SCRS=[],SBACK=false;
+const navAt=()=>({char:cur,screen:view!=="char"?view:SRCH?"search":TAB,tab:TAB==="turn"?CT:TAB==="log"?LOGV:null});
+/* Otro personaje: lo guardado de cada pantalla (desplazamiento, paneles abiertos y el camino de vuelta) era del anterior */
+function navReset(){for(const o of [TABSTK,TABY])for(const k in o)delete o[k];SCRS=[];TABPEND=null;$("tray").classList.add("hide");navLater()}
+function navWake(){const k=store.get("mc:cur");if(!SANDBOX&&view==="char"&&S&&k&&k!==cur&&CHARS[k]&&admin&&fb&&user)openChar(k)}
+/* Prueba del gesto Atrás: abrir la app con ?navtest (con la sesión iniciada) y mirar la consola. No guarda nada: solo abre y cierra una explicación */
+async function navTest(){const w=ms=>new Promise(r=>setTimeout(r,ms)),back=async()=>{history.back();await w(400)},open=async()=>{explainStat("ac");await w(200)};
+  $("tray").classList.add("hide");tabGo("sheet");await w(400);
+  await open();await back();console.assert(!trayOn()&&TAB==="sheet","Atrás cierra la hoja");
+  await open();$("tray").classList.add("hide");await w(400);history.forward();await w(400);console.assert(!trayOn()&&TAB==="sheet","lo cerrado con la X no se reabre");
+  const k=cur;cur=Object.keys(CHARS).find(x=>x!==k);await open();await back();console.assert(cur!==k&&TAB==="sheet","tras cambiar de personaje, Atrás no lo cambia");cur=k;await back();console.assert(TAB==="home"&&cur===k,"Atrás vuelve a Inicio");console.log("navtest: listo")}
+if(/[?&]navtest/.test(location.search))setTimeout(()=>{if(S&&view==="char")navTest()},2500);
+function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1+SCRS.length:0)+(TAB==="books"&&BKV?BKV.n&&!BKV.srch?2:1:0):0)}
+function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB==="books"&&BKV)bkBack();else if(view==="char"&&TAB!=="home"){SBACK=true;tabGo(SCRS.pop()||"home");SBACK=false}}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
 new MutationObserver(()=>{if(!trayOn())STK=[];undoChk();navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
@@ -1717,14 +1740,14 @@ function buyNotice(P){const b=P.buy;if(!b||b.st==="pend"||!b.at)return;const key
 /* ===================== MODO PRUEBA (DM) ===================== */
 /* Ver como jugador: copia del estado que se descarta al salir (save, push y progWrite no escriben). Probar subida: el asistente completo sin guardar */
 let SANDBOX=null,TESTW=null;
-function sandboxOpen(k){SANDBOX={admin,view};admin=false;cur=k;S=merge(CHARS[k],JSON.parse(JSON.stringify(mesa.state[k]||null)));lastHit=null;view="char";T=null;$("tray").classList.add("hide");render();scrollTo(0,0)}
+function sandboxOpen(k){SANDBOX={admin,view};navReset();admin=false;cur=k;S=merge(CHARS[k],JSON.parse(JSON.stringify(mesa.state[k]||null)));lastHit=null;view="char";T=null;$("tray").classList.add("hide");render();scrollTo(0,0)}
 /* Enlaces del Panel del DM (solo con sesión de DM; cuando llegaron el estado y el progreso): ?as= ver como jugador, ?edit= ficha real, ?lvtest= y &to= probar subida, ?turn= simular turno */
 const DMQ=new URLSearchParams(location.search),DMGOT={};
 function dmLink(w){DMGOT[w]=1;if(!DMGOT.s||!DMGOT.p||!admin||DMGOT.done)return;const g=n=>CHARS[DMQ.get(n)]?DMQ.get(n):"",k=g("as")||g("edit")||g("lvtest")||g("turn");DMGOT.done=1;if(!k)return;
   history.replaceState(history.state,"",location.pathname);
   if(g("edit"))openChar(k);else if(g("as"))sandboxOpen(k);else if(g("lvtest"))lvTest(k,parseInt(DMQ.get("to"),10)||8);
   else{const ch=CHARS[k];buzz(120);cbBanner(tx(`¡Es tu turno, ${esc(ch.name)}!`,`It's your turn, ${esc(ch.name)}!`),tx("Simulación: así lo ve el jugador. No cambia nada.","Simulation: this is what the player sees. Nothing changes."))}}
-function sandboxExit(){const s=SANDBOX;SANDBOX=null;undoHide();admin=s.admin;view="mesa";W=null;lvDraw();$("tray").classList.add("hide");render();scrollTo(0,0)}
+function sandboxExit(){const s=SANDBOX;SANDBOX=null;navReset();undoHide();admin=s.admin;view="mesa";W=null;lvDraw();$("tray").classList.add("hide");render();scrollTo(0,0)}
 function lvTest(k,to){const b=CHARS_SRC[k],from=Math.max(b.level,Math.min(19,to-1));to=from+1;const st=merge(CHARS[k],JSON.parse(JSON.stringify(mesa.state[k]||null)));
   TESTW={k,ev:{id:"test",from,to},test:true,P:{level:from},c:buildChar(k,{level:from}),s:st,step:0,die:null,mode:"",kind:"asi",asi:{},feat:null,picks:{cantrips:[],fury:[]},fury:[...st.fury]};
   lvCelebrate({id:"test"+Date.now(),from,to})}
@@ -2026,7 +2049,8 @@ function bkView(k,q){const [b,n]=k.split(":");if(!bkPage(k))return;const at=SRCH
 function bkBack(){if(!BKV)return;if(BKV.n&&BKV.srch){TAB=BKV.srch;BKV=null;srchOpen();return}
   if(BKV.n){BKV={b:BKV.b};render();scrollTo(0,BKY)}else{BKV=null;BKQ="";BKY=0;BKS=false;render();scrollTo(0,0)}navLater()}
 {let x0=null,y0=0,t0=0;const M=document.getElementById("main"),on=()=>TAB==="books"&&!SRCH&&BKV&&BKV.n&&!trayOn(); // deslizar en el lector: página siguiente o anterior
-  M.addEventListener("touchstart",e=>{x0=null;if(!on()||e.touches.length>1||e.target.closest(".bktoc"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  M.addEventListener("touchstart",e=>{x0=null;if(!on()||e.touches.length>1||e.target.closest(".bktoc"))return;x0=e.touches[0].clientX;if(x0<24||x0>innerWidth-24){x0=null;return} // el borde es del gesto Atrás del teléfono
+    y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   M.addEventListener("touchend",e=>{if(x0==null||!on())return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dy)<45&&Date.now()-t0<700)bkView(BKV.b+":"+(BKV.n+(dx<0?1:-1)),BKV.q)},{passive:true})}
 console.assert(bkCh("Chapter 3 · CHARACTER CLASSES").n===3&&bkTitle("MAKING A CHARACTER")==="Making a Character"&&bkGloss("the THRILL OF\nTHE FIGHT")[0].en==="Thrill of the Fight"&&!bkGloss("executed").length,"libros");
 console.assert(bkLines("FEATS\nSharkskin\nPrerequisite: Fish-man\nYour skin is\nTough Like Stone\nand hard.\nArmor Class 17 (natural armor)\nShield Master\nRampage. When you hit").map(x=>x[1]).join()==="1,2,p,0,0,0,0,2,r","títulos del lector");
@@ -2200,13 +2224,8 @@ function atnGo(id){const x=S.inv.items.find(y=>y.id===id);if(!x||!itemRa(x))retu
   x.atn=!x.atn;const t=x.atn?tx(`Te sintonizaste con ${nmOf(x)}`,`You attuned to ${nmOf(x)}`):tx(`Quitaste la sintonía con ${nmOf(x)}`,`You ended your attunement to ${nmOf(x)}`);ilogAdd(t);log(esc(t),false);save();render()}
 
 /* ===================== EXPERIENCIA (Parte 4) =====================
-   Gestos: deslizar en Combate cambia de pestaña; mantener pulsada una tarjeta la muestra mientras la tienes (al soltar se cierra); tirar hacia abajo arriba de todo sincroniza con la nube.
+   Gestos: mantener pulsada una tarjeta la muestra mientras la tienes (al soltar se cierra); tirar hacia abajo arriba de todo sincroniza con la nube.
    Ningún gesto usa nada por sí solo. Historias de la sesión (STORY), centro de avisos (S.notes, los últimos 100), estados vacíos con dibujo y esqueletos mientras carga */
-/* --- Deslizar en Combate --- */
-{let x0=null,y0=0,t0=0;const M=document.getElementById("main");
-  M.addEventListener("touchstart",e=>{x0=null;if(TAB!=="turn"||SRCH||trayOn()||e.touches.length>1||e.target.closest("input,textarea,select,.ordr,.rxs,.chips,.adv"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
-  M.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
-    if(Math.abs(dx)>60&&Math.abs(dy)<45&&Date.now()-t0<700){const i=CTS.indexOf(CT),j=i+(dx<0?1:-1);if(j>=0&&j<CTS.length){ctGo(CTS[j]);buzz(8)}}},{passive:true})}
 /* --- Tirar hacia abajo para sincronizar: vuelve a leer tu estado y el combate --- */
 {let y0=null,on=false;const ind=()=>{let d=$("ptr");if(!d){d=document.createElement("div");d.id="ptr";d.className="ptr";d.setAttribute("role","status");d.setAttribute("aria-live","polite");document.body.append(d)}return d};
   addEventListener("touchstart",e=>{y0=null;if(scrollY>0||trayOn()||view!=="char"||!S||e.target.closest("#tray,dialog,input,textarea,.tour,.story"))return;y0=e.touches[0].clientY},{passive:true});
@@ -2585,7 +2604,7 @@ function openChar(k){
   if(pushT)push(); // sube lo pendiente antes de cambiar de personaje
   const dirty=!admin&&store.get("mc:dirty")===k; // antes de load(), que puede guardar
   if(stateUnsub)stateUnsub();
-  cur=k;load();view="char";store.set("mc:cur",cur);render();
+  if(k!==cur)navReset();cur=k;load();view="char";store.set("mc:cur",cur);render();
   if(dirty)push(); // cambios de este teléfono que el servidor no llegó a confirmar
   if(progUnsub)progUnsub();progUnsub=fb.F.onSnapshot(fb.F.doc(fb.db,"progress",k),d=>onProg(k,d.exists()?d.data():{}));
   stateUnsub=fb.F.onSnapshot(fb.F.doc(fb.db,"state",k),d=>{
@@ -3070,7 +3089,7 @@ const jId=v=>String(v||"").replace(/[^\w-]/g,"").slice(0,40);
 const jImg=v=>typeof v==="string"&&v.length<=120&&/^imagenes\/[\w\/-]+\.(jpe?g|png|webp)$/i.test(v); // solo rutas propias (img del DM)
 /* Retrato: imagenes/npc/<id sin "jn-">.jpg o la ruta que puso el DM (img). Si falta, queda la inicial (NOIMG, como pic) */
 const npcSrc=e=>e.img||`imagenes/npc/${e.id.replace(/^jn-/,"")}.jpg`;
-const npcPic=(e,w)=>{const s=npcSrc(e),n=tl(e.name)||"?";return`<span class="av npc" style="width:${w}px;height:${w}px">${esc(n[0])}${NOIMG.has(s)?"":`<img src="${s}" width="${w}" height="${w}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove();document.querySelectorAll('[data-npcz]').forEach(b=>b.disabled=NOIMG.has(b.dataset.npcz))">`}</span>`};
+const npcPic=(e,w)=>{const s=npcSrc(e),n=tl(e.name)||"?";return`<span class="av npc" style="--w:${w}px;width:${w}px;height:${w}px">${esc(n[0])}${NOIMG.has(s)?"":`<img src="${s}" width="${w}" height="${w}" alt="" loading="lazy" onerror="NOIMG.add(this.getAttribute('src'));this.remove();document.querySelectorAll('[data-npcz]').forEach(b=>b.disabled=NOIMG.has(b.dataset.npcz))">`}</span>`};
 function jourClean(v){if(!v||typeof v!=="object")return null;const arr=(L,f)=>(Array.isArray(L)?L:[]).slice(0,80).filter(x=>x&&typeof x==="object"&&jId(x.id)).map(f);
   return{hasN:Array.isArray(v.npcs),npcs:arr(v.npcs,x=>({id:jId(x.id),name:jTxt(x.name,80),note:jTxt(x.note,1000),attitude:["aliado","neutral","enemigo","desconocido"].includes(x.attitude)?x.attitude:"desconocido",
       ...(x.full?{full:jTxt(x.full,80)}:{}),...(jImg(x.img)?{img:x.img}:{}),...(x.group?{group:jTxt(x.group,40)}:{}),...(JSTA[x.status]?{status:x.status}:{}),
@@ -3248,7 +3267,7 @@ function repSec(){return`<section id="sec-rep"><h2>${tx("Reportar un problema","
   ${S.reports.length?`<div class="list">${S.reports.slice(0,5).map(r=>`<div class="repi ${repSt(r)}"><span>${esc(r.text.slice(0,80))}${r.text.length>80?"…":""}</span><span class="tag">${tx(...REP_T[repSt(r)])}</span></div>`).join("")}</div>`:""}</div></section>`}
 /* Conexiones: solo llegan las que el DM reveló. Color según la relación */
 const jRel=r=>{const n=norm(typeof r==="object"?r.es:r);return/enemig|rival|enemy/.test(n)?"dmg":/aliad|ally|companer|companion|famil|amig|friend|herman|brother|sister/.test(n)?"heal":"turn"};
-const jLink=(k,e,rel)=>`<button class="jit jlnk" data-jour="${k}:${e.id}">${k==="npcs"?npcPic(e,34):`<span class="av npc" style="width:34px;height:34px">${esc((tl(e.name)||"?")[0])}</span>`}<span class="jt"><b>${esc(tl(e.name))}</b></span>${tl(rel)?`<span class="tag jrel ${jRel(rel)}">${esc(tl(rel))}</span>`:""}</button>`;
+const jLink=(k,e,rel)=>`<button class="jit jlnk" data-jour="${k}:${e.id}">${k==="npcs"?npcPic(e,34):`<span class="av npc" style="--w:34px;width:34px;height:34px">${esc((tl(e.name)||"?")[0])}</span>`}<span class="jt"><b>${esc(tl(e.name))}</b></span>${tl(rel)?`<span class="tag jrel ${jRel(rel)}">${esc(tl(rel))}</span>`:""}</button>`;
 const jSecL=(t,L)=>L.length?`<h3 class="jlet">${t}</h3><div class="list">${L.join("")}</div>`:"";
 function jConn(e){const g=(k,A)=>(e.links||[]).filter(l=>l.kind===k).map(l=>[A.find(x=>x.id===l.to),l.rel]).filter(x=>x[0]),N=g("npc",glNpcs()),P=g("place",JOUR&&JOUR.places||[]);
   return N.length||P.length?jSecL(tx("Conexiones","Connections"),N.map(([x,r])=>jLink("npcs",x,r)))+jSecL(tx("Lugares","Places"),P.map(([x,r])=>jLink("places",x,r)))+`<p class="note">${tx("Toca una conexión para ir a ese personaje o lugar. Solo ves las que el DM ya reveló.","Tap a connection to go to that character or place. You only see the ones the DM has revealed.")}</p>`:""}
@@ -3569,7 +3588,7 @@ document.addEventListener("click",e=>{
   if(ds.undo!==undefined){undo();return}
   if(ds.lv){lvClick(ds);return}
   if(ds.pick){$("tray").classList.add("hide");if(ds.pick==="mesa"){view="mesa";render();return}
-    if(user){openChar(ds.pick);return}cur=ds.pick;load();save();render();return}
+    if(user){openChar(ds.pick);return}navReset();cur=ds.pick;load();save();render();return}
   if(ds.ct){ctGo(ds.ct);return}
   if(ds.jump&&TAB==="turn"){const k={"sec-especial":"reaccion"}[ds.jump]||ds.jump.slice(4);if(CTS.includes(k)&&CT!==k){ctGo(k);requestAnimationFrame(()=>{const s=$(ds.jump);if(s)s.scrollIntoView({block:"start"})})}} // las fichas del turno cambian de pestaña
   if(ds.chk){const ab=ds.chk,v=abilOf(c)[ab],km=chkMods(),nm=tx(`Prueba de ${abT(ab)}`,`${abT(ab)} check`);CNOTE=modsHtml(km);

@@ -263,7 +263,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 21:01";
+const APP_VERSION="2026-12-30 21:05";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -316,15 +316,23 @@ function openLook(){let d=document.getElementById("lk");
   drawLook();d.showModal();navLater()}
 applyLook();darkQ.addEventListener("change",applyLook);
 /* Gesto Atrás del teléfono (botón de Android, deslizar desde el borde en iPhone): cada nivel abierto es una entrada del historial (pushState, sin cambiar la URL).
-   Niveles: Ajustes más los que cuente la página (navDepth); Atrás cierra uno (navPop). Cerrar varios a la vez retrocede el historial y HSKIP ignora ese popstate */
+   Niveles: Ajustes más los que cuente la página (navDepth); Atrás cierra uno (navPop). Cerrar varios a la vez retrocede el historial y HSKIP ignora ese popstate.
+   Cada entrada guarda {mc: nivel, char, screen, tab} (navAt de la página); lo que no cambia de nivel (personaje, pestaña) solo la reemplaza. Manda el nivel de la
+   entrada a la que se llega, no "un paso atrás": Adelante no cierra nada, porque lo cerrado no se vuelve a abrir */
 let HD=0,HSKIP=0,HT=0;
+const navSt=()=>({mc:HD,...(typeof navAt==="function"?navAt():{})});
 const lkOpen=()=>!!(document.getElementById("lk")||{}).open;
 function navSync(){HT=0;if(HSKIP)return;const d=(lkOpen()?1:0)+(typeof navDepth==="function"?navDepth():0);
-  if(d>HD)for(;HD<d;HD++)history.pushState({mc:HD+1},"");
-  else if(d<HD){HSKIP=1;history.go(d-HD);HD=d;setTimeout(()=>{if(HSKIP){HSKIP=0;navLater()}},1500)}}
+  if(d>HD)while(HD<d){HD++;history.pushState(navSt(),"")}
+  else if(d<HD){const n=d-HD;HD=d;navJump(n)}
+  else if(JSON.stringify(history.state)!==JSON.stringify(navSt()))history.replaceState(navSt(),"")}
+function navJump(n){HSKIP=1;history.go(n);setTimeout(()=>{if(HSKIP){HSKIP=0;navLater()}},1500)}
 function navLater(){if(!HT)HT=setTimeout(navSync,0)}
-addEventListener("popstate",()=>{if(HSKIP){HSKIP=0;navLater();return}if(!HD)return;HD--;
-  if(lkOpen())document.getElementById("lk").close();else if(typeof navPop==="function")navPop();navLater()});
+addEventListener("popstate",e=>{if(HSKIP){HSKIP=0;navLater();return}const to=(e.state||{}).mc||0;
+  if(to>HD){navJump(HD-to);return}
+  while(HD>to){HD--;if(lkOpen())document.getElementById("lk").close();else if(typeof navPop==="function")navPop()}navLater()});
+/* La página guardada entera por el teléfono (al volver desde el panel del DM) puede traer un historial y un personaje viejos */
+addEventListener("pageshow",e=>{if(!e.persisted)return;HD=(history.state||{}).mc||0;HSKIP=0;if(typeof navWake==="function")navWake();navLater()});
 if(history.state&&history.state.mc){HSKIP=1;history.go(-history.state.mc)} // recarga con niveles abiertos: vuelve a la entrada base
 /* App en el teléfono: sw.js (solo con http o https) guarda las páginas para abrirlas sin conexión. Versión nueva: aviso "Hay una versión nueva · Actualizar";
    solo recarga cuando se toca (nunca por sorpresa en medio de un turno). Sin conexión: ficha "Sin conexión: se guardará al volver" */
@@ -646,6 +654,7 @@ function dmToast(cls,html){let d=$("dmt");if(!d){d=document.createElement("div")
 function applyHeal(c,n){c.hp=Math.min(c.max,c.hp+n)}
 
 /* Gesto Atrás: la tarjeta abierta cuenta como un nivel (ver navSync en el script de apariencia) */
+const navAt=()=>({char:CHD||null,screen:SEC,tab:SHT||null});
 function navDepth(){return(open&&SEC==="combat"&&!WIDE.matches?1:0)+(PANEL?1:0)+(RKON?1:0)+(SHT?1:0)+(SEC!=="home"?1:0)+(SEC==="crew"&&CHD?1:0)}
 function navPop(){if(RKON){rkClose();return}if(PANEL){panClose();return}if(SHT){shtGo("");return}if(open&&SEC==="combat"&&!WIDE.matches){open=null;armed=null;render();return}if(SEC==="crew"&&CHD){crewClick({char:""});return}secGo("home")}
 /* ===================== SECCIONES DEL PANEL =====================
