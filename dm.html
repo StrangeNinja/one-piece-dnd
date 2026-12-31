@@ -263,7 +263,7 @@ body{padding-bottom:110px}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 21:05";
+const APP_VERSION="2026-12-30 21:15";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -626,6 +626,7 @@ async function cloudInit(){
         if(firstDm){firstDm=false;syncOut();jourSeedPub()}}));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();if(v&&v.sess&&Number.isInteger(v.sess.n)&&v.sess.n>0){SESS={n:v.sess.n,at:v.sess.at||0};store.set("dm:sess",SESS)}SUMR=v&&v.sumReq&&CHAR_KEYS.includes(v.sumReq.char)&&v.sumReq.at>0?v.sumReq:null;prOnCron(v&&v.prestige);prDmWatch();CHRL=v&&Array.isArray(v.list)?v.list.filter(x=>x&&typeof x.text==="string"):[];CHRJ=!!(v&&v.journal);CHRJL=true;jourSeedPub();render()},()=>{}));
       unsubs.push(avListen(F,db,render));
+      SHL=[];unsubs.push(shListen(F,db,30,shDm));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>{SHRAW=d.exists()?d.data():null;SHOWN=showClean(SHRAW);if(SHOWN&&SHOWN.kind)SHOWN=null;render()},()=>{}));
       unsubs.push(F.onSnapshot(F.collection(db,"players"),q=>{PLY=q.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn("cuentas",e)));
       PNL=[];PNERR=false;unsubs.push(F.onSnapshot(F.collection(db,"pnotes"),q=>{PNL=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).filter(n=>typeof n.title==="string"&&typeof n.body==="string");render()},e=>{console.warn("notas",e);PNERR=true;render()}));
@@ -1240,7 +1241,7 @@ function jourClick(d){
   if(d.jlx){const f=jFind(d.jlx);if(f&&f.e.links){f.e.links.splice(+d.i,1);jourChanged()}return true}
   if(d.jla){const f=jFind(d.jla),[kind,to]=String(($("jl-to")||{}).value||"").split(":"),r=($("jl-rel").value||"").trim().slice(0,40);if(!f||!to)return true;
     if(!r){dmToast("d",tx("Elige o escribe la relación","Pick or write the relation"));$("jl-rel").focus();return true}
-    const L=f.e.links=f.e.links||[],l={to,kind,rel:JREL.find(x=>x.es===r||x.en===r)||r,show:$("jl-show").checked},i=L.findIndex(x=>x.to===to&&x.kind===kind);if(i>=0)L[i]=l;else L.push(l);$("jl-rel").value="";$("jl-show").checked=false;jourChanged();return true}if(d.pndel){pnDel(d.pndel);return true}if(d.prdel){prDel(d.prdel);return true}
+    const L=f.e.links=f.e.links||[],l={to,kind,rel:JREL.find(x=>x.es===r||x.en===r)||r,show:$("jl-show").checked},i=L.findIndex(x=>x.to===to&&x.kind===kind);if(i>=0)L[i]=l;else L.push(l);$("jl-rel").value="";$("jl-show").checked=false;jourChanged();return true}if(d.shdel){shDel(d.shdel);return true}if(d.pndel){pnDel(d.pndel);return true}if(d.prdel){prDel(d.prdel);return true}
   if(d.bkdel){if(armed!=="bkdel:"+d.bkdel){armed="bkdel:"+d.bkdel;render();return true}armed=null;bkDelete(d.bkdel);return true}
   if(d.jr==="draft"){S.jour.draft=recapDraft();save();render();return true}
   if(d.jr==="pub"){const t=String(($("jr-txt")||{}).value||"").trim().slice(0,3000);if(!t){dmToast("d",tx("Escribe el resumen primero","Write the recap first"));return true}
@@ -1257,12 +1258,13 @@ function repClaude(r){const x=r.ctx||{};return`Reporte de un jugador de Mesa de 
    Compras de Haki por decidir, reportes, notas de los jugadores y mensajes del prestigio en una sola lista, lo más nuevo primero. INF: filtro.
    dm:inbox-read: ids ya leídos en este dispositivo (los últimos 500); la insignia del menú cuenta lo no leído */
 let INF="all",INR=new Set(store.get("dm:inbox-read")||[]);const inRead=ids=>{const n=INR.size;ids.forEach(i=>INR.add(i));if(INR.size>n){INR=new Set([...INR].slice(-500));store.set("dm:inbox-read",[...INR])}};
-const INK=()=>({buy:tx("Compras","Purchases"),rep:tx("Reportes","Reports"),note:tx("Notas","Notes"),msg:tx("Mensajes","Messages")});
+const INK=()=>({buy:tx("Compras","Purchases"),rep:tx("Reportes","Reports"),note:tx("Notas","Notes"),msg:tx("Mensajes","Messages"),shout:tx("Anuncios","Announcements")});
 function inItems(){if(!isDM)return[];const L=[];
   for(const k of CHAR_KEYS){const b=(PROG[k]||{}).buy;if(b&&b.st==="pend"&&hakiE(b.id))L.push({t:"buy",id:"b:"+k+":"+b.at,at:b.at,k,b})}
   for(const r of REPS())L.push({t:"rep",id:"r:"+r.k+":"+r.id,at:r.at||0,r,done:r.st!=="nuevo"});
   for(const n of PNL)L.push({t:"note",id:"n:"+n.id,at:pnMs(n.up)||pnMs(n.at),n});
   for(const e of PRL)for(const m of PRM[e.id]||[])L.push({t:"msg",id:"m:"+e.id+":"+m.uid,at:m.at||e.at,e,m});
+  for(const e of SHL)L.push({t:"shout",id:"s:"+e.id,at:e.at,e});
   return L.map(x=>({...x,un:!x.done&&!INR.has(x.id)})).sort((a,b)=>b.at-a.at)}
 const inWhen=at=>{if(!at)return"";const d=new Date(at),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5);return k<=0?agoT(at):k===1?tx("ayer","yesterday"):d.toLocaleDateString(look.lang,{day:"numeric",month:"short"})};
 function inCard(x){const top=(l,extra="")=>`<div class="inh"><span class="lbl">${l}</span>${extra}<span class="note">${inWhen(x.at)}</span></div>`,cls=`card inb ${x.un?"un":""}`;
@@ -1275,6 +1277,7 @@ function inCard(x){const top=(l,extra="")=>`<div class="inh"><span class="lbl">$
   if(x.t==="note"){const n=x.n;return`<details class="${cls} pnl" data-pnl="${esc(n.id)}" data-inid="${esc(x.id)}" ${PNO.has(n.id)?"open":""}><summary>${top(n.pub===true?tx("Nota pública","Public note"):tx("Nota privada","Private note"))}<p>${esc(n.char?capN(String(n.char)):"?")} ${tx("escribió","wrote")} <b>${esc(n.title.trim()||tx("Sin título","Untitled"))}</b></p>
     ${n.sess||Array.isArray(n.tags)&&n.tags.length?`<span class="note">${[n.sess?tx("Sesión","Session")+" "+esc(String(n.sess)):"",...(n.tags||[]).filter(t=>!/^(sesión|session) \d+$/i.test(t)).map(t=>esc(String(t)))].filter(Boolean).join(" · ")}</span>`:""}</summary>
     <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</p><button class="btn danger ${armed==="pndel:"+n.id?"arm":""}" data-pndel="${esc(n.id)}">${armed==="pndel:"+n.id?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></details>`}
+  if(x.t==="shout"){const e=x.e,k="shdel:"+e.id;return`<div class="${cls}">${top(tx("Anuncio","Announcement"))}<p>${esc(e.name)} ${tx("usó","used")} <b>${esc(e.n)}</b></p><p class="note">${esc(e.fx)}</p><div class="row"><button class="btn danger ${armed===k?"arm":""}" data-shdel="${esc(e.id)}">${armed===k?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`}
   const {e,m}=x,dk="prdel:"+e.id+":"+m.uid;return`<div class="${cls}">${top(tx("Mensaje del prestigio","Prestige message"))}<p>${esc(capN(m.char))} ${tx("a","to")} ${esc(e.name)}: «${esc(m.text)}»</p><div class="row"><button class="btn danger ${armed===dk?"arm":""}" data-prdel="${esc(e.id)}:${esc(m.uid)}">${armed===dk?tx("Toca para borrar","Tap to delete"):tx("Borrar","Delete")}</button></div></div>`}
 function inboxHtml(){const L=inItems(),F=INK(),n=t=>L.filter(x=>x.un&&(t==="all"||x.t===t)).length,V=L.filter(x=>INF==="all"||x.t===INF),chip=(k,l)=>`<button class="bev" data-inf="${k}" aria-pressed="${INF===k}">${l}${n(k)?" · "+n(k):""}</button>`;
   return`<header class="hd"><h1>${tl(SECN.inbox)}</h1><button class="ib bev" data-inall="1" ${n("all")?"":"disabled"}>${tx("Marcar leído","Mark as read")}</button></header>
@@ -1377,6 +1380,13 @@ function prDmWatch(){if(!fb||!isDM)return;const {F,db}=fb;for(const e of PRL)if(
 let PNL=[],PNERR=false;const PNO=new Set();document.addEventListener("toggle",e=>{const i=e.target.dataset&&e.target.dataset.pnl;if(i)PNO[e.target.open?"add":"delete"](i)},true);const pnMs=v=>v&&v.toMillis?v.toMillis():+v||0;
 function pnDel(id){if(armed!=="pndel:"+id){armed="pndel:"+id;render();return}armed=null;if(!fb||!isDM)return;
   fb.F.deleteDoc(fb.F.doc(fb.db,"pnotes",id)).then(()=>dmToast("h",tx("Nota borrada","Note deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
+/* Anuncios de habilidades de rol (shouts): aviso corto en Combate y una línea en la crónica (una vez por anuncio); quedan en la Bandeja, donde solo se pueden borrar */
+let SHL=[];
+function shDm(L){SHL=L;for(const e of L.slice().reverse())if(Date.now()-e.at<SH_OLD&&!prSeen().includes(e.id)){prSeenAdd(e.id);
+    if(SEC==="combat")dmToast("h",`<b>${esc(e.name)}</b> ${tx("usa","uses")} <b>${esc(e.n)}</b><br>${esc(e.fx)}`);
+    if(S.active){clog({k:"shout",a:e.name,m:e.src.name,fx:e.src.fx});save()}}render()}
+function shDel(id){if(armed!=="shdel:"+id){armed="shdel:"+id;render();return}armed=null;if(!fb||!isDM)return;
+  fb.F.deleteDoc(fb.F.doc(fb.db,"shouts",id)).then(()=>dmToast("h",tx("Anuncio borrado","Announcement deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
 function prDel(k){const [id,uid]=k.split(":");if(armed!=="prdel:"+k){armed="prdel:"+k;render();return}armed=null;if(!fb||!isDM)return;
   fb.F.deleteDoc(fb.F.doc(fb.db,"cheers",id,"msgs",uid)).then(()=>dmToast("h",tx("Mensaje borrado","Message deleted")),e=>{console.warn(e);dmToast("d",tx("No se pudo borrar","Couldn't delete"))})}
 function render(){navLater();
@@ -2233,7 +2243,9 @@ function buildCron(cid){const E=cronEvents(cid),P=NARR[look.lang]||NARR.es,F=FLV
   const add=(o,k,n)=>{if(k&&n>0)o[k]=(o[k]||0)+n};
   const line=e=>{const ta=TA[e.tid]||{},A=e.o==="dm"?e.a:e.a;
     switch(e.k){
-      case"use":{if(e.o==="dm"&&!e.m)return"";const mm=mvOf(e),hk=/^(Tajo en arco|Arc Slash)/.test(mm)?"tajo":/^(Bloqueo de energía|Energy Block)/.test(mm)?(e.src==="redir"?"redir":"bloq"):/^(Hoja colosal|Colossal Blade)/.test(mm)?"colosal":/^(Colmillo Cruzado|Crossed Fang)/.test(mm)?"fang":"";
+      case"shout":return`${A} ${tx("usa","uses")} ${tl(e.m)}: ${tl(e.fx)}.`;
+      case"use":{if(e.o==="dm"&&!e.m)return"";if(E.some(x=>x.k==="shout"&&x.a===e.a&&x.tid===e.tid&&Object.values(x.m).includes(e.m)))return""; // ya la cuenta el anuncio
+        const mm=mvOf(e),hk=/^(Tajo en arco|Arc Slash)/.test(mm)?"tajo":/^(Bloqueo de energía|Energy Block)/.test(mm)?(e.src==="redir"?"redir":"bloq"):/^(Hoja colosal|Colossal Blade)/.test(mm)?"colosal":/^(Colmillo Cruzado|Crossed Fang)/.test(mm)?"fang":"";
         if(hk)return fill(pk(hk),{a:A,n:e.dmg});const s=fill(Number.isFinite(e.tot)?pk("usehit"):pk("use"),{a:A,m:mvOf(e),n:e.tot});return s+(e.crit?" "+pk("crit"):"")}
       case"leg":return e.m?fill(pk("leg"),{a:A,m:mvOf(e)})+(e.crit?" "+pk("crit"):""):"";
       case"react":return fill(pk("react"),{a:A,m:mvOf(e)});

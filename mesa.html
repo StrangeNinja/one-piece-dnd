@@ -60,9 +60,9 @@ button{cursor:pointer;border:0;background:none}
 .warn{color:var(--bad);font-weight:700}
 /* Aviso grande al cambiar de turno */
 .big{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:20}
-.big b{font-family:var(--f-display);font-size:calc(clamp(40px,8vw,140px)*var(--fs,1));color:var(--accent-ink);background:var(--accent);padding:.2em .6em;border-radius:24px;box-shadow:0 10px 40px var(--shadow);animation:pop 2.4s ease forwards}
+.big:not(.sh) b{font-family:var(--f-display);font-size:calc(clamp(40px,8vw,140px)*var(--fs,1));color:var(--accent-ink);background:var(--accent);padding:.2em .6em;border-radius:24px;box-shadow:0 10px 40px var(--shadow);animation:pop 2.4s ease forwards}
 @keyframes pop{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.05);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.big b{animation:fade 2.4s linear forwards}.row.cur{transform:none}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
+@media (prefers-reduced-motion:reduce){.big:not(.sh) b{animation:fade 2.4s linear forwards}.row.cur{transform:none}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
 .awbig{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px;text-align:center}
 .awbig h2{font-size:calc(clamp(32px,4vw,56px)*var(--fs,1));margin:0;color:var(--gold)}.awbig .awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:1200px}
 .awi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:2px solid var(--line)}.awi img{width:96px;height:96px;border-radius:50%}.awi b{font-size:calc(26px*var(--fs,1))}.awi span{font-size:calc(20px*var(--fs,1));color:var(--muted)}
@@ -78,7 +78,7 @@ button{cursor:pointer;border:0;background:none}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 21:05";
+const APP_VERSION="2026-12-30 21:15";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -200,7 +200,14 @@ addEventListener("load",()=>{swInit();netChip();document.querySelectorAll("[data
   addEventListener("touchend",e=>{if(y0!=null&&dl&&e.changedTouches[0].clientY-y0>80&&dl.open)dl.close();y0=null;dl=null},{passive:true})}
 addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){look=v;applyLook();if(typeof onLook==="function")onLook()}}});
 </script>
+<!-- La ficha (y lo que usa) solo para el nombre, el rol y el efecto de los anuncios (shouts) -->
+<script src="conjuros.js"></script>
+<script src="progresion.js"></script>
+<script src="haki.js"></script>
+<script src="entregas.js"></script>
 <script src="prestigio.js"></script>
+<script src="npcs.js"></script>
+<script src="ficha.js"></script>
 </head>
 <body data-fsmax="2">
 <main id="app" aria-live="polite"></main>
@@ -211,23 +218,22 @@ addEventListener("storage",e=>{if(e.key===LOOK_KEY){const v=readLook();if(v){loo
 const FIREBASE={apiKey:"AIzaSyBjywHbBPsTBVvWtOXbKhjQDf4kmbEc-MU",authDomain:"one-piece-dnd.firebaseapp.com",projectId:"one-piece-dnd",storageBucket:"one-piece-dnd.firebasestorage.app",messagingSenderId:"629290049992",appId:"1:629290049992:web:6fe9f692bb47c8878460fd"};
 const FB="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 const CHAR_KEYS=["udon","codel","kalgo","sungsopp","ryuga"];
-const CONDS_EN={Agarrado:"Grappled",Apresado:"Restrained",Asustado:"Frightened",Aturdido:"Stunned",Cegado:"Blinded",Derribado:"Prone",Ensordecido:"Deafened",Envenenado:"Poisoned",Hechizado:"Charmed",Incapacitado:"Incapacitated",Invisible:"Invisible",Paralizado:"Paralyzed",Petrificado:"Petrified",Inconsciente:"Unconscious",Concentrado:"Concentrating"};
+const MCONDS={Agarrado:"Grappled",Apresado:"Restrained",Asustado:"Frightened",Aturdido:"Stunned",Cegado:"Blinded",Derribado:"Prone",Ensordecido:"Deafened",Envenenado:"Poisoned",Hechizado:"Charmed",Incapacitado:"Incapacitated",Invisible:"Invisible",Paralizado:"Paralyzed",Petrificado:"Petrified",Inconsciente:"Unconscious",Concentrado:"Concentrating"};
 const BANDS={ok:{es:"Ileso",en:"Unhurt"},hurt:{es:"Herido",en:"Hurt"},bad:{es:"Malherido",en:"Badly hurt"},near:{es:"A punto de caer",en:"About to fall"},ko:{es:"Derrotado",en:"Defeated"}};
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),tl=o=>o[look.lang]||o.es;
-const isInt=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const $=id=>document.getElementById(id);
 let fb=null,user=null,LIVE=null,CRON=null,ERR="",lastTid=null,LOGIN={err:"",busy:false};
 /* Lo que llega de la nube se limpia antes de pintarlo (lo escribe el DM, pero se muestra como HTML) */
 function cleanLive(v){if(!v||typeof v!=="object")return null;const O=Array.isArray(v.order)?v.order.slice(0,40).filter(o=>o&&typeof o==="object"):[];
   return{active:v.active===true,round:isInt(v.round,1,9999)?v.round:1,turnId:isInt(v.turnId,0,1e9)?v.turnId:0,turnAt:isInt(v.turnAt,0,1e14)?v.turnAt:0,clock:isInt(v.clock,0,600)?v.clock:0,
     order:O.map(o=>({kind:["pc","pet","ally","foe","env"].includes(o.kind)?o.kind:"ally",char:CHAR_KEYS.includes(o.char)?o.char:null,name:String(o.name||"").slice(0,40),n:isInt(o.n,1,99)?o.n:0,band:BANDS[o.band]?o.band:"",
-      conds:Array.isArray(o.conds)?o.conds.filter(x=>typeof x==="string"&&CONDS_EN[x]).slice(0,8):[],cur:o.cur===true,hp:isInt(o.hp,0,9999)?o.hp:null,max:isInt(o.max,1,9999)?o.max:null})),
+      conds:Array.isArray(o.conds)?o.conds.filter(x=>typeof x==="string"&&MCONDS[x]).slice(0,8):[],cur:o.cur===true,hp:isInt(o.hp,0,9999)?o.hp:null,max:isInt(o.max,1,9999)?o.max:null})),
     ticker:Array.isArray(v.ticker)?v.ticker.filter(x=>typeof x==="string").slice(-5).map(x=>x.slice(0,240)):[]}}
 const nameOf=o=>o.kind==="env"?tx("El cielo","The sky"):o.name||tx(`Enemigo ${o.n||""}`,`Enemy ${o.n||""}`).trim();
 const pic=o=>o.char&&o.kind==="pc"?`<span class="av">${esc(nameOf(o)[0]||"?")}<img src="${avSrc(o.char)||`imagenes/${o.char}-mini.jpg`}" alt="" width="96" height="96" onerror="this.remove()"></span>`:`<span class="av ${o.kind==="foe"?"foe":""}">${esc(nameOf(o)[0]||"?")}</span>`;
 function rowHtml(o){const p=o.hp!=null&&o.max?Math.max(0,Math.min(100,o.hp/o.max*100)):null;
   return`<li class="row ${o.cur?"cur":""} ${o.band==="ko"||o.hp===0?"ko":""}" ${o.cur?'aria-current="true"':""}>${pic(o)}<span class="nm">${esc(nameOf(o))}</span>
     <span class="side">${p!=null?`<span class="hp"><span>${o.hp} / ${o.max}</span><span class="bar"><i class="${p<=25?"low":p<=50?"mid":""}" style="width:${p}%"></i></span></span>`:o.band?`<span class="band ${o.band}">${tl(BANDS[o.band])}</span>`:""}</span>
-    ${o.conds.length?`<span class="conds">${o.conds.map(x=>`<b>${esc(tx(x,CONDS_EN[x]))}</b>`).join("")}</span>`:""}</li>`}
+    ${o.conds.length?`<span class="conds">${o.conds.map(x=>`<b>${esc(tx(x,MCONDS[x]))}</b>`).join("")}</span>`:""}</li>`}
 /* Reloj de turno (si el DM lo activó): segundos desde turnAt; en rojo al pasar el límite */
 const clockTxt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function clockHtml(L){if(!L.turnAt)return"";const s=Math.max(0,Math.floor((Date.now()-L.turnAt)/1000));return`<span class="clock ${L.clock&&s>=L.clock?"over":""}" id="clk" aria-label="${tx("Tiempo del turno","Turn time")}">${clockTxt(s)}</span>`}
@@ -246,7 +252,7 @@ function render(){document.title=tx("Mesa","Table");const a=$("app");
     <div class="side-col"><section class="card tick" aria-label="${tx("Lo último","Latest")}"><h2>${tx("Lo último","Latest")}</h2>${L.ticker.length?L.ticker.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="note">${tx("Todavía no pasa nada.","Nothing has happened yet.")}</p>`}</section></div></div>`}
 function bigTurn(o){const d=document.createElement("div");d.className="big";d.setAttribute("role","status");d.innerHTML=`<b>${o.kind==="foe"&&!o.name?tx("¡Turno de los enemigos!","Enemies' turn!"):tx(`¡Turno de ${esc(nameOf(o))}!`,`${esc(nameOf(o))}'s turn!`)}</b>`;document.body.append(d);setTimeout(()=>d.remove(),2500)}
 /* Prestigio (prestigio.js): la misma celebración, grande y por 6 segundos, con los globos de los mensajes */
-let PRU0=null;const PRX={me:"",canMsg:false,big:true,secs:6,busy:()=>false,pic:prPic,name:prName,
+let PRU0=null;const PRX={me:"",canMsg:false,big:true,secs:6,busy:()=>false,shBusy:()=>FXON||FXL.length>0||["showb","awbig"].some(i=>$(i)&&!$(i).hidden)||!!document.querySelector(".big[role=status]"),pic:prPic,name:prName,
   onShow:e=>{if(PRU0)PRU0();if(!fb)return;PRU0=fb.F.onSnapshot(fb.F.collection(fb.db,"cheers",e.id,"msgs"),q=>q.docs.map(d=>msgClean(d.id,d.data())).filter(Boolean).forEach(prBubble),()=>{})},onClose:()=>{if(PRU0){PRU0();PRU0=null}}};
 /* Premios de la sesión (combat/chronicle.awards): 15 segundos en grande, una vez por id y solo si son recientes */
 let AWSEEN=null;
@@ -257,7 +263,8 @@ function awBig(v){if(!v||typeof v!=="object"||typeof v.id!=="string"||!Array.isA
 /* Lo que muestra el DM (combat/show): tapa la pantalla hasta que deja de mostrarlo; debajo sigue lo de antes */
 /* Efectos a pantalla completa, uno tras otro: presentación de un jefe (6 s) y crítico (3 s) */
 let FXL=[],FXON=false,BOSSEEN=null,CRSEEN=null;
-function fxRun(){if(FXON||!FXL.length)return;const [h,ms,cls]=FXL.shift(),d=document.createElement("div");FXON=true;d.className=cls;d.setAttribute("role","status");d.innerHTML=h;document.body.append(d);setTimeout(()=>{d.remove();FXON=false;fxRun()},ms)}
+function fxRun(){if(FXON||!FXL.length)return;if(PRON&&PRON.sh)prClose(); // un anuncio de habilidad cede el lugar
+  const [h,ms,cls]=FXL.shift(),d=document.createElement("div");FXON=true;d.className=cls;d.setAttribute("role","status");d.innerHTML=h;document.body.append(d);setTimeout(()=>{d.remove();FXON=false;fxRun()},ms)}
 const fxImg=(s,n)=>`<span class="fxi"><i>${esc((n||"?")[0])}</i>${s?`<img src="${esc(s)}" alt="" onerror="this.remove()">`:""}</span>`;
 /* Una vez por id; al abrir la página, solo si es de hace menos de un minuto */
 function bossIn(s,at){const first=BOSSEEN===null;if(s.id===BOSSEEN)return;BOSSEEN=s.id;if(first&&Date.now()-(at&&at.toMillis?at.toMillis():+at||0)>6e4)return;
@@ -281,7 +288,7 @@ async function cloudInit(){try{const [A,U,F]=await Promise.all(["app","auth","fi
   render();
   fb.U.onAuthStateChanged(fb.auth,u=>{unsubs.forEach(f=>f());unsubs=[];user=u;ERR="";LIVE=null;CRON=null;onShow(null);
     if(u){const {F,db}=fb,deny=e=>{ERR=tx("Esta cuenta no tiene acceso a la mesa. Pídele al DM que te asigne un personaje.","This account can't see the table. Ask the DM to assign you a character.");console.warn(e);render()};
-      unsubs.push(avListen(F,db,render));
+      unsubs.push(avListen(F,db,render));unsubs.push(shListen(F,db,5,L=>shIn(L,"")));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","show"),d=>onShow(d.exists()?d.data():null),()=>onShow(null)));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","live"),d=>onLive(d.exists()?d.data():null),deny));
       unsubs.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>{const v=d.exists()&&d.data();prOnCron(v&&v.prestige);{const R=rkClean(v&&v.ranking);if(R){let s=null;try{s=localStorage.getItem("mc:rkseen")}catch(e){}if(s!==R.cid&&Date.now()-R.at<15*60*1000){try{localStorage.setItem("mc:rkseen",R.cid)}catch(e){}rkOpen(R,{auto:6,onClose:()=>render()})}}}awBig(v&&v.awards);CRON=v&&typeof v.text==="string"?{title:String(v.title||"").slice(0,120),text:v.text.slice(0,30000)}:null;render()},()=>{}))}
@@ -293,11 +300,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(a==="google"&&fb){LOGIN.err="";fb.U.signInWithPopup(fb.auth,new fb.U.GoogleAuthProvider()).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code||"")){LOGIN.err=authErr();render()}})}});
 document.addEventListener("submit",e=>{if(e.target.id!=="mf")return;e.preventDefault();if(!fb)return;LOGIN.busy=true;LOGIN.err="";render();
   fb.U.signInWithEmailAndPassword(fb.auth,$("me")?.value.trim()||"",$("mp")?.value||"").catch(()=>{LOGIN.err=authErr()}).finally(()=>{LOGIN.busy=false;render()})},true);
-function onLook(){render()}
+function onLook(){localize();render()}
 /* El reloj avanza solo (sin redibujar todo) */
 setInterval(()=>{const k=$("clk");if(!k||!LIVE||!LIVE.turnAt)return;const s=Math.max(0,Math.floor((Date.now()-LIVE.turnAt)/1000));k.textContent=clockTxt(s);k.classList.toggle("over",!!LIVE.clock&&s>=LIVE.clock)},1000);
 console.assert(cleanLive({active:true,order:[{kind:"foe",name:"",n:1,band:"hurt",hp:"9",conds:["<x>","Cegado"]}]}).order[0].hp===null&&cleanLive({order:[{kind:"foe",conds:["Cegado","<x>"]}]}).order[0].conds.join()==="Cegado","mesa: limpieza");
-render();cloudInit();
+localize();render();cloudInit();
 </script>
 </body>
 </html>

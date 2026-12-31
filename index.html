@@ -486,7 +486,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 21:05";
+const APP_VERSION="2026-12-30 21:15";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -668,7 +668,7 @@ function imgView(s,nm,dm){let d=$("wv");
    Cerrarla con ✕ o Atrás la descarta en este teléfono (mc:showseen) */
 let SHOWV=null,SHOWT=0;
 function onShow(v){const s=showClean(v);SHOWV=s&&s.to==="all"?s:null;showTick()}
-function showTick(){clearTimeout(SHOWT);const want=SHOWV&&!admin&&!SANDBOX&&store.get("mc:showseen")!==SHOWV.id,at=WV&&WV.dm,wait=!!PRON||PRQ.length>0||PRX.busy();
+function showTick(){clearTimeout(SHOWT);const want=SHOWV&&!admin&&!SANDBOX&&store.get("mc:showseen")!==SHOWV.id,at=WV&&WV.dm,wait=!!PRON||PRQ.some(e=>!e.sh)||PRX.busy();
   if(at&&(!want||wait||at!==SHOWV.id))wvClose(true);
   if(want&&!wait&&!WV)imgView(SHOWV.src,SHOWV.title||tx("Imagen","Image"),SHOWV.id);
   if(want)SHOWT=setTimeout(showTick,700)}
@@ -1906,7 +1906,7 @@ function offerUndo(p){let d=$("undo");if(!d){d=document.createElement("div");d.i
   const t=document.createElement("div");t.innerHTML=S.log[0]||"";d._p=p;
   const b=t.querySelector("b"),lbl=b&&/^\s*<b>/.test(S.log[0]||"")?tx(`Usaste ${b.textContent}`,`You used ${b.textContent}`):t.textContent;
   d.innerHTML=`<span>${esc(lbl)}</span><button data-undo>${tx("Deshacer","Undo")}</button>`;p.k=undoKeys(JSON.parse(p.s),S);d._at=undoAt();d.hidden=false;undoPos();d.classList.remove("in");void d.offsetWidth;d.classList.add("in");clearTimeout(d._t);d._t=setTimeout(undoHide,5000)}
-function undo(){const d=$("undo"),p=d&&d._p;undoHide();if(!p||p.cur!==cur)return;
+function undo(){const d=$("undo"),p=d&&d._p;undoHide();if(!p||p.cur!==cur)return;if(SHP&&SHP.p===p){clearTimeout(SHP.t);SHP=null}
   {const b=JSON.parse(p.s);for(const k of p.k){if(b[k]===undefined)delete S[k];else S[k]=b[k]}} // lo que llegó después (un aviso, una entrega) no se pierde
   HPW=null;EUW=null;foreArm=p.fa;dropPrev=p.dp;lastHit=p.lh;T=null;$("tray").classList.add("hide");const r=$("rcard");if(r)r.hidden=true;save();render()}
 
@@ -2064,8 +2064,15 @@ if(typeof emptyState!=="function")var emptyState=k=>`<p class="note">${{bmk:tx("
 var PRESTS=[];let CHEERS={},CHU={},MYMSG=null;
 const PRX={get me(){return!admin&&view==="char"&&S?cur:""},get canMsg(){return!!(fb&&user)&&!SANDBOX},secs:5,
   busy:()=>trayOn()&&!!T&&!!(T.hp||T.atk||T.resp||T.ini)||!!$("lvc")&&!$("lvc").hidden,
+  /* Un anuncio de habilidad no tapa nada abierto: hoja del ataque, reacción, subida, historias, la imagen del DM… */
+  shBusy:()=>PRX.busy()||view!=="char"||trayOn()||!!(WV||W||STORY||CROP||PNE||RKON)||TOURI>=0||[...document.querySelectorAll("#yt,.recapc")].some(d=>!d.hidden),
+  shBuzz:d=>{buzz(120);if(!navigator.vibrate&&vibOn()&&!reduceM())d.classList.add("pulse")}, // iPhone no vibra: late el marco
   pic:(k,kind)=>kind==="mini"?pic(k,"mini",32,32):pic(k,"retrato",160,160),name:k=>CHARS[k]?CHARS[k].name:k,
   onShow:e=>{for(const m of CHEERS[e.id]||[])prBubble(m)},onClose:()=>{if(view==="char")render()}};
+/* Anunciar una habilidad de rol en área (shout en CHARS): a los 4 segundos, si no se deshizo. SHP: lo que está por anunciarse */
+let SHP=null;
+function shoutGo(a){if(!a.shout||SANDBOX||admin||!fb||!user||navigator.onLine===false)return;const k=cur,p=preU,F=fb.F;if(SHP)clearTimeout(SHP.t);
+  SHP={p,t:setTimeout(()=>{SHP=null;Promise.resolve().then(()=>F.addDoc(F.collection(fb.db,"shouts"),{char:k,ab:a.xid,at:F.serverTimestamp()})).then(()=>cbToast(tx(`La tripulación vio tu ${a.name}`,`The crew saw your ${a.name}`)),()=>{})},4000)}}
 function prCron(raw){prOnCron(raw);PRESTS=PRL.filter(e=>Date.now()-e.at<2*864e5);prWatch()}
 /* Tus premios: escucha sus mensajes; cada mensaje nuevo va al centro de avisos (una vez por teléfono) y, si la celebración ya se cerró, a la tarjeta dorada de Inicio */
 function prWatch(){if(!fb||!user||admin)return;const {F,db}=fb;
@@ -2582,6 +2589,7 @@ async function signedIn(u){
   unsub.push(F.onSnapshot(F.doc(db,"combat","chronicle"),d=>onCron(d.exists()?d.data():null),()=>{}));
   unsub.push(F.onSnapshot(F.doc(db,"combat","show"),d=>onShow(d.exists()?d.data():null),()=>{}));
   unsub.push(avListen(F,db,render));
+  if(!admin)unsub.push(shListen(F,db,5,L=>shIn(L,cur)));
   pnListen(F,db,admin);
   unsub.push(F.onSnapshot(F.collection(db,"books"),q=>onBooks(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}));
   if(admin){
@@ -3778,7 +3786,7 @@ document.addEventListener("click",e=>{
     if(a.heal){if(me){S.hp=Math.min(mhp(c),S.hp+a.heal);if(S.hp>0){S.ds={ok:0,ko:0};S.dead=false}}boxes.push({l:tx("Curación","Healing"),v:"+"+a.heal,s:me?tx(`${c.name} queda con ${S.hp} PV`,`${c.name} is at ${S.hp} HP`):tx("a cada aliado","to each ally")})}
     const rest=a.t?(me?a.t-1:a.t):0;
     show({title:a.name,warn,boxes,tip:(a.msg?a.msg+" ":"")+(a.t?(rest?tx(`Recuerda dárselos a hasta ${rest} ${rest===1?"criatura más":"criaturas más"}.`,`Remember to give them to up to ${rest} more ${rest===1?"creature":"creatures"}.`):tx(`Recuerda dárselos a nadie más: ya usaste las ${a.t}.`,`Don't give them to anyone else: you already used all ${a.t}.`)):tx("Avisa a tus aliados.","Let your allies know."))});
-    log(`<b>${a.name}</b>${me?tx(` (incluye a ${c.name})`,` (includes ${c.name})`):""}`)}
+    shoutGo(a);log(`<b>${a.name}</b>${me?tx(` (incluye a ${c.name})`,` (includes ${c.name})`):""}`)}
   if(act==="firstaid"){const a=c.actions[T.fa],name=$("faname").value.trim().slice(0,40),lv=parseInt($("falvl").value,10),w=m=>{$("fawarn").textContent=m};
     if(!name||!(lv>0))return w(tx("Escribe el nombre y el nivel de la criatura.","Enter the creature's name and level."));
     if(S.aided.some(x=>x.toLowerCase()===name.toLowerCase()))return w(tx(`${name} ya recibió ${a.name}: necesita un descanso corto o largo.`,`${name} already received ${a.name}: it needs a short or long rest.`));

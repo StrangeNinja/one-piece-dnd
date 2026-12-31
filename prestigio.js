@@ -24,13 +24,14 @@ const prSeenAdd=id=>{try{localStorage.setItem("mc:prseen",JSON.stringify([id,...
 function prOnCron(raw){PRMAP=raw&&typeof raw==="object"?raw:{};PRL=prClean(raw);const seen=prSeen();
   for(const e of PRL.slice().reverse()){if(seen.includes(e.id)||PRQ.some(x=>x.id===e.id)||PRON&&PRON.id===e.id)continue;
     if(Date.now()-e.at>10*60*1000){prSeenAdd(e.id);continue}PRQ.push(e)}prNext()}
-/* La cola: nunca encima de un aviso de combate que espera respuesta (lo dice PRX.busy); una después de otra */
-function prNext(){if(PRON||!PRQ.length)return;if(typeof PRX!=="undefined"&&PRX.busy&&PRX.busy()){if(!PRW)PRW=setInterval(()=>{if(!PRX.busy()){clearInterval(PRW);PRW=null;prNext()}},700);return}prShow(PRQ.shift())}
+/* La cola: nunca encima de un aviso de combate que espera respuesta (lo dice PRX.busy); una después de otra. Los anuncios de habilidades (sh) esperan además a que no haya nada abierto (PRX.shBusy) y caducan a los 2 minutos */
+function prNext(){clearTimeout(PRW);PRW=null;if(PRON)return;PRQ=PRQ.filter(e=>!e.sh||Date.now()-e.at<SH_OLD);if(!PRQ.length)return;const X=typeof PRX!=="undefined"?PRX:{},b=!!(X.busy&&X.busy()),i=b?-1:PRQ.findIndex(e=>!e.sh||!(X.shBusy&&X.shBusy()));
+  if(i<0)PRW=setTimeout(prNext,700);else{const e=PRQ.splice(i,1)[0];(e.sh?shShow:prShow)(e)}}
 const prRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const prTx=(es,en)=>typeof tx==="function"?tx(es,en):es;
-function prShow(e){PRON=e;prSeenAdd(e.id);const X=typeof PRX!=="undefined"?PRX:{},mine=X.me===e.char,rm=prRM();
-  let d=document.getElementById("prc");if(!d){d=document.createElement("div");d.id="prc";d.className="prc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);
-    d.addEventListener("click",ev=>{if(ev.target.closest("[data-prmsg],.prbox"))return;prClose()})}
+function prBox(){let d=document.getElementById("prc");if(!d){d=document.createElement("div");d.id="prc";d.className="prc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.append(d);
+    d.addEventListener("click",ev=>{if(ev.target.closest("[data-prmsg],.prbox"))return;prClose()})}return d}
+function prShow(e){PRON=e;prSeenAdd(e.id);const X=typeof PRX!=="undefined"?PRX:{},mine=X.me===e.char,rm=prRM(),d=prBox();
   const img=X.pic?X.pic(e.char,"retrato"):`<span class="prini">${prEsc((e.name||"?")[0])}</span>`;
   d.className="prc"+(X.big?" big":"")+(rm?" rm":"");d.setAttribute("aria-label",prTx(`${e.name}: +${e.n} de prestigio`,`${e.name}: +${e.n} prestige`));
   d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="prin"><div class="prring">${img}</div><b class="prname">${prEsc(e.name)}</b>
@@ -40,7 +41,21 @@ function prShow(e){PRON=e;prSeenAdd(e.id);const X=typeof PRX!=="undefined"?PRX:{
   d.hidden=false;try{localStorage.getItem("mc:vib")!=="0"&&navigator.vibrate&&navigator.vibrate([90,60,90,60,220])}catch(err){}
   if(!rm)prParticles(d.querySelector("canvas"));
   clearTimeout(PRT);PRT=setTimeout(prClose,(X.secs||5)*1000);if(X.onShow)X.onShow(e)}
-function prClose(){const d=document.getElementById("prc");if(d)d.hidden=true;const e=PRON;PRON=null;clearTimeout(PRT);if(typeof PRX!=="undefined"&&PRX.onClose)PRX.onClose(e);setTimeout(prNext,250)}
+/* ===== Anuncio de una habilidad de rol (shouts/{id} = {char, ab, at}; ab: el xid de la acción) =====
+   Lo escribe el teléfono que la usa, a los 4 segundos si no la deshizo. Nombre, rol y efecto salen de CHARS en cada página; nada de texto viaja */
+const SH_OLD=2*60*1000;
+const shAct=(k,ab)=>{const c=PR_CH.includes(k)&&typeof CHARS!=="undefined"&&CHARS[k],a=c&&c.actions.find(x=>x.shout&&x.xid===ab);return a?{char:k,name:c.name,role:c.role?c.role.name:"",n:a.name,fx:a.fx,src:CHARS_SRC[k].actions[+ab.slice(1)]}:null};
+const shClean=(id,d)=>{const a=d&&typeof d.ab==="string"?shAct(d.char,d.ab):null;return a?{...a,id:String(id).slice(0,40),sh:true,at:prMs(d.at)}:null};
+/* Escucha los últimos n; on(lista) recibe todos (el más nuevo primero). Sin permiso (reglas sin publicar) no pasa nada */
+const shListen=(F,db,n,on)=>F.onSnapshot(F.query(F.collection(db,"shouts"),F.orderBy("at","desc"),F.limit(n)),q=>on(q.docs.map(d=>shClean(d.id,d.data({serverTimestamps:"estimate"}))).filter(Boolean)),()=>{});
+/* A la cola: los de menos de 2 minutos, de otro personaje y una sola vez por teléfono */
+function shIn(L,me){const seen=prSeen();for(const e of L.slice().reverse())if(e.char!==me&&Date.now()-e.at<SH_OLD&&!seen.includes(e.id)){prSeenAdd(e.id);PRQ.push(e)}prNext()}
+function shShow(e){PRON=e;const X=typeof PRX!=="undefined"?PRX:{},rm=prRM(),d=prBox();d.className="prc sh"+(X.big?" big":"")+(rm?" rm":"");
+  d.setAttribute("aria-label",prTx(`${e.name} usa ${e.n}`,`${e.name} uses ${e.n}`));
+  d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="shin"><i class="shray" aria-hidden="true"></i><div class="prring">${X.pic?X.pic(e.char,"retrato"):prPic(e.char,"retrato")}</div><b class="shname">${prEsc(e.name)}</b>${e.role?`<span class="shrole">${prEsc(e.role)}</span>`:""}<b class="shab">${prEsc(e.n)}</b><span class="shfx">${prEsc(e.fx)}</span></div>`;
+  d.hidden=false;if(X.shBuzz)X.shBuzz(d);if(!rm)prParticles(d.querySelector("canvas"));
+  const end=Date.now()+(X.big?5000:4000);clearInterval(PRT);PRT=setInterval(()=>{if(Date.now()>end||X.shBusy&&X.shBusy())prClose()},200)} // si llega un aviso que espera respuesta, se quita solo
+function prClose(){const d=document.getElementById("prc");if(d)d.hidden=true;const e=PRON;PRON=null;clearTimeout(PRT);if(e&&e.sh){setTimeout(prNext,250);return}if(typeof PRX!=="undefined"&&PRX.onClose)PRX.onClose(e);setTimeout(prNext,250)}
 /* Chispas: estrellas doradas y blancas y destellos que salen de detrás del retrato, flotan y se apagan (unos 2,5 s) */
 function prParticles(cv){const ctx=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,cx=W/2,cy=H*0.38,P=[],t0=performance.now();
   cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
@@ -98,6 +113,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .prc.rm,.prc.rm *{animation:none!important}.prc.rm{animation:prfade .4s ease-out!important}.prc.rm .prname{color:var(--ink);background:none}
 @keyframes prfade{from{opacity:0}to{opacity:1}}@keyframes prpulse{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @keyframes prsweep{from{background-position:100% 0}to{background-position:0 0}}@keyframes prpop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.prc.sh{align-items:flex-start;background:color-mix(in srgb,var(--bg) 72%,transparent)}.shin{position:relative;overflow:hidden;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 22px;background:var(--surface);border-bottom:2px solid var(--gold);box-shadow:0 10px 40px var(--shadow);animation:shdown .35s ease-out}.shin>*{position:relative}
+.shin .shray{position:absolute;left:50%;top:calc(100px + env(safe-area-inset-top,0px));width:1200px;height:1200px;margin:-600px;background:repeating-conic-gradient(color-mix(in srgb,var(--gold) 16%,transparent) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(#000,transparent 60%);mask:radial-gradient(#000,transparent 60%);animation:shspin 24s linear infinite}
+.sh .prring{border-radius:0;padding:4px}.sh .prring .av,.sh .prring .prav{border-radius:0}.shname{font-family:var(--f-display,serif);font-size:calc(26px*var(--fs,1));line-height:1.1;margin-top:6px}.shrole{color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:calc(16px*var(--fs,1))}.shab{font-family:var(--f-display,serif);font-size:calc(34px*var(--fs,1));line-height:1.1;color:var(--gold);overflow-wrap:anywhere}.shfx{font-size:calc(18px*var(--fs,1));max-width:30em;line-height:1.3}
+.sh.big .shname{font-size:calc(44px*var(--fs,1))}.sh.big .shrole{font-size:calc(26px*var(--fs,1))}.sh.big .shab{font-size:calc(72px*var(--fs,1))}.sh.big .shfx{font-size:calc(30px*var(--fs,1))}.sh.pulse .prring{animation:shbeat .5s ease-in-out 2}
+@keyframes shdown{from{transform:translateY(-100%)}to{transform:none}}@keyframes shspin{to{transform:rotate(360deg)}}@keyframes shbeat{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.prc,.prc *{animation:none!important}.prc{animation:prfade .4s ease-out!important}.prname{color:var(--ink)!important;background:none!important}}
 </style>`);
 /* ===== Récord de daño (combat/live.topHit = {char, name, n, src, at}; lo calcula dm.html) =====
