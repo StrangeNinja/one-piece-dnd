@@ -23,9 +23,7 @@
   --dmg:#b05775;--dmg-ink:#eaa6bd;--dmg-tint:#2a1420;--dmg-tint-2:#3f1d2e;--heal:#2f9e8f;--heal-ink:#8fd8cb;--heal-tint:#132a27;--heal-tint-2:#1a3a36;
   --temp:#6a9ccc;--temp-ink:#b3cfec;--temp-tint:#16202e;--temp-tint-2:#1f2d40;--turn:#c9a45c;--turn-ink:#e8c98a;--turn-tint:#2b2416;--turn-tint-2:#3a3020;
   --bad:#e07a8f;--good:#5cc98c;--warn:#eab14d;--shadow:rgba(0,0,0,.55)}
-/* Tipografías del Tomo (las demás paletas siguen con las suyas) */
-:root[data-pal="tomo"]{--f-display:"Cinzel","Spectral SC",Georgia,"Times New Roman",serif;--f-body:"Barlow Condensed","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
-:root[data-pal="tomo"] body{font-weight:500}
+body{font-weight:500}
 .lk{border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--surface);color:var(--ink);padding:0;margin:auto auto 0;width:min(560px,100vw);max-width:100vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -8px 24px var(--shadow)}
 .lk::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
 .lk::backdrop{background:var(--shadow)}
@@ -46,11 +44,12 @@
 .lk-ver{margin:12px 0 0;font-size:calc(11px*var(--fs,1));color:var(--muted);text-align:center}
 .ico{width:20px;height:20px;display:block}
 /* ===== fin de paletas ===== */
+/* Tipografías del Tomo en todas las paletas (la paleta solo cambia colores); las de antes quedan de reserva. Sin ceros con barra ni con punto */
 :root{
-  --f-display:"Spectral SC", Georgia, "Times New Roman", serif;
-  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display:"Cinzel","Spectral SC",Georgia,"Times New Roman",serif;
+  --f-body:"Barlow Condensed","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"zero" 0}
 /* ===== Componentes del Tomo (todos los colores salen de los tokens, así sirven en cualquier paleta) =====
    .bev recorta las esquinas: nunca lleva border (se cortaría); el contorno es box-shadow inset */
 .bev,.card{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}

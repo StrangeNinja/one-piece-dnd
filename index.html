@@ -20,7 +20,7 @@ body{margin:0}
 /* Layout: una columna estrecha tipo "tablero de turno": encabezado fijo con PV y economía del turno, acciones agrupadas por coste, bandeja de resultado anclada abajo */
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:calc(16px*var(--fs,1));line-height:1.4;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 240px;
-  -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+  -webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 #main{width:100%} /* con margin auto no se estira: sin esto el tablón de carteles ensancha la página */
@@ -164,7 +164,7 @@ section h2 small{font-family:var(--f-body);font-size:calc(11.5px*var(--fs,1));co
 select{flex:1;min-width:0;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
 code{font-size:calc(12px*var(--fs,1));word-break:break-all;user-select:all}
 .adv.two{grid-template-columns:1fr 1fr}
-.d20in label{flex:1;font-size:calc(13px*var(--fs,1));color:var(--muted)}
+.d20in label{flex:1;min-width:0;font-size:calc(15px*var(--fs,1))}
 .res .box b.rc{font-size:calc(22px*var(--fs,1))} /* recetas largas del modo físico */
 /* Subida de nivel: celebración a pantalla completa (colores de la paleta) y asistente paso a paso */
 .lvc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
@@ -199,7 +199,7 @@ button.rxc{cursor:pointer;min-height:44px}.rxc.off{border-color:var(--line);colo
 .eum .pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);display:inline-block}.eum .pips i.on{background:var(--gold)}
 /* Fotos de armas: miniatura con Ver arma y visor a pantalla completa (fondo oscuro aparte de las paletas, como un visor de fotos) */
 /* ===== Barra de pestañas (abajo, como una app): 56 px más la zona segura del iPhone; nunca tapa contenido, casillas con teclado, avisos ni la bandeja ===== */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);min-height:calc(68px + env(safe-area-inset-bottom,0px));padding:0 2px env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--gold);--tf:11px;--tc:3vw}:root[data-pal="tomo"] .tabbar{--tf:14px;--tc:4vw}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);min-height:calc(68px + env(safe-area-inset-bottom,0px));padding:0 2px env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--gold);--tf:14px;--tc:4vw}
 .tabbar[hidden]{display:none}
 .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:44px;min-width:0;padding:9px 0 5px;border:0;background:none;color:var(--muted);font:600 min(calc(var(--tf)*var(--fs,1)),var(--tc)) / 1.05 var(--f-body,system-ui);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tabbar button svg{width:24px;height:24px}
@@ -314,6 +314,7 @@ body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .nowh{display:flex;justify-content:flex-end;margin-top:12px}
 .nowoff .act{opacity:.55}.nowoff .why{display:block;font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 4px 8px}.nowsp h3{margin:12px 0 6px}
 .fsec>summary{list-style:none;cursor:pointer}.fsec>summary::-webkit-details-marker{display:none}.fsec[open]>summary{margin-bottom:8px}
+.d20in label small{display:block;color:var(--muted);font-size:calc(14px*var(--fs,1))}.d20in .hpin{min-height:44px}.abl i{font-style:normal;color:var(--gold)}
 .fsub{margin:0;text-align:center;color:var(--muted);font-size:calc(16px*var(--fs,1));line-height:1.35}
 .abg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.abg button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-top:2px solid var(--gold)}.abg small{font-size:min(calc(13px*var(--fs,1)),3.2vw);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.abg b{font-size:calc(32px*var(--fs,1));line-height:1}.abg span{font-size:calc(14px*var(--fs,1));color:var(--gold)}
 /* Perfil y Ajustar foto */
@@ -759,7 +760,7 @@ const halfTxt=h=>h?tx("Si la superan: la mitad","If they succeed: half"):tx("Si 
 const svBox=(e,dc)=>({l:tx("CD · salvación "+e.sv,"DC · "+e.sv+" save"),v:dc,s:e.svTxt||(e.half?tx("Mitad del daño si la supera","Half damage on a success"):e.dmg?tx("Sin daño si la supera","No damage on a success"):"")});
 const saveTip=(sv,dc,dm,half)=>tx(`Los enemigos tiran salvación de ${sv} CD ${dc}.${dm?` Si fallan: ${dm}; si la superan, ${half?"la mitad":"nada"}.`:""}`,`Enemies make a DC ${dc} ${sv} saving throw.${dm?` If they fail: ${dm}; if they succeed, ${half?"half":"nothing"}.`:""}`);
 /* Caja de d20 con receta; se completa con el d20 natural que anote el jugador (setD20) */
-const d20Box=(l,mod,m,cmin)=>({l,v:`1d20 ${sgnS(mod)}`,s:advTxt(m)+(cmin?" · "+critTxt(cmin):"")});
+const d20Box=(l,mod,m,cmin)=>({l,v:`1d20 ${sgnS(mod)}`,s:[m==="ventaja"?tx("con ventaja · 2d20, el mayor","with advantage · 2d20, the higher"):m==="desventaja"?tx("con desventaja · 2d20, el menor","with disadvantage · 2d20, the lower"):"",cmin?critTxt(cmin):""].filter(Boolean).join(" · ")});
 /* Entrada de daño que cambia a la receta de crítico cuando el d20 anotado es crítico */
 const dmgE=(i,expr,cls,extra="")=>({i,cls,norm:recipe(expr),crit:recipe(expr,true)+extra,normS:CRIT_()+recipe(expr,true)+extra,critS:tx("dados dobles por crítico","dice doubled for the critical")});
 function setD20(n){const t=T,p=t&&t.p;if(!p||t.d20==null)return;
@@ -959,9 +960,11 @@ function aptTab(c){const L=aptItems(c),q=norm(APTQ).trim(),F=q?L.filter(x=>norm(
      <button class="btn ${armed==="short"?"arm":""}" data-do="short">${armed==="short"?tx("Toca para confirmar","Tap to confirm"):tx("Descanso corto","Short Rest")}</button>
      <button class="btn ${armed==="long"?"arm":""}" data-do="long">${armed==="long"?tx("Toca para confirmar","Tap to confirm"):tx("Descanso largo","Long Rest")}</button></div></section>`;
   return h}
+/* Raza · clase · trasfondo, velocidad y competencia: va dentro del encabezado fijo de la Ficha, así nada la tapa */
+const sheetSub=c=>{const p=String(c.sub||"").split(" · ");return`<p class="fsub">${[p[3],`${p[0]} ${c.level}`,p[1],p[4]].filter(Boolean).join(" · ")}<br>${c.speed?`${tx("Velocidad","Speed")} ${c.speed} · `:""}${tx("competencia","proficiency")} ${sgn(c.prof)}</p>`};
 /* Ficha: características, salvaciones, habilidades, rasgos, fruta, Haki, rol y mascota */
 function sheetTab(c){const p=String(c.sub||"").split(" · "),nm=L=>L.slice(0,3).join(", ")+(L.length>3?"…":"");
-  let h=`<p class="fsub">${[p[3],`${p[0]} ${c.level}`,p[1],p[4]].filter(Boolean).join(" · ")}<br>${c.speed?`${tx("Velocidad","Speed")} ${c.speed} · `:""}${tx("competencia","proficiency")} ${sgn(c.prof)}</p>`;
+  let h="";
   if(c.abil)h+=`<section id="sec-abil"><div class="abg">${ABS.map(a=>`<button class="bev" data-x="abil:${a}"><small>${ABFULL[a].split(" ")[look.lang==="en"?1:0]}</small><b>${sgn(abilOf(c)[a])}</b>${c.scores?`<span>${c.scores[a]}</span>`:""}</button>`).join("")}</div></section>`;
   h+=`<section><h2>${tx("Salvaciones","Saving Throws")}</h2><div class="saves">${Object.entries(c.saves).map(([k,[,p]])=>`<button class="bev" data-save="${k}"><span>${p?`<i role="img" aria-label="${tx("competente","proficient")}">◆</i> `:""}${abT(k)}</span><b>${sgn(sv(c,k))}</b></button>`).join("")}</div>${c.passive?`<p class="note" style="margin-top:8px">${c.passive}</p>`:""}</section><h2 class="sec">${tx("Secciones","Sections")}</h2>`;
   if(c.abil){const top=SKILLS.filter(s=>(c.skills||{})[s[0]]).sort((a,b)=>skillBonus(c,b[0])-skillBonus(c,a[0])).slice(0,3).map(s=>`${tx(s[1],s[2])} ${sgn(skillBonus(c,s[0]))}`).join(" · ");
@@ -1128,7 +1131,7 @@ function render(){
   if(view!=="char"){tabBar();put($("main"),cbBar()+`<div style="display:flex;justify-content:flex-end;padding-top:12px"><button class="btn" data-do="look" aria-label="${tx("Ajustes","Settings")}">${ICON}</button></div>`+gate());return}
   if(TAB==="books"&&!booksOn())TAB="home";
   put($("hero"),(SANDBOX?`<div class="sandbox" role="status"><span>${tx("MODO PRUEBA · nada se guarda","TEST MODE · nothing is saved")}</span><button class="btn" data-do="sbexit">${tx("Salir","Exit")}</button></div>`:"")+
-    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):TAB==="books"&&BKV?bkTop():mtop(TAB,"home")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
+    (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):TAB==="books"&&BKV?bkTop():mtop(TAB,"home")+(TAB==="sheet"?sheetSub(c):"")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
   const P={home:homeTab(c),turn:boxes(turnTab(c)),sheet:boxes(sheetTab(c)),bag:boxes(bagTab(c)),log:logTab(),...(booksOn()&&typeof booksTab==="function"?{books:booksTab()}:{}),profile:profTab(c),search:SRCH?searchTab(c):""};
   put($("main"),Object.entries(P).map(([k,h])=>`<div class="tabp" id="tab-${k}" role="${k==="search"?"search":"region"}" aria-label="${k==="home"?tx("Inicio","Home"):modeName(k)}" ${(SRCH?k==="search":TAB===k)?"":"hidden"}>${h}</div>`).join(""));
   tabBar();undoChk();fxAfter();ntWatch();
@@ -1499,9 +1502,9 @@ function drawTray(){
   if(t.atkRoll||t.dmgBox>=0)(c.extras||[]).forEach(x=>{if(t["xu_"+x.id])return;const used=S.turn.xu.split(",").includes(x.id);
     acts+=`<button class="btn" data-do="xtra" data-x="${x.id}" ${used?"disabled":""}>+${x.dice} ${x.name}${used?USED_():""}</button>`});
   $("trayin").innerHTML=`<div class="grab" aria-hidden="true"></div>${navbHtml()}<div class="top"><div class="title">${t.title}</div><button class="x" data-do="close" aria-label="${STK.length?tx("Cerrar todo","Close all"):tx("Cerrar","Close")}">✕</button></div>
-   ${t.warn?`<div class="warn">${t.warn}</div>`:""}${t.cmods||""}
-   ${t.boxes&&t.boxes.length?`<div class="res" id="trayres">${boxesHtml(t)}</div>`:""}
-   ${t.p&&t.d20!=null?`<div class="hp d20in"><label for="in-d20">${tx("Si quieres, anota el d20 natural","Optionally, enter the natural d20")}</label><input class="hpin" id="in-d20" type="number" inputmode="numeric" min="1" max="20" value="${t.nat??""}" placeholder="d20"></div>`:""}
+   ${t.warn?`<div class="warn">${t.warn}</div>`:""}${t.d20==null?t.cmods||"":""}
+   ${t.boxes&&t.boxes.length?`<div class="res" id="trayres">${boxesHtml(t)}</div>`:""}${t.d20!=null?t.cmods||"":""}
+   ${t.p&&t.d20!=null?`<div class="hp d20in"><label for="in-d20">${(k=>tx(`¿Sacaste ${k} o 1 natural? Anótalo (opcional)`,`Rolled a natural ${k} or 1? Enter it (optional)`))(t.p.cmin<20?t.p.cmin+"–20":"20")}<small>${tx("Sirve para la crónica y los críticos","Used for the chronicle and critical hits")}</small></label><input class="hpin" id="in-d20" type="number" inputmode="numeric" min="1" max="20" value="${t.nat??""}" placeholder="—"></div>`:""}
    ${Object.entries(t.apply||{}).map(([k,a])=>`<div class="hp"><input class="hpin" id="in-${k}" type="number" inputmode="numeric" placeholder="total" aria-label="${a.label}"><button class="btn primary" data-do="apply" data-k="${k}">${a.label}</button></div>`).join("")}
    ${t.html||""}${t.tip?`<div class="tip">${t.tip}</div>`:""}${t.resp?respHtml(c,t.resp):""}${acts?`${t.atkRoll?`<p class="note"><b>${tx("¿Agregas algo?","Add anything?")}</b></p>`:""}<div class="trayact">${acts}</div>`:""}${t.sheet&&!t.rep&&view==="char"&&!admin?`<p class="replink"><button class="linkbtn" data-do="report">${tx("Reportar un problema","Report a problem")}</button></p>`:""}`;
 }
@@ -1799,6 +1802,11 @@ function techInter(c,t){const f=c.fruit,L=[];
   if(t.res)L.push(tx("Además de las cargas, solo una vez por descanso largo.","Besides the charges, only once per long rest."));
   if(t.id===(c.pulse&&c.pulse.tech))L.push(tx(`Gratis (${c.pulse.dmg}) al impactar con tu arma, hasta ${c.pulse.max} por turno.`,`Free (${c.pulse.dmg}) when you hit with your weapon, up to ${c.pulse.max} per turn.`));
   if(f.seaNote)L.push(f.seaNote);if(t.atk||t.hits)L.push(DREAM_());return L}
+/* Característica: para qué sirve, tus números, su salvación y las habilidades que la usan (tocarlas las tira, como en Aptitudes) */
+function abilSheet(c,x){const dia=p=>p?`<i role="img" aria-label="${p>1?tx("pericia","expertise"):tx("competente","proficient")}">${"◆".repeat(p)}</i> `:"",row=(a,p,n,v)=>`<button ${a}><span>${dia(p)}${n}</span><b>${sgn(v)}</b></button>`,L=SKILLS.filter(s=>s[3]===x);
+  show({title:`${ABFULL[x].split(" ")[look.lang==="en"?1:0]} (${abT(x)})`,sheet:true,key:"abil:"+x,html:`<p class="csum">${tl(EXPL["abil:"+x])}</p><p class="tip">${tx("Ahora mismo","Right now")}</p>${dl([[tx("Puntuación","Score"),c.scores?String(c.scores[x]):""],[tx("Modificador","Modifier"),sgn(abilOf(c)[x])]])}
+    <div class="sk abl">${row(`data-save="${x}"`,c.saves[x][1]?1:0,SVT_(x),sv(c,x))}${L.map(([id,n,en])=>row(`data-skill="${id}"`,(c.skills||{})[id]||0,tx(n,en),skillBonus(c,id))).join("")}</div>
+    <p class="note">${tx("◆ competente","◆ proficient")}${L.length?tx(" · ◆◆ pericia"," · ◆◆ expertise"):""}</p><p class="note"><b>${tx("¿Cómo se calcula?","How is it calculated?")}</b> ${tx("Modificador = (puntuación − 10) ÷ 2, redondeando hacia abajo. La competencia suma","Modifier = (score − 10) ÷ 2, rounded down. Proficiency adds")} ${sgn(c.prof)}.</p>`});T.reopen=()=>abilSheet(C(),x)}
 /* Estadísticas, salvaciones, habilidades y estados */
 function explainStat(id){const c=C(),[t,x]=id.split(":");let title="",R=[],key="stat:"+t;
   if(t==="ac"){title=tx("Clase de Armadura","Armor Class");R=[[tx("Ahora","Now"),acOf(c)]]}
@@ -1814,7 +1822,7 @@ function explainStat(id){const c=C(),[t,x]=id.split(":");let title="",R=[],key="
   else if(t==="special"){title=tx("Reacciones especiales","Special reactions");R=[[tx("Esta ronda","This round"),`${S.turn.sr} / 2`]]}
   else if(t==="money"){title=tx("Dinero","Money");R=[[tx("Tienes","You have"),"฿"+fmtB(S.inv.money)]]}
   else if(t==="slots"){title=tx("Espacios de conjuro","Spell slots");R=c.caster.slots.map((n,i)=>[tx(`Nivel ${i+1}`,`Level ${i+1}`),`${S.slots[i]} / ${n}`])}
-  else if(t==="abil"){title=abT(x);R=[[tx("Puntuación","Score"),c.scores?c.scores[x]:""],[tx("Modificador","Modifier"),sgn(abilOf(c)[x])]]}
+  else if(t==="abil")return abilSheet(c,x);
   else if(t==="save"){title=SVT_(x);key="stat:saves";R=[[tx("Bono","Bonus"),sgn(sv(c,x))+(c.saves[x][1]?tx(" · con competencia"," · proficient"):"")]]}
   else if(t==="skill"){const sk=SKILLS.find(s=>s[0]===x);title=tx(sk[1],sk[2]);key="stat:skills";R=[[tx("Bono","Bonus"),sgn(skillBonus(c,x))],[tx("Característica","Ability"),abT(sk[3])],[tx("Pasiva","Passive"),10+skillBonus(c,x)]]}
   else if(t==="cond"){title=condT(x);key="cond:"+x;R=[[tx("Ahora","Now"),S.conds.includes(x)?tx("lo tienes","you have it"):tx("no lo tienes","you don't have it")]]}
