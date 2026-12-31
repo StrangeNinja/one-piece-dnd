@@ -485,7 +485,7 @@ section h2 .h2t{display:inline-flex;align-items:center}
 <script>
 /* Apariencia (paleta y modo): mismo código y misma clave de localStorage en index.html y dm.html */
 /* Versión publicada: la escribe sola el hook pre-commit de git (.git/hooks/pre-commit) con la fecha y hora del commit */
-const APP_VERSION="2026-12-30 00:21";
+const APP_VERSION="2026-12-30 21:01";
 /* Buscar actualización (en Ajustes y al final de dm.html, [data-updbox]): la versión va debajo del botón */
 const updHtml=()=>`<div class="upd" style="margin-top:14px"><button class="btn" type="button" data-upd="check">${tx("Buscar actualización","Check for updates")}</button>
   <p class="lk-ver">${tx("Versión","Version")}: ${APP_VERSION}</p><button type="button" data-upd="reset" style="background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;font:inherit;font-size:calc(13px*var(--fs,1));cursor:pointer">${tx("¿Sigue sin actualizar? Reiniciar caché","Still not updated? Reset cache")}</button></div>`;
@@ -1850,17 +1850,23 @@ function quickOk(c,k,v){if(!look.quick)return false;
   return false}
 
 /* ===================== DESHACER ===================== */
-/* Antes de cada toque se copia el estado; si el toque usó algo (cambió el estado), aparece "Deshacer" unos segundos y lo vuelve todo atrás:
-   usos, cargas, espacios, munición, economía del turno, PV, efectos e historial. No se ofrece en las correcciones a mano (círculos, contadores, estados) */
+/* Antes de cada toque se copia el estado; si el toque gastó o cambió algo, aparece "Deshacer" unos segundos y vuelve atrás solo lo que cambió ese toque:
+   usos, cargas, espacios, munición, economía del turno, PV, efectos e historial. Una tirada que solo se anota (UNDO_LOG) no lo ofrece, ni las correcciones a mano (círculos, contadores, estados) */
 const NO_UNDO=["invq","res","slot","cnt","dreamp","cond","exh","prep","chead","undo"];
+const UNDO_LOG=["log","clog","ccid","notes","ntAt","initRoll","reports"]; // solo registros: salvaciones, pruebas, iniciativa y ataques que no gastan nada
+const undoKeys=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));
+const undoSpent=(a,b)=>undoKeys(a,b).some(k=>!UNDO_LOG.includes(k)&&!(k==="comp"&&a.comp&&b.comp&&undoKeys(a.comp,b.comp).every(x=>x==="initRoll")));
+console.assert((()=>{const a={hp:9,res:{furia:3},log:[],clog:[],comp:{hp:5}},r=x=>({...a,log:[x],clog:[{k:"use",m:x}]});
+  return!undoSpent(a,r("Salvación de FUE: 12"))&&!undoSpent(a,r("Atletismo: 18"))&&!undoSpent(a,{...a,initRoll:{v:9},comp:{hp:5,initRoll:{v:3}}})&&undoSpent(a,{...r("Golpe"),res:{furia:2}})&&undoSpent(a,{...a,comp:{hp:4}})})(),"deshacer solo lo que gasta");
 let preU=null;
 document.addEventListener("click",()=>{preU=S&&view==="char"?{s:JSON.stringify(S),cur,fa:foreArm,dp:dropPrev,lh:lastHit}:null},true);
 function offerUndo(p){let d=$("undo");if(!d){d=document.createElement("div");d.id="undo";d.className="undo";d.setAttribute("role","status");document.body.append(d)}
   const t=document.createElement("div");t.innerHTML=S.log[0]||"";d._p=p;
   const b=t.querySelector("b"),lbl=b&&/^\s*<b>/.test(S.log[0]||"")?tx(`Usaste ${b.textContent}`,`You used ${b.textContent}`):t.textContent;
-  d.innerHTML=`<span>${esc(lbl)}</span><button data-undo>${tx("Deshacer","Undo")}</button>`;d.hidden=false;d.classList.remove("in");void d.offsetWidth;d.classList.add("in");clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d._p=null},5000)}
+  d.innerHTML=`<span>${esc(lbl)}</span><button data-undo>${tx("Deshacer","Undo")}</button>`;p.k=undoKeys(JSON.parse(p.s),S);d.hidden=false;d.classList.remove("in");void d.offsetWidth;d.classList.add("in");clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d._p=null},5000)}
 function undo(){const d=$("undo"),p=d&&d._p;d.hidden=true;if(!p||p.cur!==cur)return;d._p=null;
-  S=JSON.parse(p.s);HPW=null;EUW=null;foreArm=p.fa;dropPrev=p.dp;lastHit=p.lh;T=null;$("tray").classList.add("hide");const r=$("rcard");if(r)r.hidden=true;save();render()}
+  {const b=JSON.parse(p.s);for(const k of p.k){if(b[k]===undefined)delete S[k];else S[k]=b[k]}} // lo que llegó después (un aviso, una entrega) no se pierde
+  HPW=null;EUW=null;foreArm=p.fa;dropPrev=p.dp;lastHit=p.lh;T=null;$("tray").classList.add("hide");const r=$("rcard");if(r)r.hidden=true;save();render()}
 
 /* ===================== ECONOMÍA DEL TURNO ===================== */
 function spend(cost){
@@ -3880,7 +3886,7 @@ function dmRest(r){if(!r||typeof r!=="object"||typeof r.id!=="string"||!["short"
   else{S.restAck=id;save()}}
 /* Deshacer: después del toque, si cambió el estado (ver DESHACER) */
 document.addEventListener("click",e=>{const el=e.target.closest("button"),p=preU;preU=null;
-  if(p&&el&&S&&p.cur===cur&&!Object.keys(el.dataset).some(k=>NO_UNDO.includes(k))&&JSON.stringify(S)!==p.s)offerUndo(p)});
+  if(p&&el&&S&&p.cur===cur&&!Object.keys(el.dataset).some(k=>NO_UNDO.includes(k))&&undoSpent(JSON.parse(p.s),S))offerUndo(p)});
 /* La bandeja se cierra con la X (toda la pila) o Cancelar; deslizar hacia abajo desde el tirador, el velo, Escape y el gesto Atrás vuelven un nivel: tocar dentro nunca la cierra.
    El velo, Escape y Atrás preguntan antes si escribiste algo. Enter en el panel de PV lo aplica */
 const trayDirty=()=>T&&T.itf?T.itf.dirty:[...document.querySelectorAll("#trayin input")].some(x=>x.value!==x.defaultValue);

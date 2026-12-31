@@ -3,7 +3,7 @@
    La caché lleva la versión: al activarse una versión nueva se borran las viejas. La página pide "skip" solo cuando el jugador toca Actualizar o Buscar actualización (nunca recarga sola).
    No toca Firestore ni el inicio de sesión (otras direcciones): esos los maneja la caché propia de Firestore. */
 /* Versión publicada: la escribe sola el hook pre-commit de git, como en las páginas */
-const APP_VERSION="2026-12-30 00:21";
+const APP_VERSION="2026-12-30 21:01";
 const CACHE="mesa-"+APP_VERSION;
 const CORE=["./","index.html","dm.html","mesa.html","tomo.css","conjuros.js","progresion.js","explicaciones.js","haki.js","entregas.js","npcs.js","glosario.js","ficha.js","prestigio.js","manifest.json","imagenes/icono/icono-192.png","imagenes/icono/icono-180.png","imagenes/icono/icono-32.png"];
 /* La librería de Firebase se guarda desde la primera visita (cada archivo por separado: si falla, no impide instalar). La versión es la de FB en las páginas */
