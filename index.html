@@ -254,8 +254,7 @@ body.kb .tabbar{display:none}
 html,body{overscroll-behavior-x:none} /* deslizar entre pestañas no debe navegar hacia atrás */
 /* ===== Parte 4: una sola hoja de abajo, aviso de deshacer abajo, animaciones cortas, historias, avisos, vacíos y esqueletos ===== */
 .tray{border-radius:0;border-top-color:var(--gold);box-shadow:0 -12px 32px var(--shadow);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
-.undo{border-radius:12px;padding:8px 8px 8px 16px;min-height:48px}
-body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+body.tabs .undo{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .undo.in{animation:snack .25s ease-out}@keyframes snack{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .track.fdmg{animation:fdmg .3s ease-out}.track.fheal{animation:fheal .3s ease-out}
 @keyframes fdmg{0%{box-shadow:0 0 0 3px var(--bad)}100%{box-shadow:0 0 0 0 transparent}}@keyframes fheal{0%{box-shadow:0 0 0 3px var(--good)}100%{box-shadow:0 0 0 0 transparent}}
@@ -473,11 +472,11 @@ section h2 .h2t{display:inline-flex;align-items:center}
 .rcard .rb{font-size:calc(14px*var(--fs,1));color:var(--muted)} .rcard .rh{font-size:calc(17px*var(--fs,1));font-weight:700}
 .rcard small{font-size:calc(12px*var(--fs,1));color:var(--muted)}
 @keyframes rcin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%)}}
-/* Deshacer: aviso arriba durante unos segundos */
+/* Deshacer: aviso durante unos segundos (undoPos decide el lugar) */
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;display:flex;align-items:center;gap:10px;
-  width:max-content;max-width:calc(100vw - 32px);padding:6px 6px 6px 14px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px var(--shadow);font-size:calc(14px*var(--fs,1))}
+  width:max-content;max-width:92vw;min-height:44px;padding:0 0 0 14px;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);font-size:calc(16px*var(--fs,1));font-weight:600}
 .undo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.undo button{padding:8px 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;flex-shrink:0}
+.undo button{min-height:44px;padding:8px 18px;background:var(--accent);color:var(--accent-ink);font-weight:700;flex-shrink:0}
 @keyframes pop{from{transform:scale(.7);opacity:.3}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.resrow > span:first-child{flex-basis:96px}}
@@ -1132,7 +1131,7 @@ function render(){
     (SRCH?mtop("search","srchx"):TAB==="home"?homeHdr(c):TAB==="turn"?combatTop(c):TAB==="books"&&BKV?bkTop():mtop(TAB,"home")));$("hero").classList.toggle("cbt",!SRCH&&TAB==="turn");
   const P={home:homeTab(c),turn:boxes(turnTab(c)),sheet:boxes(sheetTab(c)),bag:boxes(bagTab(c)),log:logTab(),...(booksOn()&&typeof booksTab==="function"?{books:booksTab()}:{}),profile:profTab(c),search:SRCH?searchTab(c):""};
   put($("main"),Object.entries(P).map(([k,h])=>`<div class="tabp" id="tab-${k}" role="${k==="search"?"search":"region"}" aria-label="${k==="home"?tx("Inicio","Home"):modeName(k)}" ${(SRCH?k==="search":TAB===k)?"":"hidden"}>${h}</div>`).join(""));
-  tabBar();fxAfter();ntWatch();
+  tabBar();undoChk();fxAfter();ntWatch();
   if(!SANDBOX&&!admin&&!TOURAUTO&&!store.get("mc:tour")){TOURAUTO=true;setTimeout(()=>{if(!store.get("mc:tour")&&TOURI<0)tourShow(0)},400)}
   document.documentElement.style.setProperty("--hdr",$("hero").offsetHeight+"px");
 }
@@ -1452,14 +1451,14 @@ const navbHtml=()=>STK.length?`<div class="navb"><button class="linkbtn" data-do
 function navRestore(f){T=f.t;$("tray").classList.toggle("full",!!T.full);RESTORED=T;setTimeout(()=>RESTORED=null);$("scrim").hidden=!T.sheet;$("tray").classList.remove("hide");
   if(f.sig!==navSig()&&T.reopen){NAVREPL=true;try{T.reopen()}finally{NAVREPL=false}}
   else{$("trayin").replaceChildren(f.n);const o=$("trayin").querySelector(".navb");if(o)o.remove();$("trayin").querySelector(".grab").insertAdjacentHTML("afterend",navbHtml())}
-  $("tray").scrollTop=f.y;navLater()}
+  $("tray").scrollTop=f.y;undoChk();navLater()}
 function navBack(){const f=STK.pop();if(f)navRestore(f);else $("tray").classList.add("hide")}
 /* Fin de un flujo (Guardar, Confirmar, Enviar…): cierra sus paneles y vuelve a donde empezó; desde fuera de la bandeja, cierra todo */
 function trayDone(){if(!NAVSRC||!T||!trayOn()){$("tray").classList.add("hide");return}const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop();navBack()}
 function navDepth(){return(CROP?1:0)+(PNE?1:0)+(RKON?1:0)+(STORY?1:0)+(trayOn()&&T?STK.length+1:0)+(W?1:0)+(WV?1:0)+(TOURI>=0?1:0)+(view==="char"&&S?(SRCH?1:0)+(TAB!=="home"?1:0)+(TAB==="books"&&BKV?BKV.n&&!BKV.srch?2:1:0):0)}
 function navPop(){if(CROP)cropClose();else if(PNE)pnClose();else if(RKON)rkClose();else if(STORY)storyClose();else if(TOURI>=0)tourShow(-1);else if(WV)wvClose();else if(trayOn())trayAway();else if(W){W=null;lvDraw();render()}else if(SRCH)srchClose();else if(view==="char"&&TAB==="books"&&BKV)bkBack();else if(view==="char"&&TAB!=="home")tabGo("home")}
 for(const ev of ["click","pointerdown"])document.addEventListener(ev,e=>{NAVSRC=!!(e.target.closest&&e.target.closest("#tray"));setTimeout(()=>NAVSRC=false)},true);
-new MutationObserver(()=>{if(!trayOn())STK=[];navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(()=>{if(!trayOn())STK=[];undoChk();navLater()}).observe($("tray"),{attributes:true,attributeFilter:["class"]});
 function show(t){let y=null;
   if(NAVREPL);
   else if(!trayOn()||!T||!NAVSRC)STK=[];
@@ -1468,7 +1467,7 @@ function show(t){let y=null;
     else if(tKey(T)!==k){STK.push(navSnap());if(STK.length>STK_MAX)STK.shift()}}
   else if(RESTORED===T&&T.sheet)STK.push(navSnap()); // el flujo ya volvió a su inicio: el resultado va encima
   else{const g=tGrp(T);while(STK.length&&tGrp(STK[STK.length-1].t)===g)STK.pop()}
-  if(CNOTE){t.cmods=CNOTE;CNOTE=""}T=t;if(t.d20!=null&&t.raw==null&&!t.p)t.raw=lastD20;drawTray();critFx();$("scrim").hidden=false;if(t.sheet&&$("rcard"))$("rcard").hidden=true;$("tray").classList.remove("hide");if(y!=null)$("tray").scrollTop=y;navLater()}
+  if(CNOTE){t.cmods=CNOTE;CNOTE=""}T=t;if(t.d20!=null&&t.raw==null&&!t.p)t.raw=lastD20;drawTray();critFx();$("scrim").hidden=false;if(t.sheet&&$("rcard"))$("rcard").hidden=true;$("tray").classList.remove("hide");if(y!=null)$("tray").scrollTop=y;undoChk();navLater()}
 const boxesHtml=t=>(t.boxes||[]).map(b=>`<div class="box ${b.cls||""}"><small>${b.l}</small><b${typeof b.v==="string"&&b.v.length>8?' class="rc"':""}>${b.v}</b><span>${b.s||""}</span></div>`).join("");
 const DRAGON_TY=["contundente","fuego","frío","rayo"];
 function drawTray(){
@@ -1722,7 +1721,7 @@ function dmLink(w){DMGOT[w]=1;if(!DMGOT.s||!DMGOT.p||!admin||DMGOT.done)return;c
   history.replaceState(history.state,"",location.pathname);
   if(g("edit"))openChar(k);else if(g("as"))sandboxOpen(k);else if(g("lvtest"))lvTest(k,parseInt(DMQ.get("to"),10)||8);
   else{const ch=CHARS[k];buzz(120);cbBanner(tx(`¡Es tu turno, ${esc(ch.name)}!`,`It's your turn, ${esc(ch.name)}!`),tx("Simulación: así lo ve el jugador. No cambia nada.","Simulation: this is what the player sees. Nothing changes."))}}
-function sandboxExit(){const s=SANDBOX;SANDBOX=null;const u=$("undo");if(u){u.hidden=true;u._p=null}admin=s.admin;view="mesa";W=null;lvDraw();$("tray").classList.add("hide");render();scrollTo(0,0)}
+function sandboxExit(){const s=SANDBOX;SANDBOX=null;undoHide();admin=s.admin;view="mesa";W=null;lvDraw();$("tray").classList.add("hide");render();scrollTo(0,0)}
 function lvTest(k,to){const b=CHARS_SRC[k],from=Math.max(b.level,Math.min(19,to-1));to=from+1;const st=merge(CHARS[k],JSON.parse(JSON.stringify(mesa.state[k]||null)));
   TESTW={k,ev:{id:"test",from,to},test:true,P:{level:from},c:buildChar(k,{level:from}),s:st,step:0,die:null,mode:"",kind:"asi",asi:{},feat:null,picks:{cantrips:[],fury:[]},fury:[...st.fury]};
   lvCelebrate({id:"test"+Date.now(),from,to})}
@@ -1860,11 +1859,23 @@ console.assert((()=>{const a={hp:9,res:{furia:3},log:[],clog:[],comp:{hp:5}},r=x
   return!undoSpent(a,r("Salvación de FUE: 12"))&&!undoSpent(a,r("Atletismo: 18"))&&!undoSpent(a,{...a,initRoll:{v:9},comp:{hp:5,initRoll:{v:3}}})&&undoSpent(a,{...r("Golpe"),res:{furia:2}})&&undoSpent(a,{...a,comp:{hp:4}})})(),"deshacer solo lo que gasta");
 let preU=null;
 document.addEventListener("click",()=>{preU=S&&view==="char"?{s:JSON.stringify(S),cur,fa:foreArm,dp:dropPrev,lh:lastHit}:null},true);
-function offerUndo(p){let d=$("undo");if(!d){d=document.createElement("div");d.id="undo";d.className="undo";d.setAttribute("role","status");document.body.append(d)}
+/* Pertenece a la pantalla donde pasó: se esconde al cambiar de pantalla, de personaje o de hoja (undoChk). Con una hoja abierta va encima de su botón principal,
+   en el primer lugar que no tape ningún botón; si no hay, arriba, bajo el encabezado. Sin hoja, encima de la barra de Combate */
+const undoAt=()=>[cur,view,SRCH,TAB,trayOn()&&T?tKey(T):""].join("|");
+function undoHide(){const d=$("undo");if(d){d.hidden=true;d._p=null;clearTimeout(d._t)}}
+function undoChk(){const d=$("undo");if(d&&!d.hidden&&d._at!==undoAt())undoHide()}
+function undoPos(){const d=$("undo");if(!d||d.hidden)return;d.style.top=d.style.bottom="";if(!trayOn()||!T)return;
+  const tr=$("tray"),H=innerHeight,h=d.offsetHeight,w=d.offsetWidth,x=(innerWidth-w)/2,t0=tr.getBoundingClientRect().top,top=H-tr.offsetHeight,
+    B=[...tr.querySelectorAll("button,input,summary")].map(b=>b.getBoundingClientRect()).filter(r=>r.width).map(r=>({t:r.top-t0+top,b:r.bottom-t0+top,l:r.left,r:r.right})).filter(r=>r.b>0&&r.t<H),
+    free=y=>y>=8&&y+h<=H-8&&(y+h<=top||y>=top+4)&&!B.some(r=>r.t<y+h+4&&r.b>y-4&&r.l<x+w&&r.r>x),main=B.length?Math.max(...B.map(r=>r.b)):H; // la hoja puede estar entrando: se mide donde va a quedar
+  const y=[...B.map(r=>r.t).sort((a,b)=>b-a).map(v=>v-h-8),top-h-8,main+8].find(free);d.style.bottom="auto";
+  d.style.top=(y??$("hero").getBoundingClientRect().bottom+8)+"px"}
+addEventListener("resize",undoPos);
+function offerUndo(p){let d=$("undo");if(!d){d=document.createElement("div");d.id="undo";d.className="undo bev";d.setAttribute("role","status");document.body.append(d)}
   const t=document.createElement("div");t.innerHTML=S.log[0]||"";d._p=p;
   const b=t.querySelector("b"),lbl=b&&/^\s*<b>/.test(S.log[0]||"")?tx(`Usaste ${b.textContent}`,`You used ${b.textContent}`):t.textContent;
-  d.innerHTML=`<span>${esc(lbl)}</span><button data-undo>${tx("Deshacer","Undo")}</button>`;p.k=undoKeys(JSON.parse(p.s),S);d.hidden=false;d.classList.remove("in");void d.offsetWidth;d.classList.add("in");clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d._p=null},5000)}
-function undo(){const d=$("undo"),p=d&&d._p;d.hidden=true;if(!p||p.cur!==cur)return;d._p=null;
+  d.innerHTML=`<span>${esc(lbl)}</span><button data-undo>${tx("Deshacer","Undo")}</button>`;p.k=undoKeys(JSON.parse(p.s),S);d._at=undoAt();d.hidden=false;undoPos();d.classList.remove("in");void d.offsetWidth;d.classList.add("in");clearTimeout(d._t);d._t=setTimeout(undoHide,5000)}
+function undo(){const d=$("undo"),p=d&&d._p;undoHide();if(!p||p.cur!==cur)return;
   {const b=JSON.parse(p.s);for(const k of p.k){if(b[k]===undefined)delete S[k];else S[k]=b[k]}} // lo que llegó después (un aviso, una entrega) no se pierde
   HPW=null;EUW=null;foreArm=p.fa;dropPrev=p.dp;lastHit=p.lh;T=null;$("tray").classList.add("hide");const r=$("rcard");if(r)r.hidden=true;save();render()}
 
