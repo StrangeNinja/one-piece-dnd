@@ -1071,13 +1071,18 @@ function photoSec(c){const has=!!avSrc(cur);
    <section><h2>${tx("Así te ven los demás","How others see you")}</h2><div class="avrow bev">${pic(cur,"mini",36)}<b>${esc(c.name)}</b><small>${tx("Tú","You")}</small></div></section>
    <section><h2>${tx("Ajustes","Settings")}</h2><div class="avl"><button class="srow bev" data-do="nightsw" role="switch" aria-checked="${isDark()}"><b>${tx("Modo noche","Night mode")}</b><span class="swt"></span></button><button class="srow bev" data-do="look"><b>${tx("Paleta","Palette")}</b><small>${tl(PALS[look.pal])} ›</small></button></div>
     <div class="trayact" style="margin-top:8px"><button class="btn" data-do="look">${tx("Idioma, letra, dados y avisos","Language, text size, dice and alerts")}</button><button class="btn" data-do="tour">${tx("Ver el recorrido otra vez","See the tour again")}</button></div>${updHtml()}</section>`}
+/* Puntos de sueño: cada cambio queda en S.dlog con en qué se usó. dreamWhat: la tirada de la bandeja abierta */
+function dlogAdd(n,t){if(n)S.dlog=[{at:Date.now(),n,t:t.slice(0,120),...(SESSN?{sess:SESSN}:{})},...S.dlog].slice(0,60)}
+function dreamWhat(t){const n=String(t.title||"").replace(/<[^>]*>/g,"").replace(/ \([A-Z]{3}\)$/,""),sv=ABS.find(k=>SVT_(k)===n),ck=ABS.find(k=>tx(`Prueba de ${abT(k)}`,`${abT(k)} check`)===n);
+  return t.atkRoll||t.p&&t.p.cmin?tx(`al ataque · ${n}`,`to the attack · ${n}`):sv?tx(`a la salvación de ${abT(sv)}`,`to the ${abT(sv)} save`):ck?tx(`a la prueba de ${abT(ck)}`,`to the ${abT(ck)} check`):n===INIT_()?tx("a la iniciativa","to initiative"):tx("a ","to ")+n}
+function histOpen(k){show({title:k==="dream"?tx("Puntos de sueño","Dream Points"):tx("Prestigio","Prestige"),sheet:true,key:"hist:"+k,html:histRows(k==="dream"?S.dlog:(PROG[cur]||{}).plog||[],60)})}
 function profTab(c){let h=lvBanner()+furyBanner()+photoSec(c);
   {let h="";h+=`<section><h2>${tx("Sueños y prestigio","Dreams and Prestige")}</h2><div class="box2">
     <div class="resrow"><span><button class="linkbtn" data-x="dream">${tx("Puntos de sueño","Dream Points")}</button></span><div class="pips">${Array.from({length:c.level},(_,j)=>`<button class="pip gold ${j<S.dream?"":"used"}" data-dreamp="${j}" aria-label="${tx("Punto de sueño","Dream point")}"></button>`).join("")}</div></div>
     <p class="note">${tx("+1d6 a un ataque, prueba o salvación (tras tirar), o convierte una salvación de muerte fallida en éxito. Se renuevan al subir de nivel.","+1d6 to an attack roll, ability check or saving throw (after rolling), or turn a failed death saving throw into a success. They renew when you level up.")}</p>
     <div class="prest" data-x="prestige"><span class="num">${prestOf(cur)}</span><span class="lbl">${tx("Puntos de prestigio. Te los da el DM por acciones épicas o divertidas, y solo él los cambia o los gasta en avances.","Prestige Points. The DM awards them for epic or fun actions, and only the DM changes them or spends them on advancements.")}</span></div>
     <div class="trayact"><button class="btn gold" data-do="shop">${tx("Gastar prestigio","Spend prestige")}</button></div>
-    ${plogHtml(cur,5)}
+    ${histHtml(S.dlog,(PROG[cur]||{}).plog||[],k=>`<button class="btn" data-hist="${k}">${tx("Ver todo","See all")}</button>`,tx("Todavía no gastaste ni ganaste puntos.","You haven't spent or earned any points yet."))}
   </div></section>`;
 var drH=h}h+=drH;
   h+=awSec()+logSec()+cronSec()+(!LOGB.length&&!CRON?`<section><h2>${tx("Diario de a bordo","Logbook")}</h2>${emptyState("cron")}</section>`:"")+repSec();
@@ -3312,7 +3317,7 @@ function lvApplied(o,n,P){const s=S;
     for(const r of n.resources){const or=o.resources.find(x=>x.id===r.id);s.res[r.id]=Math.min(r.max,(s.res[r.id]??0)+(or?Math.max(0,r.max-or.max):r.max))}
     if(n.caster)s.slots=n.caster.slots.map((m,i)=>Math.min(m,(s.slots[i]??0)+Math.max(0,m-((o.caster&&o.caster.slots[i])||0))));
     SPECIALS.forEach(x=>s.sr[x.id]+=Math.max(0,n.prof-o.prof))}
-  s.dream=n.level;s.lvl=n.level;const hf=P.hist[P.hist.length-1];if(hf&&hf.fury&&hf.fury.length)s.fury=[...hf.fury];
+  dlogAdd(n.level-s.dream,tx(`Subida a nivel ${n.level}`,`Level up to ${n.level}`));s.dream=n.level;s.lvl=n.level;const hf=P.hist[P.hist.length-1];if(hf&&hf.fury&&hf.fury.length)s.fury=[...hf.fury];
   const h=P.hist[P.hist.length-1];if(h&&n.caster)for(const id of h.picks.cantrips)if(!s.spells.c.includes(id))s.spells.c.push(id);
   S=merge(n,s);log(tx(`<b>Subida aprobada</b>: nivel ${n.level}`,`<b>Level-up approved</b>: level ${n.level}`));save();
   show({title:tx("¡El DM aprobó tu subida!","The DM approved your level-up!"),boxes:[{l:tx("Nivel","Level"),v:n.level,s:""},{l:tx("PV máximos","Max HP"),v:n.maxHp,s:""}],tip:tx("Tu ficha ya está actualizada.","Your sheet is up to date.")})}
@@ -3636,7 +3641,8 @@ document.addEventListener("click",e=>{
   if(ds.exh){S.exh=Math.min(6,Math.max(0,S.exh+(+ds.exh)));save();render();if(T&&T.conds)condsOpen();return}
   if(ds.cond){S.conds=S.conds.includes(ds.cond)?S.conds.filter(x=>x!==ds.cond):[...S.conds,ds.cond];save();render();if(T&&T.conds)condsOpen();return}
   if(ds.res){const j=+ds.j;S.res[ds.res]=j<S.res[ds.res]?j:j+1;save();render();if(T&&T.reopen&&!$("tray").classList.contains("hide"))T.reopen();return}
-  if(ds.dreamp!==undefined){const j=+ds.dreamp;S.dream=j<S.dream?j:j+1;save();render();return}
+  if(ds.hist){histOpen(ds.hist);return}
+  if(ds.dreamp!==undefined){const j=+ds.dreamp,o=S.dream;S.dream=j<S.dream?j:j+1;dlogAdd(S.dream-o,tx("Corrección a mano","Corrected by hand"));save();render();return}
   if(ds.book){book=ds.book==="prep";render();return}
   if(ds.cact){const cp=c.companion,a=cp.attacks.find(x=>x.id===ds.cact),k=S.comp;armed=null;
     useFx("c:"+a.id,{...a,l:0,hits:a.multi?k.heads:0,atk:a.multi?0:a.atk},0,{dc:cp.dc,atk:cp.atk,atkL:tx("Ataque de "+cp.name,cp.name+"'s attack"),storm:false,ally:true,unit:"",upTxt:"",pay:()=>{if(a.res)S.res[a.res]--}},{noEcon:true,title:`${cp.name}: ${a.n}`});return}
@@ -3751,9 +3757,9 @@ document.addEventListener("click",e=>{
   if(act==="logout"){if(pushT)push();fb.U.signOut(fb.auth);return}
   if(act==="apply"){const t=T,a=t.apply&&t.apply[ds.k],n=parseInt($("in-"+ds.k).value,10);if(!a||!Number.isFinite(n))return;
     a.fn(n);if(T===t){delete t.apply[ds.k];t.tip=(t.tip?t.tip+" ":"")+`${tx("Anotado","Entered")}: ${n}.`;drawTray()}save();render();return}
-  if(act==="dreamadd"&&phys()){const t=T;S.dream--;t.dreamUsed=true;t.tip=(t.tip?t.tip+" ":"")+tx("Punto de sueño: tira 1d6 y súmalo a esta tirada.","Dream point: roll 1d6 and add it to this roll.");
-    t.apply={...(t.apply||{}),dream:{label:tx("Sumar el d6","Add the d6"),fn:n=>{t.bonus=(t.bonus||0)+n;log(`${DP_()}: +${n}`);if(t.nat)setD20(t.nat)}}};log(DP_());drawTray();save();render();return}
-  if(act==="dreamadd"){const k=d(6);S.dream--;const b=T.boxes[T.d20];b.v=(+b.v)+k;b.s+=` + ${tx("sueño","dream")} ${k}`;T.dreamUsed=true;log(`${DP_()}: +${k}`);drawTray();save();render();return}
+  if(act==="dreamadd"&&phys()){const t=T,w=dreamWhat(t);S.dream--;dlogAdd(-1,"+1d6 "+w);const le=S.dlog[0].at;t.dreamUsed=true;t.tip=(t.tip?t.tip+" ":"")+tx("Punto de sueño: tira 1d6 y súmalo a esta tirada.","Dream point: roll 1d6 and add it to this roll.");
+    t.apply={...(t.apply||{}),dream:{label:tx("Sumar el d6","Add the d6"),fn:n=>{const e=S.dlog.find(x=>x.at===le);if(e)e.t=`+1d6 (${n}) ${w}`.slice(0,120);t.bonus=(t.bonus||0)+n;log(`${DP_()}: +${n}`);if(t.nat)setD20(t.nat)}}};log(DP_());drawTray();save();render();return}
+  if(act==="dreamadd"){const k=d(6);S.dream--;dlogAdd(-1,`+1d6 (${k}) ${dreamWhat(T)}`);const b=T.boxes[T.d20];b.v=(+b.v)+k;b.s+=` + ${tx("sueño","dream")} ${k}`;T.dreamUsed=true;log(`${DP_()}: +${k}`);drawTray();save();render();return}
   if(act==="exec"){const x=c.execute;S.res[x.res]--;S.turn.exec=true;T.execUsed=true;const v=trayDice(x.name+" · "+x.type,x.dice,"ex");T.tip=(T.tip||"")+` ${x.name}: ${x.note}.`;
     log(v==null?`${x.name} (${x.dice} ${x.type})`:`${x.name}: +${v} ${x.type}`);drawTray();save();render();return}
   if(act==="xtra"){const x=c.extras.find(y=>y.id===ds.x);S.turn.xu+=","+x.id;T["xu_"+x.id]=true;const v=trayDice(`${x.name} · ${x.type}`,x.dice,"ex");T.tip=(T.tip||"")+` ${x.name}: ${x.when}.`;
@@ -3873,7 +3879,7 @@ document.addEventListener("click",e=>{
     const ev=h0>0&&hp()<=0?"down":h0<=0&&hp()>0?"up":"";if(admin&&ev)fallAlert({char:cur,kind:pet?"pet":"pc",name:pet?c.companion.name:c.name,ev},false,true)}
   if(act==="death"&&phys()){show({title:DS_(),boxes:[{l:tx("Tira","Roll"),v:"1d20",s:tx("10 o más: éxito · 1: dos fallos · 20: vuelves con 1 PV","10 or higher: success · 1: two failures · 20: back with 1 HP")}],apply:{ds:{label:tx("Anotar el d20","Enter the d20"),fn:n=>deathSave(Math.min(20,Math.max(1,n)))}}});return}
   if(act==="death")deathSave(d(20));
-  if(act==="dreamsave"){S.dream--;S.ds.ko=Math.max(0,S.ds.ko-(+ds.n));S.ds.ok++;show({title:DP_(),boxes:[{l:tx("Salvación","Saving throw"),v:tx("Éxito","Success"),s:tx("El fallo se convierte en éxito","The failure becomes a success")}],warn:S.ds.ok>=3?tx("Estable","Stable"):""});log(tx("Punto de sueño: salvación de muerte salvada","Dream point: death saving throw turned into a success"))}
+  if(act==="dreamsave"){S.dream--;dlogAdd(-1,tx("Convertir un fallo de salvación de muerte en éxito","Turn a failed death saving throw into a success"));S.ds.ko=Math.max(0,S.ds.ko-(+ds.n));S.ds.ok++;show({title:DP_(),boxes:[{l:tx("Salvación","Saving throw"),v:tx("Éxito","Success"),s:tx("El fallo se convierte en éxito","The failure becomes a success")}],warn:S.ds.ok>=3?tx("Estable","Stable"):""});log(tx("Punto de sueño: salvación de muerte salvada","Dream point: death saving throw turned into a success"))}
   if(act==="dreams"&&phys()){show({title:DREAMS_(),boxes:[{l:tx("Tira","Roll"),v:"1d20",s:tx("12 o más: te levantas con 1 PV","12 or higher: you get back up with 1 HP")}],apply:{dr:{label:tx("Anotar el d20","Enter the d20"),fn:n=>dreamsRoll(Math.min(20,Math.max(1,n)))}}});return}
   if(act==="dreams")dreamsRoll(d(20));
   if(act==="short"||act==="long"){
@@ -3889,7 +3895,7 @@ document.addEventListener("click",e=>{
 function restRun(c,kind,o={me:true,pet:true}){const b=JSON.parse(JSON.stringify(S)),comp=S.comp;
   if(o.me){
     if(kind==="long"&&euHas(c)&&S.eu>0)cbToast(tx("<b>Euforia a 0</b>: descanso largo","<b>Euphoria back to 0</b>: long rest"));
-    if(kind==="long"){const keep={wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid,
+    if(kind==="long"){const keep={dlog:S.dlog,wield:S.wield,lvl:S.lvl,dream:S.dream,log:S.log,conds:S.conds,spells:S.spells,exh:Math.max(0,S.exh-1),inv:S.inv,ilog:S.ilog,gotG:S.gotG,fury:S.fury,furyDone:S.furyDone,hid:S.hid,clog:S.clog,ccid:S.ccid,
         hd:Math.max(0,(S.hd||0)-Math.max(1,Math.floor(c.level/2))),iu:iuRest("long"),notes:S.notes,ntAt:S.ntAt,restAck:S.restAck,reports:S.reports,rstat:S.rstat},
         manual=c.resources.filter(r=>r.rest==="none").map(r=>[r.id,S.res[r.id]]);
       S=Object.assign(fresh(c),keep);manual.forEach(([k,v])=>S.res[k]=v);foreArm=null;log(tx("<b>Descanso largo</b>: PV y usos recuperados","<b>Long rest</b>: HP and uses recovered"));

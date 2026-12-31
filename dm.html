@@ -906,10 +906,10 @@ function crewDet(k){const c=CHARS[k],s=crewM(k),P=PROG[k]||{},live=LIVE.state[k]
    <p class="note"><b>Haki</b> · ${hakiLine(k)}</p><div class="wths">${wths(k)}</div></div>
   <div class="g2"><a class="btn" href="index.html?as=${k}">${tx("Ver como jugador","View as player")}</a><a class="btn" href="index.html?edit=${k}">${tx("Editar ficha real","Edit real sheet")}</a></div>
   <h2 class="sec">${tx("Prestigio","Prestige")} · ${p} ★</h2>
-  <div class="prr"><button class="btn" data-pr="${k}" data-n="-1" ${p?"":"disabled"} aria-label="${tx("Quitar 1 de prestigio","Remove 1 prestige")}">−1</button><input id="pn-${k}" maxlength="80" placeholder="${tx("Motivo (se ve en la celebración)","Reason (shown in the celebration)")}" aria-label="${tx("Motivo","Reason")}"><button class="btn primary" data-pr="${k}" data-n="1" aria-label="${tx("Dar 1 de prestigio","Give 1 prestige")}">+1</button></div>
+  <div class="prr"><button class="btn" data-pr="${k}" data-n="-1" ${p?"":"disabled"} aria-label="${tx("Quitar 1 de prestigio","Remove 1 prestige")}">−1</button><input id="pn-${k}" maxlength="80" placeholder="${tx("Motivo (obligatorio para quitar)","Reason (required to remove)")}" aria-label="${tx("Motivo","Reason")}"><button class="btn primary" data-pr="${k}" data-n="1" aria-label="${tx("Dar 1 de prestigio","Give 1 prestige")}">+1</button></div>
   ${buyDm(k)}
   <button class="btn" data-prbuy="${k}" aria-expanded="${prOpen===k}">${tx("Comprar un avance en su nombre","Buy an advancement on their behalf")}</button>${prOpen===k?`<p class="note">${tx("Escribe arriba qué avance es. Descuenta los puntos y queda en el historial.","Type above which advancement it is. It deducts the points and stays in the history.")}</p><div class="g2">${RARITY.map(([n,v,r])=>`<button class="btn" data-pr="${k}" data-n="${-v}" data-r="${r}" ${p<v?"disabled":""}>${n} · ${v}</button>`).join("")}</div>`:""}
-  ${dtl("pl",tx("Historial de prestigio","Prestige history"),plogHtml(k,30)||`<p class="note">${tx("Sin movimientos.","No entries.")}</p>`)}
+  <h2 class="sec">${tx("Sueños y prestigio","Dreams and prestige")}</h2><div class="card">${histHtml(s.dlog,P.plog||[],(h,L)=>dtl("h"+h,tx("Ver todo","See all"),histRows(L.slice(5),60)),tx("Todavía no gastó ni ganó puntos.","No points spent or earned yet."))}</div>
   <h2 class="sec">${tx("Entregar","Give")}</h2>
   <div class="g2"><button class="btn" data-ber="1" aria-expanded="${BER}">Berries</button><button class="btn" data-itgive="1">${tx("Objeto por tipo","Item by type")}</button></div>
   ${BER?`<div class="card"><label>${tx("Berries","Berries")}<input id="gm-${k}" type="number" inputmode="numeric" min="0" placeholder="฿"></label><div class="prr" style="grid-template-columns:minmax(0,1fr) 72px"><input id="gi-${k}" maxlength="60" placeholder="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}" aria-label="${tx("Objeto que ya existe (opcional)","Existing item (optional)")}"><input id="gq-${k}" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="${tx("Cantidad","Quantity")}"></div>
@@ -980,7 +980,7 @@ function buyDm(k){const P=PROG[k]||{},b=P.buy;let h=`<label class="lvck"><input 
 function buyDecide(k,ok){const P=PROG[k]||{},b=P.buy,e=b&&hakiE(b.id);if(!e)return;const note=(($("hn-"+k)||{}).value||"").trim().slice(0,120);
   if(!ok)return progWrite(k,{buy:{...b,st:"no",note,at:Date.now()}});
   const [,cost,code]=rarOf(e.r),p=prestOf(k);if(p<cost)return;const n=e.wf?Math.max(0,Math.min(40,parseInt(($("hw-"+k)||{}).value,10)||hakiSug(e,CHARS[k].level))):null;
-  progWrite(k,{prestige:p-cost,plog:[{at:Date.now(),n:-cost,r:code,note:tl(e.n)},...(P.plog||[])].slice(0,30),haki:[...(P.haki||[]),e.id],hakiN:{...(P.hakiN||{}),...(n!=null?{[e.id]:n}:{})},buy:{...b,st:"ok",note,at:Date.now()}})}
+  progWrite(k,{prestige:p-cost,plog:[{at:Date.now(),n:-cost,r:code,note:`${tl(e.n)} (${hakiCol(e.c)}, ${rarN(code).toLowerCase()})`.slice(0,80),...(SESS&&SESS.n?{sess:SESS.n}:{})},...(P.plog||[])].slice(0,60),haki:[...(P.haki||[]),e.id],hakiN:{...(P.hakiN||{}),...(n!=null?{[e.id]:n}:{})},buy:{...b,st:"ok",note,at:Date.now()}})}
 function testPanel(){const L=(k,q,n)=>`<a class="btn" href="index.html?${q}=${k}">${n}</a>`;return`<p class="note">${tx("Nada se guarda ni se avisa a los jugadores.","Nothing is saved and players aren't notified.")}</p><div class="card"><div class="prr" style="grid-template-columns:minmax(0,1fr) auto 72px"><select id="tm-k" aria-label="${tx("Personaje","Character")}">${Object.entries(CHARS).map(([k,c])=>`<option value="${k}">${c.name} (${tx("nivel","level")} ${c.level})</option>`).join("")}</select>
     <label for="tm-l">${tx("a nivel","to level")}</label><input id="tm-l" type="number" inputmode="numeric" min="2" max="20" value="8"></div>
   <button class="btn" data-tm="lvtest">${tx("Probar subida de nivel","Test level-up")}</button><button class="btn" data-tm="as">${tx("Ver como jugador","View as player")}</button><button class="btn" data-tm="turn">${tx("Simular turno","Simulate turn")}</button></div>`}
@@ -1017,7 +1017,7 @@ function lvDmClick(ds){const k=ds.k,P=k&&(PROG[k]||{});
   if(ds.lvdm==="ok"&&P.pending){const e=RV[k]||{},np=lvApply(P,P.pending,e),h=np.hist[np.hist.length-1];
     np.maxHp=buildChar(k,np).maxHp;h.hp=np.maxHp-CHARS[k].maxHp;delete RV[k];progWrite(k,np,true)}} // maxHp: lo lee dm.html
 /* n: +1, −1 o −coste del avance (r = rareza 1–4); se anota con la fecha */
-function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note);if(p){progWrite(k,p);if(n>0&&!r&&fb)prAnnounce(fb.F,fb.db,k,CHARS[k].name,n,note,PRMAP)}} // entregas.js; el anuncio público: prestigio.js
+function prestGive(k,n,r=0,note=""){const p=prestPatch(PROG[k],n,r,note,SESS&&SESS.n);if(p){progWrite(k,p);if(n>0&&!r&&fb)prAnnounce(fb.F,fb.db,k,CHARS[k].name,n,note,PRMAP)}} // entregas.js; el anuncio público: prestigio.js
 function crewClick(d){
   if(d.char!=null){CHD=d.char||null;BER=false;prOpen=null;armed=null;if(SEC!=="crew")secGo("crew",0);else{if(CHD)SECY.list=scrollY;render();scrollTo(0,CHD?0:SECY.list||0)}return true}
   if(d.ctab){CTAB=d.ctab;render();return true}
@@ -1028,7 +1028,7 @@ function crewClick(d){
   if(d.lvdm){lvDmClick(d);return true}
   if(d.hok||d.hno){buyDecide(d.hok||d.hno,!!d.hok);return true}
   if(d.prbuy){prOpen=prOpen===d.prbuy?null:d.prbuy;render();return true}
-  if(d.pr){const k=d.pr,n=+d.n,r=+d.r||0,el=$("pn-"+k),note=el?el.value.trim():"";if(r)prOpen=null;if(el&&fb&&isDM)el.value="";prestGive(k,n,r,note);render();return true}
+  if(d.pr){const k=d.pr,n=+d.n,r=+d.r||0,el=$("pn-"+k),note=el?el.value.trim():"";if(n<0&&!r&&!note){dmToast("d",tx("Escribe el motivo para quitar prestigio.","Write the reason to remove prestige."));if(el)el.focus();return true}if(r)prOpen=null;if(el&&fb&&isDM)el.value="";prestGive(k,n,r,note);render();return true}
   if(d.give){invGive(d.give,+d.s);return true}
   if(d.hrev){hidRev(d.hrev);return true}
   if(d.iabed){const [k,...id]=d.iabed.split(":");iabForm(k,id.join(":"));return true}
@@ -1338,7 +1338,7 @@ const awPanHtml=()=>panTop(tx("Premios de la sesión","Session awards"))+awHtml(
 function awShare(){const P=PANEL;if(!fb||!isDM){noDm();return}const L=awList(awAgg(sessAll()));if(!L.length)return;
   const aw={id:"a"+nid(),at:Date.now(),list:L.map(({id,es,en,ues,uen,who,ch,v})=>({id,es,en,ues,uen,who,ch,v}))};
   fb.F.setDoc(fb.F.doc(fb.db,"combat","chronicle"),{awards:aw},{merge:true}).then(()=>dmToast("h",tx("Premios compartidos","Awards shared")),e=>{console.warn(e);dmToast("d",tx("No se pudo compartir","Couldn't share"))});
-  const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`));if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch));prAnnounce(fb.F,fb.db,ch,capN(ch),1,tx(`Premio: ${a.es}`,`Award: ${a.en}`),PRMAP)}}
+  const gave=[];for(const a of L)if(P.awp&&P.awp[a.id])for(const ch of a.ch){const p=prestPatch(LIVE.prog[ch],1,0,tx(`Premio: ${a.es}`,`Award: ${a.en}`),SESS&&SESS.n);if(p&&progMerge(ch,p)){LIVE.prog[ch]={...(LIVE.prog[ch]||{}),...p};gave.push(capN(ch));prAnnounce(fb.F,fb.db,ch,capN(ch),1,tx(`Premio: ${a.es}`,`Award: ${a.en}`),PRMAP)}}
   if(gave.length)dmToast("h",tx(`Prestigio por premio: ${gave.join(", ")}`,`Prestige for awards: ${gave.join(", ")}`));P.awp={};drawPan()}
 document.addEventListener("change",e=>{const d=e.target.dataset||{};if(d.awp&&PANEL){PANEL.awp=PANEL.awp||{};PANEL.awp[d.awp]=e.target.checked}});
 /* ===== Libros (búsqueda en la app de los jugadores) =====
@@ -2552,7 +2552,7 @@ function rwGo(){const P=PANEL;if(!fb||!isDM){noDm();return}const pl=rwPlan(P),xp
   for(const ch of pl.crew){const x=pl.o[ch];let Q={...(LIVE.prog[ch]||{})},w={};
     const gs=[];if(x.m>0||x.items.length)gs.push([x.m,x.items[0]]);for(const it of x.items.slice(1))gs.push([0,it]);
     for(const [m,it] of gs){const {patch}=grantPatch(Q,m,it?it.n:"",it?it.q:0,note);Q={...Q,...patch};w={...w,...patch}}
-    if(x.pn){const p=prestPatch(Q,x.pn,0,x.pnote||note);if(p){Q={...Q,...p};w={...w,...p};if(x.pn>0&&fb)prAnnounce(fb.F,fb.db,ch,chN(ch),x.pn,x.pnote||note,PRMAP)}}
+    if(x.pn){const p=prestPatch(Q,x.pn,0,x.pnote||note,SESS&&SESS.n);if(p){Q={...Q,...p};w={...w,...p};if(x.pn>0&&fb)prAnnounce(fb.F,fb.db,ch,chN(ch),x.pn,x.pnote||note,PRMAP)}}
     if(Object.keys(w).length){if(progMerge(ch,w)){LIVE.prog[ch]=Q;any=true}else bad.push(chN(ch))}}
   if(!any){dmToast("d",tx("No hay recompensas para enviar","There are no rewards to send"));return}
   const par=rwPara(pl,xp),t=$("cr-txt");if(par&&t){t.value=t.value.replace(/\s+$/,"")+"\n\n"+par;P.text=t.value}

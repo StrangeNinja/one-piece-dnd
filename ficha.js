@@ -537,7 +537,7 @@ function cleanProg(k,v){const b=CHARS_SRC[k];if(!b||!v||typeof v!=="object")retu
     grants:Array.isArray(v.grants)?v.grants.filter(g=>g&&typeof g.id==="string"&&Number.isSafeInteger(g.m||0)&&Number.isInteger(g.q||0)).slice(0,30).map(g=>({id:g.id.slice(0,20),at:isInt(g.at,0,1e13)?g.at:0,m:Math.max(-1e12,Math.min(1e12,g.m||0)),n:typeof g.n==="string"?g.n.slice(0,60):"",...(typeof g.w==="string"?{w:g.w.slice(0,24)}:{}),...(Array.isArray(g.ab)?{ab:abClean(g.ab)}:{}),...(typeof g.ra==="boolean"?{ra:g.ra}:{}),...(g.it&&itX(g.it).t?{it:{...itX(g.it),note:typeof g.it.note==="string"?g.it.note.slice(0,300):"",eq:g.it.eq===true}}:{}),...(jHid(g.hid)?{hid:g.hid}:{}),...(jHid(g.rev)?{rev:g.rev}:{}),...(jHid(g.hid)&&g.it&&typeof g.it.note==="string"?{it:{note:g.it.note.slice(0,300)}}:{}),q:Math.max(-999,Math.min(999,g.q||0)),note:typeof g.note==="string"?g.note.slice(0,80):""})):[],furyOpen:isInt(v.furyOpen,0,1e13)?v.furyOpen:0,
     pet:v.pet==="gone"?"gone":"",haki:cleanIds(v.haki,x=>HAKI.some(e=>e.id===x)),hakiN:Object.fromEntries(Object.entries(v.hakiN&&typeof v.hakiN==="object"?v.hakiN:{}).filter(([a,b])=>HAKI.some(e=>e.id===a)&&isInt(b,0,40))),king:v.king===true,
     buy:v.buy&&typeof v.buy==="object"&&HAKI.some(e=>e.id===v.buy.id)&&["pend","ok","no"].includes(v.buy.st)?{id:v.buy.id,st:v.buy.st,at:isInt(v.buy.at,0,1e13)?v.buy.at:0,note:typeof v.buy.note==="string"?v.buy.note.slice(0,120):""}:null,
-    plog:Array.isArray(v.plog)?v.plog.filter(o=>o&&isInt(o.n,-99,99)).slice(0,30).map(o=>({at:isInt(o.at,0,1e13)?o.at:0,n:o.n,r:isInt(o.r,1,5)?o.r:0,note:typeof o.note==="string"?o.note.slice(0,80):""})):[],
+    plog:Array.isArray(v.plog)?v.plog.filter(o=>o&&isInt(o.n,-99,99)).slice(0,60).map(o=>({at:isInt(o.at,0,1e13)?o.at:0,n:o.n,r:isInt(o.r,1,5)?o.r:0,note:typeof o.note==="string"?o.note.slice(0,80):"",...(isInt(o.sess,1,999)?{sess:o.sess}:{})})):[],
     event:ev&&typeof ev.id==="string"?{id:ev.id.slice(0,20),from:ev.from,to:ev.to,rej:!!ev.rej}:null,
     pending:pd&&typeof pd.eventId==="string"?{eventId:pd.eventId.slice(0,20),from:pd.from,to:pd.to,die:isInt(pd.die,1,12)?pd.die:1,mode:pd.mode==="avg"?"avg":"roll",
       asi:cleanAsi(pd.asi),feat:cleanFeat(pd.feat),picks:cleanPicks(pd.picks),fury:cleanFury(pd.fury),at:isInt(pd.at,0,1e13)?pd.at:0}:null}}
@@ -556,7 +556,9 @@ function repClean(v){return(Array.isArray(v)?v:[]).slice(0,20).filter(r=>r&&type
   return{id:r.id.replace(/[^\w-]/g,"").slice(0,24),at:isInt(r.at,0,1e14)?r.at:0,text:s(r.text,1000),expected:s(r.expected,1000),status:REP_ST.includes(r.status)?r.status:"nuevo",
     ctx:{char:s(x.char,20),tab:s(x.tab,20),sheet:s(x.sheet,80),ver:s(x.ver,24),lang:x.lang==="en"?"en":"es",dice:x.dice==="dig"?"dig":"fis",combat:x.combat===true,log:(Array.isArray(x.log)?x.log:[]).slice(0,10).map(l=>s(l,200)),at:isInt(x.at,0,1e14)?x.at:0}}})}
 const rstClean=v=>v&&typeof v==="object"?Object.fromEntries(Object.entries(v).slice(0,40).filter(([k,x])=>/^[\w-]{1,24}$/.test(k)&&REP_ST.includes(x))):{};
-function fresh(c){return{iu:{},initRoll:null,hd:0,restAck:"",reports:[],rstat:{},lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
+/* Historial de los puntos de sueño: S.dlog [{at, n (−1 al gastar, +N al recuperar), t (en qué), sess? (sesión)}], el más nuevo primero, hasta 60 */
+const dlogClean=v=>(Array.isArray(v)?v:[]).filter(o=>o&&isInt(o.n,-99,99)&&o.n).slice(0,60).map(o=>({at:isInt(o.at,0,1e13)?o.at:0,n:o.n,t:String(o.t||"").replace(/<[^>]*>?/g,"").slice(0,120),...(isInt(o.sess,1,999)?{sess:o.sess}:{})}));
+function fresh(c){return{dlog:[],iu:{},initRoll:null,hd:0,restAck:"",reports:[],rstat:{},lvl:CHARS_SRC[cur]?Math.min(c.level,CHARS_SRC[cur].level):c.level,hp:c.maxHp,res:Object.fromEntries(c.resources.map(r=>[r.id,r.max])),
   sr:Object.fromEntries(SPECIALS.map(s=>[s.id,c.prof])),dream:c.level,
   conds:[],hard:0,turn:newTurn(c),ds:{ok:0,ko:0},dead:false,log:[],hurt:false,
   slots:c.caster?[...c.caster.slots]:[],spells:{c:[],p:[]},conc:{id:"",lvl:0},sea:false,mw:"",aided:[],temp:0,comp:c.companion?{hp:c.companion.hp,temp:0,heads:c.companion.heads||0,tf:false,turnDmg:0}:{},frenzy:false,muscle:"",trans:false,exh:0,form:"",formOpts:[],humanHp:c.maxHp,stageAC:false,
@@ -571,7 +573,7 @@ function merge(c,s){
   const strs=v=>Array.isArray(v)?v.map(x=>String(x).replace(/<(?!\/?b>)[^>]*>?/g,"")):[];
   const k=c.caster,ids=(v,cant,max)=>Array.isArray(v)?[...new Set(v)].filter(id=>k&&k.list.includes(id)&&(SPELLS[id].l===0)===cant).slice(0,max):[];
   const sp=s.spells||{},cc=s.conc||{},fo=Array.isArray(s.fore)&&s.fore.length===f.fore.length?s.fore:f.fore;
-  return{lvl:pick(f.lvl,s.lvl),hp:pick(f.hp,s.hp),res:obj(f.res,s.res),sr:obj(f.sr,s.sr),dream:pick(f.dream,s.dream),
+  return{dlog:dlogClean(s.dlog),lvl:pick(f.lvl,s.lvl),hp:pick(f.hp,s.hp),res:obj(f.res,s.res),sr:obj(f.sr,s.sr),dream:pick(f.dream,s.dream),
     conds:Array.isArray(s.conds)?s.conds.filter(x=>CONDS.includes(x)):[],hard:pick(f.hard,s.hard),
     turn:obj(f.turn,s.turn),ds:obj(f.ds,s.ds),dead:pick(f.dead,s.dead),log:strs(s.log),hurt:pick(false,s.hurt),
     slots:f.slots.map((x,i)=>pick(x,s.slots&&s.slots[i])),spells:{c:ids(sp.c,true,k?k.cantrips:0),p:ids(sp.p,false,k?k.prepared:0)},
@@ -834,9 +836,10 @@ function lvHist(k,h){const fe=h.feat&&featById(h.feat.id),rv=lvReviews(k,h.to).f
 /* Solo el DM lo cambia: vive en progress/{k} (prestige y plog, el más nuevo primero), donde el jugador solo puede escribir su propuesta de nivel */
 const prestOf=k=>(PROG[k]||{}).prestige||0;
 const rarN=r=>(RARITY.find(x=>x[2]===r)||[""])[0];
-function plogT(o){const s=o.n>0?"+"+o.n:"−"+(-o.n);
-  return(o.at?new Date(o.at).toLocaleDateString(tx("es","en"))+" · ":"")+(o.r?tx(`Avance ${rarN(o.r).toLowerCase()}`,`${rarN(o.r)} advancement`)+" "+s:s)+(o.note?" · "+esc(o.note):"")}
-const plogHtml=(k,n)=>{const L=(PROG[k]||{}).plog||[];return L.length?`<div class="log">${L.slice(0,n).map(o=>`<div>${plogT(o)}</div>`).join("")}</div>`:""};
+const plogT=o=>o.note?o.note+(o.r&&!o.note.includes("(")?` (${rarN(o.r).toLowerCase()})`:""):o.r?tx(`Avance ${rarN(o.r).toLowerCase()}`,`${rarN(o.r)} advancement`):o.n>0?tx("Del DM","From the DM"):tx("Ajuste del DM","DM adjustment");
+/* Los dos historiales (Perfil y Tripulación): D = S.dlog, P = progress.plog. Fecha, sesión, en qué y cuánto; n = cuántas líneas. more(k): el botón Ver todo de cada página */
+const histRows=(L,n)=>`<div class="hst">${L.slice(0,n).map(o=>`<div><span>${esc(o.t??plogT(o))}<small>${[o.at?new Date(o.at).toLocaleDateString(tx("es","en"),{day:"numeric",month:"short",year:"numeric"}):"",o.sess?tx("Sesión","Session")+" "+o.sess:""].filter(Boolean).join(" · ")}</small></span><b class="${o.n<0?"neg":"pos"}">${o.n<0?"−"+(-o.n):"+"+o.n}</b></div>`).join("")}</div>`;
+const histHtml=(D,P,more,none)=>D.length||P.length?[["dream",tx("Puntos de sueño","Dream Points"),D],["prest",tx("Prestigio","Prestige"),P]].filter(x=>x[2].length).map(([k,t,L])=>`<h3>${t}</h3>${histRows(L,5)}${L.length>5?more(k,L):""}`).join(""):`<p class="note">${none}</p>`;
 /* ===================== TÉCNICAS DE FURIA ===================== */
 /* Se elige exactamente furyN. Se pide al abrir la ficha si las que conoces no cuadran con tu competencia (Kalgo traía 4 con +3)
    o si el DM lo permite desde Mesa (progress.furyOpen; S.furyDone recuerda el desbloqueo ya usado, porque el jugador no escribe progress) */
